@@ -492,8 +492,8 @@ function ConceptSortView(props) {
     step: "0.05",
     value: conceptSortImageScale,
     onChange: e => setConceptSortImageScale(parseFloat(e.target.value) || 2.0),
-    "aria-label": (t('concept_sort.image_scale_label') || 'Card image size') + ', ' + conceptSortImageScale.toFixed(2) + ' times',
-    "aria-valuetext": conceptSortImageScale.toFixed(2) + ' times',
+    "aria-label": (t('concept_sort.image_scale_label') || 'Card image size') + ', ' + _conceptSortText(t, 'concept_sort.image_scale_times', '{scale} times').replace('{scale}', conceptSortImageScale.toFixed(2)),
+    "aria-valuetext": _conceptSortText(t, 'concept_sort.image_scale_times', '{scale} times').replace('{scale}', conceptSortImageScale.toFixed(2)),
     title: t('concept_sort.image_scale_hint') || 'Scales card visuals in the review panel and during play.',
     className: "min-h-11 w-24 sm:w-32 accent-amber-600"
   }), /*#__PURE__*/React.createElement("span", {

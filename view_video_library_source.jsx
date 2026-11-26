@@ -482,7 +482,7 @@ function VideoLibraryOverlay({ onClose, t }) {
                 >
                   <span className="flex items-center gap-2 text-sm font-bold text-slate-800">
                     <PlayCircle size={15} className="shrink-0 text-indigo-600" aria-hidden="true" />
-                    {video.title}
+                    {tr('video_library.item_' + video.id.replace(/-/g, '_') + '_title', video.title)}
                   </span>
                   <span className="mt-1 block text-[11px] text-slate-600">
                     {formatDuration(video.durationSec)}
@@ -495,11 +495,11 @@ function VideoLibraryOverlay({ onClose, t }) {
           {active && (
             <div>
               {VIDEO_CATALOG.length > 1 && (
-                <h3 className="mb-1 text-sm font-bold text-slate-800">{active.title}</h3>
+                <h3 className="mb-1 text-sm font-bold text-slate-800">{tr('video_library.item_' + active.id.replace(/-/g, '_') + '_title', active.title)}</h3>
               )}
               <p className="mb-3 text-xs text-slate-600">
                 {formatDuration(active.durationSec)}
-                {active.blurb ? ' · ' + active.blurb : ''}
+                {active.blurb ? ' · ' + tr('video_library.item_' + active.id.replace(/-/g, '_') + '_blurb', active.blurb) : ''}
               </p>
               {renderPlayer(active)}
               {active.transcript && active.transcript.length > 0 && (

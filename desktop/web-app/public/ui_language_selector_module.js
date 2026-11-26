@@ -154,9 +154,9 @@ const UiLanguageSelector = (props = {}) => {
     ...deployedLanguages.filter((d) => d.value !== "English")
   ];
   const PROVENANCE_SUFFIX = {
-    "english-passthrough": " [English text, not yet translated]",
-    "partial-draft": " [partial draft, needs a native reviewer]",
-    "needs-repair": " [known errors, needs a native reviewer]"
+    "english-passthrough": " " + languageCopy("language_selector.provenance_english_passthrough", "[English text, not yet translated]"),
+    "partial-draft": " " + languageCopy("language_selector.provenance_partial_draft", "[partial draft, needs a native reviewer]"),
+    "needs-repair": " " + languageCopy("language_selector.provenance_needs_repair", "[known errors, needs a native reviewer]")
   };
   const optionLabel = (entry) => {
     const endonym = entry.endonym || entry.value;
@@ -220,7 +220,7 @@ const UiLanguageSelector = (props = {}) => {
   if (isTranslating) {
     const _rawProgress = Number(progress);
     const clampedProgress = Number.isFinite(_rawProgress) ? Math.max(0, Math.min(100, Math.round(_rawProgress))) : 0;
-    return /* @__PURE__ */ React.createElement("div", { className: "flex flex-col justify-center min-w-[260px] px-4 py-3 select-none bg-white rounded-lg border border-indigo-100 shadow-md animate-in motion-reduce:animate-none fade-in zoom-in-95", role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-xs font-black text-indigo-800 mb-3 uppercase tracking-wider items-center" }, /* @__PURE__ */ React.createElement("span", { className: "truncate max-w-[180px]" }, statusMessage || "Translating..."), /* @__PURE__ */ React.createElement("span", { className: "shrink-0 ml-2" }, clampedProgress, "%")), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "flex flex-col justify-center min-w-[260px] px-4 py-3 select-none bg-white rounded-lg border border-indigo-100 shadow-md animate-in motion-reduce:animate-none fade-in zoom-in-95", role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-xs font-black text-indigo-800 mb-3 uppercase tracking-wider items-center" }, /* @__PURE__ */ React.createElement("span", { className: "truncate max-w-[180px]" }, statusMessage || languageCopy("language_selector.translating", "Translating...")), /* @__PURE__ */ React.createElement("span", { className: "shrink-0 ml-2" }, clampedProgress, "%")), /* @__PURE__ */ React.createElement(
       "div",
       {
         role: "progressbar",

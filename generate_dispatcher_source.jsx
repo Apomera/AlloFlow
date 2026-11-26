@@ -1,3 +1,16 @@
+var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 // generate_dispatcher_source.jsx - Phase J of CDN modularization.
 // handleGenerate and curriculum-audit helpers — the resource-generation dispatcher.
 // Switch-on-type router for simplified/glossary/quiz/outline/image/etc.
@@ -249,7 +262,7 @@ function _aiDocumentNoticeStart(text) {
     return match ? match.index : raw.length;
 }
 
-async function generateReadingSupports(snapshotValue, deps = {}) {
+async function generateReadingSupports(snapshotValue, deps = {}) { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
     const contract = deps.contextModule || window.AlloModules?.InstructionalContext;
     const snapshot = contract?.getSourceSnapshot?.(snapshotValue);
     if (!snapshot || typeof contract?.validateReadingSupports !== 'function') throw new Error('A complete saved source is required to generate reading supports.');
@@ -3928,7 +3941,7 @@ function mergeMemoryAidProgress(previous, progress, baseline, complete) {
   return { ...previous, data: { ...previous.data, cards, visualsPending: !complete } };
 }
 
-const handleGenerate = async (type, langOverride = null, keepLoading = false, textOverride = null, configOverride = {}, switchView = true, deps) => {
+const handleGenerate = async (type, langOverride = null, keepLoading = false, textOverride = null, configOverride = {}, switchView = true, deps) => { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
   // Reviewed jobs override ambient controls, including the legacy version 0.
   const frozenLanguageDeps = {};
   ['nativeLanguageDefaultsVersion', 'appLanguage', 'effectiveLanguageList', 'currentUiLanguage', 'translationMode', 'selectedLanguages', 'dokLevel', 'studentInterests', 'leveledTextCustomInstructions', 'targetStandards', 'useEmojis', 'textFormat'].forEach(key => {
@@ -4319,7 +4332,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
                 lastError = error;
             }
             if (attempt < 2 && retryableStructuredActivityError(lastError)) {
-                setGenerationStatus((stepLabel || 'Building activity...') + ' Repairing output...', 'build');
+                setGenerationStatus((stepLabel || _alloW2T("generate.ui.building_activity", "Building activity...")) + (" " + _alloW2T("generate.ui.repairing_output", "Repairing output...")), 'build');
                 await new Promise(resolve => setTimeout(resolve, 350));
                 continue;
             }
@@ -4579,7 +4592,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
                 for (let i = 0; i < gradesToGen.length; i++) {
                     const grade = gradesToGen[i];
                     const isLast = i === gradesToGen.length - 1;
-                    setGenerationStatus(`Generating version for ${grade}...`, 'build');
+                    setGenerationStatus(_alloW2T("generate.ui.generating_version_for", "Generating version for {v1}...", { v1: grade }), 'build');
                     // Thread langOverride through: callers that name a language
                     // (e.g. Reading Library generating in the book's language)
                     // must not have differentiated versions silently revert to
@@ -4587,7 +4600,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
                     _lastDiffItem = (await handleGenerate(type, langOverride, !isLast, textToProcess, Object.assign({}, configOverride, { grade: grade }), false, deps)) || _lastDiffItem;
                     if (!isLast) await new Promise(r => setTimeout(r, 800));
                 }
-                addToast(`Generated ${gradesToGen.length} differentiated versions!`, "success");
+                addToast(_alloW2T("generate.ui.generated_differentiated_versions", "Generated {v1} differentiated versions!", { v1: gradesToGen.length }), "success");
             } catch (e) {
                 warnLog("Unhandled error:", e);
                 addToast(t('toasts.batch_diff_failed'), "error");
@@ -5051,7 +5064,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
                 _lastLangItem = (await handleGenerate(type, lang, batchKeepLoading, textToProcess, configOverride, switchView, deps)) || _lastLangItem;
                 await new Promise(r => setTimeout(r, 500));
             }
-            addToast(`All ${type} resources generated!`, "success");
+            addToast(_alloW2T("generate.ui.all_resources_generated", "All {v1} resources generated!", { v1: type }), "success");
             if (type === 'simplified') flyToElement('ui-tool-simplified');
             if (type === 'glossary') flyToElement('ui-tool-glossary');
             if (type === 'outline') flyToElement('tour-tool-outline');
@@ -5925,7 +5938,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
           warnLog(`[CitationConservation] ${stage} changed or removed a citation; retained the last verified text instead.`);
           if (!citationWarningShown) {
               citationWarningShown = true;
-              addToast('A rewrite changed a source citation, so AlloFlow kept the last citation-safe text.', 'warning');
+              addToast(_alloW2T("generate.ui.a_rewrite_changed_a_source_citation", "A rewrite changed a source citation, so AlloFlow kept the last citation-safe text."), 'warning');
           }
       };
       const runCitationGuardedTransform = async (sourceText, transform, stage, fallbackText = sourceText) => {
@@ -5977,7 +5990,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
       for (let i = 0; i < chunks.length; i++) {
           const isLast = i === chunks.length - 1;
           if (isMultiChunk) {
-              setGenerationStatus(`Adapting section ${i + 1} of ${chunks.length}...`, 'build');
+              setGenerationStatus(_alloW2T("generate.ui.adapting_section_of", "Adapting section {v1} of {v2}...", { v1: i + 1, v2: chunks.length }), 'build');
               setGenerationTaskProgress(i + 1, chunks.length, `Adapting section ${i + 1} of ${chunks.length}...`);
           } else {
               setGenerationStatus(t('status_steps.adapting_text'), 'build');
@@ -6033,7 +6046,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
           // spent at all, not merely discarded. On a five-chunk adaptation that
           // is five fewer calls.
           if (_xlate.enabled) {
-              if (isMultiChunk) setGenerationStatus(`Translating section ${i + 1} of ${chunks.length}...`, 'build');
+              if (isMultiChunk) setGenerationStatus(_alloW2T("generate.ui.translating_section_of", "Translating section {v1} of {v2}...", { v1: i + 1, v2: chunks.length }), 'build');
               else setGenerationStatus(t('status_steps.translating') || 'Translating...', 'build');
               const translation = await translateCitationSafe(targetResult, `translate-section-${i + 1}`);
               if (translation.valid && bilingualTranslationValid) {
@@ -6340,7 +6353,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
                           stage: 'automatic-relevel', status: 'failed', preserved: 'completed-adaptation',
                           guidance: 'Review the reading level before delivery, or retry the level adjustment.'
                       } };
-                      addToast('Automatic re-level did not finish. The completed adaptation was kept; review its reading level before delivery.', 'warning');
+                      addToast(_alloW2T("generate.ui.automatic_re_level_did_not_finish", "Automatic re-level did not finish. The completed adaptation was kept; review its reading level before delivery."), 'warning');
                   }
               }
           }
@@ -6385,7 +6398,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
           });
           if (!configOverride.relevelReplaceId) setActiveView('simplified');
       }
-      addToast(`${getDefaultTitle(type)} generated!`, "success");
+      addToast(_alloW2T("generate.ui.generated", "{v1} generated!", { v1: getDefaultTitle(type) }), "success");
       if (switchView) flyToElement('ui-tool-simplified');
       return finalAdaptedItem;
       } else if (type === 'outline') {
@@ -6610,12 +6623,12 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
         } catch(e) {
             throwIfGenerationAborted();
             warnLog('Image generation failed:', e);
-            if (typeof setError === 'function') setError(`Image generation failed: ${e?.message || e}`);
+            if (typeof setError === 'function') setError(_alloW2T("generate.ui.image_generation_failed", "Image generation failed: {v1}", { v1: e?.message || e }));
             return;
         }
         if (!imageBase64 && window.AlloImageGeneration?.isEnabled() !== false) {
             warnLog('Image generation produced no output');
-            if (typeof setError === 'function') setError('Image generation produced no output');
+            if (typeof setError === 'function') setError(_alloW2T("generate.ui.image_generation_produced_no_output", "Image generation produced no output"));
             return;
         }
         if (imageBase64 && (fillInTheBlank || noText || creativeMode)) {
@@ -7193,7 +7206,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
             try {
                 const _mcqItems = content.questions.filter(function (q) { return q && (q.type === 'mcq' || !q.type); });
                 if (_mcqItems.length > 0) {
-                    setGenerationStatus('Generating MCQ visuals (' + _mcqItems.length + ' question' + (_mcqItems.length === 1 ? '' : 's') + ')...', 'build');
+                    setGenerationStatus(_alloW2T("generate.ui.generating_mcq_visuals", "Generating MCQ visuals (") + _mcqItems.length + (" " + _alloW2T("generate.ui.question", "question")) + (_mcqItems.length === 1 ? '' : 's') + ')...', 'build');
                     // Build a flat list of image generation tasks
                     const _imgTasks = [];
                     _mcqItems.forEach(function (q) {
@@ -7260,7 +7273,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
                     .map((q, qIdx) => ({ q, qIdx }))
                     .filter(entry => entry.q && (entry.q.type === 'mcq' || !entry.q.type) && Array.isArray(entry.q.options) && entry.q.correctAnswer != null);
                 if (_mcqsForReview.length > 0) {
-                    setGenerationStatus('Reviewing distractor quality...', 'finalize');
+                    setGenerationStatus(_alloW2T("generate.ui.reviewing_distractor_quality", "Reviewing distractor quality..."), 'finalize');
                     const _itemsBlock = _mcqsForReview.map(entry => {
                         const distractors = entry.q.options.filter(o => o !== entry.q.correctAnswer);
                         return `Q${entry.qIdx + 1}: "${entry.q.question}"\n  Correct: "${entry.q.correctAnswer}"\n  Distractors: ${distractors.map((d, di) => `(${di + 1}) "${d}"`).join(' / ')}`;
@@ -7375,7 +7388,7 @@ ${_itemsBlock}`;
             content.itemCountMismatch = _countMismatch;
         }
         if (_countMismatch) {
-            addToast('The AI returned fewer items than requested in at least one question type. Review the generated mix before sharing.', 'warning');
+            addToast(_alloW2T("generate.ui.the_ai_returned_fewer_items_than", "The AI returned fewer items than requested in at least one question type. Review the generated mix before sharing."), 'warning');
         }
         // Plan S: stamp the mode onto the content so the view can render
         // mode-aware behavior (intro banner, AI explainer, confidence rating).
@@ -7513,7 +7526,7 @@ ${_itemsBlock}`;
                  analysisData = parseReport(resultText);
             } catch (parseError) {
                  warnLog("Analysis JSON parse issue. Attempting AI Repair...", parseError);
-                 setGenerationStatus('Formatting analysis results...', 'finalize');
+                 setGenerationStatus(_alloW2T("generate.ui.formatting_analysis_results", "Formatting analysis results..."), 'finalize');
                  if (resultText.trim() && !usesLocalTextBackend) try {
                      const safeSnippet = String(resultText).substring(0, 20000);
                      const repairPrompt = `
@@ -10909,7 +10922,7 @@ Return ONLY JSON:
               ? _dispatcherText(t, 'glossary.dictionary_done_missing', '{defined} of {total} words defined; {missing} need a definition.', counts)
               : _dispatcherText(t, 'glossary.dictionary_done', 'Glossary made from the built-in dictionary: {total} words defined.', counts), counts.missing ? 'warning' : 'success');
       } else {
-          addToast(`${toastTitle} generated!`, "success");
+          addToast(_alloW2T("generate.ui.generated", "{v1} generated!", { v1: toastTitle }), "success");
       }
       if (switchView) {
           if (type === 'simplified') flyToElement('ui-tool-simplified');

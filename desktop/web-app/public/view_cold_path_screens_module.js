@@ -6,6 +6,25 @@ var React = window.React;
 if (!React) { console.error('[ColdPathScreens] React not found on window'); return; }
 window.AlloModules = window.AlloModules || {};
 if (window.AlloModules.ColdPathScreens) return;
+var _alloS2PropT = null;
+function _alloS2T(key, fallback, params) {
+  var fn = (typeof _alloS2PropT === 'function' ? _alloS2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try {
+      val = params !== undefined ? fn(key, params) : fn(key);
+    } catch (_) {
+      val = null;
+    }
+  }
+  var out = typeof val === 'string' && val.trim() && val !== key ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) {
+      out = out.split('{' + name + '}').join(String(params[name]));
+    });
+  }
+  return out;
+}
 // Auto-extracted cold-path view source (third wave, dev-tools/extract_third_wave_cdn_views.cjs).
 // Edit this file, then rebuild its CDN module: node _build_first_wave_view_modules.js ColdPathScreens
 
@@ -128,6 +147,7 @@ function _coldPathAiUsable(kind, fn) {
   return fn == null ? true : typeof fn === 'function';
 }
 function GeminiBridgeView(props) {
+  if (props && typeof props.t === 'function') _alloS2PropT = props.t;
   const {
     Copy,
     Terminal,
@@ -157,7 +177,9 @@ function GeminiBridgeView(props) {
     role: "status",
     "aria-live": "polite",
     className: "sr-only"
-  }, copiedKey === 'all' ? 'Copied all prompt steps.' : copiedKey ? `Copied step ${copiedKey}.` : ''), /*#__PURE__*/React.createElement("div", {
+  }, copiedKey === 'all' ? _alloS2T("cold_path.ui.copied_all_prompt_steps", "Copied all prompt steps.") : copiedKey ? _alloS2T("cold_path.ui.copied_step", "Copied step {v1}.", {
+    v1: copiedKey
+  }) : ''), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap justify-between items-center gap-3 mb-6 border-b border-slate-700 pb-4"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-center gap-2 text-green-300 font-bold"
@@ -215,6 +237,7 @@ function GeminiBridgeView(props) {
 
 // Extracted from AlloFlowANTI.txt (saved-math-assessment-view).
 function SavedMathAssessmentView(props) {
+  if (props && typeof props.t === 'function') _alloS2PropT = props.t;
   const {
     formatInlineText,
     generatedContent,
@@ -321,6 +344,7 @@ function SavedMathAssessmentView(props) {
 
 // Extracted from AlloFlowANTI.txt (adventure-cast-lobby).
 function AdventureCastLobbyView(props) {
+  if (props && typeof props.t === 'function') _alloS2PropT = props.t;
   const {
     CastLobby,
     adventureArtStyle,
@@ -575,6 +599,7 @@ function AdventureCastLobbyView(props) {
 
 // Extracted from AlloFlowANTI.txt (stem-artwork-handoff).
 function StemArtworkHandoffView(props) {
+  if (props && typeof props.t === 'function') _alloS2PropT = props.t;
   const {
     _alloReadVisualSupportCollection,
     saveStemArtworkAsVisualSupport,
@@ -621,10 +646,10 @@ function StemArtworkHandoffView(props) {
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", {
     id: "stem-artwork-handoff-title",
     className: "text-xl font-black text-slate-900"
-  }, "Save as a Visual Support"), /*#__PURE__*/React.createElement("p", {
+  }, _alloS2T("cold_path.ui.save_as_a_visual_support", "Save as a Visual Support")), /*#__PURE__*/React.createElement("p", {
     id: "stem-artwork-handoff-desc",
     className: "text-sm text-slate-700 mt-1"
-  }, "Give this Art Studio image a short label so it can be shown and spoken from a board or schedule.")), /*#__PURE__*/React.createElement("button", {
+  }, _alloS2T("cold_path.ui.give_this_art_studio_image_a", "Give this Art Studio image a short label so it can be shown and spoken from a board or schedule."))), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => setStemArtworkHandoff(null),
     className: "min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-lg text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1",
@@ -637,18 +662,18 @@ function StemArtworkHandoffView(props) {
     className: "rounded-xl border border-slate-300 bg-slate-100 p-2"
   }, safeImgSrc && /*#__PURE__*/React.createElement("img", {
     src: safeImgSrc,
-    alt: safeHandoff.altText || safeHandoff.title || 'Art Studio artwork preview',
+    alt: safeHandoff.altText || safeHandoff.title || _alloS2T("cold_path.ui.art_studio_artwork_preview", "Art Studio artwork preview"),
     className: "w-full aspect-square object-contain rounded-lg bg-white"
   }), /*#__PURE__*/React.createElement("p", {
     className: "text-[11px] text-slate-700 mt-2"
-  }, "Created in Art Studio", safeHandoff.sourceTab ? ' · ' + safeHandoff.sourceTab : '')), /*#__PURE__*/React.createElement("div", {
+  }, _alloS2T("cold_path.ui.created_in_art_studio", "Created in Art Studio"), safeHandoff.sourceTab ? ' · ' + safeHandoff.sourceTab : '')), /*#__PURE__*/React.createElement("div", {
     className: "space-y-4"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "flex items-center justify-between gap-2"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "stem-artwork-label",
     className: "block text-sm font-bold text-slate-800"
-  }, "Short label"), /*#__PURE__*/React.createElement("span", {
+  }, _alloS2T("cold_path.ui.short_label", "Short label")), /*#__PURE__*/React.createElement("span", {
     "data-stem-artwork-label-count": "true",
     className: "text-xs font-semibold tabular-nums text-slate-600"
   }, safeLabel.length, " / 80")), /*#__PURE__*/React.createElement("input", {
@@ -669,42 +694,43 @@ function StemArtworkHandoffView(props) {
     "data-autofocus": "true"
   }), /*#__PURE__*/React.createElement("p", {
     className: "text-[11px] text-slate-600 mt-1"
-  }, "This is the label students will see and hear.")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+  }, _alloS2T("cold_path.ui.this_is_the_label_students_will", "This is the label students will see and hear."))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
     htmlFor: "stem-artwork-destination",
     className: "block text-sm font-bold text-slate-800"
-  }, "Save to"), /*#__PURE__*/React.createElement("select", {
+  }, _alloS2T("cold_path.ui.save_to", "Save to")), /*#__PURE__*/React.createElement("select", {
     id: "stem-artwork-destination",
     value: stemArtworkDestination,
     onChange: event => setStemArtworkDestination(event.target.value),
     className: "mt-1 w-full min-h-11 rounded-lg border border-slate-400 px-3 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
   }, /*#__PURE__*/React.createElement("option", {
     value: "board:new"
-  }, "New visual board \u2014 Art Studio supports"), boards.map((board, index) => /*#__PURE__*/React.createElement("option", {
+  }, _alloS2T("cold_path.ui.new_visual_board_art_studio_supports", "New visual board — Art Studio supports")), boards.map((board, index) => /*#__PURE__*/React.createElement("option", {
     key: 'board-' + (board.id || index),
     value: 'board:' + (board.id || '')
-  }, "Board: ", board.title || 'Untitled Board')), /*#__PURE__*/React.createElement("option", {
+  }, _alloS2T("cold_path.ui.board", "Board:"), " ", board.title || _alloS2T("cold_path.ui.untitled_board", "Untitled Board"))), /*#__PURE__*/React.createElement("option", {
     value: "schedule:new"
-  }, "New visual schedule \u2014 Art Studio supports"), schedules.map((schedule, index) => /*#__PURE__*/React.createElement("option", {
+  }, _alloS2T("cold_path.ui.new_visual_schedule_art_studio_supports", "New visual schedule — Art Studio supports")), schedules.map((schedule, index) => /*#__PURE__*/React.createElement("option", {
     key: 'schedule-' + (schedule.id || index),
     value: 'schedule:' + (schedule.id || '')
-  }, "Schedule: ", schedule.title || 'Untitled Schedule')))), /*#__PURE__*/React.createElement("div", {
+  }, _alloS2T("cold_path.ui.schedule", "Schedule:"), " ", schedule.title || _alloS2T("cold_path.ui.untitled_schedule", "Untitled Schedule"))))), /*#__PURE__*/React.createElement("div", {
     className: "rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-xs text-indigo-950 leading-relaxed"
-  }, "This saves a static image tile. The original interactive Art Studio tool remains available in the STEAM Lab."), /*#__PURE__*/React.createElement("div", {
+  }, _alloS2T("cold_path.ui.this_saves_a_static_image_tile", "This saves a static image tile. The original interactive Art Studio tool remains available in the STEAM Lab.")), /*#__PURE__*/React.createElement("div", {
     className: "flex justify-end gap-2"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => setStemArtworkHandoff(null),
     className: "min-h-11 px-4 rounded-lg border border-slate-400 text-sm font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
-  }, "Cancel"), /*#__PURE__*/React.createElement("button", {
+  }, _alloS2T("cold_path.ui.cancel", "Cancel")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: saveStemArtworkAsVisualSupport,
     disabled: !safeLabel.trim(),
     className: "min-h-11 px-4 rounded-lg bg-indigo-700 text-white text-sm font-bold hover:bg-indigo-800 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
-  }, "Save visual support"))))));
+  }, _alloS2T("cold_path.ui.save_visual_support", "Save visual support")))))));
 }
 
 // Extracted from AlloFlowANTI.txt (session-start-options).
 function SessionStartOptionsView(props) {
+  if (props && typeof props.t === 'function') _alloS2PropT = props.t;
   const {
     X,
     setMbPanelOpen,
@@ -792,6 +818,7 @@ function SessionStartOptionsView(props) {
 
 // Extracted from AlloFlowANTI.txt (translate-modal).
 function TranslateModalView(props) {
+  if (props && typeof props.t === 'function') _alloS2PropT = props.t;
   const {
     Languages,
     X,

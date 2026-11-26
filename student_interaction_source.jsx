@@ -1,3 +1,16 @@
+var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 // Student Interaction Components — extracted from AlloFlowANTI.txt
 
 // ═══ StudentSubmitModal (lines 5776-5961) ═══
@@ -189,20 +202,20 @@ function executeStudentSubmitVoiceCommand(scopeRef, commandId, params) {
 }
 
 const STUDENT_SUBMIT_VOICE_COMMANDS = Object.freeze([
-  { id: 'student_submit_describe', label: 'Describe submission dialog', risk: 'none', confirmation: 'never' },
-  { id: 'student_submit_list_actions', label: 'List submission actions', risk: 'none', confirmation: 'never' },
-  { id: 'student_submit_read_summary', label: 'Read work summary', risk: 'none', confirmation: 'never' },
-  { id: 'student_submit_select_adjective', label: 'Select codename adjective', params: ['choice'], risk: 'state-change', confirmation: 'never' },
-  { id: 'student_submit_select_animal', label: 'Select codename animal', params: ['choice'], risk: 'state-change', confirmation: 'never' },
-  { id: 'student_submit_randomize_codename', label: 'Choose a different private codename', risk: 'state-change', confirmation: 'never' },
+  { id: 'student_submit_describe', get label() { return _alloW2T("student_interaction.ui.describe_submission_dialog", "Describe submission dialog"); }, risk: 'none', confirmation: 'never' },
+  { id: 'student_submit_list_actions', get label() { return _alloW2T("student_interaction.ui.list_submission_actions", "List submission actions"); }, risk: 'none', confirmation: 'never' },
+  { id: 'student_submit_read_summary', get label() { return _alloW2T("student_interaction.ui.read_work_summary", "Read work summary"); }, risk: 'none', confirmation: 'never' },
+  { id: 'student_submit_select_adjective', get label() { return _alloW2T("student_interaction.ui.select_codename_adjective", "Select codename adjective"); }, params: ['choice'], risk: 'state-change', confirmation: 'never' },
+  { id: 'student_submit_select_animal', get label() { return _alloW2T("student_interaction.ui.select_codename_animal", "Select codename animal"); }, params: ['choice'], risk: 'state-change', confirmation: 'never' },
+  { id: 'student_submit_randomize_codename', get label() { return _alloW2T("student_interaction.ui.choose_a_different_private_codename", "Choose a different private codename"); }, risk: 'state-change', confirmation: 'never' },
   {
     id: 'student_submit_confirm',
-    label: 'Submit work to the configured destination',
+    get label() { return _alloW2T("student_interaction.ui.submit_work_to_the_configured_destination", "Submit work to the configured destination"); },
     risk: 'destructive',
     confirmation: 'always',
     confirmMessage: 'Submit your complete work to the destination described in this dialog? Say yes to submit, or no to keep reviewing.',
   },
-  { id: 'student_submit_cancel', label: 'Cancel submission', risk: 'state-change', confirmation: 'never' },
+  { id: 'student_submit_cancel', get label() { return _alloW2T("student_interaction.ui.cancel_submission", "Cancel submission"); }, risk: 'state-change', confirmation: 'never' },
 ]);
 
 function createStudentSubmitVoiceScopeSpec(scopeRef) {
@@ -757,7 +770,7 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
                 className={cx('w-full min-h-11 font-bold py-3 rounded-xl transition-all motion-reduce:transition-none disabled:opacity-60 disabled:cursor-not-allowed active:scale-95 flex items-center justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500', styles.primary, styles.focusOffset)}
                 data-help-key="submit_confirm_btn"
             >
-                {mailboxDelivery ? <Send size={18} aria-hidden="true" /> : <Download size={18} aria-hidden="true" />} {submitting ? 'Submitting…' : submitLabel}
+                {mailboxDelivery ? <Send size={18} aria-hidden="true" /> : <Download size={18} aria-hidden="true" />} {submitting ? _alloW2T("student_interaction.ui.submitting", "Submitting…") : submitLabel}
             </button>
             <p className={cx('text-xs text-center font-medium px-4', styles.text)}>
                 {submitHint}
@@ -867,7 +880,7 @@ const DraftFeedbackInterface = React.memo(({
                   aria-valuemin={0}
                   aria-valuemax={maxVal}
                   aria-valuenow={scoreVal}
-                  aria-valuetext={`${criterionName}: ${scoreVal} of ${maxVal} (${pct}%), ${isMet ? 'Met' : 'Needs revision'}`}
+                  aria-valuetext={_alloW2T("student_interaction.ui.of", "{v1}: {v2} of {v3} ({v4}%), {v5}", { v1: criterionName, v2: scoreVal, v3: maxVal, v4: pct, v5: isMet ? 'Met' : 'Needs revision' })}
                   className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden mb-2"
                 >
                   <div className={cx('h-full rounded-full', isMet ? 'bg-emerald-600' : 'bg-amber-600')} style={{ width: `${pct}%` }} />
@@ -1045,7 +1058,7 @@ const DraftFeedbackInterface = React.memo(({
                 </div>
                 <div id="mastery-revision-meta" data-draft-word-count="true" role="status" aria-live="polite" className={cx('text-xs font-semibold', styles.muted)}>
                   {wordCount} {wordCount === 1 ? 'word' : 'words'} · {charCount} {charCount === 1 ? 'character' : 'characters'}
-                  {wordDelta !== null ? ` (${wordDelta >= 0 ? '+' : ''}${wordDelta} vs previous draft)` : ''}
+                  {wordDelta !== null ? (" " + _alloW2T("student_interaction.ui.vs_previous_draft", "({v1}{v2} vs previous draft)", { v1: wordDelta >= 0 ? '+' : '', v2: wordDelta })) : ''}
                 </div>
             </div>
         </div>

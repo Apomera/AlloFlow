@@ -6067,7 +6067,7 @@ function WordSoundsPreviewView(props) {
     "aria-busy": packetStatus.busy,
     "aria-describedby": "word-sounds-preview-presentation-help",
     className: "min-h-11 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-900 hover:bg-emerald-100 disabled:opacity-60 transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2"
-  }, packetStatus.busy ? 'Sending to Packet…' : 'Send to Word Sounds Packet')), /*#__PURE__*/React.createElement("p", {
+  }, packetStatus.busy ? label('sending_to_packet', 'Sending to Packet…') : label('send_to_packet', 'Send to Word Sounds Packet'))), /*#__PURE__*/React.createElement("p", {
     id: "word-sounds-preview-presentation-help",
     className: "mt-2 text-sm text-slate-600"
   }, label('practice_export_help', 'Project these words or download HTML and PowerPoint with optional audio and prepared activities.')), practiceStatus.notice && /*#__PURE__*/React.createElement("p", {

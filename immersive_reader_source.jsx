@@ -1,3 +1,16 @@
+var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 // immersive_reader_source.jsx — FocusReaderOverlay, ImmersiveToolbar, PerspectiveCrawlOverlay, KaraokeReaderOverlay
 // Extracted from AlloFlowANTI.txt for CDN modularization
 // NOTE: FocusReaderOverlay unifies the former SpeedReaderOverlay (RSVP, chunkSize=1)
@@ -449,33 +462,33 @@ const FocusReaderOverlay = React.memo(({ text, language, onClose, isOpen }) => {
                     <div className="flex flex-col">
                         <h2 id="focus-reader-dialog-title" className="font-bold text-base" style={{ color: c.strong }}>{safeT(t, 'immersive.focus_mode', 'Focus Mode')}</h2>
                         <span className="text-xs" style={{ color: c.light }}>
-                            {chunks.length ? chunkIdx + 1 : 0} / {chunks.length} · {rsvp ? 'single-word RSVP' : `${chunkSize}-word chunks · bold-assist`}
+                            {chunks.length ? chunkIdx + 1 : 0} / {chunks.length} · {rsvp ? _alloW2T("immersive_reader.ui.single_word_rsvp", "single-word RSVP") : _alloW2T("immersive_reader.ui.word_chunks_bold_assist", "{v1}-word chunks · bold-assist", { v1: chunkSize })}
                         </span>
                     </div>
                 </div>
                 <div className="flex items-center gap-4 flex-wrap text-xs font-bold" style={{ color: c.strong }}>
                     <label className="flex items-center gap-2">
                         <span style={{ color: c.light }}>WORDS</span>
-                        <input aria-label={safeT(t, 'immersive.words_per_chunk_aria', 'Words per chunk')} aria-valuetext={chunkSize === 1 ? '1 word (RSVP)' : `${chunkSize} words per chunk`} type="range" min="1" max="6" value={chunkSize} onChange={e => setChunkSize(parseInt(e.target.value))} className="w-16 accent-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" />
+                        <input aria-label={safeT(t, 'immersive.words_per_chunk_aria', 'Words per chunk')} aria-valuetext={chunkSize === 1 ? _alloW2T("immersive_reader.ui.1_word_rsvp", "1 word (RSVP)") : _alloW2T("immersive_reader.ui.words_per_chunk", "{v1} words per chunk", { v1: chunkSize })} type="range" min="1" max="6" value={chunkSize} onChange={e => setChunkSize(parseInt(e.target.value))} className="w-16 accent-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" />
                         <span className="font-mono w-4 text-end">{chunkSize}</span>
                     </label>
                     <label className="flex items-center gap-2">
                         <span style={{ color: c.light }}>SPEED</span>
-                        <input aria-label={safeT(t, 'common.speed', 'Words per minute')} aria-valuetext={`${wpm} words per minute`} type="range" min="100" max="900" step="25" value={wpm} onChange={e => setWpm(parseInt(e.target.value))} className="w-28 accent-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" />
-                        <span className="font-mono w-16 text-end" title="Presentation pace, not a fluency score. Word boundaries vary by language.">{wpm} wpm</span>
+                        <input aria-label={safeT(t, 'common.speed', 'Words per minute')} aria-valuetext={_alloW2T("immersive_reader.ui.words_per_minute", "{v1} words per minute", { v1: wpm })} type="range" min="100" max="900" step="25" value={wpm} onChange={e => setWpm(parseInt(e.target.value))} className="w-28 accent-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" />
+                        <span className="font-mono w-16 text-end" title={_alloW2T("immersive_reader.ui.presentation_pace_not_a_fluency_score", "Presentation pace, not a fluency score. Word boundaries vary by language.")}>{wpm} {_alloW2T("immersive_reader.ui.wpm", "wpm")}</span>
                     </label>
                     <label className="flex items-center gap-2">
                         <span style={{ color: c.light }}>THEME</span>
-                        <select aria-label="Theme" value={theme} onChange={e => setTheme(e.target.value)} className="min-h-11 text-xs rounded px-2 py-1 border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ borderColor: c.light, background: c.bg, color: c.strong }}>
-                            <option value="warm">☀ Warm</option>
-                            <option value="dark">🌙 Dark</option>
-                            <option value="sepia">📜 Sepia</option>
+                        <select aria-label={_alloW2T("immersive_reader.ui.theme", "Theme")} value={theme} onChange={e => setTheme(e.target.value)} className="min-h-11 text-xs rounded px-2 py-1 border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ borderColor: c.light, background: c.bg, color: c.strong }}>
+                            <option value="warm">{_alloW2T("immersive_reader.ui.warm", "☀ Warm")}</option>
+                            <option value="dark">{_alloW2T("immersive_reader.ui.dark", "🌙 Dark")}</option>
+                            <option value="sepia">{_alloW2T("immersive_reader.ui.sepia", "📜 Sepia")}</option>
                         </select>
                     </label>
                     <button type="button"
                         onClick={() => setPunctPauses(v => { const next = !v; announceReaderChange(next ? 'Punctuation pauses on' : 'Punctuation pauses off'); return next; })}
                         aria-pressed={punctPauses}
-                        title={punctPauses ? 'Punctuation-aware pauses on (P to toggle) — commas slow slightly, sentence ends longer' : 'Punctuation pauses off — constant cadence (P to toggle)'}
+                        title={punctPauses ? _alloW2T("immersive_reader.ui.punctuation_aware_pauses_on_p_to", "Punctuation-aware pauses on (P to toggle) — commas slow slightly, sentence ends longer") : _alloW2T("immersive_reader.ui.punctuation_pauses_off_constant_cadence_p", "Punctuation pauses off — constant cadence (P to toggle)")}
                         className="min-h-11 px-3 py-1 rounded-full text-xs transition-all motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                         style={{ background: punctPauses ? c.accent + '22' : 'transparent', border: `1px solid ${c.light}55`, color: c.strong, opacity: punctPauses ? 1 : 0.78 }}
                     >
@@ -490,7 +503,7 @@ const FocusReaderOverlay = React.memo(({ text, language, onClose, isOpen }) => {
                                         key={opt.value}
                                         onClick={() => setFocusColor(opt.value)}
                                         aria-pressed={focusColor === opt.value}
-                                        aria-label={`Focus color ${opt.name}`}
+                                        aria-label={_alloW2T("immersive_reader.ui.focus_color", "Focus color {v1}", { v1: opt.name })}
                                         className={`w-6 h-6 rounded-full border-2 transition-transform hover:scale-110 motion-reduce:transition-none motion-reduce:transform-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${focusColor === opt.value ? 'scale-110' : 'border-transparent'}`}
                                         style={{ backgroundColor: opt.value, borderColor: focusColor === opt.value ? c.strong : 'transparent' }}
                                         title={opt.name}
@@ -561,7 +574,7 @@ const FocusReaderOverlay = React.memo(({ text, language, onClose, isOpen }) => {
                     </button>
                 )}
             </div>
-            <div className="h-2 w-full shrink-0" role="progressbar" aria-label={safeT(t, "a11y.reading_progress", "Reading progress")} aria-valuenow={Math.round(progressPct)} aria-valuemin={0} aria-valuemax={100} aria-valuetext={`Chunk ${chunks.length ? chunkIdx + 1 : 0} of ${chunks.length} (${Math.round(progressPct)}%)`} style={{ background: c.light + '33' }}>
+            <div className="h-2 w-full shrink-0" role="progressbar" aria-label={safeT(t, "a11y.reading_progress", "Reading progress")} aria-valuenow={Math.round(progressPct)} aria-valuemin={0} aria-valuemax={100} aria-valuetext={_alloW2T("immersive_reader.ui.chunk_of", "Chunk {v1} of {v2} ({v3}%)", { v1: chunks.length ? chunkIdx + 1 : 0, v2: chunks.length, v3: Math.round(progressPct) })} style={{ background: c.light + '33' }}>
                 <div className="h-full transition-all duration-200 motion-reduce:transition-none" style={{ width: `${progressPct}%`, backgroundColor: c.accent }} />
             </div>
         </div>
@@ -709,7 +722,7 @@ const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackR
             {syllablesAvailable && <ImmersiveToggleButton toggleSetting={toggleSetting}
               active={settings.showSyllables}
               onClick={handleSyllableToggle}
-              title={(isGeneratingSyllables || (isGeneratingPOS && !syllablesReady)) ? 'Generating syllable markers…' : safeT(t, 'immersive.toggle_syllables', 'Toggle syllable breaks')}
+              title={(isGeneratingSyllables || (isGeneratingPOS && !syllablesReady)) ? _alloW2T("immersive_reader.ui.generating_syllable_markers", "Generating syllable markers…") : safeT(t, 'immersive.toggle_syllables', 'Toggle syllable breaks')}
               data-help-key="immersive_syllables"
               disabled={(isGeneratingSyllables || (isGeneratingPOS && !syllablesReady && !posReady)) && !settings.showSyllables}
             >
@@ -803,16 +816,16 @@ const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackR
           <>
           <div className="h-4 w-px bg-slate-300 shrink-0"></div>
           <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <button type="button" aria-label={safeT(t, 'common.previous', 'Previous')} onClick={() => setChunkReaderIdx(Math.max(0, chunkReaderIdx - 1))} disabled={chunkReaderIdx <= 0} className="min-h-11 min-w-11 flex items-center justify-center p-1 rounded-full bg-slate-100 hover:bg-slate-200 disabled:opacity-30 transition-all motion-reduce:transition-none" title={safeT(t, 'common.previous', 'Previous') + ' (← / Home)'}><ChevronLeft size={14} aria-hidden="true"/></button>
+            <button type="button" aria-label={safeT(t, 'common.previous', 'Previous')} onClick={() => setChunkReaderIdx(Math.max(0, chunkReaderIdx - 1))} disabled={chunkReaderIdx <= 0} className="min-h-11 min-w-11 flex items-center justify-center p-1 rounded-full bg-slate-100 hover:bg-slate-200 disabled:opacity-30 transition-all motion-reduce:transition-none" title={safeT(t, 'common.previous', 'Previous') + (" " + _alloW2T("immersive_reader.ui.home", "(← / Home)"))}><ChevronLeft size={14} aria-hidden="true"/></button>
             <span className="text-xs font-bold text-slate-600 tabular-nums min-w-[3rem] text-center">{totalSentences > 0 ? chunkReaderIdx + 1 : 0} / {totalSentences}</span>
-            <button type="button" aria-label={safeT(t, 'common.next', 'Next')} onClick={() => setChunkReaderIdx(Math.min(totalSentences - 1, chunkReaderIdx + 1))} disabled={chunkReaderIdx >= totalSentences - 1} className="min-h-11 min-w-11 flex items-center justify-center p-1 rounded-full bg-slate-100 hover:bg-slate-200 disabled:opacity-30 transition-all motion-reduce:transition-none" title={safeT(t, 'common.next', 'Next') + ' (→ / End)'}><ChevronRight size={14} aria-hidden="true"/></button>
+            <button type="button" aria-label={safeT(t, 'common.next', 'Next')} onClick={() => setChunkReaderIdx(Math.min(totalSentences - 1, chunkReaderIdx + 1))} disabled={chunkReaderIdx >= totalSentences - 1} className="min-h-11 min-w-11 flex items-center justify-center p-1 rounded-full bg-slate-100 hover:bg-slate-200 disabled:opacity-30 transition-all motion-reduce:transition-none" title={safeT(t, 'common.next', 'Next') + (" " + _alloW2T("immersive_reader.ui.end", "(→ / End)"))}><ChevronRight size={14} aria-hidden="true"/></button>
             <div className="h-4 w-px bg-slate-200"></div>
-            <button type="button" onClick={() => setChunkReaderAutoPlay(!chunkReaderAutoPlay)} aria-pressed={!!chunkReaderAutoPlay} aria-label={chunkReaderAutoPlay ? safeT(t, "common.pause", "Pause") : safeT(t, "common.auto_play", "Auto play")} className={`min-h-11 min-w-11 px-2 py-1 text-xs font-bold rounded-full transition-all motion-reduce:transition-none ${chunkReaderAutoPlay ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`} title={(chunkReaderAutoPlay ? safeT(t, 'common.pause', 'Pause') : safeT(t, 'common.auto_play', 'Auto')) + ' (Space) · Esc exits · Enter skips typewriter reveal'}>
+            <button type="button" onClick={() => setChunkReaderAutoPlay(!chunkReaderAutoPlay)} aria-pressed={!!chunkReaderAutoPlay} aria-label={chunkReaderAutoPlay ? safeT(t, "common.pause", "Pause") : safeT(t, "common.auto_play", "Auto play")} className={`min-h-11 min-w-11 px-2 py-1 text-xs font-bold rounded-full transition-all motion-reduce:transition-none ${chunkReaderAutoPlay ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`} title={(chunkReaderAutoPlay ? safeT(t, 'common.pause', 'Pause') : safeT(t, 'common.auto_play', 'Auto')) + (" " + _alloW2T("immersive_reader.ui.space_esc_exits_enter_skips_typewriter", "(Space) · Esc exits · Enter skips typewriter reveal"))}>
               {chunkReaderAutoPlay ? <Pause size={12} className="inline"/> : <Play size={12} className="inline"/>}
             </button>
             <div className="flex items-center gap-1">
               <span className="text-xs text-slate-600">1s</span>
-              <input type="range" min="1000" max="8000" step="500" value={chunkReaderSpeed} aria-valuetext={`${(chunkReaderSpeed/1000).toFixed(1)} seconds per sentence`} onChange={(e) => setChunkReaderSpeed(parseInt(e.target.value))} disabled={!!chunkReaderReadAlong} className={`w-14 h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 ${chunkReaderReadAlong ? 'opacity-30' : ''}`} title={chunkReaderReadAlong ? 'Disabled while Read Along is on — audio length drives the pace' : `${(chunkReaderSpeed/1000).toFixed(1)}s`} aria-label={safeT(t, 'immersive.speed', 'Chunk speed')}/>
+              <input type="range" min="1000" max="8000" step="500" value={chunkReaderSpeed} aria-valuetext={_alloW2T("immersive_reader.ui.seconds_per_sentence", "{v1} seconds per sentence", { v1: (chunkReaderSpeed/1000).toFixed(1) })} onChange={(e) => setChunkReaderSpeed(parseInt(e.target.value))} disabled={!!chunkReaderReadAlong} className={`w-14 h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 ${chunkReaderReadAlong ? 'opacity-30' : ''}`} title={chunkReaderReadAlong ? _alloW2T("immersive_reader.ui.disabled_while_read_along_is_on", "Disabled while Read Along is on — audio length drives the pace") : `${(chunkReaderSpeed/1000).toFixed(1)}s`} aria-label={safeT(t, 'immersive.speed', 'Chunk speed')}/>
               <span className="text-xs text-slate-600 tabular-nums">{(chunkReaderSpeed/1000).toFixed(1)}s</span>
             </div>
             {onToggleChunkReaderReadAlong && (
@@ -821,7 +834,7 @@ const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackR
                 <button type="button"
                   onClick={onToggleChunkReaderReadAlong}
                   aria-pressed={!!chunkReaderReadAlong}
-                  title={chunkReaderReadAlong ? 'Read-along OFF: return to timer-based advance' : 'Read-along ON: play each sentence with a colored gradient that sweeps across the text in sync with the audio'}
+                  title={chunkReaderReadAlong ? _alloW2T("immersive_reader.ui.read_along_off_return_to_timer", "Read-along OFF: return to timer-based advance") : _alloW2T("immersive_reader.ui.read_along_on_play_each_sentence", "Read-along ON: play each sentence with a colored gradient that sweeps across the text in sync with the audio")}
                   className={`min-h-11 inline-flex items-center gap-1 px-3 py-1 text-xs font-bold rounded-full transition-all motion-reduce:transition-none ${chunkReaderReadAlong ? 'bg-fuchsia-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
                   data-help-key="immersive_chunk_read_along"
                 >
@@ -842,10 +855,10 @@ const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackR
                     className="min-h-11 text-xs font-bold rounded-full px-3 py-1 border border-slate-300 bg-slate-100 text-slate-700 cursor-pointer hover:bg-slate-200"
                     data-help-key="immersive_chunk_mood"
                   >
-                    <option value="highlight">✨ Sweep</option>
-                    <option value="typewriter">⌨️ Typewriter</option>
-                    <option value="popin">🎈 Pop-In</option>
-                    <option value="pulse">💗 Pulse</option>
+                    <option value="highlight">{_alloW2T("immersive_reader.ui.sweep", "✨ Sweep")}</option>
+                    <option value="typewriter">{_alloW2T("immersive_reader.ui.typewriter", "⌨️ Typewriter")}</option>
+                    <option value="popin">{_alloW2T("immersive_reader.ui.pop_in", "🎈 Pop-In")}</option>
+                    <option value="pulse">{_alloW2T("immersive_reader.ui.pulse", "💗 Pulse")}</option>
                   </select>
                 </label>
               </>
@@ -863,7 +876,7 @@ const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackR
             {posAvailable && <ImmersiveToggleButton toggleSetting={toggleSetting}
               active={settings.showNouns}
               onClick={() => handlePosToggle('showNouns')}
-              title={isGeneratingPOS ? 'Classifying parts of speech…' : safeT(t, 'immersive.highlight_nouns', 'Highlight nouns')}
+              title={isGeneratingPOS ? _alloW2T("immersive_reader.ui.classifying_parts_of_speech", "Classifying parts of speech…") : safeT(t, 'immersive.highlight_nouns', 'Highlight nouns')}
               activeColor="bg-blue-700 text-white"
               disabled={isGeneratingPOS && !posReady && !settings.showNouns}
             >
@@ -872,7 +885,7 @@ const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackR
             {posAvailable && <ImmersiveToggleButton toggleSetting={toggleSetting}
               active={settings.showVerbs}
               onClick={() => handlePosToggle('showVerbs')}
-              title={isGeneratingPOS ? 'Classifying parts of speech…' : safeT(t, 'immersive.highlight_verbs', 'Highlight verbs')}
+              title={isGeneratingPOS ? _alloW2T("immersive_reader.ui.classifying_parts_of_speech", "Classifying parts of speech…") : safeT(t, 'immersive.highlight_verbs', 'Highlight verbs')}
               activeColor="bg-red-700 text-white"
               disabled={isGeneratingPOS && !posReady && !settings.showVerbs}
             >
@@ -881,7 +894,7 @@ const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackR
             {posAvailable && <ImmersiveToggleButton toggleSetting={toggleSetting}
               active={settings.showAdjectives}
               onClick={() => handlePosToggle('showAdjectives')}
-              title={isGeneratingPOS ? 'Classifying parts of speech…' : safeT(t, 'immersive.highlight_adjectives', 'Highlight adjectives')}
+              title={isGeneratingPOS ? _alloW2T("immersive_reader.ui.classifying_parts_of_speech", "Classifying parts of speech…") : safeT(t, 'immersive.highlight_adjectives', 'Highlight adjectives')}
               activeColor="bg-green-700 text-white"
               disabled={isGeneratingPOS && !posReady && !settings.showAdjectives}
             >
@@ -890,7 +903,7 @@ const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackR
             {posAvailable && <ImmersiveToggleButton toggleSetting={toggleSetting}
               active={settings.showAdverbs}
               onClick={() => handlePosToggle('showAdverbs')}
-              title={isGeneratingPOS ? 'Classifying parts of speech…' : safeT(t, 'immersive.highlight_adverbs', 'Highlight adverbs')}
+              title={isGeneratingPOS ? _alloW2T("immersive_reader.ui.classifying_parts_of_speech", "Classifying parts of speech…") : safeT(t, 'immersive.highlight_adverbs', 'Highlight adverbs')}
               activeColor="bg-purple-700 text-white"
               disabled={isGeneratingPOS && !posReady && !settings.showAdverbs}
             >
@@ -914,14 +927,14 @@ const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackR
               className="min-h-11 text-xs bg-slate-100 border border-slate-400 rounded-full px-3 py-1 cursor-pointer hover:bg-slate-200 transition-all motion-reduce:transition-none font-medium text-slate-700"
               data-help-key="immersive_font_family"
             >
-                <option value="">Default</option>
+                <option value="">{_alloW2T("immersive_reader.ui.default", "Default")}</option>
                 <option value="'Lexend', system-ui, sans-serif">{t('immersive.font_lexend') || 'Lexend (readable)'}</option>
-                <option value="'OpenDyslexic', 'Atkinson Hyperlegible', sans-serif">OpenDyslexic</option>
+                <option value="'OpenDyslexic', 'Atkinson Hyperlegible', sans-serif">{_alloW2T("immersive_reader.ui.opendyslexic", "OpenDyslexic")}</option>
                 <option value="'Atkinson Hyperlegible', system-ui, sans-serif">{t('immersive.font_atkinson') || 'Atkinson Hyperlegible'}</option>
                 <option value="Georgia, 'Iowan Old Style', serif">{t('immersive.font_serif_georgia') || 'Serif (Georgia)'}</option>
                 <option value="'Inter', system-ui, sans-serif">{t('immersive.font_sans_inter') || 'Sans (Inter)'}</option>
                 <option value="'Comic Sans MS', 'Comic Neue', cursive">{t('immersive.font_comic_sans') || 'Comic Sans'}</option>
-                <option value="ui-monospace, 'SF Mono', Consolas, monospace">Monospace</option>
+                <option value="ui-monospace, 'SF Mono', Consolas, monospace">{_alloW2T("immersive_reader.ui.monospace", "Monospace")}</option>
             </select>
         </div>
         <div className="h-4 w-px bg-slate-300 shrink-0"></div>
@@ -938,13 +951,13 @@ const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackR
               className="min-h-11 text-xs bg-slate-100 border border-slate-400 rounded-full px-3 py-1 cursor-pointer hover:bg-slate-200 transition-all motion-reduce:transition-none font-medium text-slate-600"
             >
               <option value="" disabled>{safeT(t, 'immersive.custom_colors', 'Custom colors')}</option>
-              <option value="warm">☀️ Warm</option>
-              <option value="dark">🌙 Dark</option>
-              <option value="high-contrast">◼️ High Contrast</option>
-              <option value="sepia">📜 Sepia</option>
-              <option value="blue-wash">💧 Blue Wash</option>
-              <option value="green-tint">🌿 Green Tint</option>
-              <option value="rose">🌸 Rose</option>
+              <option value="warm">{_alloW2T("immersive_reader.ui.warm_2", "☀️ Warm")}</option>
+              <option value="dark">{_alloW2T("immersive_reader.ui.dark", "🌙 Dark")}</option>
+              <option value="high-contrast">{_alloW2T("immersive_reader.ui.high_contrast", "◼️ High Contrast")}</option>
+              <option value="sepia">{_alloW2T("immersive_reader.ui.sepia", "📜 Sepia")}</option>
+              <option value="blue-wash">{_alloW2T("immersive_reader.ui.blue_wash", "💧 Blue Wash")}</option>
+              <option value="green-tint">{_alloW2T("immersive_reader.ui.green_tint", "🌿 Green Tint")}</option>
+              <option value="rose">{_alloW2T("immersive_reader.ui.rose", "🌸 Rose")}</option>
             </select>
             <div className="flex items-center gap-1.5">
               <label className="text-xs text-slate-600">{safeT(t, 'immersive.bg', 'Bg')}</label>
@@ -1217,15 +1230,15 @@ const PerspectiveCrawlOverlay = React.memo(({ text, onClose, isOpen }) => {
                 <div className="flex items-center gap-3 text-xs font-bold flex-wrap">
                     <label className="flex items-center gap-2">
                         <span style={{ opacity: 0.7 }}>SPEED</span>
-                        <input data-help-key="perspective_crawl_speed_control" aria-label={safeT(t, 'immersive.crawl_speed_aria', 'Crawl speed')} aria-valuetext={`${speedPxPerSec} pixels per second`} type="range" min="10" max="140" value={speedPxPerSec} onChange={e => setSpeedPxPerSec(parseInt(e.target.value))} className="w-24 accent-yellow-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" />
+                        <input data-help-key="perspective_crawl_speed_control" aria-label={safeT(t, 'immersive.crawl_speed_aria', 'Crawl speed')} aria-valuetext={_alloW2T("immersive_reader.ui.pixels_per_second", "{v1} pixels per second", { v1: speedPxPerSec })} type="range" min="10" max="140" value={speedPxPerSec} onChange={e => setSpeedPxPerSec(parseInt(e.target.value))} className="w-24 accent-yellow-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" />
                         <span className="font-mono w-14 text-end">{speedPxPerSec}px/s</span>
                     </label>
                     <label className="flex items-center gap-2">
-                        <span style={{ opacity: 0.7 }}>PALETTE</span>
+                        <span style={{ opacity: 0.7 }}>{_alloW2T("immersive_reader.ui.palette", "PALETTE")}</span>
                         <select data-help-key="perspective_crawl_palette_select" aria-label={safeT(t, 'a11y.fab_open_palette', 'Color palette')} value={palette} onChange={e => setPalette(e.target.value)} className="min-h-11 text-xs rounded px-2 py-1 border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ borderColor: p.text, background: p.bg, color: p.text }}>
-                            <option value="gold">Golden</option>
-                            <option value="teal">Aqua</option>
-                            <option value="paper">Paper</option>
+                            <option value="gold">{_alloW2T("immersive_reader.ui.golden", "Golden")}</option>
+                            <option value="teal">{_alloW2T("immersive_reader.ui.aqua", "Aqua")}</option>
+                            <option value="paper">{_alloW2T("immersive_reader.ui.paper", "Paper")}</option>
                         </select>
                     </label>
                     <button type="button"
@@ -1233,13 +1246,13 @@ const PerspectiveCrawlOverlay = React.memo(({ text, onClose, isOpen }) => {
                         onClick={() => setAmbientOn(a => !a)}
                         aria-pressed={ambientOn}
                         aria-label={ambientOn ? safeT(t, 'a11y.mute_ambient_pad', 'Mute ambient pad') : safeT(t, 'a11y.unmute_ambient_pad', 'Unmute ambient pad')}
-                        title={ambientOn ? 'Ambient pad on (M to toggle)' : 'Ambient pad muted (M to toggle)'}
+                        title={ambientOn ? _alloW2T("immersive_reader.ui.ambient_pad_on_m_to_toggle", "Ambient pad on (M to toggle)") : _alloW2T("immersive_reader.ui.ambient_pad_muted_m_to_toggle", "Ambient pad muted (M to toggle)")}
                         className="min-h-11 min-w-11 px-3 py-1 rounded text-xs transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                         style={{ background: p.text + '22', color: p.text, opacity: ambientOn ? 1 : 0.75 }}
                     >
                         <span aria-hidden="true">{ambientOn ? '♪ ' : '♪̸ '}</span><span data-crawl-ambient-state={ambientOn ? 'on' : 'off'}>{ambientOn ? safeT(t, 'common.on', 'On') : safeT(t, 'common.off', 'Off')}</span>
                     </button>
-                    <button type="button" data-help-key="perspective_crawl_play_pause_btn" onClick={togglePlay} aria-label={isPlaying ? 'Pause' : 'Play'} className="min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1 rounded transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ background: p.text + '22', color: p.text }}>
+                    <button type="button" data-help-key="perspective_crawl_play_pause_btn" onClick={togglePlay} aria-label={isPlaying ? _alloW2T("immersive_reader.ui.pause", "Pause") : _alloW2T("immersive_reader.ui.play", "Play")} className="min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1 rounded transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ background: p.text + '22', color: p.text }}>
                         {isPlaying ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
                     </button>
                     <button type="button" data-help-key="perspective_crawl_restart_btn" onClick={() => { resetCrawl(); setIsPlaying(true); }} aria-label={safeT(t, 'a11y.restart_crawl', 'Restart crawl')} className="min-h-11 px-3 py-1 rounded text-xs transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ background: p.text + '22', color: p.text }}>
@@ -1256,7 +1269,7 @@ const PerspectiveCrawlOverlay = React.memo(({ text, onClose, isOpen }) => {
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => { if (isImeComposing(e)) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePlay(); } }}
-                aria-pressed={isPlaying} aria-label={isPlaying ? 'Pause crawl' : 'Play crawl'}
+                aria-pressed={isPlaying} aria-label={isPlaying ? _alloW2T("immersive_reader.ui.pause_crawl", "Pause crawl") : _alloW2T("immersive_reader.ui.play_crawl", "Play crawl")}
             >
                 {/* Starfield backdrop — three layered box-shadow dot fields drifting at
                     different rates for parallax. Rendered behind the text so we get a
@@ -1308,28 +1321,20 @@ const PerspectiveCrawlOverlay = React.memo(({ text, onClose, isOpen }) => {
                             className="text-center px-10 py-6 rounded-lg backdrop-blur-sm"
                             style={{ background: `${p.bg}cc`, border: `1px solid ${p.accent}55`, color: p.text, boxShadow: `0 0 40px ${p.accent}33` }}
                         >
-                            <div style={{ fontFamily: 'Georgia, serif', fontSize: 'clamp(2rem, 4vw, 3rem)', fontWeight: 900, letterSpacing: '0.15em' }}>
-                                THE END
-                            </div>
-                            <div className="text-xs mt-2" style={{ opacity: 0.7 }}>
-                                Click anywhere · press R to replay · Esc closes
-                            </div>
+                            <div style={{ fontFamily: 'Georgia, serif', fontSize: 'clamp(2rem, 4vw, 3rem)', fontWeight: 900, letterSpacing: '0.15em' }}>{_alloW2T("immersive_reader.ui.the_end", "THE END")}</div>
+                            <div className="text-xs mt-2" style={{ opacity: 0.7 }}>{_alloW2T("immersive_reader.ui.click_anywhere_press_r_to_replay", "Click anywhere · press R to replay · Esc closes")}</div>
                         </div>
                     </div>
                 )}
                 {/* Pause indicator — only visible when paused mid-scroll */}
                 {!isPlaying && !finished && translateYRef.current < -4 && (
-                    <div className="absolute top-4 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-xs pointer-events-none" style={{ background: `${p.bg}99`, border: `1px solid ${p.accent}33`, color: p.text }}>
-                        ⏸ Paused — click to resume
-                    </div>
+                    <div className="absolute top-4 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-xs pointer-events-none" style={{ background: `${p.bg}99`, border: `1px solid ${p.accent}33`, color: p.text }}>{_alloW2T("immersive_reader.ui.paused_click_to_resume", "⏸ Paused — click to resume")}</div>
                 )}
             </div>
-            <div role="progressbar" aria-label={safeT(t, 'immersive.crawl_progress', 'Reading progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Number(progressPct) || 0)} aria-valuetext={`${Math.round(Number(progressPct) || 0)}% complete`} className="h-1 w-full" style={{ background: p.text + '22' }}>
+            <div role="progressbar" aria-label={safeT(t, 'immersive.crawl_progress', 'Reading progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Number(progressPct) || 0)} aria-valuetext={_alloW2T("immersive_reader.ui.complete", "{v1}% complete", { v1: Math.round(Number(progressPct) || 0) })} className="h-1 w-full" style={{ background: p.text + '22' }}>
                 <div className="h-full transition-all duration-200 ease-linear motion-reduce:transition-none" style={{ width: `${progressPct}%`, backgroundColor: p.accent }} />
             </div>
-            <div className="py-2 text-center text-xs" style={{ color: p.text, opacity: 0.6 }}>
-                Click or Space pauses · R restarts · M mutes pad · Esc closes
-            </div>
+            <div className="py-2 text-center text-xs" style={{ color: p.text, opacity: 0.6 }}>{_alloW2T("immersive_reader.ui.click_or_space_pauses_r_restarts", "Click or Space pauses · R restarts · M mutes pad · Esc closes")}</div>
         </div>
     );
 });
@@ -2907,7 +2912,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
                     </button>
                     <div className="flex min-w-0 flex-col">
                         <h2 id="karaoke-reader-dialog-title" className="font-bold text-base">{safeT(t, 'immersive.focus_reader', 'Focus Reader')}</h2>
-                        <span className="text-xs" style={{ color: c.dim }}>Sentence {sentences.length > 0 ? sentenceIdx + 1 : 0} / {sentences.length} · read-along sweep{teacherTake?.url && teacherTake.source === 'human-teacher' ? ' · 🎤 ' + safeT(t, 'immersive.teacher_recording', 'Teacher recording') : ''}</span>
+                        <span className="text-xs" style={{ color: c.dim }}>{_alloW2T("immersive_reader.ui.sentence", "Sentence")} {sentences.length > 0 ? sentenceIdx + 1 : 0} / {sentences.length} {_alloW2T("immersive_reader.ui.read_along_sweep", "· read-along sweep")}{teacherTake?.url && teacherTake.source === 'human-teacher' ? ' · 🎤 ' + safeT(t, 'immersive.teacher_recording', 'Teacher recording') : ''}</span>
                         {playbackNotice ? (
                             <span className="text-xs font-semibold max-w-xl" role="status" aria-live="polite" style={{ color: c.sweep }}>
                                 {playbackNotice}
@@ -3028,7 +3033,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
                     </div>}
                     <label className="min-h-11 flex items-center gap-2 cursor-pointer">
                         <input type="checkbox" checked={autoAdvance} onChange={e => setAutoAdvance(e.target.checked)} aria-label={t('immersive.auto_advance_aria') || 'Auto-advance to next sentence'} />
-                        <span style={{ color: c.ink }}>Auto-advance</span>
+                        <span style={{ color: c.ink }}>{_alloW2T("immersive_reader.ui.auto_advance", "Auto-advance")}</span>
                     </label>
                     {/* Playback speed. Applies live to Gemini audio (the speed
                         flips on the currently-playing sentence); browser TTS
@@ -3041,7 +3046,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
                                 key={rate}
                                 onClick={() => setPlaybackSpeed(rate)}
                                 aria-pressed={playbackSpeed === rate}
-                                title={`Playback speed ${rate}x`}
+                                title={_alloW2T("immersive_reader.ui.playback_speed_x", "Playback speed {v1}x", { v1: rate })}
                                 className="min-h-11 min-w-11 px-2.5 py-1 text-xs rounded-full transition-all motion-reduce:transition-none tabular-nums"
                                 style={{
                                     background: playbackSpeed === rate ? c.accent : 'transparent',
@@ -3056,10 +3061,10 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
                     </div>
                     <label className="flex items-center gap-2">
                         <span style={{ color: c.dim }}>THEME</span>
-                        <select aria-label="Theme" value={theme} onChange={e => setTheme(e.target.value)} className="min-h-11 text-xs rounded px-2 py-1 border" style={{ borderColor: c.ink, background: c.bg, color: c.ink }}>
-                            <option value="warm">☀️ Warm</option>
-                            <option value="dark">🌙 Dark</option>
-                            <option value="sepia">📜 Sepia</option>
+                        <select aria-label={_alloW2T("immersive_reader.ui.theme", "Theme")} value={theme} onChange={e => setTheme(e.target.value)} className="min-h-11 text-xs rounded px-2 py-1 border" style={{ borderColor: c.ink, background: c.bg, color: c.ink }}>
+                            <option value="warm">{_alloW2T("immersive_reader.ui.warm_2", "☀️ Warm")}</option>
+                            <option value="dark">{_alloW2T("immersive_reader.ui.dark", "🌙 Dark")}</option>
+                            <option value="sepia">{_alloW2T("immersive_reader.ui.sepia", "📜 Sepia")}</option>
                         </select>
                     </label>
                     {isAudioLoading && (
@@ -3076,10 +3081,10 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
                         <ChevronLeft size={16} aria-hidden="true" />
                     </button>
                     <button type="button" onClick={togglePlayback}
-                        disabled={!sentences.length || recordingPermissionPending || !!recordingDraftRef.current} aria-label={isPlaying ? (isAudioLoading ? 'Stop loading audio' : 'Pause') : idlePlayLabel} aria-pressed={isPlaying} aria-busy={isAudioLoading} aria-describedby={isAudioLoading ? 'karaoke-audio-loading-status' : undefined}
+                        disabled={!sentences.length || recordingPermissionPending || !!recordingDraftRef.current} aria-label={isPlaying ? (isAudioLoading ? _alloW2T("immersive_reader.ui.stop_loading_audio", "Stop loading audio") : _alloW2T("immersive_reader.ui.pause", "Pause")) : idlePlayLabel} aria-pressed={isPlaying} aria-busy={isAudioLoading} aria-describedby={isAudioLoading ? 'karaoke-audio-loading-status' : undefined}
                         className="min-h-11 inline-flex min-w-[5.5rem] items-center justify-center gap-1.5 px-3 py-1.5 rounded-full font-extrabold transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ background: c.accent, color: c.ink }}>
                         {isAudioLoading ? <Loader2 size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : isPlaying ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
-                        <span>{isAudioLoading ? 'Loading' : isPlaying ? 'Pause' : idlePlayLabel}</span>
+                        <span>{isAudioLoading ? _alloW2T("immersive_reader.ui.loading", "Loading") : isPlaying ? _alloW2T("immersive_reader.ui.pause", "Pause") : idlePlayLabel}</span>
                     </button>
                     <button type="button" onClick={() => goToSentence(sentenceIdx + 1)}
                         disabled={!sentences.length || sentenceIdx >= sentences.length - 1 || recordingPermissionPending || !!recordingDraftRef.current}
@@ -3095,9 +3100,9 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
                     <details data-audio-troubleshooting className="text-xs"><summary className="min-h-11 cursor-pointer content-center px-2">{safeT(t, 'immersive.audio_help', 'Audio help')}</summary>
                     <button type="button" onClick={copyDiagnostics}
                         className="min-h-11 px-3 py-1 rounded text-xs transition-colors motion-reduce:transition-none" style={{ background: c.dim + '33', color: c.ink }}
-                        aria-label={diagnosticsCopied ? 'Copied read-aloud diagnostics to clipboard' : 'Diagnostics — copy read-aloud trace to clipboard'}
-                        title="Copies a technical trace of the last read-aloud attempts — paste it into a bug report if audio gets stuck.">
-                        {diagnosticsCopied ? '✓ Copied' : '🩺 Diagnostics'}
+                        aria-label={diagnosticsCopied ? _alloW2T("immersive_reader.ui.copied_read_aloud_diagnostics_to_clipboard", "Copied read-aloud diagnostics to clipboard") : _alloW2T("immersive_reader.ui.diagnostics_copy_read_aloud_trace_to", "Diagnostics — copy read-aloud trace to clipboard")}
+                        title={_alloW2T("immersive_reader.ui.copies_a_technical_trace_of_the", "Copies a technical trace of the last read-aloud attempts — paste it into a bug report if audio gets stuck.")}>
+                        {diagnosticsCopied ? _alloW2T("immersive_reader.ui.copied", "✓ Copied") : _alloW2T("immersive_reader.ui.diagnostics", "🩺 Diagnostics")}
                     </button></details>
                 </div>
             </div>
@@ -3109,12 +3114,10 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
                     ))}
                 </div>
             </div>
-            <div className="h-2 w-full" role="progressbar" aria-valuenow={Math.round(overallPct)} aria-valuemin={0} aria-valuemax={100} aria-valuetext={`Sentence ${sentences.length > 0 ? sentenceIdx + 1 : 0} of ${sentences.length} (${Math.round(overallPct)}%)`} aria-label={safeT(t, 'a11y.reading_progress', 'Reading progress')} style={{ background: c.dim + '33' }}>
+            <div className="h-2 w-full" role="progressbar" aria-valuenow={Math.round(overallPct)} aria-valuemin={0} aria-valuemax={100} aria-valuetext={_alloW2T("immersive_reader.ui.sentence_of", "Sentence {v1} of {v2} ({v3}%)", { v1: sentences.length > 0 ? sentenceIdx + 1 : 0, v2: sentences.length, v3: Math.round(overallPct) })} aria-label={safeT(t, 'a11y.reading_progress', 'Reading progress')} style={{ background: c.dim + '33' }}>
                 <div className="h-full" style={{ width: overallPct + '%', backgroundColor: c.sweep, transition: reducedMotion ? 'none' : 'width 0.2s linear' }} />
             </div>
-            <div className="px-4 py-2 text-center text-xs" style={{ color: c.dim }}>
-                Space play/pause · ← → sentences · Home/End jump · click any sentence to jump · Esc closes
-            </div>
+            <div className="px-4 py-2 text-center text-xs" style={{ color: c.dim }}>{_alloW2T("immersive_reader.ui.space_play_pause_sentences_home_end", "Space play/pause · ← → sentences · Home/End jump · click any sentence to jump · Esc closes")}</div>
         </div>
     );
 });

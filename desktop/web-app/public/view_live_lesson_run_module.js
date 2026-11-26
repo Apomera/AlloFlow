@@ -12,6 +12,25 @@
   var React = window.React;
   if (!React) { console.error('[LiveLessonRun] React not found on window'); return; }
 
+var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === "function" ? _alloW2PropT : null) || (typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try {
+      val = params !== void 0 ? fn(key, params) : fn(key);
+    } catch (_) {
+      val = null;
+    }
+  }
+  var out = typeof val === "string" && val.trim() && val !== key ? val : fallback;
+  if (params && typeof params === "object" && typeof out === "string") {
+    Object.keys(params).forEach(function(name) {
+      out = out.split("{" + name + "}").join(String(params[name]));
+    });
+  }
+  return out;
+}
 function buildLiveLessonSteps(history, getStudentSafeResources) {
   if (typeof getStudentSafeResources !== "function") return [];
   const safe = getStudentSafeResources(Array.isArray(history) ? history : []);
@@ -38,7 +57,7 @@ function buildLiveLessonAudiences(groups, roster, labels = {}) {
     key: "class",
     kind: "class",
     id: null,
-    label: labels.classLabel || "Whole class",
+    label: labels.classLabel || _alloW2T("live_lesson.ui.whole_class", "Whole class"),
     memberCount: Object.keys(safeRoster).length
   }];
   const groupRows = Object.entries(groups && typeof groups === "object" ? groups : {}).filter(([, group]) => group && typeof group === "object").map(([id, group], index) => ({
@@ -261,7 +280,7 @@ function buildLiveLessonReadiness(steps, presenterCuesByResourceId, historyItemC
       code: "no_student_safe_steps",
       status: "needs_attention",
       stepIndex: -1,
-      label: "Add at least one student-facing resource before class."
+      label: _alloW2T("live_lesson.ui.add_at_least_one_student_facing", "Add at least one student-facing resource before class.")
     });
   }
   safeSteps.forEach((step, stepIndex) => {
@@ -279,14 +298,14 @@ function buildLiveLessonReadiness(steps, presenterCuesByResourceId, historyItemC
           code: "quiz_checkpoint_resource_mismatch",
           status: "needs_attention",
           stepIndex,
-          label: `Step ${stepIndex + 1}: attach Live quiz only to a quiz resource.`
+          label: _alloW2T("live_lesson.ui.step_attach_live_quiz_only_to", "Step {v1}: attach Live quiz only to a quiz resource.", { v1: stepIndex + 1 })
         });
       } else if (!step.data || !Array.isArray(step.data.questions) || step.data.questions.length === 0) {
         issues.push({
           code: "empty_live_quiz",
           status: "needs_attention",
           stepIndex,
-          label: `Step ${stepIndex + 1}: add at least one question to the prepared quiz.`
+          label: _alloW2T("live_lesson.ui.step_add_at_least_one_question", "Step {v1}: add at least one question to the prepared quiz.", { v1: stepIndex + 1 })
         });
       }
       return;
@@ -296,7 +315,7 @@ function buildLiveLessonReadiness(steps, presenterCuesByResourceId, historyItemC
         code: "suggested_prompt",
         status: "review",
         stepIndex,
-        label: `Step ${stepIndex + 1}: review the suggested interaction prompt.`
+        label: _alloW2T("live_lesson.ui.step_review_the_suggested_interaction_prompt", "Step {v1}: review the suggested interaction prompt.", { v1: stepIndex + 1 })
       });
     }
     if ((checkpoint.kind === "feedback_response" || checkpoint.kind === "sketch_response") && !checkpoint.criteria.trim()) {
@@ -304,7 +323,7 @@ function buildLiveLessonReadiness(steps, presenterCuesByResourceId, historyItemC
         code: "missing_success_criterion",
         status: "review",
         stepIndex,
-        label: `Step ${stepIndex + 1}: add a success criterion so quality is clear.`
+        label: _alloW2T("live_lesson.ui.step_add_a_success_criterion_so", "Step {v1}: add a success criterion so quality is clear.", { v1: stepIndex + 1 })
       });
     }
   });
@@ -327,19 +346,19 @@ function buildLiveLessonReadiness(steps, presenterCuesByResourceId, historyItemC
       {
         id: "student_safe_path",
         status: safeSteps.length > 0 ? "ready" : "needs_attention",
-        label: "Student-safe path",
+        label: _alloW2T("live_lesson.ui.student_safe_path", "Student-safe path"),
         detail: safeSteps.length > 0 ? `${safeSteps.length} student-facing step${safeSteps.length === 1 ? "" : "s"} included${filteredOutCount > 0 ? `; ${filteredOutCount} kept out by the shared safety filter` : ""}.` : "No student-facing steps passed the shared safety filter."
       },
       {
         id: "prepared_interactions",
         status: interactionStatus,
-        label: "Prepared interactions",
+        label: _alloW2T("live_lesson.ui.prepared_interactions", "Prepared interactions"),
         detail: `${preparedCount} interaction${preparedCount === 1 ? "" : "s"} prepared${issues.length > 0 ? `; ${issues.length} item${issues.length === 1 ? "" : "s"} to check` : ""}.`
       },
       {
         id: "presenter_cues",
         status: presenterCueCount > 0 ? "ready" : "optional",
-        label: "Private presenter cues",
+        label: _alloW2T("live_lesson.ui.private_presenter_cues", "Private presenter cues"),
         detail: presenterCueCount > 0 ? `${presenterCueCount} of ${safeSteps.length} step${safeSteps.length === 1 ? "" : "s"} has teacher-only guidance.` : "Optional: add teacher-only wording, look-fors, or next moves."
       }
     ],
@@ -574,7 +593,7 @@ function buildLiveClassDebrief(input, limit = 8) {
           kind: "awaiting_review",
           tone: "review",
           priority: 140,
-          label: "Awaiting review",
+          label: _alloW2T("live_lesson.ui.awaiting_review", "Awaiting review"),
           detail: pendingReview + " submitted response" + (pendingReview === 1 ? " still needs" : "s still need") + " moderation.",
           count: pendingReview,
           uids: [],
@@ -594,7 +613,7 @@ function buildLiveClassDebrief(input, limit = 8) {
         kind: "participation_follow_up",
         tone: "support",
         priority: 120,
-        label: "Participation follow-up",
+        label: _alloW2T("live_lesson.ui.participation_follow_up", "Participation follow-up"),
         detail: participationUids.length + " of " + invited + " invited student" + (invited === 1 ? "" : "s") + " did not submit before this activity moved to " + (reviewPhase ? "review" : "completed") + ".",
         count: participationUids.length,
         uids: participationUids,
@@ -613,7 +632,7 @@ function buildLiveClassDebrief(input, limit = 8) {
         kind: "revision_opportunity",
         tone: "support",
         priority: 110,
-        label: "Revision opportunity",
+        label: _alloW2T("live_lesson.ui.revision_opportunity", "Revision opportunity"),
         detail: feedbackSent + " feedback send" + (feedbackSent === 1 ? "" : "s") + " and " + revised + " recorded revision" + (revised === 1 ? "" : "s") + "; " + submittedWithoutRevisionUids.length + " current participant" + (submittedWithoutRevisionUids.length === 1 ? " remains" : "s remain") + " submitted rather than revised.",
         count: submittedWithoutRevisionUids.length,
         uids: submittedWithoutRevisionUids,
@@ -631,7 +650,7 @@ function buildLiveClassDebrief(input, limit = 8) {
         kind: "ready_to_advance",
         tone: "ready",
         priority: 20,
-        label: "Ready to advance",
+        label: _alloW2T("live_lesson.ui.ready_to_advance", "Ready to advance"),
         detail: submitted + " of " + invited + " invited student" + (invited === 1 ? "" : "s") + " submitted before completion.",
         count: submitted,
         uids: [],
@@ -956,6 +975,7 @@ function liveActivityPhaseLabel(phase) {
   }[phase] || "Activity";
 }
 function LiveLessonRunPanel(props) {
+  if (props && typeof props.t === "function") _alloW2PropT = props.t;
   const {
     history,
     getStudentSafeResources,
@@ -1355,7 +1375,7 @@ function LiveLessonRunPanel(props) {
     "section",
     {
       "data-live-lesson-run": "",
-      "aria-label": preparationOnly ? "Prepare live run" : companionActive ? t("live_lesson.companion_title") || "Live moderation companion" : t("live_lesson.title") || "Lesson path",
+      "aria-label": preparationOnly ? _alloW2T("live_lesson.ui.prepare_live_run", "Prepare live run") : companionActive ? t("live_lesson.companion_title") || "Live moderation companion" : t("live_lesson.title") || "Lesson path",
       "data-live-companion-mode": companionActive ? "focused" : "off",
       style: {
         padding: "0.55rem",
@@ -1364,7 +1384,7 @@ function LiveLessonRunPanel(props) {
         background: "#eff6ff"
       }
     },
-    /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6 } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u25B6"), /* @__PURE__ */ React.createElement("strong", { style: { color: "#1e3a8a", fontSize: "0.78rem" } }, preparationOnly ? "Prepare live run" : companionActive ? t("live_lesson.companion_title") || "Live companion" : t("live_lesson.title") || "Lesson path"), !preparationOnly && /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6 } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u25B6"), /* @__PURE__ */ React.createElement("strong", { style: { color: "#1e3a8a", fontSize: "0.78rem" } }, preparationOnly ? _alloW2T("live_lesson.ui.prepare_live_run", "Prepare live run") : companionActive ? t("live_lesson.companion_title") || "Live companion" : t("live_lesson.title") || "Lesson path"), !preparationOnly && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -1505,18 +1525,21 @@ function LiveLessonRunPanel(props) {
       /* @__PURE__ */ React.createElement(
         "summary",
         {
-          "aria-label": `Run readiness: ${liveRunReadiness.label}. ${liveRunReadiness.stepCount} steps and ${liveRunReadiness.preparedCount} prepared interactions.`,
+          "aria-label": _alloW2T("live_lesson.ui.run_readiness_steps_and_prepared_interaction", "Run readiness: {v1}. {v2} steps and {v3} prepared interactions.", { v1: liveRunReadiness.label, v2: liveRunReadiness.stepCount, v3: liveRunReadiness.preparedCount }),
           style: { minHeight: 44, display: "flex", alignItems: "center", color: liveRunReadinessTone.text, cursor: "pointer", fontSize: "0.68rem", fontWeight: 900 }
         },
-        "Run readiness: ",
+        _alloW2T("live_lesson.ui.run_readiness", "Run readiness:"),
+        " ",
         liveRunReadiness.label,
         " - ",
         liveRunReadiness.stepCount,
-        " step",
+        " ",
+        _alloW2T("live_lesson.ui.step", "step"),
         liveRunReadiness.stepCount === 1 ? "" : "s",
         " - ",
         liveRunReadiness.preparedCount,
-        " interaction",
+        " ",
+        _alloW2T("live_lesson.ui.interaction", "interaction"),
         liveRunReadiness.preparedCount === 1 ? "" : "s"
       ),
       /* @__PURE__ */ React.createElement(
@@ -1526,12 +1549,12 @@ function LiveLessonRunPanel(props) {
           "aria-live": "polite",
           style: { marginTop: 4, color: liveRunReadinessTone.text, fontSize: "0.59rem", lineHeight: 1.35 }
         },
-        "This local check uses resource metadata and private preparation cues only. It does not read or write student responses."
+        _alloW2T("live_lesson.ui.this_local_check_uses_resource_metadata", "This local check uses resource metadata and private preparation cues only. It does not read or write student responses.")
       ),
       /* @__PURE__ */ React.createElement(
         "ul",
         {
-          "aria-label": "Live run readiness checks",
+          "aria-label": _alloW2T("live_lesson.ui.live_run_readiness_checks", "Live run readiness checks"),
           style: { display: "grid", gap: 4, margin: "0.42rem 0 0", padding: 0, listStyle: "none" }
         },
         liveRunReadiness.checks.map((check) => /* @__PURE__ */ React.createElement(
@@ -1546,10 +1569,10 @@ function LiveLessonRunPanel(props) {
           check.detail
         ))
       ),
-      liveRunReadiness.issues.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: 5 } }, /* @__PURE__ */ React.createElement("strong", { style: { color: liveRunReadinessTone.text, fontSize: "0.61rem" } }, "Before class"), /* @__PURE__ */ React.createElement(
+      liveRunReadiness.issues.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: 5 } }, /* @__PURE__ */ React.createElement("strong", { style: { color: liveRunReadinessTone.text, fontSize: "0.61rem" } }, _alloW2T("live_lesson.ui.before_class", "Before class")), /* @__PURE__ */ React.createElement(
         "ul",
         {
-          "aria-label": "Readiness items to review",
+          "aria-label": _alloW2T("live_lesson.ui.readiness_items_to_review", "Readiness items to review"),
           style: { display: "grid", gap: 3, margin: "0.28rem 0 0", paddingLeft: "1.05rem", color: liveRunReadinessTone.text, fontSize: "0.59rem", lineHeight: 1.35 }
         },
         liveRunReadiness.issues.map((issue, issueIndex) => /* @__PURE__ */ React.createElement("li", { key: issue.code + ":" + issue.stepIndex + ":" + issueIndex }, /* @__PURE__ */ React.createElement("strong", null, liveLessonReadinessStatusLabel(issue.status), ":"), " ", issue.stepIndex >= 0 ? /* @__PURE__ */ React.createElement(
@@ -1557,7 +1580,7 @@ function LiveLessonRunPanel(props) {
           {
             type: "button",
             onClick: () => selectAt(issue.stepIndex),
-            "aria-label": "Review " + issue.label,
+            "aria-label": _alloW2T("live_lesson.ui.review", "Review") + " " + issue.label,
             style: { minHeight: 44, minWidth: 44, display: "inline-flex", alignItems: "center", border: 0, background: "transparent", color: "inherit", padding: "0.2rem 0.35rem", textDecoration: "underline", fontFamily: "inherit", fontSize: "inherit", fontWeight: 700, cursor: "pointer" }
           },
           issue.label
@@ -1697,7 +1720,7 @@ function LiveLessonRunPanel(props) {
           type: "button",
           disabled: !focusItem || validSelectedUids.length === 0 || attentionSending || attentionReleasing || !!attentionSendingUid,
           onClick: sendAttentionSelection,
-          "aria-label": "Send " + (attentionResourceTitle || "selected lesson step") + " to " + validSelectedUids.length + " selected student" + (validSelectedUids.length === 1 ? "" : "s"),
+          "aria-label": _alloW2T("live_lesson.ui.send", "Send") + " " + (attentionResourceTitle || _alloW2T("live_lesson.ui.selected_lesson_step", "selected lesson step")) + (" " + _alloW2T("live_lesson.ui.to", "to") + " ") + validSelectedUids.length + (" " + _alloW2T("live_lesson.ui.selected_student", "selected student")) + (validSelectedUids.length === 1 ? "" : "s"),
           style: {
             ...focusItem && validSelectedUids.length > 0 && !attentionSending && !attentionReleasing && !attentionSendingUid ? buttonBase : disabledButton,
             width: "100%",
@@ -1722,7 +1745,7 @@ function LiveLessonRunPanel(props) {
           background: attentionQueue.length ? "#fffbeb" : "#f0fdf4"
         }
       },
-      /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6 } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, attentionQueue.length ? "!" : "OK"), /* @__PURE__ */ React.createElement("strong", { style: { color: attentionQueue.length ? "#92400e" : "#166534", fontSize: "0.72rem" } }, t("live_lesson.needs_attention") || "Needs attention"), /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "auto", fontSize: "0.62rem", fontWeight: 900, color: attentionQueue.length ? "#92400e" : "#166534" } }, attentionOverflowCount > 0 ? `${attentionQueue.length} (+${attentionOverflowCount} more)` : attentionQueue.length)),
+      /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6 } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, attentionQueue.length ? "!" : "OK"), /* @__PURE__ */ React.createElement("strong", { style: { color: attentionQueue.length ? "#92400e" : "#166534", fontSize: "0.72rem" } }, t("live_lesson.needs_attention") || "Needs attention"), /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "auto", fontSize: "0.62rem", fontWeight: 900, color: attentionQueue.length ? "#92400e" : "#166534" } }, attentionOverflowCount > 0 ? _alloW2T("live_lesson.ui.more", "{v1} (+{v2} more)", { v1: attentionQueue.length, v2: attentionOverflowCount }) : attentionQueue.length)),
       attentionQueue.length === 0 ? /* @__PURE__ */ React.createElement("p", { role: "status", style: { margin: "0.35rem 0 0", color: "#166534", fontSize: "0.64rem" } }, t("live_lesson.no_attention_signals") || "No immediate attention signals.") : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 5 } }, /* @__PURE__ */ React.createElement("span", { style: { color: "#78350f", fontSize: "0.6rem" } }, t("live_lesson.attention_ranked_hint") || "Ranked from signals, presence, activity status, and delivery."), /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -1773,7 +1796,7 @@ function LiveLessonRunPanel(props) {
               key: cohort.groupId,
               type: "button",
               "aria-pressed": cohortSelected,
-              "aria-label": (cohortSelected ? "Clear " : "Select ") + cohort.count + " flagged students in " + groupName + (attentionResourceTitle ? " for " + attentionResourceTitle : ""),
+              "aria-label": (cohortSelected ? _alloW2T("live_lesson.ui.clear", "Clear") + " " : _alloW2T("live_lesson.ui.select", "Select") + " ") + cohort.count + (" " + _alloW2T("live_lesson.ui.flagged_students_in", "flagged students in") + " ") + groupName + (attentionResourceTitle ? " " + _alloW2T("live_lesson.ui.for", "for") + " " + attentionResourceTitle : ""),
               onClick: () => toggleAttentionCohort(cohort),
               style: {
                 minHeight: 44,
@@ -1793,7 +1816,7 @@ function LiveLessonRunPanel(props) {
               }
             },
             /* @__PURE__ */ React.createElement("span", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("span", { style: { display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "0.62rem", fontWeight: 900 } }, groupName), /* @__PURE__ */ React.createElement("span", { style: { display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "0.56rem" } }, reason)),
-            /* @__PURE__ */ React.createElement("span", { style: { fontSize: "0.58rem", fontWeight: 900, whiteSpace: "nowrap" } }, cohortSelected ? t("common.selected") || "Selected" : "Select " + cohort.count, " \xB7 ", cohort.count, "/", cohort.memberCount)
+            /* @__PURE__ */ React.createElement("span", { style: { fontSize: "0.58rem", fontWeight: 900, whiteSpace: "nowrap" } }, cohortSelected ? t("common.selected") || "Selected" : _alloW2T("live_lesson.ui.select", "Select") + " " + cohort.count, " \xB7 ", cohort.count, "/", cohort.memberCount)
           );
         }))
       ), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": t("live_lesson.students_needing_attention") || "Students needing attention", style: { display: "flex", flexDirection: "column", gap: 4, marginTop: 4, maxHeight: 190, overflowY: "auto" } }, attentionQueue.map((item) => {
@@ -1824,7 +1847,7 @@ function LiveLessonRunPanel(props) {
               type: "checkbox",
               checked: selected,
               onChange: () => toggleAttentionSelection(item.uid),
-              "aria-label": "Select " + name + (attentionResourceTitle ? " for " + attentionResourceTitle : " for a resource send"),
+              "aria-label": _alloW2T("live_lesson.ui.select", "Select") + " " + name + (attentionResourceTitle ? " " + _alloW2T("live_lesson.ui.for", "for") + " " + attentionResourceTitle : " " + _alloW2T("live_lesson.ui.for_a_resource_send", "for a resource send")),
               style: { width: 22, height: 22, minWidth: 24, minHeight: 24, margin: 10 }
             }
           ),
@@ -1833,7 +1856,7 @@ function LiveLessonRunPanel(props) {
             {
               role: "group",
               "data-live-attention-provenance": "status-metadata-only",
-              "aria-label": "Evidence sources: " + evidenceSources.map(liveAttentionSourceLabel).join(", "),
+              "aria-label": _alloW2T("live_lesson.ui.evidence_sources", "Evidence sources:") + " " + evidenceSources.map(liveAttentionSourceLabel).join(", "),
               style: { display: "flex", flexWrap: "wrap", gap: 3, marginTop: 3 }
             },
             evidenceSources.map((source) => /* @__PURE__ */ React.createElement("span", { key: source, style: { border: "1px solid #d6d3d1", borderRadius: 999, background: "#fafaf9", color: "#57534e", padding: "0.05rem 0.3rem", fontSize: "0.5rem", fontWeight: 800 } }, liveAttentionSourceLabel(source)))
@@ -1844,7 +1867,7 @@ function LiveLessonRunPanel(props) {
               type: "button",
               disabled: attentionSending || attentionReleasing || !!attentionSendingUid,
               onClick: () => sendAttentionStudent(item.uid),
-              "aria-label": "Send " + (attentionResourceTitle || (t("live_lesson.selected_step") || "selected step")) + " to " + name,
+              "aria-label": _alloW2T("live_lesson.ui.send", "Send") + " " + (attentionResourceTitle || (t("live_lesson.selected_step") || "selected step")) + (" " + _alloW2T("live_lesson.ui.to", "to") + " ") + name,
               style: { minHeight: 44, minWidth: 44, border: "1px solid #f59e0b", borderRadius: 6, background: "#fff7ed", color: "#92400e", padding: "0.2rem 0.35rem", fontFamily: "inherit", fontSize: "0.58rem", fontWeight: 900, cursor: attentionSending || attentionReleasing || attentionSendingUid ? "not-allowed" : "pointer", opacity: attentionSending || attentionReleasing || attentionSendingUid ? 0.65 : 1 }
             },
             sendingThisStudent ? t("common.sending") || "Sending..." : t("live_lesson.send_selected_step") || "Send step"
@@ -1856,7 +1879,7 @@ function LiveLessonRunPanel(props) {
           type: "button",
           disabled: !focusItem || validSelectedUids.length === 0 || attentionSending || attentionReleasing || !!attentionSendingUid,
           onClick: sendAttentionSelection,
-          "aria-label": "Send " + (attentionResourceTitle || "selected lesson step") + " to " + validSelectedUids.length + " selected student" + (validSelectedUids.length === 1 ? "" : "s"),
+          "aria-label": _alloW2T("live_lesson.ui.send", "Send") + " " + (attentionResourceTitle || _alloW2T("live_lesson.ui.selected_lesson_step", "selected lesson step")) + (" " + _alloW2T("live_lesson.ui.to", "to") + " ") + validSelectedUids.length + (" " + _alloW2T("live_lesson.ui.selected_student", "selected student")) + (validSelectedUids.length === 1 ? "" : "s"),
           style: {
             ...focusItem && validSelectedUids.length > 0 && !attentionSending && !attentionReleasing && !attentionSendingUid ? buttonBase : disabledButton,
             width: "100%",
@@ -1881,7 +1904,7 @@ function LiveLessonRunPanel(props) {
             type: "button",
             disabled: attentionReleasing || attentionSending || !!attentionSendingUid,
             onClick: releaseAcknowledgedResources,
-            "aria-label": "Release " + acknowledgedResourceOverrideUids.length + " opened individual support override" + (acknowledgedResourceOverrideUids.length === 1 ? "" : "s"),
+            "aria-label": _alloW2T("live_lesson.ui.release", "Release") + " " + acknowledgedResourceOverrideUids.length + (" " + _alloW2T("live_lesson.ui.opened_individual_support_override", "opened individual support override")) + (acknowledgedResourceOverrideUids.length === 1 ? "" : "s"),
             style: { ...buttonBase, width: "100%", minHeight: 44, marginTop: 4, borderColor: "#78716c", color: "#44403c", opacity: attentionReleasing || attentionSending || attentionSendingUid ? 0.65 : 1 }
           },
           attentionReleasing ? t("common.releasing") || "Releasing..." : (t("live_lesson.release_opened_supports") || "Release opened supports") + " (" + acknowledgedResourceOverrideUids.length + ")"
@@ -1908,13 +1931,13 @@ function LiveLessonRunPanel(props) {
         const currentTargetCount = finding.uids.filter((uid) => Object.prototype.hasOwnProperty.call(roster, uid)).length;
         const activityItem = activityTimeline.find((item) => item.activityId === finding.activityId) || { ...finding, kind: finding.activityKind };
         const canSend = currentTargetCount > 0 && !!focusItem && (typeof onSendToStudents === "function" || typeof onSendToStudent === "function");
-        return /* @__PURE__ */ React.createElement("article", { key: finding.id, "data-live-debrief-kind": finding.kind, style: { border: "1px solid " + tone.border, borderRadius: 8, background: tone.background, padding: "0.42rem" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 5 } }, /* @__PURE__ */ React.createElement("strong", { style: { color: tone.text, fontSize: "0.64rem" } }, finding.label), /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "auto", color: tone.text, fontSize: "0.56rem", fontWeight: 900 } }, liveActivityKindLabel(finding.activityKind))), /* @__PURE__ */ React.createElement("p", { style: { margin: "0.2rem 0 0", color: tone.text, fontSize: "0.58rem", lineHeight: 1.35 } }, finding.detail), (canSend || finding.canOpenActivity && typeof onOpenActivity === "function") && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 4, marginTop: 5 } }, finding.canOpenActivity && typeof onOpenActivity === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => onOpenActivity(activityItem), "aria-label": "Open " + liveActivityKindLabel(finding.activityKind) + " review from class debrief", style: { ...buttonBase, minHeight: 44, minWidth: 44, borderColor: tone.border, color: tone.text, fontSize: "0.57rem" } }, t("live_lesson.open_review") || "Open review"), canSend && /* @__PURE__ */ React.createElement(
+        return /* @__PURE__ */ React.createElement("article", { key: finding.id, "data-live-debrief-kind": finding.kind, style: { border: "1px solid " + tone.border, borderRadius: 8, background: tone.background, padding: "0.42rem" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 5 } }, /* @__PURE__ */ React.createElement("strong", { style: { color: tone.text, fontSize: "0.64rem" } }, finding.label), /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "auto", color: tone.text, fontSize: "0.56rem", fontWeight: 900 } }, liveActivityKindLabel(finding.activityKind))), /* @__PURE__ */ React.createElement("p", { style: { margin: "0.2rem 0 0", color: tone.text, fontSize: "0.58rem", lineHeight: 1.35 } }, finding.detail), (canSend || finding.canOpenActivity && typeof onOpenActivity === "function") && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 4, marginTop: 5 } }, finding.canOpenActivity && typeof onOpenActivity === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => onOpenActivity(activityItem), "aria-label": _alloW2T("live_lesson.ui.open", "Open") + " " + liveActivityKindLabel(finding.activityKind) + (" " + _alloW2T("live_lesson.ui.review_from_class_debrief", "review from class debrief")), style: { ...buttonBase, minHeight: 44, minWidth: 44, borderColor: tone.border, color: tone.text, fontSize: "0.57rem" } }, t("live_lesson.open_review") || "Open review"), canSend && /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",
             disabled: anySendBusy,
             onClick: () => sendDebriefFinding(finding),
-            "aria-label": "Send " + attentionResourceTitle + " to " + currentTargetCount + " debrief student" + (currentTargetCount === 1 ? "" : "s"),
+            "aria-label": _alloW2T("live_lesson.ui.send", "Send") + " " + attentionResourceTitle + (" " + _alloW2T("live_lesson.ui.to", "to") + " ") + currentTargetCount + (" " + _alloW2T("live_lesson.ui.debrief_student", "debrief student")) + (currentTargetCount === 1 ? "" : "s"),
             style: { ...buttonBase, minHeight: 44, minWidth: 44, borderColor: tone.border, background: "white", color: tone.text, fontSize: "0.57rem", opacity: anySendBusy ? 0.65 : 1 }
           },
           debriefSendingId === finding.id ? t("common.sending") || "Sending..." : (t("live_lesson.send_follow_up") || "Send selected follow-up") + " (" + currentTargetCount + ")"
@@ -1939,7 +1962,7 @@ function LiveLessonRunPanel(props) {
           {
             type: "button",
             onClick: () => onOpenActivity(item),
-            "aria-label": `Open ${liveActivityKindLabel(item.kind)} dashboard`,
+            "aria-label": _alloW2T("live_lesson.ui.open_dashboard", "Open {v1} dashboard", { v1: liveActivityKindLabel(item.kind) }),
             style: { minHeight: 44, minWidth: 44, border: "1px solid #94a3b8", borderRadius: 5, background: "#f8fafc", color: "#334155", padding: "0.25rem 0.5rem", fontSize: "0.56rem", fontWeight: 900, cursor: "pointer" }
           },
           t("common.open") || "Open"
@@ -1989,7 +2012,7 @@ function LiveLessonRunPanel(props) {
       {
         "data-live-conductor-preview": preparationOnly ? "rehearsal" : "live",
         "data-live-conductor-content": "metadata-only",
-        "aria-label": `${preparationOnly ? "Rehearsal" : "Live run"} up next, step ${nextIndex + 1}: ${nextItemTitle}`,
+        "aria-label": _alloW2T("live_lesson.ui.up_next_step", "{v1} up next, step {v2}: {v3}", { v1: preparationOnly ? "Rehearsal" : "Live run", v2: nextIndex + 1, v3: nextItemTitle }),
         style: {
           display: "grid",
           gridTemplateColumns: "minmax(0, 1fr) auto",
@@ -2059,7 +2082,7 @@ function LiveLessonRunPanel(props) {
           disabled: typeof onChangePresenterCue !== "function",
           onChange: (event) => updatePresenterCue(field, event.target.value),
           placeholder,
-          "aria-label": label + " for " + getTitle(focusItem),
+          "aria-label": label + (" " + _alloW2T("live_lesson.ui.for", "for") + " ") + getTitle(focusItem),
           style: {
             display: "block",
             width: "100%",
@@ -2119,7 +2142,7 @@ function LiveLessonRunPanel(props) {
             const kind = event.target.value;
             updatePreparedCheckpoint(kind ? { kind } : { kind: "", prompt: "", criteria: "" });
           },
-          "aria-label": (t("live_lesson.checkpoint_type") || "Checkpoint type") + " for " + getTitle(focusItem),
+          "aria-label": (t("live_lesson.checkpoint_type") || "Checkpoint type") + (" " + _alloW2T("live_lesson.ui.for", "for") + " ") + getTitle(focusItem),
           style: { display: "block", width: "100%", minHeight: 44, marginTop: 2, border: "1px solid #67e8f9", borderRadius: 6, background: "white", color: "#0f172a", padding: "0.3rem", fontFamily: "inherit", fontSize: "0.64rem" }
         },
         /* @__PURE__ */ React.createElement("option", { value: "" }, t("live_lesson.no_checkpoint") || "No checkpoint"),
@@ -2139,7 +2162,7 @@ function LiveLessonRunPanel(props) {
           disabled: typeof onChangePresenterCue !== "function",
           onChange: (event) => updatePreparedCheckpoint({ prompt: event.target.value }),
           placeholder: preparedCheckpointPromptPlaceholder,
-          "aria-label": (t("common.prompt") || "Prompt") + " for prepared checkpoint on " + getTitle(focusItem),
+          "aria-label": (t("common.prompt") || "Prompt") + (" " + _alloW2T("live_lesson.ui.for_prepared_checkpoint_on", "for prepared checkpoint on") + " ") + getTitle(focusItem),
           style: { display: "block", width: "100%", marginTop: 2, resize: "vertical", border: "1px solid #67e8f9", borderRadius: 6, background: "white", color: "#0f172a", padding: "0.35rem", fontFamily: "inherit", fontSize: "0.64rem", lineHeight: 1.35 }
         }
       )), (preparedCheckpoint.kind === "feedback_response" || preparedCheckpoint.kind === "sketch_response") && /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: 5, color: "#155e75", fontSize: "0.61rem", fontWeight: 800 } }, preparedCheckpoint.kind === "sketch_response" ? t("live_lesson.success_criterion") || "Success criterion" : t("live_lesson.feedback_criteria") || "Feedback criteria", /* @__PURE__ */ React.createElement(
@@ -2150,8 +2173,8 @@ function LiveLessonRunPanel(props) {
           rows: 3,
           disabled: typeof onChangePresenterCue !== "function",
           onChange: (event) => updatePreparedCheckpoint({ criteria: event.target.value }),
-          placeholder: preparedCheckpoint.kind === "sketch_response" ? "What should the sketch show clearly?" : "What should the response demonstrate?",
-          "aria-label": (preparedCheckpoint.kind === "sketch_response" ? t("live_lesson.success_criterion") || "Success criterion" : t("live_lesson.feedback_criteria") || "Feedback criteria") + " for " + getTitle(focusItem),
+          placeholder: preparedCheckpoint.kind === "sketch_response" ? _alloW2T("live_lesson.ui.what_should_the_sketch_show_clearly", "What should the sketch show clearly?") : _alloW2T("live_lesson.ui.what_should_the_response_demonstrate", "What should the response demonstrate?"),
+          "aria-label": (preparedCheckpoint.kind === "sketch_response" ? t("live_lesson.success_criterion") || "Success criterion" : t("live_lesson.feedback_criteria") || "Feedback criteria") + (" " + _alloW2T("live_lesson.ui.for", "for") + " ") + getTitle(focusItem),
           style: { display: "block", width: "100%", marginTop: 2, resize: "vertical", border: "1px solid #67e8f9", borderRadius: 6, background: "white", color: "#0f172a", padding: "0.35rem", fontFamily: "inherit", fontSize: "0.64rem", lineHeight: 1.35 }
         }
       )), /* @__PURE__ */ React.createElement("p", { style: { margin: "0.35rem 0 0", color: "#0e7490", fontSize: "0.56rem", lineHeight: 1.35 } }, preparedCheckpoint.kind === "feedback_response" ? t("live_lesson.prepared_feedback_audience_hint") || "In a live session, this can use the selected class, group, or student audience. Follow-up resources still use the existing targeted send controls." : preparedCheckpoint.kind === "sketch_response" ? t("live_lesson.prepared_sketch_hint") || "Opens the existing private Sketch Response composer with this prompt and criterion. The selected class, group, or student is preselected." : preparedCheckpoint.kind === "live_quiz" ? t("live_lesson.prepared_quiz_hint") || "Restores this quiz and launches its existing live runner. Questions are not copied into the prepared checkpoint." : t("live_lesson.prepared_class_hint") || "Quick checks, word clouds, and open responses use the selected class, group, or student when launched. Activity Pulse can identify who needs a targeted follow-up resource."), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginTop: 5 } }, /* @__PURE__ */ React.createElement(

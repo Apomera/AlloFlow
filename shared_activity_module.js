@@ -7,6 +7,25 @@ var _alloMailboxCallWithRetry = function() {
   if (typeof call !== 'function') return Promise.reject(new Error('Shared activity mailbox transport is not ready'));
   return call.apply(window, arguments);
 };
+var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try {
+      val = params !== undefined ? fn(key, params) : fn(key);
+    } catch (_) {
+      val = null;
+    }
+  }
+  var out = typeof val === 'string' && val.trim() && val !== key ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) {
+      out = out.split('{' + name + '}').join(String(params[name]));
+    });
+  }
+  return out;
+}
 function _ensureSharedActivityA11yCss() {
   if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
   if (document.getElementById('allo-shared-activity-a11y-css')) return;
@@ -133,7 +152,7 @@ const AlloQuestionBoardPanel = React.memo(function AlloQuestionBoardPanel({
       'no-board': 'That board is no longer available.'
     };
     const safeReason = typeof result.reason === 'string' && Object.prototype.hasOwnProperty.call(messages, result.reason) ? messages[result.reason] : 'That could not be saved. Try again.';
-    setError(result.transport ? 'The board could not reach the class mailbox. Check the connection and try again.' : safeReason);
+    setError(result.transport ? _alloW2T("shared_activity.ui.the_board_could_not_reach_the", "The board could not reach the class mailbox. Check the connection and try again.") : safeReason);
     return true;
   }, []);
   const refresh = React.useCallback(async (force = false) => {
@@ -192,7 +211,7 @@ const AlloQuestionBoardPanel = React.memo(function AlloQuestionBoardPanel({
         if (transportRef.current !== transport || mutationRef.current !== token) return;
         if (posted) {
           setDraft('');
-          addToast('Question posted', 'success');
+          addToast(_alloW2T("shared_activity.ui.question_posted", "Question posted"), 'success');
         }
       } else {
         report(result || {
@@ -218,7 +237,7 @@ const AlloQuestionBoardPanel = React.memo(function AlloQuestionBoardPanel({
   if (!Transport || !Contract || !Views) {
     return /*#__PURE__*/React.createElement("p", {
       className: "rounded border border-slate-300 bg-slate-50 p-3 text-xs text-slate-700"
-    }, "The questions board is still loading. Give it a moment, then reopen this panel.");
+    }, _alloW2T("shared_activity.ui.the_questions_board_is_still_loading", "The questions board is still loading. Give it a moment, then reopen this panel."));
   }
   if (!transport || !board) {
     return /*#__PURE__*/React.createElement("div", {
@@ -226,11 +245,11 @@ const AlloQuestionBoardPanel = React.memo(function AlloQuestionBoardPanel({
     }, /*#__PURE__*/React.createElement("p", {
       className: "text-sm text-slate-700",
       role: error ? 'alert' : 'status'
-    }, error || 'Loading the board...'), error && /*#__PURE__*/React.createElement("button", {
+    }, error || _alloW2T("shared_activity.ui.loading_the_board", "Loading the board...")), error && /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: () => refresh(),
       className: "min-h-11 rounded border border-indigo-500 bg-white px-3 font-bold text-indigo-800"
-    }, "Retry loading board"));
+    }, _alloW2T("shared_activity.ui.retry_loading_board", "Retry loading board")));
   }
   const actor = transport.actor();
   const Surface = isTeacher ? Views.QuestionBoardTeacher : Views.QuestionBoardStudent;
@@ -244,12 +263,12 @@ const AlloQuestionBoardPanel = React.memo(function AlloQuestionBoardPanel({
   }, busy && /*#__PURE__*/React.createElement("p", {
     role: "status",
     className: "text-sm font-bold text-indigo-800"
-  }, "Saving\u2026"), /*#__PURE__*/React.createElement("fieldset", {
+  }, _alloW2T("shared_activity.ui.saving", "Saving…")), /*#__PURE__*/React.createElement("fieldset", {
     disabled: busy,
     className: "min-w-0 space-y-2"
   }, /*#__PURE__*/React.createElement("legend", {
     className: "sr-only"
-  }, "Question board controls"), error && /*#__PURE__*/React.createElement("p", {
+  }, _alloW2T("shared_activity.ui.question_board_controls", "Question board controls")), error && /*#__PURE__*/React.createElement("p", {
     role: "alert",
     className: "rounded border border-rose-300 bg-rose-50 p-2 text-xs text-rose-900"
   }, error), !isTeacher && /*#__PURE__*/React.createElement("div", {
@@ -259,7 +278,7 @@ const AlloQuestionBoardPanel = React.memo(function AlloQuestionBoardPanel({
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: `qb-name-${activityId}`,
     className: "text-xs font-bold text-slate-700"
-  }, "Your name"), (displayName || actor?.uid) && (armStartFresh ? /*#__PURE__*/React.createElement("span", {
+  }, _alloW2T("shared_activity.ui.your_name", "Your name")), (displayName || actor?.uid) && (armStartFresh ? /*#__PURE__*/React.createElement("span", {
     className: "inline-flex items-center gap-1",
     onKeyDown: e => {
       if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -273,21 +292,21 @@ const AlloQuestionBoardPanel = React.memo(function AlloQuestionBoardPanel({
     type: "button",
     onClick: handleQuestionBoardStartFresh,
     className: "min-h-11 rounded border border-rose-300 bg-rose-50 px-2.5 text-xs font-bold text-rose-900 hover:bg-rose-100"
-  }, "Confirm start fresh"), /*#__PURE__*/React.createElement("button", {
+  }, _alloW2T("shared_activity.ui.confirm_start_fresh", "Confirm start fresh")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => setArmStartFresh(false),
     className: "min-h-11 rounded border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
-  }, "Cancel")) : /*#__PURE__*/React.createElement("button", {
+  }, _alloW2T("shared_activity.ui.cancel", "Cancel"))) : /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => setArmStartFresh(true),
     className: "min-h-11 px-2 inline-flex items-center text-xs font-bold text-sky-700 underline hover:text-sky-900"
-  }, "Not you? Start fresh"))), /*#__PURE__*/React.createElement("input", {
+  }, _alloW2T("shared_activity.ui.not_you_start_fresh", "Not you? Start fresh")))), /*#__PURE__*/React.createElement("input", {
     id: `qb-name-${activityId}`,
     type: "text",
     value: displayName,
     onChange: event => rememberName(event.target.value),
     maxLength: 40,
-    placeholder: "So your teacher knows who asked",
+    placeholder: _alloW2T("shared_activity.ui.so_your_teacher_knows_who_asked", "So your teacher knows who asked"),
     className: "w-full rounded border border-slate-300 p-2 text-sm font-normal"
   })), React.createElement(Surface, {
     contract: Contract,
@@ -330,7 +349,7 @@ function _alloSharedActivityUiMeta(activity) {
       isRating: false,
       isBoard: true,
       shortLabel: 'QB',
-      title: 'Driving questions board',
+      title: _alloW2T("shared_activity.ui.driving_questions_board", "Driving questions board"),
       dialogId: 'shared-assignment-question-board-title'
     };
   }
@@ -339,7 +358,7 @@ function _alloSharedActivityUiMeta(activity) {
       isRating: false,
       isSurvey: true,
       shortLabel: 'SV',
-      title: 'Survey',
+      title: _alloW2T("shared_activity.ui.survey", "Survey"),
       dialogId: 'shared-assignment-survey-title'
     };
   }
@@ -347,7 +366,7 @@ function _alloSharedActivityUiMeta(activity) {
     return {
       isRating: false,
       shortLabel: 'AP',
-      title: 'Availability poll',
+      title: _alloW2T("shared_activity.ui.availability_poll", "Availability poll"),
       dialogId: 'shared-assignment-availability-title'
     };
   }
@@ -355,7 +374,7 @@ function _alloSharedActivityUiMeta(activity) {
     return {
       isRating: false,
       shortLabel: 'SU',
-      title: 'Sign-up sheet',
+      title: _alloW2T("shared_activity.ui.sign_up_sheet", "Sign-up sheet"),
       dialogId: 'shared-assignment-signup-title'
     };
   }
@@ -363,12 +382,12 @@ function _alloSharedActivityUiMeta(activity) {
   return isRating ? {
     isRating: true,
     shortLabel: 'RT',
-    title: 'Class rating',
+    title: _alloW2T("shared_activity.ui.class_rating", "Class rating"),
     dialogId: 'shared-assignment-rating-title'
   } : {
     isRating: false,
     shortLabel: 'WC',
-    title: 'Class word cloud',
+    title: _alloW2T("shared_activity.ui.class_word_cloud", "Class word cloud"),
     dialogId: 'shared-assignment-word-cloud-title'
   };
 }
@@ -679,7 +698,7 @@ async function _alloBuildAssignmentPackEncoded(options = {}, dependencies = {}) 
   const studentAiPolicy = (request.aiPolicy === undefined ? studentAiPolicyForShare : request.aiPolicy) === 'student-byok' ? 'student-byok' : 'off';
   const requestedIds = Array.isArray(resourceIds) ? Array.from(new Set(resourceIds.map(id => String(id || '').trim().slice(0, 160)).filter(Boolean))) : null;
   if (requestedIds && requestedIds.length > 25) {
-    addToast('Select at most 25 resources for one homework link. Create another link for the remaining resources.', 'info');
+    addToast(_alloW2T("shared_activity.ui.select_at_most_25_resources_for", "Select at most 25 resources for one homework link. Create another link for the remaining resources."), 'info');
     return null;
   }
   const resolvedAssignmentResources = resolveAssignmentResources(resourceIds);
@@ -687,14 +706,14 @@ async function _alloBuildAssignmentPackEncoded(options = {}, dependencies = {}) 
   // A saved selection can disappear from History before a link is converted.
   // Do not replace missing members with the teacher's current shared activity.
   if (Array.isArray(resourceIds) && resourceIds.length > 0 && (!requestedIds.length || requestedIds.some(id => !resourcesToAssign.some(item => String(item.id) === id)))) {
-    addToast('These selected resources are no longer available. Select the resources again in History before creating another link.', 'info');
+    addToast(_alloW2T("shared_activity.ui.these_selected_resources_are_no_longer", "These selected resources are no longer available. Select the resources again in History before creating another link."), 'info');
     return null;
   }
   // An activity can stand alone. A scheduling poll or sign-up sheet has no
   // lesson attached, so requiring a resource pack makes that use unreachable.
   const activityOnly = includeSharedActivity && sharedAssignmentActivity?.enabled === true && !resourcesToAssign.length;
   if (!resourcesToAssign.length && !activityOnly) {
-    addToast('Create or restore a teacher resource before making a homework link, or add a shared activity to send on its own.', 'info');
+    addToast(_alloW2T("shared_activity.ui.create_or_restore_a_teacher_resource", "Create or restore a teacher resource before making a homework link, or add a shared activity to send on its own."), 'info');
     return null;
   }
   const explicitSelection = Array.isArray(resourceIds);
@@ -703,11 +722,11 @@ async function _alloBuildAssignmentPackEncoded(options = {}, dependencies = {}) 
   // Paired originals are part of an explicit reading assignment too. The
   // privacy boundary may reject an item, but a link must not hide its loss.
   if (explicitSelection && resourcesToAssign.some(item => !resources.some(resource => String(resource.id) === String(item.id)))) {
-    addToast('Some selected resources cannot be shared with students. Choose different resources in History before creating a link.', 'info');
+    addToast(_alloW2T("shared_activity.ui.some_selected_resources_cannot_be_shared", "Some selected resources cannot be shared with students. Choose different resources in History before creating a link."), 'info');
     return null;
   }
   if (!resources.length && !activityOnly) {
-    addToast('None of the selected resources can be shared with students. Choose a different History resource.', 'info');
+    addToast(_alloW2T("shared_activity.ui.none_of_the_selected_resources_can", "None of the selected resources can be shared with students. Choose a different History resource."), 'info');
     return null;
   }
   const safeExpiryDays = Math.max(1, Math.min(365, Number.isFinite(Number(homeworkExpiryDays)) ? Number(homeworkExpiryDays) : 7));
@@ -804,21 +823,21 @@ async function _alloBuildAssignmentPackEncoded(options = {}, dependencies = {}) 
       return null;
     }
     if (!surveyWireItems.length) {
-      addToast('Add at least one survey question first.', 'info');
+      addToast(_alloW2T("shared_activity.ui.add_at_least_one_survey_question", "Add at least one survey question first."), 'info');
       return null;
     }
     if (!sharedActivity.identityMode) {
-      addToast('Pick who is answering before you share this survey.', 'info');
+      addToast(_alloW2T("shared_activity.ui.pick_who_is_answering_before_you", "Pick who is answering before you share this survey."), 'info');
       return null;
     }
   }
   if (sharedActivity && (sharedActivity.type === 'availability' || sharedActivity.type === 'signup')) {
     if (!pollOptions.length) {
-      addToast('Add at least one option first.', 'info');
+      addToast(_alloW2T("shared_activity.ui.add_at_least_one_option_first", "Add at least one option first."), 'info');
       return null;
     }
     if (!sharedActivity.identityMode) {
-      addToast('Pick who is answering before you share this activity.', 'info');
+      addToast(_alloW2T("shared_activity.ui.pick_who_is_answering_before_you_2", "Pick who is answering before you share this activity."), 'info');
       return null;
     }
   }
@@ -1319,7 +1338,9 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
         sequence: 0
       };
       if (!quiet && activeActivityScopeRef.current === activityScope && scopeTokenRef.current === scopeToken && requestSequence >= currentOrder.sequence) {
-        setError(`The ${activityMeta.title.toLowerCase()} could not update. Check the connection and try again.`);
+        setError(_alloW2T("shared_activity.ui.the_could_not_update_check_the", "The {v1} could not update. Check the connection and try again.", {
+          v1: activityMeta.title.toLowerCase()
+        }));
       }
       return null;
     } finally {
@@ -1399,7 +1420,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
       }
     } catch (_) {
       if (activeActivityScopeRef.current === activityScope && scopeTokenRef.current === scopeToken) {
-        setError('Could not start a fresh session on this device. Check the connection and try again.');
+        setError(_alloW2T("shared_activity.ui.could_not_start_a_fresh_session", "Could not start a fresh session on this device. Check the connection and try again."));
       }
     } finally {
       if (mutationRef.current === mutation) mutationRef.current = null;
@@ -1412,7 +1433,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     const polling = window.AlloModules?.LivePolling;
     const normalized = polling?.normalizeWordCloudTerm ? polling.normalizeWordCloudTerm(term) : String(term || '').replace(/\s+/g, ' ').trim().slice(0, 60);
     if (!normalized) {
-      setError('Enter one word or a short phrase first.');
+      setError(_alloW2T("shared_activity.ui.enter_one_word_or_a_short", "Enter one word or a short phrase first."));
       return;
     }
     const mutation = {
@@ -1434,11 +1455,11 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
         setError('');
       }
       if (activeActivityScopeRef.current === activityScope && scopeTokenRef.current === scopeToken) {
-        addToast(result?.own?.status === 'approved' ? 'Your word is now part of the anonymous class cloud.' : 'Your word was saved and is waiting for teacher review.', 'success');
+        addToast(result?.own?.status === 'approved' ? _alloW2T("shared_activity.ui.your_word_is_now_part_of", "Your word is now part of the anonymous class cloud.") : _alloW2T("shared_activity.ui.your_word_was_saved_and_is", "Your word was saved and is waiting for teacher review."), 'success');
       }
     } catch (requestError) {
       if (activeActivityScopeRef.current === activityScope && scopeTokenRef.current === scopeToken) {
-        setError('Your word was not saved. Check the connection and use Save again.');
+        setError(_alloW2T("shared_activity.ui.your_word_was_not_saved_check", "Your word was not saved. Check the connection and use Save again."));
       }
     } finally {
       if (mutationRef.current === mutation) mutationRef.current = null;
@@ -1449,7 +1470,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     event?.preventDefault?.();
     if (busy || mutationRef.current || scopeTokenRef.current !== scopeToken) return;
     if (!ratingActivity || !Number.isInteger(ratingValue) || ratingValue < ratingActivity.minValue || ratingValue > ratingActivity.maxValue) {
-      setError('Choose one rating before saving.');
+      setError(_alloW2T("shared_activity.ui.choose_one_rating_before_saving", "Choose one rating before saving."));
       return;
     }
     const mutation = {
@@ -1471,11 +1492,11 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
         setError('');
       }
       if (activeActivityScopeRef.current === activityScope && scopeTokenRef.current === scopeToken) {
-        addToast('Your rating was saved anonymously. You can update it while the assignment is open.', 'success');
+        addToast(_alloW2T("shared_activity.ui.your_rating_was_saved_anonymously_you", "Your rating was saved anonymously. You can update it while the assignment is open."), 'success');
       }
     } catch (requestError) {
       if (activeActivityScopeRef.current === activityScope && scopeTokenRef.current === scopeToken) {
-        setError('Your rating was not saved. Check the connection and use Save again.');
+        setError(_alloW2T("shared_activity.ui.your_rating_was_not_saved_check", "Your rating was not saved. Check the connection and use Save again."));
       }
     } finally {
       if (mutationRef.current === mutation) mutationRef.current = null;
@@ -1507,11 +1528,11 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
         quiet: true
       });
       if (activeActivityScopeRef.current === activityScope && scopeTokenRef.current === scopeToken) {
-        setError(refreshed ? '' : 'That change saved, but the moderation list could not refresh. Check the connection and refresh again.');
+        setError(refreshed ? '' : _alloW2T("shared_activity.ui.that_change_saved_but_the_moderation", "That change saved, but the moderation list could not refresh. Check the connection and refresh again."));
       }
     } catch (requestError) {
       if (activeActivityScopeRef.current === activityScope && scopeTokenRef.current === scopeToken) {
-        setError('That moderation change did not save. Please try again.');
+        setError(_alloW2T("shared_activity.ui.that_moderation_change_did_not_save", "That moderation change did not save. Please try again."));
       }
     } finally {
       if (mutationRef.current === mutation) mutationRef.current = null;
@@ -1618,7 +1639,9 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     "data-shared-activity": "true",
     "aria-busy": busy,
     className: "min-w-0 break-words rounded-2xl border border-sky-200 bg-gradient-to-b from-sky-50 to-white p-4 text-left",
-    "aria-label": `Shared ${activityMeta.title.toLowerCase()}`
+    "aria-label": _alloW2T("shared_activity.ui.shared", "Shared {v1}", {
+      v1: activityMeta.title.toLowerCase()
+    })
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-start gap-3"
   }, /*#__PURE__*/React.createElement("div", {
@@ -1632,26 +1655,28 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     className: "text-sm font-black text-slate-900"
   }, activityMeta.title), /*#__PURE__*/React.createElement("span", {
     className: "rounded-full bg-sky-100 px-2 py-0.5 text-xs font-black uppercase tracking-wide text-sky-800"
-  }, "Shared assignment"), isRating && /*#__PURE__*/React.createElement("span", {
+  }, _alloW2T("shared_activity.ui.shared_assignment", "Shared assignment")), isRating && /*#__PURE__*/React.createElement("span", {
     className: "rounded-full bg-violet-100 px-2 py-0.5 text-xs font-black uppercase tracking-wide text-violet-800"
-  }, "Not scored")), /*#__PURE__*/React.createElement("p", {
+  }, _alloW2T("shared_activity.ui.not_scored", "Not scored"))), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-sm font-bold leading-snug text-slate-800"
   }, effectiveActivity?.prompt || summary?.prompt), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-xs leading-relaxed text-slate-600"
-  }, isPoll || isSignup || isSurvey ? isTeacher ? 'Review responses here as participants complete this assignment.' : 'Answer in your own time. Saved responses remain available when you reopen this assignment.' : isRating ? 'Anonymous class totals update while this assignment is open. Ratings are formative and never marked correct or incorrect.' : 'Anonymous class totals update while this assignment is open. The teacher does not need to be logged in.'))), !summary && /*#__PURE__*/React.createElement("p", {
+  }, isPoll || isSignup || isSurvey ? isTeacher ? _alloW2T("shared_activity.ui.review_responses_here_as_participants_comple", "Review responses here as participants complete this assignment.") : _alloW2T("shared_activity.ui.answer_in_your_own_time_saved", "Answer in your own time. Saved responses remain available when you reopen this assignment.") : isRating ? _alloW2T("shared_activity.ui.anonymous_class_totals_update_while_this", "Anonymous class totals update while this assignment is open. Ratings are formative and never marked correct or incorrect.") : _alloW2T("shared_activity.ui.anonymous_class_totals_update_while_this_2", "Anonymous class totals update while this assignment is open. The teacher does not need to be logged in.")))), !summary && /*#__PURE__*/React.createElement("p", {
     role: "status",
     className: "mt-3 text-sm text-slate-700"
-  }, busy ? 'Loading activity…' : 'Activity unavailable. Use Refresh to try again.'), saveNotice && /*#__PURE__*/React.createElement("p", {
+  }, busy ? _alloW2T("shared_activity.ui.loading_activity", "Loading activity…") : _alloW2T("shared_activity.ui.activity_unavailable_use_refresh_to_try", "Activity unavailable. Use Refresh to try again.")), saveNotice && /*#__PURE__*/React.createElement("p", {
     role: "status",
     className: "mt-3 rounded-lg bg-emerald-50 p-3 text-sm font-bold text-emerald-800"
   }, saveNotice), (isPoll || isSignup || isSurvey) && summary && (() => {
     const closesMs = summary.closesAt ? Date.parse(summary.closesAt) : NaN;
     return /*#__PURE__*/React.createElement("p", {
       className: "mt-3 text-xs text-slate-600"
-    }, summary.identityMode === 'real_name' ? isTeacher ? 'Names are shown with individual responses.' : 'The organizer can see your name and responses.' : summary.identityMode === 'codename' ? isTeacher ? 'Individual responses are shown under assigned codenames.' : 'The organizer can see responses under your assigned codename.' : 'The organizer sees anonymous combined results.', Number.isFinite(closesMs) ? ' Closes ' + new Date(closesMs).toLocaleString() + '.' : '');
+    }, summary.identityMode === 'real_name' ? isTeacher ? _alloW2T("shared_activity.ui.names_are_shown_with_individual_responses", "Names are shown with individual responses.") : _alloW2T("shared_activity.ui.the_organizer_can_see_your_name", "The organizer can see your name and responses.") : summary.identityMode === 'codename' ? isTeacher ? _alloW2T("shared_activity.ui.individual_responses_are_shown_under_assigne", "Individual responses are shown under assigned codenames.") : _alloW2T("shared_activity.ui.the_organizer_can_see_responses_under", "The organizer can see responses under your assigned codename.") : _alloW2T("shared_activity.ui.the_organizer_sees_anonymous_combined_result", "The organizer sees anonymous combined results."), Number.isFinite(closesMs) ? " " + _alloW2T("shared_activity.ui.closes", "Closes") + " " + new Date(closesMs).toLocaleString() + '.' : '');
   })(), !isTeacher && summary && (credentialRoster.length > 0 || summary?.own) && /*#__PURE__*/React.createElement("div", {
     className: "mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white/80 px-2.5 py-1.5 text-xs text-slate-700"
-  }, /*#__PURE__*/React.createElement("span", null, activeCredentialSlot?.label ? `Responding as ${activeCredentialSlot.label}` : summary?.identityMode === 'anonymous' || isRating || !isPoll && !isSignup && !isSurvey ? 'Active session on this device (clears when tab closes)' : 'Active session saved on this device'), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("span", null, activeCredentialSlot?.label ? _alloW2T("shared_activity.ui.responding_as", "Responding as {v1}", {
+    v1: activeCredentialSlot.label
+  }) : summary?.identityMode === 'anonymous' || isRating || !isPoll && !isSignup && !isSurvey ? _alloW2T("shared_activity.ui.active_session_on_this_device_clears", "Active session on this device (clears when tab closes)") : _alloW2T("shared_activity.ui.active_session_saved_on_this_device", "Active session saved on this device")), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-1.5"
   }, credentialRoster.filter(item => item.label && !item.active).slice(0, 4).map(item => /*#__PURE__*/React.createElement("button", {
     key: item.key,
@@ -1677,22 +1702,22 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
       handleSwitchRespondent(summary?.identityMode || identityModeHint || 'anonymous', '');
     },
     className: "min-h-11 rounded border border-rose-300 bg-rose-50 px-3 py-1 font-bold text-rose-900 hover:bg-rose-100 disabled:opacity-50"
-  }, "Confirm start fresh"), /*#__PURE__*/React.createElement("button", {
+  }, _alloW2T("shared_activity.ui.confirm_start_fresh", "Confirm start fresh")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     disabled: busy,
     onClick: () => setArmStartFresh(false),
     className: "min-h-11 rounded border border-slate-300 bg-white px-3 py-1 font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-  }, "Cancel")) : /*#__PURE__*/React.createElement("button", {
+  }, _alloW2T("shared_activity.ui.cancel", "Cancel"))) : /*#__PURE__*/React.createElement("button", {
     type: "button",
     disabled: busy,
     onClick: () => setArmStartFresh(true),
     className: "min-h-11 rounded border border-slate-300 bg-slate-50 px-3 py-1 font-bold text-slate-800 hover:bg-slate-100 disabled:opacity-50"
-  }, "Not you? Start fresh"))), !isTeacher && isRating && /*#__PURE__*/React.createElement("form", {
+  }, _alloW2T("shared_activity.ui.not_you_start_fresh", "Not you? Start fresh")))), !isTeacher && isRating && /*#__PURE__*/React.createElement("form", {
     onSubmit: submitRating,
     className: "mt-4 rounded-xl border border-sky-100 bg-white p-3"
   }, /*#__PURE__*/React.createElement("fieldset", null, /*#__PURE__*/React.createElement("legend", {
     className: "block text-xs font-black text-slate-800"
-  }, "Your rating"), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("shared_activity.ui.your_rating", "Your rating")), /*#__PURE__*/React.createElement("div", {
     className: "mt-2 grid gap-2",
     style: {
       gridTemplateColumns: `repeat(${Math.min(ratingValues.length, 5)}, minmax(0, 1fr))`
@@ -1722,7 +1747,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     type: "submit",
     disabled: busy || !Number.isInteger(ratingValue),
     className: "mt-3 min-h-11 w-full rounded-lg bg-violet-700 px-4 py-2 text-sm font-black text-white hover:bg-violet-800 disabled:cursor-wait disabled:opacity-60"
-  }, busy ? 'Saving...' : summary?.own ? 'Update my rating' : 'Save my rating'), /*#__PURE__*/React.createElement("p", {
+  }, busy ? 'Saving...' : summary?.own ? _alloW2T("shared_activity.ui.update_my_rating", "Update my rating") : _alloW2T("shared_activity.ui.save_my_rating", "Save my rating")), /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-xs font-bold text-slate-600"
   }, statusText)), isPoll && !isTeacher && /*#__PURE__*/React.createElement("form", {
     className: "mt-4 rounded-xl border border-sky-100 bg-white p-3",
@@ -1740,11 +1765,11 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
         if (pick) marks[opt.id] = pick;
       });
       if (!Object.keys(marks).length) {
-        addToast('Mark at least one option first.', 'info');
+        addToast(_alloW2T("shared_activity.ui.mark_at_least_one_option_first", "Mark at least one option first."), 'info');
         return;
       }
       if (summary?.identityMode === 'real_name' && !pollName.trim()) {
-        addToast('Add your name so the organizer knows who can make it.', 'info');
+        addToast(_alloW2T("shared_activity.ui.add_your_name_so_the_organizer", "Add your name so the organizer knows who can make it."), 'info');
         return;
       }
       await saveSharedResponse({
@@ -1757,16 +1782,16 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     className: "min-w-0"
   }, /*#__PURE__*/React.createElement("legend", {
     className: "block text-xs font-black text-slate-800"
-  }, summary?.closed ? 'This poll has closed' : 'Which of these could you make?'), summary?.identityMode === 'real_name' && /*#__PURE__*/React.createElement("label", {
+  }, summary?.closed ? _alloW2T("shared_activity.ui.this_poll_has_closed", "This poll has closed") : _alloW2T("shared_activity.ui.which_of_these_could_you_make", "Which of these could you make?")), summary?.identityMode === 'real_name' && /*#__PURE__*/React.createElement("label", {
     className: "mt-2 block text-xs font-black text-slate-700"
-  }, "Your name", /*#__PURE__*/React.createElement("input", {
+  }, _alloW2T("shared_activity.ui.your_name", "Your name"), /*#__PURE__*/React.createElement("input", {
     type: "text",
     value: pollName,
     onChange: event => setPollName(event.target.value.slice(0, 40)),
     className: "mt-1 w-full rounded-md border border-sky-300 px-2 py-1.5 text-xs font-semibold text-slate-800"
   })), summary?.identityMode === 'anonymous' && /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-xs font-bold text-slate-600"
-  }, "You are answering anonymously. The organizer sees totals only."), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("shared_activity.ui.you_are_answering_anonymously_the_organizer", "You are answering anonymously. The organizer sees totals only.")), /*#__PURE__*/React.createElement("div", {
     className: "mt-3 space-y-2"
   }, (summary?.options || []).map(opt => /*#__PURE__*/React.createElement("div", {
     key: opt.id,
@@ -1794,16 +1819,18 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
       return next;
     }),
     className: `min-h-11 min-w-11 rounded-md px-2 py-1 text-xs font-black ${ownVal(pollPicks, opt.id) === mark ? 'bg-sky-700 text-white' : 'bg-slate-100 text-slate-700'}`
-  }, mark === 'yes' ? 'Yes' : mark === 'maybe' ? 'Maybe' : 'No')))))), /*#__PURE__*/React.createElement("button", {
+  }, mark === 'yes' ? _alloW2T("shared_activity.ui.yes", "Yes") : mark === 'maybe' ? _alloW2T("shared_activity.ui.maybe", "Maybe") : _alloW2T("shared_activity.ui.no", "No"))))))), /*#__PURE__*/React.createElement("button", {
     type: "submit",
     className: "mt-3 min-h-11 w-full rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-black text-white disabled:opacity-50"
-  }, busy ? 'Saving...' : 'Save my availability'))), isPoll && isTeacher && /*#__PURE__*/React.createElement("div", {
+  }, busy ? 'Saving...' : _alloW2T("shared_activity.ui.save_my_availability", "Save my availability")))), isPoll && isTeacher && /*#__PURE__*/React.createElement("div", {
     className: "mt-4 rounded-xl border border-sky-100 bg-white p-3"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-xs font-black text-slate-800"
-  }, summary?.participantCount || 0, " ", summary?.participantCount === 1 ? 'response' : 'responses', summary?.closed ? ' - closed' : ''), !(summary?.tally || []).length && /*#__PURE__*/React.createElement("p", {
+  }, summary?.participantCount || 0, " ", summary?.participantCount === 1 ? 'response' : 'responses', summary?.closed ? " " + _alloW2T("shared_activity.ui.closed", "- closed") : ''), !(summary?.tally || []).length && /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-xs font-bold text-slate-600"
-  }, summary?.identityMode === 'anonymous' ? `Totals appear once ${summary?.minParticipants || 3} people have answered, so no single answer can be picked out.` : 'No responses yet.'), /*#__PURE__*/React.createElement("div", {
+  }, summary?.identityMode === 'anonymous' ? _alloW2T("shared_activity.ui.totals_appear_once_people_have_answered", "Totals appear once {v1} people have answered, so no single answer can be picked out.", {
+    v1: summary?.minParticipants || 3
+  }) : _alloW2T("shared_activity.ui.no_responses_yet", "No responses yet.")), /*#__PURE__*/React.createElement("div", {
     className: "mt-2 space-y-1"
   }, (summary?.tally || []).map(opt => {
     const isBest = (summary?.best || []).indexOf(opt.id) >= 0;
@@ -1812,21 +1839,21 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
       className: `flex flex-wrap items-center justify-between gap-2 rounded-lg px-2 py-1.5 ${isBest ? 'bg-emerald-50 ring-1 ring-emerald-300' : 'bg-slate-50'}`
     }, /*#__PURE__*/React.createElement("span", {
       className: "text-xs font-bold text-slate-800"
-    }, opt.label, isBest ? ' - best so far' : ''), /*#__PURE__*/React.createElement("span", {
+    }, opt.label, isBest ? " " + _alloW2T("shared_activity.ui.best_so_far", "- best so far") : ''), /*#__PURE__*/React.createElement("span", {
       className: "text-xs font-black text-slate-700"
-    }, opt.yes, " yes / ", opt.maybe, " maybe / ", opt.no, " no"));
+    }, opt.yes, " ", _alloW2T("shared_activity.ui.yes_2", "yes /"), " ", opt.maybe, " ", _alloW2T("shared_activity.ui.maybe_2", "maybe /"), " ", opt.no, " ", _alloW2T("shared_activity.ui.no_2", "no")));
   })), (summary?.best || []).length > 1 && /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-xs font-bold text-amber-700"
-  }, "Those options are tied. Pick whichever suits you."), !!(summary?.rows || []).length && /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("shared_activity.ui.those_options_are_tied_pick_whichever", "Those options are tied. Pick whichever suits you.")), !!(summary?.rows || []).length && /*#__PURE__*/React.createElement("div", {
     className: "mt-3 overflow-x-auto"
   }, /*#__PURE__*/React.createElement("table", {
     className: "w-full text-left text-xs"
   }, /*#__PURE__*/React.createElement("caption", {
     className: "sr-only"
-  }, "Who chose what"), /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", {
+  }, _alloW2T("shared_activity.ui.who_chose_what", "Who chose what")), /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", {
     scope: "col",
     className: "px-2 py-1 font-black text-slate-700"
-  }, "Name"), (summary?.options || []).map(opt => /*#__PURE__*/React.createElement("th", {
+  }, _alloW2T("shared_activity.ui.name", "Name")), (summary?.options || []).map(opt => /*#__PURE__*/React.createElement("th", {
     key: opt.id,
     scope: "col",
     className: "px-2 py-1 font-black text-slate-700"
@@ -1836,12 +1863,12 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
   }, /*#__PURE__*/React.createElement("th", {
     scope: "row",
     className: "px-2 py-1 font-bold text-slate-800"
-  }, row.label || 'Someone'), (summary?.options || []).filter(Boolean).map(opt => {
+  }, row.label || _alloW2T("shared_activity.ui.someone", "Someone")), (summary?.options || []).filter(Boolean).map(opt => {
     const pick = ownVal(row.picks, opt.id);
     return /*#__PURE__*/React.createElement("td", {
       key: opt.id,
       className: "px-2 py-1 text-slate-700"
-    }, pick === 'yes' ? 'Yes' : pick === 'maybe' ? 'Maybe' : pick === 'no' ? 'No' : '-');
+    }, pick === 'yes' ? _alloW2T("shared_activity.ui.yes", "Yes") : pick === 'maybe' ? _alloW2T("shared_activity.ui.maybe", "Maybe") : pick === 'no' ? _alloW2T("shared_activity.ui.no", "No") : '-');
   }))))))), isSurvey && !isTeacher && /*#__PURE__*/React.createElement("form", {
     noValidate: true,
     className: "mt-4 rounded-xl border border-sky-100 bg-white p-3",
@@ -1874,7 +1901,12 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
       const problem = missing[0] || invalid;
       if (problem) {
         setSurveyInvalidId(problem.id);
-        setError(missing.length ? `Answer the required question: ${problem.text}` : `Check your answer to “${problem.text}”${problem.type === 'numeric' ? `. Enter a number${problem.min != null ? ' at least ' + problem.min : ''}${problem.max != null ? ' no greater than ' + problem.max : ''}.` : '.'}`);
+        setError(missing.length ? _alloW2T("shared_activity.ui.answer_the_required_question", "Answer the required question: {v1}", {
+          v1: problem.text
+        }) : _alloW2T("shared_activity.ui.check_your_answer_to", "Check your answer to “{v1}”{v2}", {
+          v1: problem.text,
+          v2: problem.type === 'numeric' ? `. Enter a number${problem.min != null ? ' at least ' + problem.min : ''}${problem.max != null ? ' no greater than ' + problem.max : ''}.` : '.'
+        }));
         const row = [...event.currentTarget.querySelectorAll('[data-survey-item]')].find(node => node.dataset.surveyItem === problem.id);
         (row?.querySelector('input, textarea') || row?.querySelector('button'))?.focus();
         return;
@@ -1883,11 +1915,11 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
         if (item.type === 'numeric' && safeKey(item.id) && ownVal(payload, item.id) !== undefined) payload[item.id] = Number(payload[item.id]);
       });
       if (!Object.keys(payload).length) {
-        addToast('Answer at least one question first.', 'info');
+        addToast(_alloW2T("shared_activity.ui.answer_at_least_one_question_first", "Answer at least one question first."), 'info');
         return;
       }
       if (summary?.identityMode === 'real_name' && !surveyName.trim()) {
-        addToast('Add your name so the organizer knows who answered.', 'info');
+        addToast(_alloW2T("shared_activity.ui.add_your_name_so_the_organizer_2", "Add your name so the organizer knows who answered."), 'info');
         return;
       }
       await saveSharedResponse({
@@ -1900,18 +1932,18 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     className: "min-w-0"
   }, /*#__PURE__*/React.createElement("legend", {
     className: "block text-xs font-black text-slate-800"
-  }, summary?.closed ? 'This survey has closed' : 'A few quick questions'), (summary?.info || effectiveActivity?.info) && /*#__PURE__*/React.createElement("p", {
+  }, summary?.closed ? _alloW2T("shared_activity.ui.this_survey_has_closed", "This survey has closed") : _alloW2T("shared_activity.ui.a_few_quick_questions", "A few quick questions")), (summary?.info || effectiveActivity?.info) && /*#__PURE__*/React.createElement("p", {
     className: "mt-2 rounded-lg bg-slate-50 px-2 py-1.5 text-xs leading-relaxed text-slate-700"
   }, String(summary?.info || effectiveActivity?.info).slice(0, 600)), summary?.identityMode === 'real_name' && /*#__PURE__*/React.createElement("label", {
     className: "mt-2 block text-xs font-black text-slate-700"
-  }, "Your name", /*#__PURE__*/React.createElement("input", {
+  }, _alloW2T("shared_activity.ui.your_name", "Your name"), /*#__PURE__*/React.createElement("input", {
     type: "text",
     value: surveyName,
     onChange: event => setSurveyName(event.target.value.slice(0, 40)),
     className: "mt-1 w-full rounded-md border border-sky-300 px-2 py-1.5 text-xs font-semibold text-slate-800"
   })), summary?.identityMode === 'anonymous' && /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-xs font-bold text-slate-600"
-  }, "You are answering anonymously. The organizer sees combined results only."), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("shared_activity.ui.you_are_answering_anonymously_the_organizer_2", "You are answering anonymously. The organizer sees combined results only.")), /*#__PURE__*/React.createElement("div", {
     className: "mt-3 space-y-3"
   }, (summary?.items && summary.items.length ? summary.items : effectiveActivity?.items || []).map((rawItem, itemIdx) => {
     const formItem = rawItem && rawItem.id ? rawItem : {
@@ -1926,11 +1958,11 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
       className: "text-xs font-bold text-slate-800"
     }, formItem.text, formItem.required && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
       className: "ml-1 text-rose-600",
-      title: "Required",
+      title: _alloW2T("shared_activity.ui.required", "Required"),
       "aria-hidden": "true"
     }, "*"), /*#__PURE__*/React.createElement("span", {
       className: "sr-only"
-    }, " (required)"))), formItem.type === 'likert' && /*#__PURE__*/React.createElement("div", {
+    }, " ", _alloW2T("shared_activity.ui.required_2", "(required)")))), formItem.type === 'likert' && /*#__PURE__*/React.createElement("div", {
       className: "mt-2"
     }, /*#__PURE__*/React.createElement("div", {
       role: "group",
@@ -1996,25 +2028,29 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     }), !formItem.required && ownVal(surveyAnswers, formItem.id) !== undefined && String(ownVal(surveyAnswers, formItem.id)).trim() !== '' && /*#__PURE__*/React.createElement("button", {
       type: "button",
       className: "mt-2 min-h-11 rounded border border-slate-300 px-3 text-xs font-bold text-slate-700",
-      "aria-label": `Clear answer: ${formItem.text}`,
+      "aria-label": _alloW2T("shared_activity.ui.clear_answer", "Clear answer: {v1}", {
+        v1: formItem.text
+      }),
       onClick: () => setSurveyAnswers(previous => {
         const next = Object.assign(Object.create(null), previous);
         if (safeKey(formItem.id)) delete next[formItem.id];
         return next;
       })
-    }, "Clear answer"));
+    }, _alloW2T("shared_activity.ui.clear_answer_2", "Clear answer")));
   })), summary?.own && /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-xs font-bold text-emerald-700"
-  }, draftDirtyRef.current ? 'You have unsaved changes. Save to replace your recorded answers.' : 'Your answers are recorded. Submitting again replaces them.'), /*#__PURE__*/React.createElement("button", {
+  }, draftDirtyRef.current ? _alloW2T("shared_activity.ui.you_have_unsaved_changes_save_to", "You have unsaved changes. Save to replace your recorded answers.") : _alloW2T("shared_activity.ui.your_answers_are_recorded_submitting_again", "Your answers are recorded. Submitting again replaces them.")), /*#__PURE__*/React.createElement("button", {
     type: "submit",
     className: "mt-3 min-h-11 w-full rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-black text-white disabled:opacity-50"
-  }, busy ? 'Saving...' : summary?.own ? 'Update my answers' : 'Send my answers'))), isSurvey && isTeacher && /*#__PURE__*/React.createElement("div", {
+  }, busy ? 'Saving...' : summary?.own ? _alloW2T("shared_activity.ui.update_my_answers", "Update my answers") : _alloW2T("shared_activity.ui.send_my_answers", "Send my answers")))), isSurvey && isTeacher && /*#__PURE__*/React.createElement("div", {
     className: "mt-4 rounded-xl border border-sky-100 bg-white p-3"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-xs font-black text-slate-800"
-  }, summary?.participantCount || 0, " ", summary?.participantCount === 1 ? 'response' : 'responses', summary?.closed ? ' - closed' : ''), !summary?.revealed && summary?.identityMode === 'anonymous' && /*#__PURE__*/React.createElement("p", {
+  }, summary?.participantCount || 0, " ", summary?.participantCount === 1 ? 'response' : 'responses', summary?.closed ? " " + _alloW2T("shared_activity.ui.closed", "- closed") : ''), !summary?.revealed && summary?.identityMode === 'anonymous' && /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-xs font-bold text-slate-600"
-  }, `Results appear once ${summary?.minParticipants || 3} people have answered, so no single answer can be picked out.`), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("shared_activity.ui.results_appear_once_people_have_answered", "Results appear once {v1} people have answered, so no single answer can be picked out.", {
+    v1: summary?.minParticipants || 3
+  })), /*#__PURE__*/React.createElement("div", {
     className: "mt-2 space-y-2"
   }, (summary?.items || []).map(resultItem => /*#__PURE__*/React.createElement("div", {
     key: resultItem.id,
@@ -2023,26 +2059,34 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     className: "text-xs font-bold text-slate-800"
   }, resultItem.text), resultItem.aggregate && resultItem.type === 'likert' && /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-xs font-black text-slate-700"
-  }, `Mean ${resultItem.aggregate.mean ?? '-'} of ${resultItem.steps} · ` + (resultItem.aggregate.counts || []).map((tickCount, at) => `${at + 1}: ${tickCount}`).join('  ')), resultItem.aggregate && resultItem.type === 'choice' && /*#__PURE__*/React.createElement("p", {
+  }, _alloW2T("shared_activity.ui.mean_of", "Mean {v1} of {v2} ·", {
+    v1: resultItem.aggregate.mean ?? '-',
+    v2: resultItem.steps
+  }) + " " + (resultItem.aggregate.counts || []).map((tickCount, at) => `${at + 1}: ${tickCount}`).join('  ')), resultItem.aggregate && resultItem.type === 'choice' && /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-xs font-black text-slate-700"
   }, (resultItem.options || []).filter(Boolean).map(option => `${option.label}: ${ownVal(resultItem.aggregate.counts, option.id) || 0}`).join('  ·  ')), resultItem.aggregate && resultItem.type === 'numeric' && /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-xs font-black text-slate-700"
-  }, `n ${resultItem.aggregate.n} · mean ${resultItem.aggregate.mean ?? '-'} · min ${resultItem.aggregate.min ?? '-'} · max ${resultItem.aggregate.max ?? '-'}`), resultItem.type === 'freetext' && Array.isArray(resultItem.texts) && /*#__PURE__*/React.createElement("ul", {
+  }, _alloW2T("shared_activity.ui.n_mean_min_max", "n {v1} · mean {v2} · min {v3} · max {v4}", {
+    v1: resultItem.aggregate.n,
+    v2: resultItem.aggregate.mean ?? '-',
+    v3: resultItem.aggregate.min ?? '-',
+    v4: resultItem.aggregate.max ?? '-'
+  })), resultItem.type === 'freetext' && Array.isArray(resultItem.texts) && /*#__PURE__*/React.createElement("ul", {
     className: "mt-1 list-disc pl-4 text-xs text-slate-700"
   }, resultItem.texts.map((answerText, at) => /*#__PURE__*/React.createElement("li", {
     key: at
   }, answerText))), resultItem.type === 'freetext' && !Array.isArray(resultItem.texts) && resultItem.aggregate && /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-xs font-bold text-slate-600"
-  }, resultItem.aggregate.n, " written ", resultItem.aggregate.n === 1 ? 'answer' : 'answers')))), !!(summary?.rows || []).length && /*#__PURE__*/React.createElement("div", {
+  }, resultItem.aggregate.n, " ", _alloW2T("shared_activity.ui.written", "written"), " ", resultItem.aggregate.n === 1 ? 'answer' : 'answers')))), !!(summary?.rows || []).length && /*#__PURE__*/React.createElement("div", {
     className: "mt-3 overflow-x-auto"
   }, /*#__PURE__*/React.createElement("table", {
     className: "w-full text-left text-xs"
   }, /*#__PURE__*/React.createElement("caption", {
     className: "sr-only"
-  }, "Individual responses"), /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", {
+  }, _alloW2T("shared_activity.ui.individual_responses", "Individual responses")), /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", {
     scope: "col",
     className: "px-2 py-1 font-black text-slate-700"
-  }, "Name"), (summary?.items || []).filter(Boolean).map(resultItem => /*#__PURE__*/React.createElement("th", {
+  }, _alloW2T("shared_activity.ui.name", "Name")), (summary?.items || []).filter(Boolean).map(resultItem => /*#__PURE__*/React.createElement("th", {
     key: resultItem.id,
     scope: "col",
     className: "px-2 py-1 font-black text-slate-700"
@@ -2052,7 +2096,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
   }, /*#__PURE__*/React.createElement("th", {
     scope: "row",
     className: "px-2 py-1 font-bold text-slate-800"
-  }, row.label || 'Someone'), (summary?.items || []).filter(Boolean).map(resultItem => {
+  }, row.label || _alloW2T("shared_activity.ui.someone", "Someone")), (summary?.items || []).filter(Boolean).map(resultItem => {
     const answer = ownVal(row.answers, resultItem.id);
     const shown = resultItem.type === 'choice' ? (resultItem.options || []).find(option => option && option.id === answer)?.label || '-' : answer === undefined || answer === null ? '-' : String(answer).slice(0, 60);
     return /*#__PURE__*/React.createElement("td", {
@@ -2069,7 +2113,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
       event.preventDefault();
       if (busy) return;
       if (summary?.identityMode === 'real_name' && !signupName.trim() && signupClaims.length) {
-        addToast('Add your name so the organizer knows who has the slot.', 'info');
+        addToast(_alloW2T("shared_activity.ui.add_your_name_so_the_organizer_3", "Add your name so the organizer knows who has the slot."), 'info');
         return;
       }
       await saveSharedResponse({
@@ -2082,9 +2126,9 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     className: "min-w-0"
   }, /*#__PURE__*/React.createElement("legend", {
     className: "block text-xs font-black text-slate-800"
-  }, summary?.closed ? 'Sign-ups have closed' : 'Choose a slot'), summary?.identityMode === 'real_name' && /*#__PURE__*/React.createElement("label", {
+  }, summary?.closed ? _alloW2T("shared_activity.ui.sign_ups_have_closed", "Sign-ups have closed") : _alloW2T("shared_activity.ui.choose_a_slot", "Choose a slot")), summary?.identityMode === 'real_name' && /*#__PURE__*/React.createElement("label", {
     className: "mt-2 block text-xs font-black text-slate-700"
-  }, "Your name", /*#__PURE__*/React.createElement("input", {
+  }, _alloW2T("shared_activity.ui.your_name", "Your name"), /*#__PURE__*/React.createElement("input", {
     type: "text",
     value: signupName,
     onChange: event => setSignupName(event.target.value.slice(0, 40)),
@@ -2103,7 +2147,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
       className: `text-xs font-bold ${gone ? 'text-slate-600 line-through' : 'text-slate-800'}`
     }, slot.label, /*#__PURE__*/React.createElement("span", {
       className: "ml-2 text-xs font-black uppercase tracking-wide"
-    }, gone ? 'Full' : slot.remaining + ' of ' + slot.capacity + ' left')), /*#__PURE__*/React.createElement("button", {
+    }, gone ? _alloW2T("shared_activity.ui.full", "Full") : slot.remaining + ' of ' + slot.capacity + ' left')), /*#__PURE__*/React.createElement("button", {
       type: "button",
       disabled: gone && !mine,
       "aria-pressed": mine,
@@ -2115,13 +2159,13 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
         return next.length > limit ? next.slice(next.length - limit) : next;
       }),
       className: `min-h-11 min-w-11 rounded-md px-2 py-1 text-xs font-black disabled:opacity-40 ${mine ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-700'}`
-    }, mine ? reserved ? 'Reserved · deselect' : 'Selected · remove' : reserved ? 'Keep reservation' : gone ? 'Full' : 'Select slot'));
+    }, mine ? reserved ? _alloW2T("shared_activity.ui.reserved_deselect", "Reserved · deselect") : _alloW2T("shared_activity.ui.selected_remove", "Selected · remove") : reserved ? _alloW2T("shared_activity.ui.keep_reservation", "Keep reservation") : gone ? _alloW2T("shared_activity.ui.full", "Full") : _alloW2T("shared_activity.ui.select_slot", "Select slot")));
   })), /*#__PURE__*/React.createElement("button", {
     type: "submit",
     className: "mt-3 min-h-11 w-full rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-black text-white disabled:opacity-50"
-  }, busy ? 'Saving...' : 'Save my choice'), /*#__PURE__*/React.createElement("p", {
+  }, busy ? 'Saving...' : _alloW2T("shared_activity.ui.save_my_choice", "Save my choice")), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-xs text-slate-600"
-  }, "Select or deselect slots, then save to confirm your changes.", ' ', (summary?.maxPerPerson || 1) > 1 ? 'You can take up to ' + summary.maxPerPerson + ' slots.' : 'You can hold one slot at a time.'))), isSignup && isTeacher && /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("shared_activity.ui.select_or_deselect_slots_then_save", "Select or deselect slots, then save to confirm your changes."), ' ', (summary?.maxPerPerson || 1) > 1 ? _alloW2T("shared_activity.ui.you_can_take_up_to", "You can take up to") + " " + summary.maxPerPerson + (" " + _alloW2T("shared_activity.ui.slots", "slots.")) : _alloW2T("shared_activity.ui.you_can_hold_one_slot_at", "You can hold one slot at a time.")))), isSignup && isTeacher && /*#__PURE__*/React.createElement("div", {
     className: "mt-4 rounded-xl border border-sky-100 bg-white p-3"
   }, /*#__PURE__*/React.createElement("div", {
     className: "space-y-2"
@@ -2134,17 +2178,17 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     className: "text-xs font-bold text-slate-800"
   }, slot.label), /*#__PURE__*/React.createElement("span", {
     className: "text-xs font-black text-slate-700"
-  }, slot.taken, " of ", slot.capacity, " taken")), !!(slot.who || []).length && /*#__PURE__*/React.createElement("p", {
+  }, slot.taken, " ", _alloW2T("shared_activity.ui.of", "of"), " ", slot.capacity, " ", _alloW2T("shared_activity.ui.taken", "taken"))), !!(slot.who || []).length && /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-xs text-slate-600"
   }, slot.who.map(person => person && person.label || 'Someone').join(', '))))), summary?.identityMode === 'anonymous' && /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-xs text-slate-600"
-  }, "This sheet is anonymous, so you see counts but not names.")), !isTeacher && !isRating && !isPoll && !isSignup && !isSurvey && /*#__PURE__*/React.createElement("form", {
+  }, _alloW2T("shared_activity.ui.this_sheet_is_anonymous_so_you", "This sheet is anonymous, so you see counts but not names."))), !isTeacher && !isRating && !isPoll && !isSignup && !isSurvey && /*#__PURE__*/React.createElement("form", {
     onSubmit: submitTerm,
     className: "mt-4 rounded-xl border border-sky-100 bg-white p-3"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: `shared-word-cloud-${activityId}`,
     className: "block text-xs font-black text-slate-800"
-  }, "Your word or short phrase"), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("shared_activity.ui.your_word_or_short_phrase", "Your word or short phrase")), /*#__PURE__*/React.createElement("div", {
     className: "mt-2 flex flex-col gap-2 sm:flex-row"
   }, /*#__PURE__*/React.createElement("input", {
     id: `shared-word-cloud-${activityId}`,
@@ -2152,17 +2196,17 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     onChange: event => setTerm(event.target.value.slice(0, 60)),
     maxLength: 60,
     autoComplete: "off",
-    placeholder: "Type your response",
+    placeholder: _alloW2T("shared_activity.ui.type_your_response", "Type your response"),
     className: "min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-sky-500"
   }), /*#__PURE__*/React.createElement("button", {
     type: "submit",
     disabled: busy,
     className: "min-h-11 rounded-lg bg-sky-700 px-4 py-2 text-sm font-black text-white hover:bg-sky-800 disabled:cursor-wait disabled:opacity-60"
-  }, busy ? 'Saving...' : summary?.own ? 'Update my word' : 'Add my word')), /*#__PURE__*/React.createElement("div", {
+  }, busy ? 'Saving...' : summary?.own ? _alloW2T("shared_activity.ui.update_my_word", "Update my word") : _alloW2T("shared_activity.ui.add_my_word", "Add my word"))), /*#__PURE__*/React.createElement("div", {
     className: "mt-2 flex flex-wrap items-center justify-between gap-2 text-xs"
   }, /*#__PURE__*/React.createElement("span", {
     className: "font-bold text-slate-600"
-  }, statusText || 'Submit before viewing the class cloud.'), /*#__PURE__*/React.createElement("span", {
+  }, statusText || _alloW2T("shared_activity.ui.submit_before_viewing_the_class_cloud", "Submit before viewing the class cloud.")), /*#__PURE__*/React.createElement("span", {
     className: "text-slate-600"
   }, term.length, "/60"))), !isPoll && !isSignup && !isSurvey && /*#__PURE__*/React.createElement("div", {
     className: "mt-4",
@@ -2170,7 +2214,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
   }, isRating ? summary?.revealed && distribution.length > 0 ? /*#__PURE__*/React.createElement("div", {
     role: "group",
     className: "space-y-2 rounded-xl border border-violet-100 bg-white p-4",
-    "aria-label": "Anonymous class rating distribution"
+    "aria-label": _alloW2T("shared_activity.ui.anonymous_class_rating_distribution", "Anonymous class rating distribution")
   }, distribution.map(item => /*#__PURE__*/React.createElement("div", {
     key: item.value,
     className: "grid grid-cols-[minmax(5rem,auto)_1fr_auto] items-center gap-2"
@@ -2179,7 +2223,10 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
   }, item.value, item.label !== String(item.value) ? ` · ${item.label}` : ''), /*#__PURE__*/React.createElement("div", {
     className: "h-3 overflow-hidden rounded-full bg-slate-100",
     role: "progressbar",
-    "aria-label": `${item.label}: ${item.count} responses`,
+    "aria-label": _alloW2T("shared_activity.ui.responses", "{v1}: {v2} responses", {
+      v1: item.label,
+      v2: item.count
+    }),
     "aria-valuemin": 0,
     "aria-valuemax": summary.participantCount || 0,
     "aria-valuenow": item.count
@@ -2194,9 +2241,12 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     className: "rounded-xl border border-dashed border-violet-300 bg-white p-4 text-center"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-sm font-black text-violet-900"
-  }, `${summary?.participantCount || 0} of ${threshold} ratings needed before the class distribution appears.`), /*#__PURE__*/React.createElement("p", {
+  }, _alloW2T("shared_activity.ui.of_ratings_needed_before_the_class", "{v1} of {v2} ratings needed before the class distribution appears.", {
+    v1: summary?.participantCount || 0,
+    v2: threshold
+  })), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-xs text-slate-600"
-  }, "Only the aggregate is revealed; individual ratings are not shown to the teacher or class.")) : summary?.revealed && terms.length > 0 ? typeof renderer === 'function' ? renderer(terms, 'Anonymous shared class word cloud') : /*#__PURE__*/React.createElement("ul", {
+  }, _alloW2T("shared_activity.ui.only_the_aggregate_is_revealed_individual", "Only the aggregate is revealed; individual ratings are not shown to the teacher or class."))) : summary?.revealed && terms.length > 0 ? typeof renderer === 'function' ? renderer(terms, 'Anonymous shared class word cloud') : /*#__PURE__*/React.createElement("ul", {
     className: "flex min-h-28 list-none flex-wrap items-center justify-center gap-3 rounded-xl border border-sky-100 bg-white p-4"
   }, terms.map(item => /*#__PURE__*/React.createElement("li", {
     key: item.value || item.label,
@@ -2205,33 +2255,36 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     className: "rounded-xl border border-dashed border-sky-300 bg-white p-4 text-center"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-sm font-black text-sky-900"
-  }, summary?.participantCount >= threshold ? 'No responses are published yet.' : `${summary?.participantCount || 0} of ${threshold} responses needed before the cloud appears.`), /*#__PURE__*/React.createElement("p", {
+  }, summary?.participantCount >= threshold ? _alloW2T("shared_activity.ui.no_responses_are_published_yet", "No responses are published yet.") : _alloW2T("shared_activity.ui.of_responses_needed_before_the_cloud", "{v1} of {v2} responses needed before the cloud appears.", {
+    v1: summary?.participantCount || 0,
+    v2: threshold
+  })), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-xs text-slate-600"
-  }, "The participation threshold helps prevent singling out one student's response."))), isTeacher && isRating && /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("shared_activity.ui.the_participation_threshold_helps_prevent_si", "The participation threshold helps prevent singling out one student's response.")))), isTeacher && isRating && /*#__PURE__*/React.createElement("div", {
     className: "mt-4 rounded-xl border border-violet-200 bg-white p-3"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-xs font-black text-violet-950"
-  }, "Aggregate-only formative rating"), /*#__PURE__*/React.createElement("p", {
+  }, _alloW2T("shared_activity.ui.aggregate_only_formative_rating", "Aggregate-only formative rating")), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-xs leading-relaxed text-slate-600"
-  }, summary?.participantCount || 0, " responses recorded. Individual ratings and identities are not listed, and this activity has no correctness or score.")), isTeacher && !isRating && !isPoll && !isSignup && !isSurvey && /*#__PURE__*/React.createElement("div", {
+  }, summary?.participantCount || 0, " ", _alloW2T("shared_activity.ui.responses_recorded_individual_ratings_and_id", "responses recorded. Individual ratings and identities are not listed, and this activity has no correctness or score."))), isTeacher && !isRating && !isPoll && !isSignup && !isSurvey && /*#__PURE__*/React.createElement("div", {
     className: "mt-4 rounded-xl border border-slate-200 bg-white p-3"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap gap-2 text-xs font-black"
   }, /*#__PURE__*/React.createElement("span", {
     className: "rounded-full bg-amber-100 px-2 py-1 text-amber-900"
-  }, "Held ", heldCount), /*#__PURE__*/React.createElement("span", {
+  }, _alloW2T("shared_activity.ui.held", "Held"), " ", heldCount), /*#__PURE__*/React.createElement("span", {
     className: "rounded-full bg-emerald-100 px-2 py-1 text-emerald-900"
-  }, "Approved ", approvedCount), /*#__PURE__*/React.createElement("span", {
+  }, _alloW2T("shared_activity.ui.approved", "Approved"), " ", approvedCount), /*#__PURE__*/React.createElement("span", {
     className: "rounded-full bg-slate-100 px-2 py-1 text-slate-700"
-  }, "Hidden ", hiddenCount)), /*#__PURE__*/React.createElement("p", {
+  }, _alloW2T("shared_activity.ui.hidden", "Hidden"), " ", hiddenCount)), /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-xs text-slate-600"
-  }, "Entries are pseudonymous and stored in your Class Mailbox Drive folder. Expiration blocks access; revoking the homework link removes the stored activity."), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("shared_activity.ui.entries_are_pseudonymous_and_stored_in", "Entries are pseudonymous and stored in your Class Mailbox Drive folder. Expiration blocks access; revoking the homework link removes the stored activity.")), /*#__PURE__*/React.createElement("div", {
     className: "mt-3 max-h-64 space-y-2 overflow-y-auto",
     role: "list",
-    "aria-label": "Word cloud moderation queue"
+    "aria-label": _alloW2T("shared_activity.ui.word_cloud_moderation_queue", "Word cloud moderation queue")
   }, responses.length === 0 && /*#__PURE__*/React.createElement("p", {
     className: "rounded-lg bg-slate-50 p-3 text-center text-xs text-slate-600"
-  }, "Waiting for student responses."), responses.filter(Boolean).map((row, index) => /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("shared_activity.ui.waiting_for_student_responses", "Waiting for student responses.")), responses.filter(Boolean).map((row, index) => /*#__PURE__*/React.createElement("div", {
     key: row.uid || index,
     role: "listitem",
     className: "flex items-center gap-2 rounded-lg border border-slate-200 p-2"
@@ -2241,19 +2294,21 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     className: "truncate text-xs font-black text-slate-900"
   }, row.text), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-slate-600"
-  }, "Anonymous entry ", responses.length - index)), /*#__PURE__*/React.createElement("select", {
+  }, _alloW2T("shared_activity.ui.anonymous_entry", "Anonymous entry"), " ", responses.length - index)), /*#__PURE__*/React.createElement("select", {
     value: row.status,
     disabled: busy,
     onChange: event => moderate(row.uid, event.target.value),
-    "aria-label": `Moderation status for ${row.text}`,
+    "aria-label": _alloW2T("shared_activity.ui.moderation_status_for", "Moderation status for {v1}", {
+      v1: row.text
+    }),
     className: "min-h-11 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800"
   }, /*#__PURE__*/React.createElement("option", {
     value: "pending"
-  }, "Hold"), /*#__PURE__*/React.createElement("option", {
+  }, _alloW2T("shared_activity.ui.hold", "Hold")), /*#__PURE__*/React.createElement("option", {
     value: "approved"
-  }, "Approve"), /*#__PURE__*/React.createElement("option", {
+  }, _alloW2T("shared_activity.ui.approve", "Approve")), /*#__PURE__*/React.createElement("option", {
     value: "hidden"
-  }, "Hide")))))), error && /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("shared_activity.ui.hide", "Hide"))))))), error && /*#__PURE__*/React.createElement("div", {
     className: "mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-200 bg-rose-50 p-2 text-xs font-bold text-rose-800"
   }, /*#__PURE__*/React.createElement("span", {
     role: "alert"
@@ -2262,14 +2317,14 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     onClick: () => refresh(),
     disabled: busy,
     className: "min-h-11 rounded-md border border-rose-300 bg-white px-3 py-2 text-xs font-black text-rose-800 disabled:opacity-50"
-  }, "Refresh status")), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("shared_activity.ui.refresh_status", "Refresh status"))), /*#__PURE__*/React.createElement("div", {
     className: "mt-3 flex items-center justify-between gap-2 text-xs text-slate-600"
-  }, /*#__PURE__*/React.createElement("span", null, isPoll || isSignup || isSurvey ? summary?.closed ? 'Closed for responses' : isTeacher ? 'Results update automatically' : draftDirtyRef.current ? 'Unsaved changes · save to confirm' : 'Changes take effect when you save' : isRating ? 'Anonymous aggregate only · not scored' : summary?.revealPolicy === 'auto_publish' ? 'Automatic publishing with basic contact/profanity holds' : 'Teacher review required before publishing'), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("span", null, isPoll || isSignup || isSurvey ? summary?.closed ? _alloW2T("shared_activity.ui.closed_for_responses", "Closed for responses") : isTeacher ? _alloW2T("shared_activity.ui.results_update_automatically", "Results update automatically") : draftDirtyRef.current ? _alloW2T("shared_activity.ui.unsaved_changes_save_to_confirm", "Unsaved changes · save to confirm") : _alloW2T("shared_activity.ui.changes_take_effect_when_you_save", "Changes take effect when you save") : isRating ? _alloW2T("shared_activity.ui.anonymous_aggregate_only_not_scored", "Anonymous aggregate only · not scored") : summary?.revealPolicy === 'auto_publish' ? _alloW2T("shared_activity.ui.automatic_publishing_with_basic_contact_prof", "Automatic publishing with basic contact/profanity holds") : _alloW2T("shared_activity.ui.teacher_review_required_before_publishing", "Teacher review required before publishing")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => refresh(),
     disabled: busy,
     className: "min-h-11 rounded-md border border-slate-300 bg-white px-3 py-2 font-bold text-slate-700 hover:border-sky-400 disabled:opacity-50"
-  }, "Refresh", lastUpdatedAt ? ` at ${new Date(lastUpdatedAt).toLocaleTimeString([], {
+  }, _alloW2T("shared_activity.ui.refresh", "Refresh"), lastUpdatedAt ? ` at ${new Date(lastUpdatedAt).toLocaleTimeString([], {
     hour: 'numeric',
     minute: '2-digit'
   })}` : '')));
@@ -2284,6 +2339,7 @@ function ReceivedReadingDelivery({
   assetStatus,
   t
 }) {
+  if (typeof t === 'function') _alloW2PropT = t;
   const summary = React.useMemo(() => _alloDescribeAssignmentDelivery(resources, currentResourceId, null, {
     received: true,
     assetStatus

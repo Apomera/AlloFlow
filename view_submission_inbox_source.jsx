@@ -1,3 +1,16 @@
+var _alloS2PropT = null;
+function _alloS2T(key, fallback, params) {
+  var fn = (typeof _alloS2PropT === 'function' ? _alloS2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 // view_submission_inbox_source.jsx — teacher batch upload + decrypt for offline HTML submissions.
 // Phase 2 of the offline-HTML worksheet submission system (May 11 2026).
 //
@@ -456,9 +469,9 @@ function siResolveVennConfig(vennData) {
     branchMap.shared = resolved2 ? resolved2.shared : (data.shared || {});
   }
   var defaultLabels = {
-    setA: 'Set A',
-    setB: 'Set B',
-    setC: 'Set C',
+    setA: _alloS2T("submission_inbox.ui.set_a", "Set A"),
+    setB: _alloS2T("submission_inbox.ui.set_b", "Set B"),
+    setC: _alloS2T("submission_inbox.ui.set_c", "Set C"),
     overlapAB: 'A & B',
     overlapBC: 'B & C',
     overlapAC: 'A & C',
@@ -713,8 +726,8 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
       score: ok ? 100 : 0,
       status: ok ? 'correct' : 'incorrect',
       feedback: ok
-        ? ('Auto-scored against ' + partName + ' key (correct).')
-        : ('Auto-scored against ' + partName + ' key (expected ' + String.fromCharCode(65 + expectedIdx) + ').'),
+        ? ((_alloS2T("submission_inbox.ui.auto_scored_against", "Auto-scored against") + " ") + partName + (" " + _alloS2T("submission_inbox.ui.key_correct", "key (correct).")))
+        : ((_alloS2T("submission_inbox.ui.auto_scored_against", "Auto-scored against") + " ") + partName + (" " + _alloS2T("submission_inbox.ui.key_expected", "key (expected") + " ") + String.fromCharCode(65 + expectedIdx) + ').'),
       origin: 'answer-key'
     };
   }
@@ -736,7 +749,7 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
         out[key] = {
           score: snapReport.percent,
           status: snapReport.percent === 100 ? 'correct' : (snapReport.percent >= 40 ? 'partially-correct' : 'incorrect'),
-          feedback: 'Auto-scored assessment snapshot (' + snapReport.points + ' / ' + snapReport.possible + ').',
+          feedback: _alloS2T("submission_inbox.ui.auto_scored_assessment_snapshot", "Auto-scored assessment snapshot (") + snapReport.points + ' / ' + snapReport.possible + ').',
           origin: 'answer-key'
         };
       }
@@ -766,8 +779,8 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
         score: csOk ? 100 : 0,
         status: csOk ? 'correct' : 'incorrect',
         feedback: csOk
-          ? ('Auto-scored against concept sort key (' + expectedCatLabel + ').')
-          : ('Auto-scored against concept sort key (expected ' + expectedCatLabel + ').'),
+          ? (_alloS2T("submission_inbox.ui.auto_scored_against_concept_sort_key", "Auto-scored against concept sort key (") + expectedCatLabel + ').')
+          : ((_alloS2T("submission_inbox.ui.auto_scored_against_concept_sort_key_2", "Auto-scored against concept sort key (expected") + " ") + expectedCatLabel + ').'),
         origin: 'answer-key'
       };
       return;
@@ -896,8 +909,8 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
         score: clozeOk ? 100 : 0,
         status: clozeOk ? 'correct' : 'incorrect',
         feedback: clozeOk
-          ? ('Auto-scored against cloze key (' + expectedCloze.text + ').')
-          : ('Auto-scored against cloze key (expected ' + expectedCloze.text + ').'),
+          ? (_alloS2T("submission_inbox.ui.auto_scored_against_cloze_key", "Auto-scored against cloze key (") + expectedCloze.text + ').')
+          : ((_alloS2T("submission_inbox.ui.auto_scored_against_cloze_key_expected", "Auto-scored against cloze key (expected") + " ") + expectedCloze.text + ').'),
         origin: 'answer-key'
       };
       return;
@@ -935,8 +948,8 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
         score: vennOk ? 100 : 0,
         status: vennOk ? 'correct' : 'incorrect',
         feedback: vennOk
-          ? ('Auto-scored against Venn key (' + (zoneLabelMap[expectedZone] || expectedZone) + ').')
-          : ('Auto-scored against Venn key (expected ' + (zoneLabelMap[expectedZone] || expectedZone) + ').'),
+          ? (_alloS2T("submission_inbox.ui.auto_scored_against_venn_key", "Auto-scored against Venn key (") + (zoneLabelMap[expectedZone] || expectedZone) + ').')
+          : ((_alloS2T("submission_inbox.ui.auto_scored_against_venn_key_expected", "Auto-scored against Venn key (expected") + " ") + (zoneLabelMap[expectedZone] || expectedZone) + ').'),
         origin: 'answer-key'
       };
       return;
@@ -993,8 +1006,8 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
         score: gwOk ? 100 : 0,
         status: gwOk ? 'correct' : 'incorrect',
         feedback: gwOk
-          ? ('Auto-scored against glossary matching key (' + expectedLetterGw + ').')
-          : ('Auto-scored against glossary matching key (expected ' + expectedLetterGw + ').'),
+          ? (_alloS2T("submission_inbox.ui.auto_scored_against_glossary_matching_key", "Auto-scored against glossary matching key (") + expectedLetterGw + ').')
+          : ((_alloS2T("submission_inbox.ui.auto_scored_against_glossary_matching_key_2", "Auto-scored against glossary matching key (expected") + " ") + expectedLetterGw + ').'),
         origin: 'answer-key'
       };
       return;
@@ -1024,8 +1037,8 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
         score: dateOk ? 100 : 0,
         status: dateOk ? 'correct' : 'incorrect',
         feedback: dateOk
-          ? ('Auto-scored against timeline date key (' + expectedDate + ').')
-          : ('Auto-scored against timeline date key (expected ' + expectedDate + ').'),
+          ? (_alloS2T("submission_inbox.ui.auto_scored_against_timeline_date_key", "Auto-scored against timeline date key (") + expectedDate + ').')
+          : ((_alloS2T("submission_inbox.ui.auto_scored_against_timeline_date_key_2", "Auto-scored against timeline date key (expected") + " ") + expectedDate + ').'),
         origin: 'answer-key'
       };
       return;
@@ -1052,7 +1065,7 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
       out[key] = {
         score: tlScore,
         status: tlStatus,
-        feedback: 'Auto-scored against timeline sequence (' + exactPositions + ' of ' + canonicalIds.length + ' positions exact).',
+        feedback: _alloS2T("submission_inbox.ui.auto_scored_against_timeline_sequence", "Auto-scored against timeline sequence (") + exactPositions + ' of ' + canonicalIds.length + (" " + _alloS2T("submission_inbox.ui.positions_exact", "positions exact).")),
         origin: 'answer-key'
       };
       return;
@@ -1082,8 +1095,8 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
         score: mathOk ? 100 : 0,
         status: mathOk ? 'correct' : 'incorrect',
         feedback: mathOk
-          ? ('Auto-scored against math answer key (' + keyAnsStr + ').')
-          : ('Auto-scored against math answer key (expected ' + keyAnsStr + ').'),
+          ? (_alloS2T("submission_inbox.ui.auto_scored_against_math_answer_key", "Auto-scored against math answer key (") + keyAnsStr + ').')
+          : ((_alloS2T("submission_inbox.ui.auto_scored_against_math_answer_key_2", "Auto-scored against math answer key (expected") + " ") + keyAnsStr + ').'),
         origin: 'answer-key'
       };
       return;
@@ -1102,8 +1115,8 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
         score: gnOk ? 100 : 0,
         status: gnOk ? 'correct' : 'incorrect',
         feedback: gnOk
-          ? ('Auto-scored against guided-notes key (' + gnExpected + ').')
-          : ('Auto-scored against guided-notes key (expected ' + gnExpected + ').'),
+          ? (_alloS2T("submission_inbox.ui.auto_scored_against_guided_notes_key", "Auto-scored against guided-notes key (") + gnExpected + ').')
+          : ((_alloS2T("submission_inbox.ui.auto_scored_against_guided_notes_key_2", "Auto-scored against guided-notes key (expected") + " ") + gnExpected + ').'),
         origin: 'answer-key'
       };
       return;
@@ -1133,8 +1146,8 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
         score: acOk ? 100 : 0,
         status: acOk ? 'correct' : 'incorrect',
         feedback: acOk
-          ? ('Auto-scored against anchor chart key (' + acExpected + ').')
-          : ('Auto-scored against anchor chart key (expected ' + acExpected + ').'),
+          ? (_alloS2T("submission_inbox.ui.auto_scored_against_anchor_chart_key", "Auto-scored against anchor chart key (") + acExpected + ').')
+          : ((_alloS2T("submission_inbox.ui.auto_scored_against_anchor_chart_key_2", "Auto-scored against anchor chart key (expected") + " ") + acExpected + ').'),
         origin: 'answer-key'
       };
       return;
@@ -1223,7 +1236,7 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
       out[key] = {
         score: scoreM,
         status: exactMulti ? 'correct' : (allSelectedCorrect ? 'partially-correct' : 'incorrect'),
-        feedback: exactMulti ? 'Auto-scored against quiz key (all correct selections matched).' : (allSelectedCorrect ? 'Auto-scored against quiz key (partially correct).' : 'Auto-scored against quiz key (selection mismatch).'),
+        feedback: exactMulti ? _alloS2T("submission_inbox.ui.auto_scored_against_quiz_key_all", "Auto-scored against quiz key (all correct selections matched).") : (allSelectedCorrect ? _alloS2T("submission_inbox.ui.auto_scored_against_quiz_key_partially", "Auto-scored against quiz key (partially correct).") : _alloS2T("submission_inbox.ui.auto_scored_against_quiz_key_selection", "Auto-scored against quiz key (selection mismatch).")),
         origin: 'answer-key'
       };
       return;
@@ -1242,7 +1255,7 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
       out[key] = {
         score: fillOk ? 100 : 0,
         status: fillOk ? 'correct' : 'incorrect',
-        feedback: fillOk ? 'Auto-scored against quiz key (correct).' : ('Auto-scored against quiz key (expected ' + accepted[0].trim() + ').'),
+        feedback: fillOk ? _alloS2T("submission_inbox.ui.auto_scored_against_quiz_key_correct", "Auto-scored against quiz key (correct).") : ((_alloS2T("submission_inbox.ui.auto_scored_against_quiz_key_expected", "Auto-scored against quiz key (expected") + " ") + accepted[0].trim() + ').'),
         origin: 'answer-key'
       };
       return;
@@ -1255,7 +1268,7 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
       out[key] = {
         score: unitOk ? 100 : 0,
         status: unitOk ? 'correct' : 'incorrect',
-        feedback: unitOk ? 'Auto-scored against unit key (correct).' : ('Auto-scored against unit key (expected ' + unitList[0].trim() + ').'),
+        feedback: unitOk ? _alloS2T("submission_inbox.ui.auto_scored_against_unit_key_correct", "Auto-scored against unit key (correct).") : ((_alloS2T("submission_inbox.ui.auto_scored_against_unit_key_expected", "Auto-scored against unit key (expected") + " ") + unitList[0].trim() + ').'),
         origin: 'answer-key'
       };
       return;
@@ -1281,10 +1294,10 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
         score: numOk ? (unitWrong || unitMissing ? 50 : 100) : 0,
         status: numOk ? (unitWrong || unitMissing ? 'partially-correct' : 'correct') : 'incorrect',
         feedback: unitMissing
-          ? ('Value matches numeric key, but the required unit (' + expectedUnits[0].trim() + ') is missing.')
+          ? (_alloS2T("submission_inbox.ui.value_matches_numeric_key_but_the", "Value matches numeric key, but the required unit (") + expectedUnits[0].trim() + _alloS2T("submission_inbox.ui.is_missing", ") is missing."))
           : unitWrong
-          ? ('Value matches numeric key, but expected unit ' + expectedUnits[0].trim() + '.')
-          : (numOk ? 'Auto-scored against numeric key (within tolerance).' : ('Auto-scored against numeric key (expected ' + targetNum + ').')),
+          ? ((_alloS2T("submission_inbox.ui.value_matches_numeric_key_but_expected", "Value matches numeric key, but expected unit") + " ") + expectedUnits[0].trim() + '.')
+          : (numOk ? _alloS2T("submission_inbox.ui.auto_scored_against_numeric_key_within", "Auto-scored against numeric key (within tolerance).") : ((_alloS2T("submission_inbox.ui.auto_scored_against_numeric_key_expected", "Auto-scored against numeric key (expected") + " ") + targetNum + ').')),
         origin: 'answer-key'
       };
       return;
@@ -1302,7 +1315,7 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
       out[key] = {
         score: matchOk ? 100 : 0,
         status: matchOk ? 'correct' : 'incorrect',
-        feedback: matchOk ? 'Auto-scored against matching key (correct).' : ('Auto-scored against matching key (expected ' + expectedLetter + ').'),
+        feedback: matchOk ? _alloS2T("submission_inbox.ui.auto_scored_against_matching_key_correct", "Auto-scored against matching key (correct).") : ((_alloS2T("submission_inbox.ui.auto_scored_against_matching_key_expected", "Auto-scored against matching key (expected") + " ") + expectedLetter + ').'),
         origin: 'answer-key'
       };
       return;
@@ -1319,7 +1332,7 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
       out[key] = {
         score: orderOk ? 100 : 0,
         status: orderOk ? 'correct' : 'incorrect',
-        feedback: orderOk ? 'Auto-scored against ordering key (correct).' : ('Auto-scored against ordering key (expected position ' + expectedPos + ').'),
+        feedback: orderOk ? _alloS2T("submission_inbox.ui.auto_scored_against_ordering_key_correct", "Auto-scored against ordering key (correct).") : ((_alloS2T("submission_inbox.ui.auto_scored_against_ordering_key_expected", "Auto-scored against ordering key (expected position") + " ") + expectedPos + ').'),
         origin: 'answer-key'
       };
       return;
@@ -1383,8 +1396,8 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
           score: svOk ? 100 : 0,
           status: svOk ? 'correct' : 'incorrect',
           feedback: svOk
-            ? 'Auto-scored against sequence-sense verdict key (correct).'
-            : ('Auto-scored against sequence-sense verdict key (expected ' + expectedVerdict + ').'),
+            ? _alloS2T("submission_inbox.ui.auto_scored_against_sequence_sense_verdict", "Auto-scored against sequence-sense verdict key (correct).")
+            : ((_alloS2T("submission_inbox.ui.auto_scored_against_sequence_sense_verdict_2", "Auto-scored against sequence-sense verdict key (expected") + " ") + expectedVerdict + ').'),
           origin: 'answer-key'
         };
         return;
@@ -1398,8 +1411,8 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
           score: siOk ? 100 : 0,
           status: siOk ? 'correct' : 'incorrect',
           feedback: siOk
-            ? 'Auto-scored against sequence-sense misplaced-item key (correct).'
-            : ('Auto-scored against sequence-sense misplaced-item key (expected #' + ssMisplaced.map(function (p) { return p + 1; }).join(' or #') + ').'),
+            ? _alloS2T("submission_inbox.ui.auto_scored_against_sequence_sense_misplaced", "Auto-scored against sequence-sense misplaced-item key (correct).")
+            : (_alloS2T("submission_inbox.ui.auto_scored_against_sequence_sense_misplaced_2", "Auto-scored against sequence-sense misplaced-item key (expected #") + ssMisplaced.map(function (p) { return p + 1; }).join(' or #') + ').'),
           origin: 'answer-key'
         };
         return;
@@ -1419,8 +1432,8 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
           score: fullSeq ? 100 : (partSeq ? Math.round((exactSeq / canonNums.length) * 100) : 0),
           status: fullSeq ? 'correct' : (partSeq ? 'partially-correct' : 'incorrect'),
           feedback: fullSeq
-            ? 'Auto-scored against sequence-sense order key (correct).'
-            : ('Auto-scored against sequence-sense order key (expected ' + canonNums.join(', ') + ').'),
+            ? _alloS2T("submission_inbox.ui.auto_scored_against_sequence_sense_order", "Auto-scored against sequence-sense order key (correct).")
+            : ((_alloS2T("submission_inbox.ui.auto_scored_against_sequence_sense_order_2", "Auto-scored against sequence-sense order key (expected") + " ") + canonNums.join(', ') + ').'),
           origin: 'answer-key'
         };
         return;
@@ -1639,7 +1652,7 @@ function siBuildStudentFeedbackBody(row, rowGrades, summary, escHtml, wrapMain, 
   })() : '';
   var contentTag = wrapMain === false ? 'div' : 'main';
   return {
-    title: docTitle + ' - ' + nickname + ' Feedback',
+    title: docTitle + ' - ' + nickname + (" " + _alloS2T("submission_inbox.ui.feedback", "Feedback")),
     lang: locale.lang,
     dir: locale.dir,
     html: '<header style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;padding:16px 18px;margin-bottom:18px;">'
@@ -2025,16 +2038,16 @@ function siLookupTrustedHistoryPrompt(responseKey, history) {
     if (apData) {
       var apSub = appliedMatch[2].replace(/:free-response$/, '');
       var AP_PHASE_LABELS = {
-        workingQuestion: '1. Frame the challenge',
-        stakeholders: '2. Map people, systems, and constraints',
-        possibilities: '3. Generate possibilities',
-        evidence: '4. Connect evidence and lesson ideas',
-        assumptions: '5. Name assumptions and uncertainties',
-        tradeoffs: '6. Weigh tradeoffs and alternatives',
-        response: '7. Build the deliverable',
-        testReflection: '8. Test or challenge the draft',
-        revision: '9. Keep or revise after checking',
-        transferReflection: '10. Explain the transfer'
+        workingQuestion: _alloS2T("submission_inbox.ui.1_frame_the_challenge", "1. Frame the challenge"),
+        stakeholders: _alloS2T("submission_inbox.ui.2_map_people_systems_and_constraints", "2. Map people, systems, and constraints"),
+        possibilities: _alloS2T("submission_inbox.ui.3_generate_possibilities", "3. Generate possibilities"),
+        evidence: _alloS2T("submission_inbox.ui.4_connect_evidence_and_lesson_ideas", "4. Connect evidence and lesson ideas"),
+        assumptions: _alloS2T("submission_inbox.ui.5_name_assumptions_and_uncertainties", "5. Name assumptions and uncertainties"),
+        tradeoffs: _alloS2T("submission_inbox.ui.6_weigh_tradeoffs_and_alternatives", "6. Weigh tradeoffs and alternatives"),
+        response: _alloS2T("submission_inbox.ui.7_build_the_deliverable", "7. Build the deliverable"),
+        testReflection: _alloS2T("submission_inbox.ui.8_test_or_challenge_the_draft", "8. Test or challenge the draft"),
+        revision: _alloS2T("submission_inbox.ui.9_keep_or_revise_after_checking", "9. Keep or revise after checking"),
+        transferReflection: _alloS2T("submission_inbox.ui.10_explain_the_transfer", "10. Explain the transfer")
       };
       if (Object.prototype.hasOwnProperty.call(AP_PHASE_LABELS, apSub)) {
         var apPhasePrompts = apData.supports && apData.supports.phasePrompts && typeof apData.supports.phasePrompts === 'object' ? apData.supports.phasePrompts : {};
@@ -2188,7 +2201,7 @@ function siRoleSwapModel(item, teacherHistory) {
   }).join('\n\n');
   return {
     key: 'role-swap:' + (siResponseText(cfg.roleSwapKey || item.id, 200) || 'item'),
-    title: siResponseText(item.title, 120) || 'Role Swap',
+    title: siResponseText(item.title, 120) || _alloS2T("submission_inbox.ui.role_swap", "Role Swap"),
     subject: participants.join(' & '),
     entries: entries,
     selfCheck: { inCharacter: sc.inCharacter === true, usesEvidence: sc.usesEvidence === true, accurate: sc.accurate === true },
@@ -2307,7 +2320,7 @@ function siAdventureReflectionItems(payload) {
     var entries = d.reflections.slice(0, 60).map(function (e) {
       return e && typeof e === 'object' ? { ending: siResponseText(e.ending, 300), text: siResponseText(e.text, 1000) } : null;
     }).filter(function (e) { return e && e.text; });
-    if (entries.length) out.push({ title: siResponseText(d.storyTitle || item.title, 120) || 'Adventure', entries: entries });
+    if (entries.length) out.push({ title: siResponseText(d.storyTitle || item.title, 120) || _alloS2T("submission_inbox.ui.adventure", "Adventure"), entries: entries });
   });
   return out;
 }
@@ -2531,7 +2544,7 @@ function siResponseEntryModels(payload) {
       key: key,
       rawText: rawText,
       displayValue: displayVal,
-      question: (meta && meta.question) || ('Response ' + (index + 1)),
+      question: (meta && meta.question) || ((_alloS2T("submission_inbox.ui.response", "Response") + " ") + (index + 1)),
       partLabel: (meta && meta.partLabel) || '',
       responseType: (meta && meta.responseType) || 'legacy-response',
       questionType: (meta && meta.questionType) || '',
@@ -3753,10 +3766,10 @@ function siBuildSubmissionInboxAlloSheetEnvelope(input, options) {
   return adapter.envelope({
     source: {
       tool: 'submission-inbox',
-      label: 'Submission Inbox saved gradebook',
+      label: _alloS2T("submission_inbox.ui.submission_inbox_saved_gradebook", "Submission Inbox saved gradebook"),
       version: '2'
     },
-    title: 'Submission Inbox saved-grade summaries',
+    title: _alloS2T("submission_inbox.ui.submission_inbox_saved_grade_summaries", "Submission Inbox saved-grade summaries"),
     createdAt: review.createdAt,
     classification: {
       level: 'aggregate-education-data',
@@ -4117,11 +4130,11 @@ function siCreateSessionAutosave() {
   return { schedule, flush, cancel };
 }
 
-function SubmissionInbox(props) {
+function SubmissionInbox(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   return props.isOpen ? React.createElement(SubmissionInboxOpen, props) : null;
 }
 
-function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAlloSheet, onOpenInStudio, history }) {
+function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAlloSheet, onOpenInStudio, history }) { if (typeof t === 'function') _alloS2PropT = t; 
 
   // ── UI localization state (drives tr() above) ──
   var _llCtx = React.useContext(LANG_CTX);
@@ -4449,7 +4462,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     const next = { ...rubricPresets, [key]: preset };
     writePresets(next);
     setPresetNameInput('');
-    addToast && addToast(existing ? 'Updated preset "' + name + '".' : 'Saved preset "' + name + '".', 'success');
+    addToast && addToast(existing ? _alloS2T("submission_inbox.ui.updated_preset", "Updated preset \"") + name + '".' : _alloS2T("submission_inbox.ui.saved_preset", "Saved preset \"") + name + '".', 'success');
   };
   const loadPreset = (key) => {
     const p = rubricPresets[key];
@@ -4459,7 +4472,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     const next = { ...rubricPresets, [key]: { ...p, lastUsed: new Date().toISOString() } };
     writePresets(next);
     setPresetsMenuOpen(false);
-    addToast && addToast('Loaded preset "' + p.name + '" (' + (p.anchors ? p.anchors.length : 0) + ' anchor' + ((p.anchors && p.anchors.length === 1) ? '' : 's') + ').', 'success');
+    addToast && addToast(_alloS2T("submission_inbox.ui.loaded_preset", "Loaded preset \"") + p.name + '" (' + (p.anchors ? p.anchors.length : 0) + ' anchor' + ((p.anchors && p.anchors.length === 1) ? '' : 's') + ').', 'success');
   };
   const deletePreset = (key) => {
     if (!rubricPresets[key]) return;
@@ -4467,7 +4480,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     const next = { ...rubricPresets };
     delete next[key];
     writePresets(next);
-    addToast && addToast('Deleted preset "' + name + '".', 'info');
+    addToast && addToast(_alloS2T("submission_inbox.ui.deleted_preset", "Deleted preset \"") + name + '".', 'info');
   };
   // Export ALL presets as a JSON file teachers can share or back up.
   const exportPresets = () => {
@@ -4491,7 +4504,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     document.body.appendChild(a);
     a.click();
     setTimeout(() => { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 200);
-    addToast && addToast('Exported ' + presetCount + ' preset' + (presetCount === 1 ? '' : 's') + '.', 'success');
+    addToast && addToast((_alloS2T("submission_inbox.ui.exported", "Exported") + " ") + presetCount + ' preset' + (presetCount === 1 ? '' : 's') + '.', 'success');
   };
   // Import presets from a JSON file. Merges into the existing library;
   // duplicates (same slug key) prompt the teacher to confirm overwrite.
@@ -4522,9 +4535,9 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       if (conflicts.length > 0) {
         overwriteAll = await requestConfirmation({
           title: tr('Overwrite existing presets?'),
-          message: conflicts.length + ' preset' + (conflicts.length === 1 ? '' : 's') + ' already exist with the same name: ' +
+          message: conflicts.length + ' preset' + (conflicts.length === 1 ? '' : 's') + (" " + _alloS2T("submission_inbox.ui.already_exist_with_the_same_name", "already exist with the same name:") + " ") +
             conflicts.slice(0, 5).map(k => '"' + incoming[k].name + '"').join(', ') +
-            (conflicts.length > 5 ? ', …' : '') + '. Choose overwrite to replace them, or skip to keep the existing presets.',
+            (conflicts.length > 5 ? ', …' : '') + _alloS2T("submission_inbox.ui.choose_overwrite_to_replace_them_or", ". Choose overwrite to replace them, or skip to keep the existing presets."),
           confirmLabel: tr('Overwrite existing'),
           cancelLabel: tr('Skip existing')
         });
@@ -4553,7 +4566,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
         'success'
       );
     } catch (err) {
-      addToast && addToast('Could not import: ' + err.message, 'error');
+      addToast && addToast((_alloS2T("submission_inbox.ui.could_not_import", "Could not import:") + " ") + err.message, 'error');
     }
     if (e.target) e.target.value = '';
   };
@@ -4590,7 +4603,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       });
       addToast && addToast(tr('Class key loaded.'), 'success');
     } catch (err) {
-      addToast && addToast('Could not read key file: ' + err.message, 'error');
+      addToast && addToast((_alloS2T("submission_inbox.ui.could_not_read_key_file", "Could not read key file:") + " ") + err.message, 'error');
     }
     if (e.target) e.target.value = '';
   };
@@ -4857,7 +4870,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     }
     setDecryptingAll(false);
     addToast && addToast(
-      ok + ' decrypted' + (fail > 0 ? ', ' + fail + ' failed (wrong key?)' : ''),
+      ok + ' decrypted' + (fail > 0 ? ', ' + fail + (" " + _alloS2T("submission_inbox.ui.failed_wrong_key", "failed (wrong key?)")) : ''),
       fail > 0 ? 'warn' : 'success'
     );
   };
@@ -5067,7 +5080,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
           rowGrades[a.fromResponseKey] = {
             score: a.teacherScore,
             status: anchorStatus,
-            feedback: '📌 Teacher-anchored: ' + (a.teacherFeedback || tr('(no note)')),
+            feedback: (_alloS2T("submission_inbox.ui.teacher_anchored", "📌 Teacher-anchored:") + " ") + (a.teacherFeedback || tr('(no note)')),
             origin: 'teacher-anchor'
           };
         });
@@ -5139,7 +5152,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     }
     setGradingRow(null);
     if (!opts.silent) addToast && addToast(
-      'Graded ' + ok + ' response' + (ok === 1 ? '' : 's') + (fail > 0 ? ', ' + fail + ' failed' : ''),
+      (_alloS2T("submission_inbox.ui.graded", "Graded") + " ") + ok + ' response' + (ok === 1 ? '' : 's') + (fail > 0 ? ', ' + fail + ' failed' : ''),
       fail > 0 ? 'warn' : 'success'
     );
     return { ok, fail };
@@ -5187,10 +5200,10 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     setBulkGrading(false);
     setBulkProgress({ current: 0, total: 0 });
     addToast && addToast(
-      (cancelled ? 'Bulk grade cancelled: ' : 'Bulk grade done: ') + totalOk + ' response' + (totalOk === 1 ? '' : 's') + ' graded across ' +
+      (cancelled ? 'Bulk grade cancelled: ' : 'Bulk grade done: ') + totalOk + ' response' + (totalOk === 1 ? '' : 's') + (" " + _alloS2T("submission_inbox.ui.graded_across", "graded across") + " ") +
         (decryptedIdxs.length - totalSkipped) + ' submission' + (decryptedIdxs.length - totalSkipped === 1 ? '' : 's') +
         (totalFail > 0 ? ', ' + totalFail + ' failed' : '') +
-        (totalSkipped > 0 ? ', ' + totalSkipped + ' skipped (already fully anchored or no responses)' : ''),
+        (totalSkipped > 0 ? ', ' + totalSkipped + (" " + _alloS2T("submission_inbox.ui.skipped_already_fully_anchored_or_no", "skipped (already fully anchored or no responses)")) : ''),
       cancelled ? 'info' : ((totalFail > 0 && totalOk === 0) ? 'error' : (totalFail > 0 ? 'warn' : (totalOk === 0 ? 'info' : 'success')))
     );
   };
@@ -5250,7 +5263,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
         [pendingAnchor.responseKey]: {
           score: score,
           status: anchorStatus,
-          feedback: feedback || ('Teacher calibration anchor (' + score + '/100)'),
+          feedback: feedback || (_alloS2T("submission_inbox.ui.teacher_calibration_anchor", "Teacher calibration anchor (") + score + '/100)'),
           origin: 'teacher-anchor'
         }
       }
@@ -5273,7 +5286,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       docTitle: (anchorRow && anchorRow.docTitle) || anchorPayload.docTitle || '',
     }]);
     setPendingAnchor(null);
-    addToast && addToast('Anchor added (' + score + '/100). It will calibrate every future grading run.', 'success');
+    addToast && addToast(_alloS2T("submission_inbox.ui.anchor_added", "Anchor added (") + score + '/100). It will calibrate every future grading run.', 'success');
   };
   const pendingScoreValid = !!(pendingAnchor
     && String(pendingAnchor.score == null ? '' : pendingAnchor.score).trim()
@@ -5290,7 +5303,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
   const clearAnchors = () => {
     if (anchors.length === 0) return;
     setAnchors([]);
-    addToast && addToast('Cleared ' + anchors.length + ' calibration anchor' + (anchors.length === 1 ? '' : 's') + '.', 'info');
+    addToast && addToast((_alloS2T("submission_inbox.ui.cleared", "Cleared") + " ") + anchors.length + (" " + _alloS2T("submission_inbox.ui.calibration_anchor", "calibration anchor")) + (anchors.length === 1 ? '' : 's') + '.', 'info');
   };
   const anchorMatchesEntry = (a, submissionIdx, responseKey, responseText) => {
     if (!a || a.fromResponseKey !== responseKey) return false;
@@ -5338,7 +5351,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     if (Object.keys(rowGrades).length === 0) return;
     const summary = rowGradeSummary(idx);
     if (!summary.complete) {
-      addToast && addToast('Score all ' + (summary.expectedCountKnown ? 'expected' : 'captured') + ' responses before marking human reviewed (' + summary.scored + ' of ' + summary.total + ' scored).', 'warn');
+      addToast && addToast((_alloS2T("submission_inbox.ui.score_all", "Score all") + " ") + (summary.expectedCountKnown ? 'expected' : 'captured') + (" " + _alloS2T("submission_inbox.ui.responses_before_marking_human_reviewed", "responses before marking human reviewed (")) + summary.scored + ' of ' + summary.total + (" " + _alloS2T("submission_inbox.ui.scored", "scored).")), 'warn');
       return;
     }
     const reviewedAt = new Date().toISOString();
@@ -5408,11 +5421,11 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     try {
       const result = _writeRowToGradebook(idx);
       if (result.ok) {
-        addToast && addToast('Saved ' + result.nickname + '\'s submission to local gradebook.', 'success');
+        addToast && addToast((_alloS2T("submission_inbox.ui.saved", "Saved") + " ") + result.nickname + _alloS2T("submission_inbox.ui.s_submission_to_local_gradebook", "'s submission to local gradebook."), 'success');
         setGradebookRefresh(t => t + 1);
       }
     } catch (err) {
-      addToast && addToast('Could not save: ' + err.message, 'error');
+      addToast && addToast((_alloS2T("submission_inbox.ui.could_not_save", "Could not save:") + " ") + err.message, 'error');
     }
   };
   const autoScoreRowObjectiveItems = (idx) => {
@@ -5563,7 +5576,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     }
     setGradebookRefresh(t => t + 1);
     addToast && addToast(
-      'Saved ' + saved + ' submission' + (saved === 1 ? '' : 's') + ' to local gradebook' + (fail > 0 ? ' (' + fail + ' failed)' : ''),
+      (_alloS2T("submission_inbox.ui.saved", "Saved") + " ") + saved + ' submission' + (saved === 1 ? '' : 's') + (" " + _alloS2T("submission_inbox.ui.to_local_gradebook", "to local gradebook")) + (fail > 0 ? ' (' + fail + (" " + _alloS2T("submission_inbox.ui.failed", "failed)")) : ''),
       fail > 0 ? 'warn' : 'success'
     );
   };
@@ -5580,7 +5593,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       setGradebookRefresh(t => t + 1);
       addToast && addToast(tr('Removed from gradebook.'), 'info');
     } catch (e) {
-      addToast && addToast('Could not delete: ' + e.message, 'error');
+      addToast && addToast((_alloS2T("submission_inbox.ui.could_not_delete", "Could not delete:") + " ") + e.message, 'error');
     }
   };
   // CSV export: one row per (submission × response) for spreadsheet pivots.
@@ -5617,7 +5630,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     document.body.appendChild(a);
     a.click();
     setTimeout(() => { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 200);
-    addToast && addToast('Downloaded gradebook CSV (' + (rows.length - 1) + ' row' + (rows.length - 1 === 1 ? '' : 's') + ').', 'success');
+    addToast && addToast(_alloS2T("submission_inbox.ui.downloaded_gradebook_csv", "Downloaded gradebook CSV (") + (rows.length - 1) + ' row' + (rows.length - 1 === 1 ? '' : 's') + ').', 'success');
   };
   const gradebookClasses = React.useMemo(() => {
     const names = Array.from(new Set(gradebookEntries.map(e => String((e && e.className) || '').trim()).filter(Boolean)));
@@ -5710,7 +5723,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
         review: null,
         error: error && error.message
           ? error.message
-          : 'Submission Inbox could not prepare the saved-grade review.'
+          : _alloS2T("submission_inbox.ui.submission_inbox_could_not_prepare_the", "Submission Inbox could not prepare the saved-grade review.")
       };
     }
   }, [
@@ -5744,7 +5757,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
         artifact: null,
         error: error && error.message
           ? error.message
-          : 'Submission Inbox could not prepare a bounded AlloSheet preview.'
+          : _alloS2T("submission_inbox.ui.submission_inbox_could_not_prepare_a", "Submission Inbox could not prepare a bounded AlloSheet preview.")
       };
     }
   }, [
@@ -5788,7 +5801,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
         ? { kind: '', text: '' }
         : {
             kind: 'status',
-            text: 'No teacher-saved records have a valid saved date in the last 90 days. Choose another date window.'
+            text: _alloS2T("submission_inbox.ui.no_teacher_saved_records_have_a", "No teacher-saved records have a valid saved date in the last 90 days. Choose another date window.")
           });
       setShowAlloSheetReview(true);
     } catch (error) {
@@ -5816,7 +5829,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       if (review.assignments.length === 0) {
         setAlloSheetFeedback({
           kind: 'status',
-          text: 'No teacher-saved records match this date window and attempt policy.'
+          text: _alloS2T("submission_inbox.ui.no_teacher_saved_records_match_this", "No teacher-saved records match this date window and attempt policy.")
         });
       }
     } catch (error) {
@@ -5825,7 +5838,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
         kind: 'error',
         text: error && error.message
           ? error.message
-          : 'Submission Inbox could not update the saved-grade review.'
+          : _alloS2T("submission_inbox.ui.submission_inbox_could_not_update_the", "Submission Inbox could not update the saved-grade review.")
       });
     }
   };
@@ -5842,14 +5855,14 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     if (!artifact || alloSheetPreview.error) {
       setAlloSheetFeedback({
         kind: 'error',
-        text: alloSheetPreview.error || 'No reviewed Submission Inbox table is ready to transfer.'
+        text: alloSheetPreview.error || _alloS2T("submission_inbox.ui.no_reviewed_submission_inbox_table_is", "No reviewed Submission Inbox table is ready to transfer.")
       });
       return;
     }
     if (!artifact.tables.some(table => table.rowCount > 0)) {
       setAlloSheetFeedback({
         kind: 'error',
-        text: 'No reviewed Submission Inbox rows match these choices.'
+        text: _alloS2T("submission_inbox.ui.no_reviewed_submission_inbox_rows_match", "No reviewed Submission Inbox rows match these choices.")
       });
       return;
     }
@@ -5857,7 +5870,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     setAlloSheetBusy(true);
     setAlloSheetFeedback({
       kind: 'status',
-      text: 'Opening AlloSheet and waiting for secure receipt...'
+      text: _alloS2T("submission_inbox.ui.opening_allosheet_and_waiting_for_secure", "Opening AlloSheet and waiting for secure receipt...")
     });
     try {
       const pending = onOpenAlloSheet(artifact);
@@ -5875,7 +5888,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
         kind: 'error',
         text: error && error.message
           ? error.message
-          : 'AlloSheet could not receive the reviewed Submission Inbox summaries.'
+          : _alloS2T("submission_inbox.ui.allosheet_could_not_receive_the_reviewed", "AlloSheet could not receive the reviewed Submission Inbox summaries.")
       });
     } finally {
       alloSheetBusyRef.current = false;
@@ -5901,14 +5914,14 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       {
         key: 'submissionSummary',
         table: 'saved_submission_summary',
-        label: 'Saved submission summary',
-        description: 'Saved-record counts, identity coverage, privacy-suppressed review coverage, rubric-presence counts, due-date coverage, and assignment-group date bounds.'
+        label: _alloS2T("submission_inbox.ui.saved_submission_summary", "Saved submission summary"),
+        description: _alloS2T("submission_inbox.ui.saved_record_counts_identity_coverage_privac", "Saved-record counts, identity coverage, privacy-suppressed review coverage, rubric-presence counts, due-date coverage, and assignment-group date bounds.")
       },
       {
         key: 'scoreSummary',
         table: 'saved_score_summary',
-        label: 'Saved score summary',
-        description: 'Score counts and privacy-suppressed score statistics from saved grade results.'
+        label: _alloS2T("submission_inbox.ui.saved_score_summary", "Saved score summary"),
+        description: _alloS2T("submission_inbox.ui.score_counts_and_privacy_suppressed_score", "Score counts and privacy-suppressed score statistics from saved grade results.")
       }
     ];
     const hasRows = tables.some(table => table.rowCount > 0);
@@ -6089,15 +6102,15 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                     ? assignmentReviewCodes.get(assignment.key) + ' - ' : '') + assignment.label),
                   e('span', {
                     style: { display: 'block', marginTop: 2, color: '#475569', fontSize: '0.76rem' }
-                  }, assignment.savedEntryCount + ' saved record' + (assignment.savedEntryCount === 1 ? '' : 's'))
+                  }, assignment.savedEntryCount + (" " + _alloS2T("submission_inbox.ui.saved_record", "saved record")) + (assignment.savedEntryCount === 1 ? '' : 's'))
                 )
               ))),
           review && review.omittedAssignmentCount > 0 && e('p', {
             role: 'status',
             style: { margin: '9px 0 0', color: '#92400e', fontWeight: 700, fontSize: '0.8rem' }
-          }, review.omittedAssignmentCount + ' additional assignment option'
-            + (review.omittedAssignmentCount === 1 ? ' is' : 's are')
-            + ' omitted by the 50-assignment review limit.')
+          }, review.omittedAssignmentCount + (" " + _alloS2T("submission_inbox.ui.additional_assignment_option", "additional assignment option"))
+            + (review.omittedAssignmentCount === 1 ? ' is' : _alloS2T("submission_inbox.ui.s_are", "s are"))
+            + (" " + _alloS2T("submission_inbox.ui.omitted_by_the_50_assignment_review", "omitted by the 50-assignment review limit.")))
         ),
         e('fieldset', {
           disabled: alloSheetBusy,
@@ -6148,7 +6161,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
               ),
               e('span', {
                 style: { color: '#475569', fontSize: '0.76rem', whiteSpace: 'nowrap' }
-              }, table ? table.rowCount + ' rows' : 'not selected')
+              }, table ? table.rowCount + ' rows' : _alloS2T("submission_inbox.ui.not_selected", "not selected"))
             );
           }))
         ),
@@ -6227,7 +6240,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
             e('div', { style: { fontWeight: 800 } }, tr(table.title)),
             e('div', {
               style: { marginTop: 3, color: '#475569', fontSize: '0.76rem' }
-            }, table.rowCount + ' rows and ' + table.columns.length + ' fixed fields'),
+            }, table.rowCount + (" " + _alloS2T("submission_inbox.ui.rows_and", "rows and") + " ") + table.columns.length + (" " + _alloS2T("submission_inbox.ui.fixed_fields", "fixed fields"))),
             e('ul', {
               'aria-label': table.title + ' fields',
               style: {
@@ -6263,9 +6276,9 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                 fontWeight: 700
               }
             }, artifact.provenance.truncatedSourceEntryCount
-              + ' saved gradebook record'
-              + (artifact.provenance.truncatedSourceEntryCount === 1 ? ' was' : 's were')
-              + ' omitted by the 2,000-record source-review safety limit.'),
+              + (" " + _alloS2T("submission_inbox.ui.saved_gradebook_record", "saved gradebook record"))
+              + (artifact.provenance.truncatedSourceEntryCount === 1 ? ' was' : _alloS2T("submission_inbox.ui.s_were", "s were"))
+              + (" " + _alloS2T("submission_inbox.ui.omitted_by_the_2_000_record", "omitted by the 2,000-record source-review safety limit."))),
           artifact && artifact.provenance
             && artifact.provenance.truncatedGradeResultCount > 0
             && e('p', {
@@ -6280,9 +6293,9 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                 fontWeight: 700
               }
             }, artifact.provenance.truncatedGradeResultCount
-              + ' grade result'
-              + (artifact.provenance.truncatedGradeResultCount === 1 ? ' was' : 's were')
-              + ' omitted by the 200-results-per-saved-record safety limit.'),
+              + (" " + _alloS2T("submission_inbox.ui.grade_result", "grade result"))
+              + (artifact.provenance.truncatedGradeResultCount === 1 ? ' was' : _alloS2T("submission_inbox.ui.s_were", "s were"))
+              + (" " + _alloS2T("submission_inbox.ui.omitted_by_the_200_results_per", "omitted by the 200-results-per-saved-record safety limit."))),
           artifact && artifact.provenance
             && artifact.provenance.suppressedScoreSummaryCount > 0
             && e('p', {
@@ -6297,9 +6310,9 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                 fontWeight: 700
               }
             }, artifact.provenance.suppressedScoreSummaryCount
-              + ' score summary '
-              + (artifact.provenance.suppressedScoreSummaryCount === 1 ? 'is' : 'rows are')
-              + ' privacy-suppressed.')
+              + (" " + _alloS2T("submission_inbox.ui.score_summary", "score summary") + " ")
+              + (artifact.provenance.suppressedScoreSummaryCount === 1 ? 'is' : _alloS2T("submission_inbox.ui.rows_are", "rows are"))
+              + (" " + _alloS2T("submission_inbox.ui.privacy_suppressed", "privacy-suppressed.")))
         ),
         e('div', {
           style: {
@@ -6484,8 +6497,8 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                 queue.length === 0
                   ? tr('Select the files students saved — plain .json (no key needed) or encrypted .alloflow.html (uses your class key below).')
                   : (queue.length + ' file' + (queue.length === 1 ? '' : 's') + ' loaded · ' +
-                     (counts.decrypted || 0) + ' decrypted · ' +
-                     (counts.pending || 0) + ' pending · ' +
+                     (counts.decrypted || 0) + (" " + _alloS2T("submission_inbox.ui.decrypted", "decrypted ·") + " ") +
+                     (counts.pending || 0) + (" " + _alloS2T("submission_inbox.ui.pending", "pending ·") + " ") +
                      (counts.error || 0) + ' error')
               )
             ),
@@ -6549,8 +6562,8 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
               privateJwk
                 ? /*#__PURE__*/React.createElement('div', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', style: { fontSize: '0.85rem', color: '#1e40af' } },
                     tr('✓ Loaded'),
-                    classKeyMeta?.className ? ' for "' + classKeyMeta.className + '"' : '',
-                    classKeyMeta?.createdAt ? ' (created ' + classKeyMeta.createdAt.slice(0, 10) + ')' : ''
+                    classKeyMeta?.className ? (" " + _alloS2T("submission_inbox.ui.for", "for \"")) + classKeyMeta.className + '"' : '',
+                    classKeyMeta?.createdAt ? (" " + _alloS2T("submission_inbox.ui.created", "(created") + " ") + classKeyMeta.createdAt.slice(0, 10) + ')' : ''
                   )
                 : /*#__PURE__*/React.createElement('div', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', style: { fontSize: '0.85rem', color: '#334155' } },
                     tr('Pick the class-key_*.alloflow file you saved when setting up offline submissions.')
@@ -6602,7 +6615,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                   color: (!bulkGrading && (!aiTextAvailable || (counts.decrypted || 0) === 0 || !(globalRubric.rubric || '').trim())) ? '#334155' : 'white', border: 'none', borderRadius: 8, fontWeight: 700, fontSize: '0.85rem',
                   cursor: bulkGrading ? 'wait' : ((!aiTextAvailable || (counts.decrypted || 0) === 0 || !(globalRubric.rubric || '').trim()) ? 'not-allowed' : 'pointer')
                 }
-              }, '🎯 Grade entire queue (' + (counts.decrypted || 0) + ')'),
+              }, _alloS2T("submission_inbox.ui.grade_entire_queue", "🎯 Grade entire queue (") + (counts.decrypted || 0) + ')'),
               !bulkGrading && (() => {
                 const unscoredAutoCount = queue.reduce((acc, row, i) => {
                   if (!row || row.status !== 'decrypted' || !row.payload) return acc;
@@ -6615,7 +6628,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                   onClick: autoScoreAllObjective,
                   title: tr('Auto-score objective quiz, Venn, concept-sort, timeline, and math items across all decrypted submissions'),
                   style: { minHeight: 44, padding: '8px 14px', background: '#0369a1', color: 'white', border: 'none', borderRadius: 8, fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer' }
-                }, '⚡ Auto-score objective (' + unscoredAutoCount + ')');
+                }, _alloS2T("submission_inbox.ui.auto_score_objective", "⚡ Auto-score objective (") + unscoredAutoCount + ')');
               })(),
               !bulkGrading && (() => {
                 const gradedCount = queue.filter((_, i) => Object.keys(grades[i] || {}).length > 0).length;
@@ -6624,10 +6637,10 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                   onClick: saveAllGradedToGradebook,
                   title: tr('Write every graded submission to the local gradebook'),
                   style: { minHeight: 44, padding: '8px 16px', background: '#15803d', color: 'white', border: 'none', borderRadius: 8, fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer' }
-                }, '💾 Save all graded (' + gradedCount + ')');
+                }, _alloS2T("submission_inbox.ui.save_all_graded", "💾 Save all graded (") + gradedCount + ')');
               })(),
               bulkGrading && /*#__PURE__*/React.createElement('div', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: '0.85rem', color: '#3730a3', fontWeight: 700 } },
-                /*#__PURE__*/React.createElement('span', { id: 'submission-inbox-bulk-progress-label' }, 'Grading ' + bulkProgress.current + ' / ' + bulkProgress.total + '…'),
+                /*#__PURE__*/React.createElement('span', { id: 'submission-inbox-bulk-progress-label' }, (_alloS2T("submission_inbox.ui.grading", "Grading") + " ") + bulkProgress.current + ' / ' + bulkProgress.total + '…'),
                 /*#__PURE__*/React.createElement('div', {
                   role: 'progressbar',
                   'aria-labelledby': 'submission-inbox-bulk-progress-label',
@@ -6715,7 +6728,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                     'aria-controls': 'submission-inbox-presets-panel',
                     title: tr('Load a saved preset'),
                     style: { minHeight: 44, padding: '6px 12px', background: 'white', color: '#3730a3', border: '1px solid #c7d2fe', borderRadius: 6, fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer' }
-                  }, '📂 Load (' + Object.keys(rubricPresets).length + ') ' + (presetsMenuOpen ? '▴' : '▾')),
+                  }, _alloS2T("submission_inbox.ui.load", "📂 Load (") + Object.keys(rubricPresets).length + ') ' + (presetsMenuOpen ? '▴' : '▾')),
                   presetsMenuOpen && /*#__PURE__*/React.createElement('div', {
                     id: 'submission-inbox-presets-panel',
                     role: 'region',
@@ -6735,7 +6748,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                           /*#__PURE__*/React.createElement('div', { style: { fontSize: '0.85rem', fontWeight: 700, color: '#1e293b', overflowWrap: 'anywhere' } }, p.name),
                           /*#__PURE__*/React.createElement('div', { style: { fontSize: '0.72rem', color: '#475569' } },
                             (p.anchors ? p.anchors.length : 0) + ' anchor' + (p.anchors && p.anchors.length === 1 ? '' : 's'),
-                            ' · last used ',
+                            (" " + _alloS2T("submission_inbox.ui.last_used", "· last used") + " "),
                             p.lastUsed ? new Date(p.lastUsed).toLocaleDateString() : '—'
                           )
                         ),
@@ -6744,7 +6757,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                             e.stopPropagation();
                             const accepted = await requestConfirmation({
                               title: tr('Delete preset?'),
-                              message: 'Delete preset "' + p.name + '"? This cannot be undone.',
+                              message: _alloS2T("submission_inbox.ui.delete_preset", "Delete preset \"") + p.name + _alloS2T("submission_inbox.ui.this_cannot_be_undone", "\"? This cannot be undone."),
                               confirmLabel: tr('Delete preset'),
                               cancelLabel: tr('Keep preset')
                             });
@@ -6765,7 +6778,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
             (savedSessionMeta || (globalRubric.rubric || '').trim() || anchors.length > 0) && /*#__PURE__*/React.createElement('div', { style: { marginTop: 10, paddingTop: 10, borderTop: '1px dashed #c7d2fe', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, fontSize: '0.78rem', color: '#3730a3' } },
               /*#__PURE__*/React.createElement('span', null,
                 savedSessionMeta
-                  ? '💾 Restored from saved session (' + new Date(savedSessionMeta.savedAt).toLocaleString() + '). Auto-saves on every change.'
+                  ? _alloS2T("submission_inbox.ui.restored_from_saved_session", "💾 Restored from saved session (") + new Date(savedSessionMeta.savedAt).toLocaleString() + _alloS2T("submission_inbox.ui.auto_saves_on_every_change", "). Auto-saves on every change.")
                   : tr('💾 Auto-saves your rubric + anchors so they persist across browser refreshes.')
               ),
               /*#__PURE__*/React.createElement('button', {
@@ -6860,10 +6873,10 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                     /*#__PURE__*/React.createElement('table', { style: { width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' } },
                       /*#__PURE__*/React.createElement('thead', null,
                         /*#__PURE__*/React.createElement('tr', { style: { background: '#f0fdf4', borderBottom: '1px solid #bbf7d0' } },
-                          /*#__PURE__*/React.createElement('th', { scope: 'col', style: { textAlign: 'left', padding: '8px 12px', fontWeight: 700, color: '#166534', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.05em' } }, gradebookGroupBy === 'student' ? 'Student' : 'Nickname'),
-                          /*#__PURE__*/React.createElement('th', { scope: 'col', style: { textAlign: 'left', padding: '8px 12px', fontWeight: 700, color: '#166534', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.05em' } }, gradebookGroupBy === 'student' ? 'Submissions' : 'Document'),
-                          /*#__PURE__*/React.createElement('th', { scope: 'col', style: { textAlign: 'left', padding: '8px 12px', fontWeight: 700, color: '#166534', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.05em' } }, gradebookGroupBy === 'student' ? tr('Avg of avgs') : 'Avg'),
-                          /*#__PURE__*/React.createElement('th', { scope: 'col', style: { textAlign: 'left', padding: '8px 12px', fontWeight: 700, color: '#166534', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.05em' } }, gradebookGroupBy === 'student' ? tr('Last graded') : 'Graded'),
+                          /*#__PURE__*/React.createElement('th', { scope: 'col', style: { textAlign: 'left', padding: '8px 12px', fontWeight: 700, color: '#166534', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.05em' } }, gradebookGroupBy === 'student' ? _alloS2T("submission_inbox.ui.student", "Student") : _alloS2T("submission_inbox.ui.nickname", "Nickname")),
+                          /*#__PURE__*/React.createElement('th', { scope: 'col', style: { textAlign: 'left', padding: '8px 12px', fontWeight: 700, color: '#166534', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.05em' } }, gradebookGroupBy === 'student' ? _alloS2T("submission_inbox.ui.submissions", "Submissions") : _alloS2T("submission_inbox.ui.document", "Document")),
+                          /*#__PURE__*/React.createElement('th', { scope: 'col', style: { textAlign: 'left', padding: '8px 12px', fontWeight: 700, color: '#166534', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.05em' } }, gradebookGroupBy === 'student' ? tr('Avg of avgs') : _alloS2T("submission_inbox.ui.avg", "Avg")),
+                          /*#__PURE__*/React.createElement('th', { scope: 'col', style: { textAlign: 'left', padding: '8px 12px', fontWeight: 700, color: '#166534', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.05em' } }, gradebookGroupBy === 'student' ? tr('Last graded') : _alloS2T("submission_inbox.ui.graded", "Graded")),
                           /*#__PURE__*/React.createElement('th', { scope: 'col', 'aria-label': tr('Actions'), style: { textAlign: 'right', padding: '8px 12px' } }, '')
                         )
                       ),
@@ -6911,7 +6924,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                     const eSc = typeof eAvg === 'number' ? scoreColor(eAvg) : { bg: '#f1f5f9', color: '#475569' };
                                     const respCount = Object.keys(entry.grades || {}).length;
                                     return /*#__PURE__*/React.createElement('tr', { key: 'e' + j, style: { borderBottom: '1px solid #f1f5f9', background: '#fafaf9' } },
-                                      /*#__PURE__*/React.createElement('td', { style: { padding: '6px 12px 6px 36px', fontSize: '0.78rem', color: '#475569', fontWeight: 400 } }, '↳ entry ' + (j + 1)),
+                                      /*#__PURE__*/React.createElement('td', { style: { padding: '6px 12px 6px 36px', fontSize: '0.78rem', color: '#475569', fontWeight: 400 } }, (_alloS2T("submission_inbox.ui.entry", "↳ entry") + " ") + (j + 1)),
                                       /*#__PURE__*/React.createElement('td', { style: { padding: '6px 12px', color: '#475569', fontSize: '0.82rem' } },
                                         entry.docTitle,
                                         /*#__PURE__*/React.createElement('div', { style: { fontSize: '0.7rem', color: '#475569' } }, respCount + ' response' + (respCount === 1 ? '' : 's'))
@@ -6988,13 +7001,13 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
               'aria-controls': 'submission-inbox-anchors-panel',
               style: { display: 'inline-flex', alignItems: 'center', gap: 8, background: 'transparent', border: 'none', cursor: 'pointer', padding: 0, fontWeight: 700, color: '#92400e', fontSize: '0.9rem' }
             },
-              '📌 Calibration anchors (' + anchors.length + ')',
+              _alloS2T("submission_inbox.ui.calibration_anchors", "📌 Calibration anchors (") + anchors.length + ')',
               /*#__PURE__*/React.createElement('span', { style: { fontSize: '0.75rem', fontWeight: 600, color: '#b45309' } }, anchorsPanelOpen ? '▾' : '▸')
             ),
             /*#__PURE__*/React.createElement('div', { style: { fontSize: '0.78rem', color: '#92400e' } },
               anchors.length === 0
                 ? tr('Tap 📌 on any decrypted response to teach the AI your scoring direction.')
-                : 'Each AI grading run will use these ' + anchors.length + ' anchor' + (anchors.length === 1 ? '' : 's') + ' as few-shot examples.'
+                : (_alloS2T("submission_inbox.ui.each_ai_grading_run_will_use", "Each AI grading run will use these") + " ") + anchors.length + ' anchor' + (anchors.length === 1 ? '' : 's') + (" " + _alloS2T("submission_inbox.ui.as_few_shot_examples", "as few-shot examples."))
             )
           ),
           anchorsPanelOpen && /*#__PURE__*/React.createElement('div', { id: 'submission-inbox-anchors-panel', style: { marginTop: 10, paddingTop: 10, borderTop: '1px solid #fde68a' } },
@@ -7041,7 +7054,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
               cursor: (decryptingAll || (counts.pending || 0) === 0) ? 'not-allowed' : 'pointer',
               opacity: (decryptingAll || (counts.pending || 0) === 0) ? 0.6 : 1
             }
-          }, decryptingAll ? 'Decrypting…' : '🔓 Decrypt all ' + (counts.pending ? '(' + counts.pending + ')' : '')),
+          }, decryptingAll ? _alloS2T("submission_inbox.ui.decrypting", "Decrypting…") : (_alloS2T("submission_inbox.ui.decrypt_all", "🔓 Decrypt all") + " ") + (counts.pending ? '(' + counts.pending + ')' : '')),
           /*#__PURE__*/React.createElement('span', { style: { fontSize: '0.85rem', color: '#64748b' } },
             tr('Each submission is decrypted in your browser. Nothing leaves this device.')
           )
@@ -7191,7 +7204,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                               !item.entry.requiresManualReview && !item.entry.isSelfCheck && item.entry.answered && (anchored
                                 ? /*#__PURE__*/React.createElement(React.Fragment, null,
                                     /*#__PURE__*/React.createElement('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, background: '#fde68a', color: '#92400e', fontWeight: 700, fontSize: '0.72rem', flexShrink: 0 } },
-                                      '📌 Anchor ' + getAnchorScore(item.rowIdx, grp.key, item.entry.rawText) + '/100'
+                                      (_alloS2T("submission_inbox.ui.anchor", "📌 Anchor") + " ") + getAnchorScore(item.rowIdx, grp.key, item.entry.rawText) + '/100'
                                     ),
                                     /*#__PURE__*/React.createElement('button', {
                                       type: 'button',
@@ -7264,7 +7277,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                 role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true',
                 'data-si-queue-filter-count': 'true',
                 style: { marginBottom: 8, fontSize: '0.8rem', fontWeight: 600, color: '#3730a3' }
-              }, 'Showing ' + filteredQueue.length + ' of ' + queue.length + ' submissions'),
+              }, (_alloS2T("submission_inbox.ui.showing", "Showing") + " ") + filteredQueue.length + ' of ' + queue.length + ' submissions'),
               /*#__PURE__*/React.createElement('div', {
               role: 'region',
               'aria-label': tr('Imported submission queue table'),
@@ -7341,12 +7354,12 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                           return /*#__PURE__*/React.createElement('div', { style: { marginTop: 4, display: 'flex', flexWrap: 'wrap', gap: 4, alignItems: 'center' } },
                             /*#__PURE__*/React.createElement('span', {
                               style: { display: 'inline-block', padding: '2px 8px', borderRadius: 999, background: '#fef3c7', color: '#92400e', fontSize: '0.7rem', fontWeight: 600 },
-                              title: tr('This student already has ') + others.length + ' graded submission' + (others.length === 1 ? '' : 's') + ' for this document in the gradebook. Most recent: ' + (lastDate ? new Date(lastDate).toLocaleString() : 'unknown')
-                            }, '🔁 Previously graded' + (others.length > 1 ? ' (' + others.length + 'x)' : '') + (lastDate ? ' ' + new Date(lastDate).toLocaleDateString() : '')),
+                              title: tr('This student already has ') + others.length + (" " + _alloS2T("submission_inbox.ui.graded_submission", "graded submission")) + (others.length === 1 ? '' : 's') + (" " + _alloS2T("submission_inbox.ui.for_this_document_in_the_gradebook", "for this document in the gradebook. Most recent:") + " ") + (lastDate ? new Date(lastDate).toLocaleString() : 'unknown')
+                            }, _alloS2T("submission_inbox.ui.previously_graded", "🔁 Previously graded") + (others.length > 1 ? ' (' + others.length + 'x)' : '') + (lastDate ? ' ' + new Date(lastDate).toLocaleDateString() : '')),
                             delta !== null && /*#__PURE__*/React.createElement('span', {
                               'data-si-growth-delta': String(delta),
                               style: { display: 'inline-block', padding: '2px 7px', borderRadius: 999, background: delta > 0 ? '#dcfce7' : (delta < 0 ? '#fee2e2' : '#f1f5f9'), color: delta > 0 ? '#166534' : (delta < 0 ? '#991b1b' : '#475569'), fontSize: '0.68rem', fontWeight: 700 }
-                            }, (delta > 0 ? '+' : '') + delta + ' pts vs prior'),
+                            }, (delta > 0 ? '+' : '') + delta + (" " + _alloS2T("submission_inbox.ui.pts_vs_prior", "pts vs prior"))),
                             changedCount > 0 && /*#__PURE__*/React.createElement('span', {
                               'data-si-changed-responses': String(changedCount),
                               style: { display: 'inline-block', padding: '2px 7px', borderRadius: 999, background: '#e0f2fe', color: '#075985', fontSize: '0.68rem', fontWeight: 600 }
@@ -7360,7 +7373,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                           'aria-expanded': expandedRow === idx,
                           'aria-controls': 'submission-inbox-row-details-' + idx,
                           style: { minHeight: 44, marginRight: 6, padding: '6px 12px', background: '#eef2ff', color: '#3730a3', border: '1px solid #c7d2fe', borderRadius: 6, fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer' }
-                        }, expandedRow === idx ? 'Hide' : 'View'),
+                        }, expandedRow === idx ? _alloS2T("submission_inbox.ui.hide", "Hide") : _alloS2T("submission_inbox.ui.view", "View")),
                         /*#__PURE__*/React.createElement('button', {
                           type: 'button', onClick: () => removeRow(idx), disabled: queueLocked,
                           style: { minHeight: 44, padding: '6px 12px', background: 'transparent', color: '#334155', border: '1px solid #cbd5e1', borderRadius: 6, fontSize: '0.8rem', cursor: queueLocked ? 'not-allowed' : 'pointer', opacity: queueLocked ? 0.45 : 1 }
@@ -7372,7 +7385,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                         /*#__PURE__*/React.createElement('div', { style: { background: '#fafafa', padding: '12px 16px', borderTop: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0' } },
                           /*#__PURE__*/React.createElement('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
                             /*#__PURE__*/React.createElement('div', { style: { fontWeight: 700, color: '#475569', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em' } },
-                              'Decrypted responses (' + siResponseEntryModels(row.payload).length + ')'
+                              _alloS2T("submission_inbox.ui.decrypted_responses", "Decrypted responses (") + siResponseEntryModels(row.payload).length + ')'
                             ),
                             Object.keys(siExportedQuizAutoGrades(row.payload, history)).length > 0 && /*#__PURE__*/React.createElement('button', {
                               type: 'button',
@@ -7472,7 +7485,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                       !entry.requiresManualReview && !entry.isSelfCheck && entry.answered && (isAnchored
                                         ? /*#__PURE__*/React.createElement(React.Fragment, null,
                                             /*#__PURE__*/React.createElement('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, background: '#fde68a', color: '#92400e', fontWeight: 700, fontSize: '0.72rem', flexShrink: 0 } },
-                                              '📌 Anchor ' + anchorScore + '/100'
+                                              (_alloS2T("submission_inbox.ui.anchor", "📌 Anchor") + " ") + anchorScore + '/100'
                                             ),
                                             /*#__PURE__*/React.createElement('button', {
                                               type: 'button',
@@ -7726,7 +7739,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                               tr('Quick exemplar (optional) '),
                               /*#__PURE__*/React.createElement('span', { style: { fontWeight: 400, color: '#475569', fontSize: '0.75rem' } },
                                 anchors.length > 0
-                                  ? '— ' + anchors.length + ' calibration anchor' + (anchors.length === 1 ? '' : 's') + ' active (📌 panel above). Anchors apply across all submissions; this exemplar adds one more locally.'
+                                  ? '— ' + anchors.length + (" " + _alloS2T("submission_inbox.ui.calibration_anchor", "calibration anchor")) + (anchors.length === 1 ? '' : 's') + (" " + _alloS2T("submission_inbox.ui.active_panel_above_anchors_apply_across", "active (📌 panel above). Anchors apply across all submissions; this exemplar adds one more locally."))
                                   : tr('— or tap 📌 on a real student response above to anchor it (multi-anchor calibration).')
                               )
                             ),
@@ -7745,7 +7758,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                 disabled: gradingRow === idx || !aiTextAvailable,
                                 title: !aiTextAvailable ? tr('AI setup required for automatic grading. Score responses manually above.') : undefined,
                                 style: { minHeight: 44, padding: '8px 16px', background: !aiTextAvailable ? '#cbd5e1' : '#7c3aed', color: !aiTextAvailable ? '#334155' : 'white', border: 'none', borderRadius: 8, fontWeight: 700, fontSize: '0.85rem', cursor: gradingRow === idx ? 'wait' : (!aiTextAvailable ? 'not-allowed' : 'pointer'), opacity: gradingRow === idx ? 0.6 : 1 }
-                              }, gradingRow === idx ? 'Grading…' : tr('🎯 Grade responses')),
+                              }, gradingRow === idx ? _alloS2T("submission_inbox.ui.grading_2", "Grading…") : tr('🎯 Grade responses')),
                               ...renderRowGradeActions(idx)
                             )
                           ),

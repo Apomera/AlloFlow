@@ -1,3 +1,16 @@
+var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 // Auto-extracted from AlloFlowANTI.txt (wave 3: plain handler closures of AlloFlowContent).
 // Edit this file, then rebuild its CDN module. `__d` is the host's per-render getter
 // object: every `__d.<binding>` reads the live component/module binding, exactly as the
@@ -73,7 +86,7 @@ function _alloSelectTranslationBatchItems(history, current, options = {}) {
 
 const _alloLessonRevisionSessions = new WeakMap();
 
-function createHostHandlers(__d) {
+function createHostHandlers(__d) { if (__d && typeof __d.t === 'function') _alloW2PropT = __d.t; 
 const restoreOutputLanguageSettings = settings => {
     const source = settings && typeof settings === 'object' ? settings : {};
     const legacy = typeof source.leveledTextLanguage === 'string' && source.leveledTextLanguage.trim() ? source.leveledTextLanguage : 'English';
@@ -1559,8 +1572,8 @@ const completeLiveSessionEnd = async (saveSummary, allowUnconfirmed = false) => 
           __d.setEndSessionPreview(null);
           __d.setEndSessionNote('');
           __d.addToast(persistSummary
-              ? 'Session ended and roster summary saved.'
-              : 'Session ended; no empty summary was saved.', 'success');
+              ? _alloW2T("host_handlers.ui.session_ended_and_roster_summary_saved", "Session ended and roster summary saved.")
+              : _alloW2T("host_handlers.ui.session_ended_no_empty_summary_was", "Session ended; no empty summary was saved."), 'success');
       } catch (e) {
           __d.warnLog('Error ending live session:', e);
           __d.setEndSessionPreview(prev => prev ? { ...prev, busy: false } : prev);
@@ -2992,16 +3005,16 @@ const handleSavePrivatePersonaSession = async () => {
               : ' ' + built.narration.embedded + ' narration clips were included.';
           const htmlMessage = htmlDownload ? ' A read-anywhere HTML page was also downloaded.' : '';
           if (persistence && download) {
-              __d.addToast('Private Persona session saved on this device and downloaded.' + clipMessage + htmlMessage, 'success');
+              __d.addToast(_alloW2T("host_handlers.ui.private_persona_session_saved_on_this", "Private Persona session saved on this device and downloaded.") + clipMessage + htmlMessage, 'success');
           } else if (download) {
-              __d.addToast('Private Persona session downloaded; on-device persistence was unavailable.' + clipMessage, 'warning');
+              __d.addToast(_alloW2T("host_handlers.ui.private_persona_session_downloaded_on_device", "Private Persona session downloaded; on-device persistence was unavailable.") + clipMessage, 'warning');
           } else {
-              __d.addToast('Private Persona session saved on this device; the download was unavailable.' + clipMessage, 'warning');
+              __d.addToast(_alloW2T("host_handlers.ui.private_persona_session_saved_on_this_2", "Private Persona session saved on this device; the download was unavailable.") + clipMessage, 'warning');
           }
           return built.artifact;
       } catch (error) {
           __d.warnLog('[PersonaArtifact] Save failed', error);
-          __d.addToast('Could not save the private Persona session: ' + (error && error.message ? error.message : 'Unknown error'), 'error');
+          __d.addToast((_alloW2T("host_handlers.ui.could_not_save_the_private_persona", "Could not save the private Persona session:") + " ") + (error && error.message ? error.message : _alloW2T("host_handlers.ui.unknown_error", "Unknown error")), 'error');
           return null;
       } finally {
           __d.setIsProcessing(false);
@@ -3059,7 +3072,7 @@ const handleRecognizeStudent = async (uid) => {
               at: awardedAt
           });
           __d.addToast(
-              'Recognition sent privately · +' + amount + ' AlloHaven token' + (amount === 1 ? '' : 's')
+              _alloW2T("host_handlers.ui.recognition_sent_privately", "Recognition sent privately · +") + amount + (" " + _alloW2T("host_handlers.ui.allohaven_token", "AlloHaven token")) + (amount === 1 ? '' : 's')
               + (reason ? ' · ' + reason.label : ''),
               'success'
           );
@@ -3148,10 +3161,10 @@ const handleRecognizeStudents = async (uids, scopeLabel = 'students', overrides 
               at: awardedAt
           });
           __d.addToast(
-              'Recognition sent privately to ' + delivered + ' ' + (scopeLabel || 'students')
-              + ' · +' + amount + ' token' + (amount === 1 ? '' : 's') + ' each'
+              (_alloW2T("host_handlers.ui.recognition_sent_privately_to", "Recognition sent privately to") + " ") + delivered + ' ' + (scopeLabel || _alloW2T("host_handlers.ui.students", "students"))
+              + ' · +' + amount + (" " + _alloW2T("host_handlers.ui.token", "token")) + (amount === 1 ? '' : 's') + (" " + _alloW2T("host_handlers.ui.each", "each"))
               + (reason ? ' · ' + reason.label : '')
-              + (cappedCount ? ' · ' + cappedCount + ' at session cap' : ''),
+              + (cappedCount ? ' · ' + cappedCount + (" " + _alloW2T("host_handlers.ui.at_session_cap", "at session cap")) : ''),
               'success'
           );
       } catch (error) {
@@ -3170,8 +3183,8 @@ const handleRecognizeStudents = async (uids, scopeLabel = 'students', overrides 
           }
           __d.addToast(
               delivered > 0
-                  ? ('Recognition reached ' + delivered + ' students before the connection stopped. You can retry the remaining students.')
-                  : 'Could not send the AlloHaven recognition. Please try again.',
+                  ? ((_alloW2T("host_handlers.ui.recognition_reached", "Recognition reached") + " ") + delivered + (" " + _alloW2T("host_handlers.ui.students_before_the_connection_stopped_you", "students before the connection stopped. You can retry the remaining students.")))
+                  : _alloW2T("host_handlers.ui.could_not_send_the_allohaven_recognition", "Could not send the AlloHaven recognition. Please try again."),
               'error'
           );
       } finally {
@@ -3400,10 +3413,10 @@ const handleSetStudentsResource = async (uids, resourceId, options = {}) => {
       }
       if (failed > 0) {
           __d.addToast(sent > 0
-              ? `Resource assigned to ${sent} student${sent === 1 ? '' : 's'}; ${failed} could not be assigned.`
+              ? _alloW2T("host_handlers.ui.resource_assigned_to_student_could_not", "Resource assigned to {v1} student{v2}; {v3} could not be assigned.", { v1: sent, v2: sent === 1 ? '' : 's', v3: failed })
               : (__d.t('toasts.resource_assign_failed') || 'Could not push resource - try again.'), 'error');
       } else {
-          __d.addToast('Resource assigned to ' + sent + ' student' + (sent === 1 ? '.' : 's.'), 'success');
+          __d.addToast((_alloW2T("host_handlers.ui.resource_assigned_to", "Resource assigned to") + " ") + sent + (" " + _alloW2T("host_handlers.ui.student", "student")) + (sent === 1 ? '.' : 's.'), 'success');
       }
       return { sent, failed };
   };
@@ -3434,7 +3447,7 @@ const handleReleaseStudentResources = async (uids) => {
       });
       try {
           await __d.updateDoc(sessionRef, updates);
-          __d.addToast('Released ' + safeUids.length + ' opened individual support' + (safeUids.length === 1 ? '.' : 's.'), 'success');
+          __d.addToast((_alloW2T("host_handlers.ui.released", "Released") + " ") + safeUids.length + (" " + _alloW2T("host_handlers.ui.opened_individual_support", "opened individual support")) + (safeUids.length === 1 ? '.' : 's.'), 'success');
           return { released: safeUids.length, failed: 0 };
       } catch (error) {
           __d.warnLog('Error releasing acknowledged student resources:', error);
@@ -3944,7 +3957,7 @@ const refreshStorageManagerInventory = async () => {
                       __d.canvasRecoveryStoreRef.current = adjustedStore;
                       __d.setCanvasRecoveryStore(adjustedStore);
                       __d.setCanvasRecoveryRevision(value => value + 1);
-                      __d.addToast('Automatic storage policy adjusted to ' + automatic.effectiveId + ' based on reported free space.', 'info');
+                      __d.addToast((_alloW2T("host_handlers.ui.automatic_storage_policy_adjusted_to", "Automatic storage policy adjusted to") + " ") + automatic.effectiveId + (" " + _alloW2T("host_handlers.ui.based_on_reported_free_space", "based on reported free space.")), 'info');
                   }
               }
           }
@@ -4284,7 +4297,7 @@ const setStorageRetentionPolicy = async (policyId) => {
       ].filter(Boolean).join(' and ');
       if (removalSummary) {
           const confirmed = typeof window !== 'undefined' && typeof window.confirm === 'function'
-              ? window.confirm('Switching to ' + policy.id + ' will remove ' + removalSummary + ' from this device. Export anything important first. Continue?')
+              ? window.confirm((_alloW2T("host_handlers.ui.switching_to", "Switching to") + " ") + policy.id + (" " + _alloW2T("host_handlers.ui.will_remove", "will remove") + " ") + removalSummary + (" " + _alloW2T("host_handlers.ui.from_this_device_export_anything_important", "from this device. Export anything important first. Continue?")))
               : false;
           if (!confirmed) return;
       }
@@ -4324,7 +4337,7 @@ const setStorageRetentionPolicy = async (policyId) => {
           try { localStorage.setItem(__d.ALLO_STORAGE_RETENTION_POLICY_KEY, policy.id); } catch (_) {}
           __d.setCanvasRecoveryError('');
           __d.setCanvasRecoveryRevision(value => value + 1);
-          __d.addToast('Storage policy updated to ' + policy.id + '.', 'success');
+          __d.addToast((_alloW2T("host_handlers.ui.storage_policy_updated_to", "Storage policy updated to") + " ") + policy.id + '.', 'success');
           void refreshStorageManagerInventory();
       } catch (error) {
           __d.setCanvasRecoveryError(String(error?.message || 'The storage policy could not be updated.'));
@@ -4359,7 +4372,7 @@ const setCanvasRecoverySnapshotPinned = async (snapshotId, pinned) => {
           __d.canvasRecoveryStoreRef.current = nextStore;
           __d.setCanvasRecoveryStore(nextStore);
           __d.setCanvasRecoveryError('');
-          __d.addToast(pinned ? 'Workspace pinned.' : 'Workspace unpinned.', 'success');
+          __d.addToast(pinned ? _alloW2T("host_handlers.ui.workspace_pinned", "Workspace pinned.") : _alloW2T("host_handlers.ui.workspace_unpinned", "Workspace unpinned."), 'success');
           void refreshStorageManagerInventory();
       } catch (error) {
           __d.setCanvasRecoveryError(String(error?.message || 'The workspace pin could not be updated.'));
@@ -4415,10 +4428,10 @@ const removeCanvasRecoverySnapshotMedia = async (snapshotId) => {
           __d.setCanvasRecoveryError('');
           __d.setCanvasRecoveryRevision(value => value + 1);
           __d.addToast(mediaResult.applied
-              ? 'Embedded media removed; text, settings, and remote links were kept.'
+              ? _alloW2T("host_handlers.ui.embedded_media_removed_text_settings_and", "Embedded media removed; text, settings, and remote links were kept.")
               : mediaResult.reason === 'would-empty-workspace'
-                ? 'This workspace contains only embedded media. It was kept because removing media would erase the workspace.'
-                : 'No embedded media was found in this saved workspace.', 'info');
+                ? _alloW2T("host_handlers.ui.this_workspace_contains_only_embedded_media", "This workspace contains only embedded media. It was kept because removing media would erase the workspace.")
+                : _alloW2T("host_handlers.ui.no_embedded_media_was_found_in", "No embedded media was found in this saved workspace."), 'info');
           void refreshStorageManagerInventory();
       } catch (error) {
           __d.setCanvasRecoveryError(String(error?.message || 'Embedded media could not be removed.'));
@@ -4849,7 +4862,7 @@ const handleSubmitAssignment = async (confirmedName, summaryStats) => {
                       part: i + 1, of: parts.length, data: parts[i],
                   }, 3, 700);
               }
-              __d.addToast('Submitted to your teacher’s AlloFlow Class Mailbox Drive folder' + (receipt?.filename ? ': ' + receipt.filename : '.'), 'success');
+              __d.addToast(_alloW2T("host_handlers.ui.submitted_to_your_teachers_alloflow_class", "Submitted to your teacher’s AlloFlow Class Mailbox Drive folder") + (receipt?.filename ? ': ' + receipt.filename : '.'), 'success');
               __d.setIsSaveActionPulsing(false);
               return { ok: true, delivery: 'mailbox' };
           } catch (mailboxSubmitErr) {
@@ -4863,8 +4876,8 @@ const handleSubmitAssignment = async (confirmedName, summaryStats) => {
       __d.downloadSubmissionBackup(submissionData, filename);
       const standardLive = !!__d.activeSessionCode && window.__alloQrStudentMode?.type !== 'mailbox-live';
       __d.addToast(standardLive
-          ? 'Live activity responses are synced. Your complete work file was downloaded for submission to your teacher or LMS.'
-          : 'Your work file was downloaded. Send it to your teacher or upload it to your LMS.', 'success');
+          ? _alloW2T("host_handlers.ui.live_activity_responses_are_synced_your", "Live activity responses are synced. Your complete work file was downloaded for submission to your teacher or LMS.")
+          : _alloW2T("host_handlers.ui.your_work_file_was_downloaded_send", "Your work file was downloaded. Send it to your teacher or upload it to your LMS."), 'success');
       __d.setIsSaveActionPulsing(false);
       return { ok: true, delivery: standardLive ? 'standard-live-download' : 'download' };
   };
@@ -5654,7 +5667,7 @@ const handleGenerateFrayerImage = async (refinementInstruction = '') => {
         const updatedContent = { ...__d.generatedContent, data: { ...data, frayerExampleImage: newImage } };
         __d.setGeneratedContent(updatedContent);
         __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
-        __d.addToast(existingImage ? (__d.t('visuals.actions.icon_refined') || 'Image refined') : 'Frayer image generated', 'success');
+        __d.addToast(existingImage ? (__d.t('visuals.actions.icon_refined') || 'Image refined') : _alloW2T("host_handlers.ui.frayer_image_generated", "Frayer image generated"), 'success');
       } else {
         __d.addToast(__d.t('visuals.actions.refinement_failed') || 'Image generation failed', 'error');
       }
@@ -6748,7 +6761,7 @@ const handleAnnotationImportFile = (e) => {
     owner.identity = identity;
 
     if (typeof file.size === 'number' && file.size > 10 * 1024 * 1024) {
-      __d.addToast && __d.addToast(__d.t('toasts.could_not_import') + 'File exceeds the 10 MB safety limit.', 'error');
+      __d.addToast && __d.addToast(__d.t('toasts.could_not_import') + _alloW2T("host_handlers.ui.file_exceeds_the_10_mb_safety", "File exceeds the 10 MB safety limit."), 'error');
       return;
     }
     const reader = new FileReader();
@@ -6776,7 +6789,7 @@ const handleAnnotationImportFile = (e) => {
         const opts = __d.isTeacherMode ? { forceAuthor: 'student' } : {};
         const result = _m.importAnnotations([], payload, opts);
         if (result.error) {
-          __d.addToast && __d.addToast(__d.t('toasts.could_not_import') + result.error + '. File must be an annotations JSON.', 'error');
+          __d.addToast && __d.addToast(__d.t('toasts.could_not_import') + result.error + _alloW2T("host_handlers.ui.file_must_be_an_annotations_json", ". File must be an annotations JSON."), 'error');
           return;
         }
         __d.setStickers((previous) => {
@@ -6784,7 +6797,7 @@ const handleAnnotationImportFile = (e) => {
           const merged = _m.importAnnotations(previous, payload, opts);
           return merged && !merged.error && Array.isArray(merged.list) ? merged.list : previous;
         });
-        __d.addToast && __d.addToast(__d.t('toasts.imported') + result.added + ' annotation' + (result.added === 1 ? '' : 's') + (result.skipped ? ' (' + result.skipped + ' skipped — invalid shape)' : '') + '.', 'success');
+        __d.addToast && __d.addToast(__d.t('toasts.imported') + result.added + (" " + _alloW2T("host_handlers.ui.annotation", "annotation")) + (result.added === 1 ? '' : 's') + (result.skipped ? ' (' + result.skipped + (" " + _alloW2T("host_handlers.ui.skipped_invalid_shape", "skipped — invalid shape)")) : '') + '.', 'success');
       } catch (err) {
         if (!isCurrent()) return;
         __d.warnLog && __d.warnLog('[Annotations] import failed:', err);
@@ -8206,7 +8219,7 @@ const broadcastInteractiveOrganizer = async (type, activityConfig = null) => {
     const launchRevision = type ? __d.getLiveOrganizerResourceRevision(launchResource) : '';
     const previousType = __d.activeInteractiveOrganizerTypeRef.current || __d.sessionData?.interactiveOrganizer?.type || null;
     __d.setInteractiveOrganizerSync({ status: type ? 'starting' : 'stopping', type: type || previousType, activityId: null, error: null });
-    __d.addToast(type ? 'Starting the student activity…' : 'Stopping the student activity…', 'info');
+    __d.addToast(type ? _alloW2T("host_handlers.ui.starting_the_student_activity", "Starting the student activity…") : _alloW2T("host_handlers.ui.stopping_the_student_activity", "Stopping the student activity…"), 'info');
     const previousWrite = __d.interactiveOrganizerWriteQueueRef.current;
     let releaseWrite;
     __d.interactiveOrganizerWriteQueueRef.current = new Promise(resolve => { releaseWrite = resolve; });
@@ -8276,7 +8289,7 @@ const broadcastInteractiveOrganizer = async (type, activityConfig = null) => {
           __d.activeInteractiveOrganizerTypeRef.current = null;
           __d.setInteractiveOrganizerSync({ status: 'error', type, activityId: null, error: String(e?.message || e) });
         }
-        __d.addToast(`Could not start the student activity: ${String(e?.message || 'please try again.')}`, 'error');
+        __d.addToast(_alloW2T("host_handlers.ui.could_not_start_the_student_activity", "Could not start the student activity: {v1}", { v1: String(e?.message || 'please try again.') }), 'error');
       } else {
         __d._setOnlyInteractiveOrganizer(previousType);
         __d.activeInteractiveOrganizerTypeRef.current = previousType;
@@ -8312,7 +8325,7 @@ const retryInteractiveOrganizerStudents = async (uids) => {
       await window.__alloWriteToSession(sessionRef, {
         interactiveOrganizer: { ...remote, retryAt, retryUids },
       });
-      __d.addToast(`Retry sent to ${retryUids.length} student${retryUids.length === 1 ? '' : 's'}.`, 'success');
+      __d.addToast(_alloW2T("host_handlers.ui.retry_sent_to_student", "Retry sent to {v1} student{v2}.", { v1: retryUids.length, v2: retryUids.length === 1 ? '' : 's' }), 'success');
       return { ok: true, retryAt, retryUids };
     } catch (error) {
       __d.warnLog('interactiveOrganizer targeted retry failed:', error);
@@ -8416,9 +8429,9 @@ const downloadKokoroModel = () => {
     if (typeof window.__loadKokoroTTS !== 'function') { __d.addToast((tr => tr('host.toast.the_voice_model_loader_is_still_starting_up_', 'The voice model loader is still starting up — try again in a moment.'))(typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : (_, f) => f), 'info'); return; }
     __d.setAlloModelStatus(prev => ({ ...prev, busy: 'kokoro' }));
     Promise.resolve(window.__loadKokoroTTS()).then((ok) => {
-      __d.addToast(ok === false ? 'The voice model could not be downloaded.' : 'Natural voice model saved on this device.', ok === false ? 'error' : 'success');
+      __d.addToast(ok === false ? _alloW2T("host_handlers.ui.the_voice_model_could_not_be", "The voice model could not be downloaded.") : _alloW2T("host_handlers.ui.natural_voice_model_saved_on_this", "Natural voice model saved on this device."), ok === false ? 'error' : 'success');
     }).catch((e) => {
-      __d.addToast('Could not download the voice model: ' + ((e && e.message) || 'unknown'), 'error');
+      __d.addToast((_alloW2T("host_handlers.ui.could_not_download_the_voice_model", "Could not download the voice model:") + " ") + ((e && e.message) || _alloW2T("host_handlers.ui.unknown", "unknown")), 'error');
     }).finally(() => { __d.setAlloModelStatus(prev => ({ ...prev, busy: '' })); __d.refreshAlloModelStatus(); });
   };
 const saveFluencyReview = (reviewedResult) => {
@@ -8515,7 +8528,7 @@ const exportMailboxConfig = () => {
           document.body.removeChild(link);
           setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
           __d.addToast((tr => tr('host.toast.saved_this_file_contains_an_access_key_for_y', 'Saved. This file contains an access key for your mailbox, so keep it like a password.'))(typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : (_, f) => f), 'success');
-      } catch (error) { __d.addToast('Could not save the file: ' + ((error && error.message) || 'unknown'), 'error'); }
+      } catch (error) { __d.addToast((_alloW2T("host_handlers.ui.could_not_save_the_file", "Could not save the file:") + " ") + ((error && error.message) || _alloW2T("host_handlers.ui.unknown", "unknown")), 'error'); }
   };
 const suggestPollTimes = async () => {
     const ask = String(__d.pollAsk || '').trim();
@@ -8546,8 +8559,8 @@ const suggestPollTimes = async () => {
         return;
       }
       __d.setSharedAssignmentActivity(previous => ({ ...(previous || {}), optionsText: drafted.join('\n') }));
-      __d.addToast('Suggested ' + drafted.length + ' options. Edit them before you share.', 'success');
-    } catch (error) { __d.addToast('Could not suggest options: ' + ((error && error.message) || 'unknown'), 'error'); }
+      __d.addToast((_alloW2T("host_handlers.ui.suggested", "Suggested") + " ") + drafted.length + (" " + _alloW2T("host_handlers.ui.options_edit_them_before_you_share", "options. Edit them before you share.")), 'success');
+    } catch (error) { __d.addToast((_alloW2T("host_handlers.ui.could_not_suggest_options", "Could not suggest options:") + " ") + ((error && error.message) || _alloW2T("host_handlers.ui.unknown", "unknown")), 'error'); }
     finally { __d.setPollAiBusy(false); }
   };
 const _savedShareMailboxConnection = (share) => {
@@ -8555,8 +8568,8 @@ const _savedShareMailboxConnection = (share) => {
       const configured = __d.mbConfig;
       if (!target || !configured?.admin || __d._alloCleanMailboxUrl(configured.url) !== target.url) {
           __d.addToast(target
-              ? 'Reconnect the Class Mailbox that created this homework link, then try again.'
-              : 'This saved homework link has incomplete or inconsistent Class Mailbox details. Create a fresh homework link from History.', 'info');
+              ? _alloW2T("host_handlers.ui.reconnect_the_class_mailbox_that_created", "Reconnect the Class Mailbox that created this homework link, then try again.")
+              : _alloW2T("host_handlers.ui.this_saved_homework_link_has_incomplete", "This saved homework link has incomplete or inconsistent Class Mailbox details. Create a fresh homework link from History."), 'info');
           if (target) __d.setMbUrlInput(target.url);
           __d.setMbPanelOpen(true);
           return null;
@@ -8906,11 +8919,11 @@ const pushResourceToMailbox = async (targetItem, opts = {}) => {
           const { rtcCount } = await __d._mbPushOneResource(item, opts);
           if (!opts.silentTeacher) {
               const total = Object.keys(__d.mbRoster).length;
-              __d.addToast('Pushed "' + (item.title || item.type) + '" — ' + rtcCount + ' instant, ' + Math.max(0, total - rtcCount) + ' via mailbox.', 'success');
+              __d.addToast(_alloW2T("host_handlers.ui.pushed", "Pushed \"") + (item.title || item.type) + '" — ' + rtcCount + (" " + _alloW2T("host_handlers.ui.instant", "instant,") + " ") + Math.max(0, total - rtcCount) + (" " + _alloW2T("host_handlers.ui.via_mailbox", "via mailbox.")), 'success');
           }
       } catch (e) {
           __d.warnLog('Mailbox push failed', e);
-          if (!opts.silentTeacher) __d.addToast('Push failed: ' + (e?.message || e), 'error');
+          if (!opts.silentTeacher) __d.addToast((_alloW2T("host_handlers.ui.push_failed", "Push failed:") + " ") + (e?.message || e), 'error');
       }
       if (!opts.silentTeacher) __d.setMbBusy(false);
   };
@@ -8953,7 +8966,7 @@ const shareFullPackToMailbox = async (resourceIds = null) => {
       try {
           await __d._alloMailboxCallWithRetry(__d.mbConfig.url, { a: 'send', admin: __d.mbConfig.admin, c: __d.mbLive.code, from: 'teacher', box: 'down', v: { kind: 'packdone', count: shared } });
       } catch (_) {}
-      __d.addToast('Shared ' + shared + ' of ' + candidates.length + ' resources with the class.', shared ? 'success' : 'error');
+      __d.addToast((_alloW2T("host_handlers.ui.shared", "Shared") + " ") + shared + (" " + _alloW2T("host_handlers.ui.of", "of") + " ") + candidates.length + (" " + _alloW2T("host_handlers.ui.resources_with_the_class", "resources with the class.")), shared ? 'success' : 'error');
       __d.setMbBusy(false);
   };
 const addDirectionsToPack = () => {
@@ -9822,8 +9835,8 @@ const handleUpdateHavenRecognitionConfig = async (patch) => {
           __d.setHavenRewardReceipt(null);
           __d.addToast(
               nextConfig.enabled
-                  ? ('AlloHaven recognition enabled · ' + nextConfig.perStudentTokenCap + '-token session cap per student.')
-                  : 'AlloHaven recognition is off for this session.',
+                  ? ((_alloW2T("host_handlers.ui.allohaven_recognition_enabled", "AlloHaven recognition enabled ·") + " ") + nextConfig.perStudentTokenCap + _alloW2T("host_handlers.ui.token_session_cap_per_student", "-token session cap per student."))
+                  : _alloW2T("host_handlers.ui.allohaven_recognition_is_off_for_this", "AlloHaven recognition is off for this session."),
               'success'
           );
       } catch (error) {
@@ -9864,8 +9877,8 @@ const handleAwardClassGoal = async (goalId) => {
       const teamUids = __d.resolveClassGoalTeamUids(goal, (__d.sessionData && __d.sessionData.roster) || {}, __d.rosterKey);
       if (!teamUids.length) {
           __d.addToast(goal.team.indexOf('pod:') === 0
-              ? 'No connected students matched this pod — check the seating chart’s active layout.'
-              : 'No connected students are on this goal’s team.', 'info');
+              ? _alloW2T("host_handlers.ui.no_connected_students_matched_this_pod", "No connected students matched this pod — check the seating chart’s active layout.")
+              : _alloW2T("host_handlers.ui.no_connected_students_are_on_this", "No connected students are on this goal’s team."), 'info');
           return;
       }
       const delivered = await __d.handleRecognizeStudents(
@@ -10109,7 +10122,7 @@ const saveEducatorAccessCode = async () => {
               await api.setCode(form.newCode);
           }
           __d.setEducatorAccessState({ configured: true, mode: 'idle', currentCode: '', newCode: '', confirmCode: '', busy: false, error: '' });
-          __d.addToast(form.configured ? 'Educator access code changed.' : 'Educator access code enabled on this device.', 'success');
+          __d.addToast(form.configured ? _alloW2T("host_handlers.ui.educator_access_code_changed", "Educator access code changed.") : _alloW2T("host_handlers.ui.educator_access_code_enabled_on_this", "Educator access code enabled on this device."), 'success');
       } catch (error) {
           __d.setEducatorAccessState(current => ({ ...current, busy: false, currentCode: '', error: String(error?.message || 'The educator access code could not be saved.') }));
       }
@@ -11893,7 +11906,7 @@ const saveExportPreset = (name) => {
     try { localStorage.setItem('alloflow_export_presets', JSON.stringify(updated)); persisted = true; } catch (_) {}
     __d.setExportPresets(updated);
     if (persisted) __d.addToast && __d.addToast(__d.t('toasts.preset_saved', { name }) || `Preset "${name}" saved!`, 'success');
-    else __d.addToast && __d.addToast(`Preset "${name}" is available for this session, but browser storage is blocked or full.`, 'info');
+    else __d.addToast && __d.addToast(_alloW2T("host_handlers.ui.preset_is_available_for_this_session", "Preset \"{v1}\" is available for this session, but browser storage is blocked or full.", { v1: name }), 'info');
   };
 const deleteExportPreset = (key) => {
     const updated = { ...__d.exportPresets };
@@ -12903,7 +12916,7 @@ const openStudentQrPreview = (url, label = 'student link') => {
           __d.addToast((tr => tr('host.toast.student_preview_opened_complete_the_check_in', 'Student preview opened. Complete the check in the new tab, then return here.'))(typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : (_, f) => f), 'success');
           return true;
       }
-      __d.addToast('Allow pop-ups to test this ' + label + '.', 'info');
+      __d.addToast((_alloW2T("host_handlers.ui.allow_pop_ups_to_test_this", "Allow pop-ups to test this") + " ") + label + '.', 'info');
       return false;
   };
 const handleQuickAddRosterGroup = async (rawName, grade, language) => {
@@ -12962,7 +12975,7 @@ const runGlossaryHealthCheck = async (terms, sourceText) => {
     if (!__d.resolveAiCapability().text) {
         const key = 'glossary_health.connection_required';
         const translated = __d.t(key);
-        __d.addToast(translated && translated !== key ? translated : 'The optional AI health check needs an AI connection. Open AI Backend Settings to connect. You can use this glossary and its activities without AI.', 'info');
+        __d.addToast(translated && translated !== key ? translated : _alloW2T("host_handlers.ui.the_optional_ai_health_check_needs", "The optional AI health check needs an AI connection. Open AI Backend Settings to connect. You can use this glossary and its activities without AI."), 'info');
         return null;
     }
     const signature = JSON.stringify(terms.map(item => item && [item.term, item.def, item.tier]));
@@ -13051,8 +13064,8 @@ const startFreshCanvasWorkspace = () => {
       __d.setLastSaved(null);
       __d.setCanvasRecoveryRevision(value => value + 1);
       __d.addToast(__d.canvasRecoveryStoreRef.current.snapshots.length > 0
-          ? 'Fresh workspace started. Your previous saved work is still available on this device.'
-          : 'Fresh workspace started.', 'info');
+          ? _alloW2T("host_handlers.ui.fresh_workspace_started_your_previous_saved", "Fresh workspace started. Your previous saved work is still available on this device.")
+          : _alloW2T("host_handlers.ui.fresh_workspace_started", "Fresh workspace started."), 'info');
   };
 const executeSaveFile = async (interactionOptions) => {
     if (__d.projectSaveBusyRef.current) return { ok: false, reason: 'save-in-progress', narration: 'A project save is already in progress.' };
@@ -13524,7 +13537,7 @@ const handleReadOriginal = (selected = null, options = null) => {
     let sourceItem = selected, resolved = null;
     if (!sourceItem) {
       resolved = api.resolveReadingSource({ items: __d.history, sourceArtifactId: __d._alloReadingSourceChoice(), inputText: __d.inputText, unitId: __d.activeUnitId, language: __d.leveledTextLanguage });
-      if (resolved.status !== 'resolved') { __d.addToast(resolved.status === 'ambiguous' ? 'Choose a reading under "Make activities from" before opening its original.' : 'Add a source passage or choose an available reading first.', 'info'); return; }
+      if (resolved.status !== 'resolved') { __d.addToast(resolved.status === 'ambiguous' ? _alloW2T("host_handlers.ui.choose_a_reading_under_make_activities", "Choose a reading under \"Make activities from\" before opening its original.") : _alloW2T("host_handlers.ui.add_a_source_passage_or_choose", "Add a source passage or choose an available reading first."), 'info'); return; }
       sourceItem = resolved.artifact || null;
     }
     const profile = sourceItem ? api.getInstructionalText(sourceItem) : null;

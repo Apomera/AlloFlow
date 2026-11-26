@@ -662,7 +662,7 @@ function LessonPlanView(props) {
                                              ].filter(Boolean).join(' · ')}</span>
                                          </div>
                                      )}
-                                     <div className="flex flex-wrap gap-x-3 gap-y-1 break-words text-sm font-bold text-indigo-700"><span>{t('lesson_plan.topic_label')}: {sourceTopic || 'General'}</span><span>{t('lesson_plan.grade_label')}: {gradeLevel}</span></div>
+                                     <div className="flex flex-wrap gap-x-3 gap-y-1 break-words text-sm font-bold text-indigo-700"><span>{t('lesson_plan.topic_label')}: {sourceTopic || tr('topic_general', 'General')}</span><span>{t('lesson_plan.grade_label')}: {gradeLevel}</span></div>
                                  </div>
                                  <div className="flex flex-wrap gap-2 no-print">
                                     {!audienceView && (
@@ -1220,7 +1220,7 @@ function LessonPlanView(props) {
                                                         option.type === 'Remediation' ? 'bg-orange-100 text-orange-700 border-orange-200' :
                                                         'bg-blue-100 text-blue-700 border-blue-200'
                                                     }`}>
-                                                        {option.type || "Linear"}
+                                                        {option.type || tr('progression_linear', 'Linear')}
                                                     </span>
                                                 </div>
                                                 <h5 className="font-bold text-slate-800 text-sm mb-2 leading-tight" title={option.nextTopic}>

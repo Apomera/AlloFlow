@@ -1,3 +1,16 @@
+let _alloW2DTFn = null;
+function _alloW2DT(key, english, params) {
+  const fn = typeof _alloW2DTFn === 'function'
+    ? _alloW2DTFn
+    : (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  let value = '';
+  try { value = fn ? fn(key, params) : ''; } catch (_) { value = ''; }
+  const out = (typeof value === 'string' && value && value !== key) ? value : english;
+  if (params && typeof params === 'object') {
+    return String(out).replace(/\{([^{}]+)\}/g, (m, k) => (params[k] !== undefined && params[k] !== null ? String(params[k]) : m));
+  }
+  return out;
+}
 // Only the active printable activity participates in paged layout. Hide sibling
 // app branches with display:none so they cannot leave blank pages behind.
 const GlossaryPrintStyles = () => <style>{`
@@ -455,12 +468,12 @@ const GameThemeToggle = () => {
     <button
       onClick={() => { if (typeof window.AlloToggleTheme === 'function') window.AlloToggleTheme(); }}
       className="min-w-11 min-h-11 p-2 hover:bg-white/20 rounded-full transition-colors flex items-center justify-center gap-1 text-white focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-indigo-700"
-      aria-label={(typeof window !== 'undefined' && window.__alloT) ? window.__alloT("a11y.toggle_theme_full") : "Toggle theme"}
-      title={isContrast ? 'High Contrast' : isDark ? 'Dark Mode' : 'Light Mode'}
+      aria-label={(typeof window !== 'undefined' && window.__alloT) ? window.__alloT("a11y.toggle_theme_full") : _alloW2DT("games.ui.toggle_theme", "Toggle theme")}
+      title={isContrast ? _alloW2DT("games.ui.high_contrast", "High Contrast") : isDark ? _alloW2DT("games.ui.dark_mode", "Dark Mode") : _alloW2DT("games.ui.light_mode", "Light Mode")}
       type="button"
     >
       <span aria-hidden="true">{isContrast ? '\uD83D\uDC41' : isDark ? '\uD83C\uDF19' : '\u2600\uFE0F'}</span>
-      <span className="text-[0.6875rem] font-bold">{isContrast ? 'Hi-Con' : isDark ? 'Dark' : 'Light'}</span>
+      <span className="text-[0.6875rem] font-bold">{isContrast ? _alloW2DT("games.ui.hi_con", "Hi-Con") : isDark ? _alloW2DT("games.ui.dark", "Dark") : _alloW2DT("games.ui.light", "Light")}</span>
     </button>
   );
 };
@@ -540,7 +553,7 @@ const GameReadingSettingsButton = ({ className = '' }) => {
   );
 };
 
-const GameReviewScreen = ({ score, title, items, onPlayAgain, onClose, t, onPractice, practiceCount = 0, playAgainLabel, focusOnMount = false }) => {
+const GameReviewScreen = ({ score, title, items, onPlayAgain, onClose, t, onPractice, practiceCount = 0, playAgainLabel, focusOnMount = false }) => { if (typeof t === 'function') _alloW2DTFn = t;
   const reviewTitleId = React.useId();
   const reviewTitleRef = useRef(null);
   useEffect(() => { if (focusOnMount) reviewTitleRef.current?.focus(); }, [focusOnMount]);
@@ -549,9 +562,9 @@ const GameReviewScreen = ({ score, title, items, onPlayAgain, onClose, t, onPrac
   return (
     <div role="region" aria-labelledby={reviewTitleId} className={`mt-4 bg-white rounded-2xl border-2 border-indigo-100 shadow-lg overflow-hidden${useReducedMotion() ? '' : ' animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-300'}`}>
       <div className="bg-gradient-to-r from-indigo-700 to-purple-700 p-4 text-white text-center">
-        <h3 ref={reviewTitleRef} tabIndex={-1} id={reviewTitleId} aria-describedby={reviewTitleId + '-summary'} className="text-xl font-black">{title || "Review"}</h3>
+        <h3 ref={reviewTitleRef} tabIndex={-1} id={reviewTitleId} aria-describedby={reviewTitleId + '-summary'} className="text-xl font-black">{title || _alloW2DT("games.ui.review", "Review")}</h3>
         <div id={reviewTitleId + '-summary'} className="flex flex-wrap items-center justify-center gap-3 mt-2">
-          <span className="bg-white/20 px-3 py-1 rounded-full text-sm font-bold">{score} pts</span>
+          <span className="bg-white/20 px-3 py-1 rounded-full text-sm font-bold">{score} {_alloW2DT("games.ui.pts", "pts")}</span>
           <span className="bg-white/20 px-3 py-1 rounded-full text-sm font-bold">{correct}/{total} {gameMessage(t, 'common.correct', 'correct')}</span>
         </div>
       </div>
@@ -908,7 +921,7 @@ const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, r
               <Trophy size={40} className="fill-current" aria-hidden="true" />
             </div>
             <h2 className={`text-2xl font-black mb-3 ${isFullscreen ? 'text-white' : 'text-slate-800'}`}>{t('memory.victory')}</h2>
-            <div role="group" className={`flex items-center gap-1 mb-4 ${!useReducedMotion() ? 'animate-in motion-reduce:animate-none zoom-in duration-500' : ''}`} aria-label={`${stars} out of 3 stars`}>
+            <div role="group" className={`flex items-center gap-1 mb-4 ${!useReducedMotion() ? 'animate-in motion-reduce:animate-none zoom-in duration-500' : ''}`} aria-label={_alloW2DT("games.ui.out_of_3_stars", "{v1} out of 3 stars", { v1: stars })}>
               {[0, 1, 2].map(i => (
                 <Star
                   key={i}
@@ -929,7 +942,7 @@ const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, r
                 <div className={`text-xl font-black ${valueColor}`}>{moves}</div>
               </div>
               <div className={`rounded-xl border p-3 ${cardBg}`}>
-                <div className={`text-[0.6875rem] font-bold uppercase tracking-wider mb-1 ${labelColor}`}>Accuracy</div>
+                <div className={`text-[0.6875rem] font-bold uppercase tracking-wider mb-1 ${labelColor}`}>{_alloW2DT("games.ui.accuracy", "Accuracy")}</div>
                 <div className={`text-xl font-black ${valueColor}`}>{accuracy}%</div>
               </div>
             </div>
@@ -1055,7 +1068,7 @@ function matchingImageDescription(item) {
   }
   return item.imageAlt.trim();
 }
-function MatchingClue({ clue, pictureMode, t }) {
+function MatchingClue({ clue, pictureMode, t }) { if (typeof t === 'function') _alloW2DTFn = t;
   const [failedImage, setFailedImage] = useState(null);
   if (!pictureMode) return <span>{clue.text}</span>;
   return <figure className="w-full min-w-0 flex flex-col items-center justify-center gap-1">
@@ -1357,8 +1370,7 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                      </span>
                      {isChecked && (
                          <span className={`inline-flex items-center gap-1 text-[0.6875rem] font-bold border px-2 py-0.5 rounded-full ${score === items.length * 25 ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-indigo-100 text-indigo-700 border-indigo-200'} ${!useReducedMotion() ? 'animate-in motion-reduce:animate-none zoom-in duration-300' : ''}`}>
-                             <Trophy size={10} className="text-yellow-500"/> {t('matching.score_display')}: {score} pts
-                         </span>
+                             <Trophy size={10} className="text-yellow-500"/> {t('matching.score_display')}: {score} {_alloW2DT("games.ui.pts", "pts")}</span>
                      )}
                  </div>
             </div>
@@ -1372,7 +1384,7 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                     aria-pressed={audioHintsEnabled}
                     aria-label={`${t('a11y.read_aloud') || 'Read aloud'}: ${audioHintsEnabled ? 'on' : 'off'}`}
                     className={`min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-full transition-colors focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${audioHintsEnabled ? 'bg-indigo-100 text-indigo-700' : 'text-slate-600 allo-ghov-soft'}`}
-                    title={audioHintsEnabled ? 'Audio hints on' : 'Audio hints off'}
+                    title={audioHintsEnabled ? _alloW2DT("games.ui.audio_hints_on", "Audio hints on") : _alloW2DT("games.ui.audio_hints_off", "Audio hints off")}
                     data-help-key="matching_audio_hints"
                 >
                     <Volume2 size={14} aria-hidden="true" />
@@ -2073,7 +2085,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                key={item.id}
                                ref={el => itemRefs.current[idx] = el}
                                role="listitem"
-                               aria-roledescription="draggable timeline item"
+                               aria-roledescription={_alloW2DT("games.ui.draggable_timeline_item", "draggable timeline item")}
                                draggable={!isWon}
                                onDragStart={(e) => handleDragStart(e, idx)}
                                onDragOver={(e) => handleDragOver(e, idx)}
@@ -3181,7 +3193,7 @@ const useDiagramSortHints = (t, gameKey) => {
   return { isOpen: level > 0, text: getDiagramSortHint(t, gameKey, level), clear, reset, showMistake, toggle };
 };
 
-const DiagramSortTip = ({ hints, onToggle, t }) => {
+const DiagramSortTip = ({ hints, onToggle, t }) => { if (typeof t === 'function') _alloW2DTFn = t;
   const tipId = React.useId();
   return (
     <div data-diagram-sort-help="" style={{ width: 'calc(100% - 2rem)', maxWidth: '36rem', flexShrink: 0, alignSelf: 'center', margin: '0.5rem auto' }}>
@@ -3925,7 +3937,7 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
                       }} className={`relative z-10 bg-white p-8 rounded-3xl text-center shadow-2xl ${!reducedMotion ? 'animate-in motion-reduce:animate-none zoom-in-95 duration-300' : ''}`}>
                         <h2 id="cause-effect-win-title" className="text-4xl font-black text-indigo-600 mb-2">{t('concept_map.venn.victory_title') || 'Perfect!'}</h2>
                         <p id="cause-effect-win-description" className="text-slate-600">{t('games.ce_sort.victory_desc') || 'You sorted all causes and effects correctly!'}</p>
-                        <p className="text-2xl font-black text-amber-700 mt-2">{score} pts</p>
+                        <p className="text-2xl font-black text-amber-700 mt-2">{score} {_alloW2DT("games.ui.pts", "pts")}</p>
                         <div className="flex gap-3 mt-4 justify-center">
                             <button ref={playAgainRef} type="button" onClick={reset} className="min-h-11 px-6 py-2 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"><RefreshCw size={14} aria-hidden="true"/> {t('games.bucket_sort.play_again') || 'Play Again'}</button>
                             <button type="button" onClick={onClose} className="min-h-11 px-6 py-2 bg-slate-200 text-slate-700 rounded-full font-bold hover:bg-slate-300 transition-colors focus:ring-2 focus:ring-indigo-500">{t('common.close') || 'Close'}</button>
@@ -3978,7 +3990,7 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
                   onDragOver={(e) => handleDragOver(e, 'causes')}
                   onDragLeave={handleDragLeave}
                   role="group"
-                  aria-label="Causes drop zone"
+                  aria-label={_alloW2DT("games.ui.causes_drop_zone", "Causes drop zone")}
                   className={`flex-1 flex flex-col items-center justify-start p-6 relative z-10 ${reducedMotion ? '' : 'transition-all duration-300'}
                     ${activeDropZone === 'causes' ? `bg-orange-200/60 ${reducedMotion ? '' : 'scale-[1.01]'} shadow-[inset_0_0_40px_rgba(251,146,60,0.3)]` : 'bg-gradient-to-b from-orange-50/80 to-orange-100/40'}
 
@@ -4007,7 +4019,7 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
                   onDragOver={(e) => handleDragOver(e, 'effects')}
                   onDragLeave={handleDragLeave}
                   role="group"
-                  aria-label="Effects drop zone"
+                  aria-label={_alloW2DT("games.ui.effects_drop_zone", "Effects drop zone")}
                   className={`flex-1 flex flex-col items-center justify-start p-6 relative z-10 ${reducedMotion ? '' : 'transition-all duration-300'}
                     ${activeDropZone === 'effects' ? `bg-teal-200/60 ${reducedMotion ? '' : 'scale-[1.01]'} shadow-[inset_0_0_40px_rgba(45,212,191,0.3)]` : 'bg-gradient-to-b from-teal-50/80 to-teal-100/40'}
 
@@ -4032,7 +4044,7 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
                           <h4 className="text-sm font-bold text-slate-600 uppercase tracking-wider">{t('concept_sort.unsorted_cards') || 'Unsorted Items'} ({bankItems.length})</h4>
                           {attempts > 0 && (
                               <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
-                                  {attempts} incorrect attempt{attempts !== 1 ? 's' : ''}
+                                  {attempts} {_alloW2DT("games.ui.incorrect_attempt", "incorrect attempt")}{attempts !== 1 ? 's' : ''}
                               </span>
                           )}
                       </div>
@@ -4261,7 +4273,7 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
         <button
           type="button"
           data-tchart-item-id={item.id}
-          aria-label={`${item.text}, ${inBank ? 'unsorted' : `sorted into ${title}`}. Press to ${selected ? 'cancel selection' : 'select and move'}.`}
+          aria-label={_alloW2DT("games.ui.press_to", "{v1}, {v2}. Press to {v3}.", { v1: item.text, v2: inBank ? 'unsorted' : `sorted into ${title}`, v3: selected ? 'cancel selection' : 'select and move' })}
           aria-pressed={selected}
           onClick={(event) => toggleTChartSelection(event, item)}
           className={`min-h-11 flex-1 px-3 py-2 rounded-lg font-bold cursor-pointer text-center focus:ring-2 focus:ring-offset-2 ${inBank ? 'text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-900 focus:ring-indigo-500' : `text-xs ${colorClasses.chip}`} ${selected && !reducedMotion ? 'scale-105' : ''}`}
@@ -4348,7 +4360,7 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
               }} className={`relative z-10 bg-white p-8 rounded-3xl text-center shadow-2xl ${reducedMotion ? '' : 'animate-bounce motion-reduce:animate-none'}`}>
               <h2 id="tchart-victory-title" className="text-4xl font-black text-indigo-600 mb-2">{t('concept_map.venn.victory_title') || 'Perfect!'}</h2>
               <p id="tchart-victory-description" className="text-slate-600">{t('games.tchart_sort.victory_desc') || 'You sorted every item into the correct column!'}</p>
-              <p className="text-2xl font-black text-amber-700 mt-2">{score} pts</p>
+              <p className="text-2xl font-black text-amber-700 mt-2">{score} {_alloW2DT("games.ui.pts", "pts")}</p>
               <div className="flex gap-3 mt-4 justify-center">
                 <button ref={playAgainRef} type="button" onClick={reset} className="min-h-11 px-6 py-2 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"><RefreshCw size={14} aria-hidden="true"/> {t('games.bucket_sort.play_again') || 'Play Again'}</button>
                 <button type="button" onClick={onClose} className="min-h-11 px-6 py-2 bg-slate-200 text-slate-700 rounded-full font-bold hover:bg-slate-300 transition-colors focus:ring-2 focus:ring-indigo-500">{t('common.close') || 'Close'}</button>
@@ -4404,14 +4416,14 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
             <div className="flex items-center gap-3 flex-wrap">
               <h4 className="text-sm font-bold text-slate-600 uppercase tracking-wider">{t('concept_sort.unsorted_cards') || 'Unsorted Items'} ({bankItems.length})</h4>
               {attempts > 0 && (
-                <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">{attempts} incorrect attempt{attempts !== 1 ? 's' : ''}</span>
+                <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">{attempts} {_alloW2DT("games.ui.incorrect_attempt", "incorrect attempt")}{attempts !== 1 ? 's' : ''}</span>
               )}
             </div>
             <button
               type="button"
               onClick={handleResetClick}
               className={`min-h-11 px-4 py-1.5 rounded-full text-xs font-bold border focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${reducedMotion ? '' : 'transition-colors'} ${confirmingReset ? `bg-rose-600 text-white border-rose-700 hover:bg-rose-700 ${reducedMotion ? '' : 'animate-pulse motion-reduce:animate-none'}` : 'text-slate-600 hover:bg-slate-100 border-slate-400'}`}
-              aria-label={confirmingReset ? 'Confirm reset — clears the whole board' : 'Reset board'}
+              aria-label={confirmingReset ? _alloW2DT("games.ce_sort.reset_confirm", "Confirm reset — clears the whole board") : _alloW2DT("games.ui.reset_board", "Reset board")}
             >
               {confirmingReset ? 'Press again to confirm' : (t('concept_sort.reset_board') || 'Reset')}
             </button>
@@ -4622,7 +4634,7 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
           type="button"
           data-multi-bucket-item-id={item.id}
           aria-pressed={selected}
-          aria-label={`${item.text}, ${locationLabel}. Press to ${selected ? 'cancel selection' : 'select and move'}.`}
+          aria-label={_alloW2DT("games.ui.press_to", "{v1}, {v2}. Press to {v3}.", { v1: item.text, v2: locationLabel, v3: selected ? 'cancel selection' : 'select and move' })}
           onClick={(event) => toggleMultiBucketSelection(event, item)}
           className={`min-h-11 flex-1 px-3 py-2 rounded-lg text-center font-bold focus:ring-2 focus:ring-offset-2 ${isBank ? 'text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-900 focus:ring-indigo-500' : `text-xs text-${accent}-800 border-s-4 border-${accent}-400 hover:bg-${accent}-50 focus:ring-${accent}-500`} ${selected && !reducedMotion ? 'scale-105' : ''}`}
         >
@@ -4666,7 +4678,7 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
               }} className={`relative z-10 bg-white p-8 rounded-3xl text-center shadow-2xl ${!reducedMotion ? 'animate-bounce motion-reduce:animate-none' : ''}`}>
               <h2 id="mb-victory-title" className="text-4xl font-black text-indigo-600 mb-2">{t('concept_map.venn.victory_title') || 'Perfect!'}</h2>
               <p id="mb-victory-description" className="text-slate-600">{t('games.bucket_sort.victory_desc') || 'You sorted every item correctly!'}</p>
-              <p className="text-2xl font-black text-amber-700 mt-2">{score} pts</p>
+              <p className="text-2xl font-black text-amber-700 mt-2">{score} {_alloW2DT("games.ui.pts", "pts")}</p>
               <div className="flex gap-3 mt-4 justify-center">
                 <button ref={playAgainRef} type="button" onClick={reset} className="min-h-11 px-6 py-2 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"><RefreshCw size={14} aria-hidden="true"/> {t('games.memory.play_again') || 'Play Again'}</button>
                 <button type="button" onClick={onClose} className="min-h-11 px-6 py-2 bg-slate-200 text-slate-700 rounded-full font-bold hover:bg-slate-300 transition-colors focus:ring-2 focus:ring-indigo-500">{t('common.close') || 'Close'}</button>
@@ -4715,7 +4727,7 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
               <div
                 key={b.id}
                 role="group"
-                aria-label={`Bucket: ${b.title}`}
+                aria-label={_alloW2DT("games.ui.bucket", "Bucket: {v1}", { v1: b.title })}
                 onDrop={(e) => handleDrop(e, b.id)}
                 onDragOver={(e) => handleDragOver(e, b.id)}
                 onDragLeave={handleDragLeave}
@@ -4737,14 +4749,14 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
             <div className="flex items-center gap-3 flex-wrap">
               <h4 className="text-sm font-bold text-slate-600 uppercase tracking-wider">{t('concept_sort.unsorted_cards') || 'Unsorted Items'} ({bankItems.length})</h4>
               {attempts > 0 && (
-                <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">{attempts} incorrect attempt{attempts !== 1 ? 's' : ''}</span>
+                <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">{attempts} {_alloW2DT("games.ui.incorrect_attempt", "incorrect attempt")}{attempts !== 1 ? 's' : ''}</span>
               )}
             </div>
             <button
               type="button"
               onClick={handleResetClick}
               className={`min-h-11 px-4 py-1.5 rounded-full text-xs font-bold border transition-colors focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${confirmingReset ? `bg-rose-600 text-white border-rose-700 hover:bg-rose-700 ${!reducedMotion ? 'animate-pulse motion-reduce:animate-none' : ''}` : 'text-slate-600 hover:bg-slate-100 border-slate-400'}`}
-              aria-label={confirmingReset ? 'Confirm reset — clears the whole board' : 'Reset board'}
+              aria-label={confirmingReset ? _alloW2DT("games.ce_sort.reset_confirm", "Confirm reset — clears the whole board") : _alloW2DT("games.ui.reset_board", "Reset board")}
             >
               {confirmingReset ? 'Press again to confirm' : (t('concept_sort.reset_board') || 'Reset')}
             </button>
@@ -4766,7 +4778,7 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
 const ConceptMapSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, topicTitle = "" }) => {
   const adapted = useMemo(() => {
     const branches = Array.isArray(data?.branches) ? data.branches : [];
-    const buckets = branches.map((b, bi) => ({ id: `cm-b-${bi}`, title: b.title || `Branch ${bi+1}` }));
+    const buckets = branches.map((b, bi) => ({ id: `cm-b-${bi}`, title: b.title || _alloW2DT("games.ui.branch", "Branch {v1}", { v1: bi+1 }) }));
     const items = [];
     branches.forEach((b, bi) => {
       (Array.isArray(b?.items) ? b.items : []).forEach((it, ii) => {
@@ -4780,7 +4792,7 @@ const ConceptMapSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate
   return (
     <_MultiBucketSortGame
       data={adapted}
-      theme={{ accentColor: 'emerald', headerGradient: 'from-emerald-600 to-teal-600', title: 'Concept Map Sort' }}
+      theme={{ accentColor: 'emerald', headerGradient: 'from-emerald-600 to-teal-600', title: _alloW2DT("games.concept_map_sort.title", "Concept Map Sort") }}
       onClose={onClose}
       playSound={playSound}
       topicTitle={topicTitle}
@@ -4797,7 +4809,7 @@ const ProblemSolutionSortGame = React.memo(({ data, onClose, playSound, onScoreU
   const adapted = useMemo(() => {
     const branches = Array.isArray(data?.branches) ? data.branches : [];
     // Match the diagram's actual solution paths. Array order is not a defensible priority ranking.
-    const buckets = branches.map((branch, index) => ({ id: `pl-b-${index}`, title: branch.title || `Solution ${index + 1}` }));
+    const buckets = branches.map((branch, index) => ({ id: `pl-b-${index}`, title: branch.title || _alloW2DT("games.ui.solution", "Solution {v1}", { v1: index + 1 }) }));
     const items = [];
     branches.forEach((branch, bi) => {
       (Array.isArray(branch?.items) ? branch.items : []).forEach((item, ii) => {
@@ -4826,7 +4838,7 @@ const ProblemSolutionSortGame = React.memo(({ data, onClose, playSound, onScoreU
 const FishboneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, topicTitle = "" }) => {
   const adapted = useMemo(() => {
     const branches = Array.isArray(data?.branches) ? data.branches : [];
-    const buckets = branches.map((b, bi) => ({ id: `fb-b-${bi}`, title: b.title || `Category ${bi+1}` }));
+    const buckets = branches.map((b, bi) => ({ id: `fb-b-${bi}`, title: b.title || _alloW2DT("games.ui.category", "Category {v1}", { v1: bi+1 }) }));
     const items = [];
     branches.forEach((b, bi) => {
       (Array.isArray(b?.items) ? b.items : []).forEach((it, ii) => {
@@ -4840,7 +4852,7 @@ const FishboneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
   return (
     <_MultiBucketSortGame
       data={adapted}
-      theme={{ accentColor: 'violet', headerGradient: 'from-violet-600 to-fuchsia-600', title: 'Fishbone Sort' }}
+      theme={{ accentColor: 'violet', headerGradient: 'from-violet-600 to-fuchsia-600', title: _alloW2DT("games.fishbone_sort.title", "Fishbone Sort") }}
       onClose={onClose}
       playSound={playSound}
       topicTitle={topicTitle}
@@ -4855,7 +4867,7 @@ const FishboneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
 const OutlineSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, topicTitle = "" }) => {
   const adapted = useMemo(() => {
     const branches = Array.isArray(data?.branches) ? data.branches : [];
-    const buckets = branches.map((b, bi) => ({ id: `ol-b-${bi}`, title: b.title || `Heading ${bi+1}` }));
+    const buckets = branches.map((b, bi) => ({ id: `ol-b-${bi}`, title: b.title || _alloW2DT("games.ui.heading", "Heading {v1}", { v1: bi+1 }) }));
     const items = [];
     branches.forEach((b, bi) => {
       (Array.isArray(b?.items) ? b.items : []).forEach((it, ii) => {
@@ -4869,7 +4881,7 @@ const OutlineSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, o
   return (
     <_MultiBucketSortGame
       data={adapted}
-      theme={{ accentColor: 'amber', headerGradient: 'from-amber-600 to-orange-600', title: data?.activityLabel || 'Outline Sort' }}
+      theme={{ accentColor: 'amber', headerGradient: 'from-amber-600 to-orange-600', title: data?.activityLabel || _alloW2DT("games.outline_sort.title", "Outline Sort") }}
       onClose={onClose}
       playSound={playSound}
       topicTitle={topicTitle}
@@ -5282,8 +5294,7 @@ const PipelineBuilderGame = React.memo(({ data, onClose, playSound, onScoreUpdat
             {t('common.score') || 'Score'}: {score}
           </div>
           <div className="text-xs text-white/70 font-bold">
-            {connections.length}/{totalRequired} connections
-          </div>
+            {connections.length}/{totalRequired} {_alloW2DT("games.ui.connections", "connections")}</div>
           <GameThemeToggle />
           <button
             ref={pipelineCloseRef}
@@ -5313,7 +5324,7 @@ const PipelineBuilderGame = React.memo(({ data, onClose, playSound, onScoreUpdat
               }} className={`relative z-10 bg-white p-8 rounded-3xl text-center shadow-2xl ${!useReducedMotion() ? 'animate-bounce motion-reduce:animate-none' : ''}`}>
               <h2 id="pipeline-victory-title" className="text-4xl font-black text-indigo-600 mb-2">{t('games.pipeline.complete_title') || 'Pipeline Complete!'}</h2>
               <p id="pipeline-victory-description" className="text-slate-600">{t('games.pipeline.victory_desc') || 'You built the entire process flow correctly!'}</p>
-              <p className="text-2xl font-black text-amber-700 mt-2">{score} pts</p>
+              <p className="text-2xl font-black text-amber-700 mt-2">{score} {_alloW2DT("games.ui.pts", "pts")}</p>
               <div className="flex gap-3 mt-4 justify-center">
                 <button ref={pipelinePlayAgainRef} type="button" onClick={handleReset} className="min-h-11 px-6 py-2 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"><RefreshCw size={14} aria-hidden="true"/> {t('games.bucket_sort.play_again') || 'Play Again'}</button>
                 <button type="button" onClick={onClose} className="min-h-11 px-6 py-2 bg-slate-200 text-slate-700 rounded-full font-bold hover:bg-slate-300 transition-colors focus:ring-2 focus:ring-indigo-500">{t('common.close') || 'Close'}</button>
@@ -5325,14 +5336,12 @@ const PipelineBuilderGame = React.memo(({ data, onClose, playSound, onScoreUpdat
 
         {connectingFrom && (
           <div className="absolute top-4 left-1/2 -translate-x-1/2 z-40 bg-indigo-600 text-white px-5 py-2 rounded-full shadow-lg font-bold text-sm animate-in motion-reduce:animate-none fade-in slide-in-from-top-2 duration-300 flex items-center gap-2">
-            <ArrowRight size={16} className={!useReducedMotion() ? 'animate-pulse motion-reduce:animate-none' : ''}/> Click the NEXT step to connect
-          </div>
+            <ArrowRight size={16} className={!useReducedMotion() ? 'animate-pulse motion-reduce:animate-none' : ''}/> {_alloW2DT("games.ui.click_the_next_step_to_connect", "Click the NEXT step to connect")}</div>
         )}
 
         {keyboardSelectedId && (
           <div className="absolute top-4 left-1/2 -translate-x-1/2 z-40 bg-purple-600 text-white px-5 py-2 rounded-full shadow-lg font-bold text-sm animate-in motion-reduce:animate-none fade-in slide-in-from-top-2 duration-300 flex items-center gap-2">
-            <ArrowRight size={16}/> Press Enter on another step to connect
-          </div>
+            <ArrowRight size={16}/> {_alloW2DT("games.ui.press_enter_on_another_step_to", "Press Enter on another step to connect")}</div>
         )}
 
         <div ref={containerRef} className="relative p-6 min-h-full">
@@ -5393,7 +5402,7 @@ const PipelineBuilderGame = React.memo(({ data, onClose, playSound, onScoreUpdat
                   onKeyDown={(e) => handleNodeKeyDown(e, step.id)}
                   role="button"
                   tabIndex={0}
-                  aria-label={`Step: ${step.title}. ${isSource ? 'Selected. Click another step to connect.' : 'Click to connect.'}`}
+                  aria-label={_alloW2DT("games.ui.step", "Step: {v1}. {v2}", { v1: step.title, v2: isSource ? 'Selected. Click another step to connect.' : 'Click to connect.' })}
                   style={{ transform: `translate(${pos.x}px, ${pos.y}px)`, zIndex: dragRef.current.id === step.id ? 50 : 5 }}
                   className={`
                     relative p-5 rounded-2xl border-2 cursor-pointer transition-shadow duration-200 select-none min-h-[100px]
@@ -5451,7 +5460,7 @@ const PipelineBuilderGame = React.memo(({ data, onClose, playSound, onScoreUpdat
                         </li>
                       ))}
                       {step.items.length > 3 && (
-                        <li className="text-slate-600 italic ms-3">+{step.items.length - 3} more</li>
+                        <li className="text-slate-600 italic ms-3">+{step.items.length - 3} {_alloW2DT("games.ui.more", "more")}</li>
                       )}
                     </ul>
                   )}
@@ -5474,7 +5483,7 @@ const PipelineBuilderGame = React.memo(({ data, onClose, playSound, onScoreUpdat
         <div className="max-w-5xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <p className="text-sm text-slate-600 font-bold">
-              {t('games.pipeline.instruction') || 'Click a step\'s'} <span className="inline-flex items-center gap-0.5 text-indigo-600"><ArrowRight size={12}/> output</span> {t('games.pipeline.then') || 'then click another step to connect them'}
+              {t('games.pipeline.instruction') || 'Click a step\'s'} <span className="inline-flex items-center gap-0.5 text-indigo-600"><ArrowRight size={12}/> {_alloW2DT("games.ui.output", "output")}</span> {t('games.pipeline.then') || 'then click another step to connect them'}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -5482,15 +5491,14 @@ const PipelineBuilderGame = React.memo(({ data, onClose, playSound, onScoreUpdat
               onClick={handleReset}
               className="flex items-center gap-1 px-4 py-2 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors border border-slate-300"
             >
-              <RefreshCw size={12}/> Reset
-            </button>
+              <RefreshCw size={12}/> {_alloW2DT("games.memory.reset", "Reset")}</button>
             {!isComplete && (
               <button type="button"
                 onClick={handleCheck}
                 disabled={connections.length === 0 || checked}
                 className="flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-2 rounded-full font-bold text-sm shadow-lg hover:shadow-xl hover:scale-105 transition-all disabled:opacity-50 disabled:scale-100 disabled:cursor-not-allowed"
               >
-                <CheckCircle2 size={16}/> Check ({connections.length}/{totalRequired})
+                <CheckCircle2 size={16}/> {_alloW2DT("games.ui.check", "Check (")}{connections.length}/{totalRequired})
               </button>
             )}
           </div>
@@ -6058,7 +6066,7 @@ const CrosswordGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onG
                           aria-rowindex={r + 1}
                           aria-colindex={c + 1}
                           aria-selected={isSelected}
-                          aria-label={`Row ${r+1} Column ${c+1} ${cell.number ? 'Clue ' + cell.number : ''} ${userChar ? 'Value ' + userChar : 'Empty'}`}
+                          aria-label={_alloW2DT("games.ui.row_column", "Row {v1} Column {v2} {v3} {v4}", { v1: r+1, v2: c+1, v3: cell.number ? 'Clue ' + cell.number : '', v4: userChar ? 'Value ' + userChar : 'Empty' })}
                         >
                            {cell.number && <span className="absolute top-0.5 start-0.5 text-[0.6875rem] sm:text-[0.6875rem] leading-none text-slate-600 font-normal print:text-slate-700">{cell.number}</span>}
                            {userChar && <span key={userChar} className="crossword-entered-letter inline-block animate-in motion-reduce:animate-none zoom-in duration-200">{userChar}</span>}
@@ -8169,14 +8177,14 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
           type="button"
           data-multi-zone-item-id={item.id}
           aria-pressed={selected}
-          aria-label={`${item.text}, ${zoneLabel}. Press to ${selected ? 'cancel selection' : 'select and move'}.`}
+          aria-label={_alloW2DT("games.ui.press_to", "{v1}, {v2}. Press to {v3}.", { v1: item.text, v2: zoneLabel, v3: selected ? 'cancel selection' : 'select and move' })}
           onClick={(event) => toggleMultiZoneSelection(event, item)}
           className={`min-h-11 flex-1 min-w-0 rounded-l-md px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-indigo-50/40 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 ${reducedMotion ? '' : 'transition-colors'}`}
         >
           {item.text}
         </button>
         <div className="flex items-center pr-1 shrink-0">
-          <SpeakButton text={item.text} label={`Read ${item.text}`} size={13} />
+          <SpeakButton text={item.text} label={_alloW2DT("games.ui.read", "Read {v1}", { v1: item.text })} size={13} />
         </div>
       </div>
     );
@@ -8192,7 +8200,7 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
         onDrop={(e) => handleDrop(e, zone.id)}
         onDragOver={(e) => handleDragOver(e, zone.id)}
         onDragLeave={handleDragLeave}
-        aria-label={`Drop zone: ${zone.label}`}
+        aria-label={_alloW2DT("games.ui.drop_zone", "Drop zone: {v1}", { v1: zone.label })}
         className={`${c.panel} border-2 ${c.border} rounded-xl p-3 min-h-[140px] ${!reducedMotion ? 'transition-all' : ''} ${isActive ? `ring-4 ${c.ring} ${!reducedMotion ? 'scale-[1.02]' : ''}` : ''}`}
       >
         <h4 className={`${c.header} flex items-center justify-center gap-2 font-black text-sm uppercase tracking-wide text-center py-1.5 px-2 rounded-md mb-2`}>
@@ -8221,14 +8229,14 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
               <Gamepad2 size={22} className="text-indigo-600" aria-hidden="true" />
               {gameLabel}
             </h2>
-            {topicTitle ? <p className="text-xs text-slate-600 mt-0.5">Topic: <strong>{topicTitle}</strong></p> : null}
+            {topicTitle ? <p className="text-xs text-slate-600 mt-0.5">{_alloW2DT("games.ui.topic", "Topic:")} <strong>{topicTitle}</strong></p> : null}
             {captionText ? <p className="text-xs text-slate-600 italic mt-1">{captionText}</p> : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="min-h-11 flex items-center bg-slate-100 px-3 py-1.5 rounded-full text-sm font-bold text-slate-700">Score: <span className="text-indigo-600">{score}</span></div>
+            <div className="min-h-11 flex items-center bg-slate-100 px-3 py-1.5 rounded-full text-sm font-bold text-slate-700">{_alloW2DT("games.ui.score", "Score:")} <span className="text-indigo-600">{score}</span></div>
             <GameThemeToggle />
-            <button type="button" onClick={reset} className="min-h-11 px-3 py-1.5 text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 rounded-md hover:bg-amber-100 focus:ring-2 focus:ring-amber-600 focus:ring-offset-2">Reset</button>
-            <button ref={closeButtonRef} type="button" onClick={onClose} className="min-h-11 px-3 py-1.5 text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300 rounded-md hover:bg-slate-200 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">Close</button>
+            <button type="button" onClick={reset} className="min-h-11 px-3 py-1.5 text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 rounded-md hover:bg-amber-100 focus:ring-2 focus:ring-amber-600 focus:ring-offset-2">{_alloW2DT("games.memory.reset", "Reset")}</button>
+            <button ref={closeButtonRef} type="button" onClick={onClose} className="min-h-11 px-3 py-1.5 text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300 rounded-md hover:bg-slate-200 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">{_alloW2DT("games.ui.close", "Close")}</button>
           </div>
         </div>
         <div className="sr-only" role="status" aria-live="polite">{announcement}</div>
@@ -8242,9 +8250,7 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
           aria-label={t('games.bucket_sort.bank_label') || 'Unsorted item bank'}
           className={`bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl p-3 mb-3 ${activeDropZone === 'bank' ? 'ring-4 ring-slate-300' : ''}`}
         >
-          <div className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2 text-center">
-            Bank ({bankItems.length} item{bankItems.length === 1 ? '' : 's'} remaining)
-          </div>
+          <div className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2 text-center">{_alloW2DT("games.ui.bank", "Bank (")}{bankItems.length} {_alloW2DT("games.ui.item", "item")}{bankItems.length === 1 ? '' : 's'} {_alloW2DT("games.ui.remaining", "remaining)")}</div>
           <div className="flex flex-wrap gap-2 justify-center min-h-[50px]">
             {items.length === 0 ? (
               <span className="text-xs italic text-slate-600">{t('games.bucket_sort.no_items') || 'No items available to sort.'}</span>
@@ -8280,7 +8286,7 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
               }}
               className={`bg-white rounded-2xl shadow-2xl border-2 border-indigo-500 p-5 max-w-lg w-full ${reducedMotion ? '' : 'animate-in motion-reduce:animate-none zoom-in-95 duration-200'}`}
             >
-              <h3 id="multi-zone-move-title" className="font-black text-slate-800 text-center mb-3">Choose a destination</h3>
+              <h3 id="multi-zone-move-title" className="font-black text-slate-800 text-center mb-3">{_alloW2DT("games.choose_destination_aria", "Choose a destination")}</h3>
               <DiagramSortTip hints={sortHints} onToggle={() => setAnnouncement(sortHints.toggle(keyboardSelectedItemId))} t={t} />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {zoneConfig.map(zone => (
@@ -8288,8 +8294,8 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
                     {zone.label}
                   </button>
                 ))}
-                <button type="button" onClick={() => handleKeyboardMove('bank')} className="min-h-11 px-4 py-2 rounded-lg bg-slate-100 border border-slate-400 text-slate-800 font-bold focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">Bank</button>
-                <button type="button" onClick={cancelMultiZoneSelection} className="min-h-11 px-4 py-2 rounded-lg text-slate-700 underline font-bold focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">Cancel</button>
+                <button type="button" onClick={() => handleKeyboardMove('bank')} className="min-h-11 px-4 py-2 rounded-lg bg-slate-100 border border-slate-400 text-slate-800 font-bold focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">{_alloW2DT("games.ui.bank_2", "Bank")}</button>
+                <button type="button" onClick={cancelMultiZoneSelection} className="min-h-11 px-4 py-2 rounded-lg text-slate-700 underline font-bold focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">{_alloW2DT("games.ui.cancel", "Cancel")}</button>
               </div>
             </div>
           </div>
@@ -8319,7 +8325,7 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
             >
               <div className="text-5xl mb-3" aria-hidden="true">🎉</div>
               <h3 id="multi-zone-win-title" className="text-2xl font-black text-slate-800 mb-2">{t('games.bucket_sort.all_sorted') || 'All sorted!'}</h3>
-              <p id="multi-zone-win-description" className="text-sm text-slate-600 mb-4">{t('games.bucket_sort.final_score_label') || 'Final score:'} <strong className="text-indigo-600">{score}</strong>{attempts > 0 ? ` (with ${attempts} incorrect ${attempts === 1 ? 'attempt' : 'attempts'})` : ''}</p>
+              <p id="multi-zone-win-description" className="text-sm text-slate-600 mb-4">{t('games.bucket_sort.final_score_label') || 'Final score:'} <strong className="text-indigo-600">{score}</strong>{attempts > 0 ? (" " + _alloW2DT("games.ui.with_incorrect", "(with {v1} incorrect {v2})", { v1: attempts, v2: attempts === 1 ? 'attempt' : 'attempts' })) : ''}</p>
               <div className="flex gap-2 justify-center">
                 <button ref={playAgainRef} type="button" onClick={reset} className="min-h-11 px-4 py-2 bg-indigo-600 text-white rounded-md font-bold hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">{t('games.bucket_sort.play_again') || 'Play again'}</button>
                 <button type="button" onClick={onClose} className="min-h-11 px-4 py-2 bg-slate-200 text-slate-800 rounded-md font-bold hover:bg-slate-300 focus:ring-2 focus:ring-indigo-500">{t('common.close') || 'Close'}</button>
@@ -8336,10 +8342,10 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
 const FrayerSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, topicTitle = "" }) => {
   const branches = Array.isArray(data?.branches) ? data.branches : [];
   const zoneConfig = [
-    { id: 'def',   label: branches[0]?.title || 'Definition',     color: 'indigo' },
-    { id: 'char',  label: branches[1]?.title || 'Characteristics', color: 'emerald' },
-    { id: 'ex',    label: branches[2]?.title || 'Examples',       color: 'amber' },
-    { id: 'nonEx', label: branches[3]?.title || 'Non-Examples',   color: 'rose' },
+    { id: 'def',   label: branches[0]?.title || _alloW2DT("games.ui.definition", "Definition"),     color: 'indigo' },
+    { id: 'char',  label: branches[1]?.title || _alloW2DT("games.ui.characteristics", "Characteristics"), color: 'emerald' },
+    { id: 'ex',    label: branches[2]?.title || _alloW2DT("games.ui.examples", "Examples"),       color: 'amber' },
+    { id: 'nonEx', label: branches[3]?.title || _alloW2DT("games.ui.non_examples", "Non-Examples"),   color: 'rose' },
   ];
   const zones = {
     def:   branches[0]?.items || [],
@@ -8368,9 +8374,9 @@ const FrayerSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
 const SeeThinkWonderSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, topicTitle = "" }) => {
   const branches = Array.isArray(data?.branches) ? data.branches : [];
   const zoneConfig = [
-    { id: 'see',    label: branches[0]?.title || 'See',    color: 'sky' },
-    { id: 'think',  label: branches[1]?.title || 'Think',  color: 'violet' },
-    { id: 'wonder', label: branches[2]?.title || 'Wonder', color: 'amber' },
+    { id: 'see',    label: branches[0]?.title || _alloW2DT("games.ui.see", "See"),    color: 'sky' },
+    { id: 'think',  label: branches[1]?.title || _alloW2DT("games.ui.think", "Think"),  color: 'violet' },
+    { id: 'wonder', label: branches[2]?.title || _alloW2DT("games.ui.wonder", "Wonder"), color: 'amber' },
   ];
   const zones = {
     see:    branches[0]?.items || [],
@@ -8399,11 +8405,11 @@ const SeeThinkWonderSortGame = React.memo(({ data, onClose, playSound, onScoreUp
 const StoryMapSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, topicTitle = "" }) => {
   const branches = Array.isArray(data?.branches) ? data.branches : [];
   const zoneConfig = [
-    { id: 'exp',  label: branches[0]?.title || 'Exposition',     color: 'cyan' },
-    { id: 'rise', label: branches[1]?.title || 'Rising Action',  color: 'violet' },
-    { id: 'clim', label: branches[2]?.title || 'Climax',         color: 'red' },
-    { id: 'fall', label: branches[3]?.title || 'Falling Action', color: 'violet' },
-    { id: 'res',  label: branches[4]?.title || 'Resolution',     color: 'emerald' },
+    { id: 'exp',  label: branches[0]?.title || _alloW2DT("games.ui.exposition", "Exposition"),     color: 'cyan' },
+    { id: 'rise', label: branches[1]?.title || _alloW2DT("games.ui.rising_action", "Rising Action"),  color: 'violet' },
+    { id: 'clim', label: branches[2]?.title || _alloW2DT("games.ui.climax", "Climax"),         color: 'red' },
+    { id: 'fall', label: branches[3]?.title || _alloW2DT("games.ui.falling_action", "Falling Action"), color: 'violet' },
+    { id: 'res',  label: branches[4]?.title || _alloW2DT("games.ui.resolution", "Resolution"),     color: 'emerald' },
   ];
   const zones = {
     exp:  branches[0]?.items || [],

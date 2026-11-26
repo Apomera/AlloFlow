@@ -49,6 +49,25 @@
   // VISUAL PANEL COMPONENTS (JSX pre-transformed by esbuild)
   // ═══════════════════════════════════════════════════════════════
 
+var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === "function" ? _alloW2PropT : null) || (typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try {
+      val = params !== void 0 ? fn(key, params) : fn(key);
+    } catch (_) {
+      val = null;
+    }
+  }
+  var out = typeof val === "string" && val.trim() && val !== key ? val : fallback;
+  if (params && typeof params === "object" && typeof out === "string") {
+    Object.keys(params).forEach(function(name) {
+      out = out.split("{" + name + "}").join(String(params[name]));
+    });
+  }
+  return out;
+}
 function _vpBlockedKey(key) {
   return key === "__proto__" || key === "constructor" || key === "prototype";
 }
@@ -295,6 +314,7 @@ async function encodeFramesToGif(framesBase64, width, height, fps = 3) {
   return "data:image/gif;base64," + btoa(binary);
 }
 async function generateVisualPlan(concept, gradeLevel, studentLanguage, artStyle = "", customInstructions = "", signal = null, deps = {}) {
+  if (deps && typeof deps.t === "function") _alloW2PropT = deps.t;
   const { callGemini, cleanJson, warnLog = function() {
   } } = deps || {};
   if (!_vpAiUsable("text", callGemini)) {
@@ -360,6 +380,7 @@ Notes on the schema: "type" defaults to "image" if omitted \u2014 only specify i
 }
 ;
 async function generateAnimatedPanel(panel, targetWidth = 400, targetQual = 0.8, artStyle = "", signal = null, deps = {}) {
+  if (deps && typeof deps.t === "function") _alloW2PropT = deps.t;
   const { callGemini, callGeminiImageEdit, callImagen, warnLog = function() {
   } } = deps || {};
   if (!_vpAiUsable("images", callImagen)) {
@@ -429,6 +450,7 @@ async function generateAnimatedPanel(panel, targetWidth = 400, targetQual = 0.8,
 }
 ;
 async function executeVisualPlan(plan, targetWidth = 400, targetQual = 0.8, artStyle = "", signal = null, deps = {}) {
+  if (deps && typeof deps.t === "function") _alloW2PropT = deps.t;
   const safeDeps = deps || {};
   if (typeof window !== "undefined" && window.AlloImageGeneration?.isEnabled() === false || !_vpAiUsable("images", safeDeps.callImagen)) {
     return { ...plan, panels: (plan?.panels || []).map((panel) => ({ ...panel, imageUrl: null, failed: false })) };
@@ -552,6 +574,7 @@ function _vpGradeLabelsLocally(keys, answers, isFillBlank, t) {
   };
 }
 const VisualPanelGrid = React.memo(({ visualPlan, onRefinePanel, onAnimatePanel, onRegenerateFrame, onDeleteFrame, onDuplicateFrame, onReorderFrame, onSetPanelFps, onUpdateLabel, onUpdatePanel, language, onSpeak, t = (k) => k, initialAnnotations, onAnnotationsChange, isTeacherMode, onChallengeSubmit, callGemini, readOnlyDrawings, onRetryFailed }) => {
+  if (typeof t === "function") _alloW2PropT = t;
   const [labelsHidden, setLabelsHidden] = React.useState(false);
   const [answerKeyRevealed, setAnswerKeyRevealed] = React.useState(false);
   const [confirmClearDrawings, setConfirmClearDrawings] = React.useState(false);
@@ -1895,7 +1918,7 @@ Return ONLY valid JSON:
     }));
     const allPoints = [...aiLabels, ...teacherLabels];
     if (allPoints.length === 0) return null;
-    return /* @__PURE__ */ React.createElement("svg", { className: "visual-leader-line", viewBox: "0 0 100 100", preserveAspectRatio: "none", role: "group", "aria-label": "Movable label leader-line anchors", style: { position: "absolute", top: 0, left: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 2 } }, allPoints.map((pt, idx) => {
+    return /* @__PURE__ */ React.createElement("svg", { className: "visual-leader-line", viewBox: "0 0 100 100", preserveAspectRatio: "none", role: "group", "aria-label": _alloW2T("visual_panel.ui.movable_label_leader_line_anchors", "Movable label leader-line anchors"), style: { position: "absolute", top: 0, left: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 2 } }, allPoints.map((pt, idx) => {
       const tx = pt.anchorX !== null && pt.anchorX !== void 0 ? pt.anchorX : 50;
       const ty = pt.anchorY !== null && pt.anchorY !== void 0 ? pt.anchorY : 50;
       const dist = Math.sqrt((pt.x - tx) ** 2 + (pt.y - ty) ** 2);
@@ -1929,7 +1952,7 @@ Return ONLY valid JSON:
           onKeyDown: (e) => handleAnchorKeyDown(panelIdx, pt.key, pt.type, tx, ty, e),
           tabIndex: "0",
           role: "button",
-          "aria-label": "Move leader-line anchor with arrow keys; hold Shift for a larger step",
+          "aria-label": _alloW2T("visual_panel.ui.move_leader_line_anchor_with_arrow", "Move leader-line anchor with arrow keys; hold Shift for a larger step"),
           onMouseEnter: (e) => {
             e.target.setAttribute("opacity", "0.9");
             e.target.setAttribute("r", "2.2");
@@ -2059,16 +2082,16 @@ Return ONLY valid JSON:
     };
   }, [showComparison, challengeResult, hasVisualPanels]);
   if (!hasVisualPanels) return null;
-  return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { id: "visual-label-move-instructions", className: "sr-only" }, "Use arrow keys to move labels and leader-line anchors. Hold Shift for a larger step."), /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "sr-only" }, labelMoveStatus), /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "sr-only" }, exportStatus), /* @__PURE__ */ React.createElement("div", { className: "visual-grid-controls", style: { display: "flex", flexWrap: "wrap", gap: "6px", padding: "8px 12px", background: "linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%)", borderRadius: "10px", border: "1px solid #e2e8f0", marginBottom: "8px", alignItems: "center" } }, !isStudentChallenge && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "4px", alignItems: "center" } }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { id: "visual-label-move-instructions", className: "sr-only" }, _alloW2T("visual_panel.ui.use_arrow_keys_to_move_labels", "Use arrow keys to move labels and leader-line anchors. Hold Shift for a larger step.")), /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "sr-only" }, labelMoveStatus), /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "sr-only" }, exportStatus), /* @__PURE__ */ React.createElement("div", { className: "visual-grid-controls", style: { display: "flex", flexWrap: "wrap", gap: "6px", padding: "8px 12px", background: "linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%)", borderRadius: "10px", border: "1px solid #e2e8f0", marginBottom: "8px", alignItems: "center" } }, !isStudentChallenge && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "4px", alignItems: "center" } }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
       onClick: () => setLabelsHidden(!labelsHidden),
       className: labelsHidden ? "active" : "",
-      title: labelsHidden ? "Show Labels" : "Hide Labels (Self-Test)",
+      title: labelsHidden ? _alloW2T("visual_panel.ui.show_labels", "Show Labels") : _alloW2T("visual_panel.ui.hide_labels_self_test", "Hide Labels (Self-Test)"),
       style: { display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #cbd5e1", background: labelsHidden ? "#4f46e5" : "white", color: labelsHidden ? "white" : "#475569", fontSize: "12px", fontWeight: 600, cursor: "pointer", transition: "all 0.2s" }
     },
-    labelsHidden ? "\u{1F441}\uFE0F Show" : "\u{1F3F7}\uFE0F Labels"
+    labelsHidden ? _alloW2T("visual_panel.ui.show", "\u{1F441}\uFE0F Show") : _alloW2T("visual_panel.ui.labels", "\u{1F3F7}\uFE0F Labels")
   ), /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -2079,7 +2102,7 @@ Return ONLY valid JSON:
       title: t("common.click_then_click_on_a_panel_to_place_a_label"),
       style: { display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #cbd5e1", background: addingLabelPanel !== null ? "#4f46e5" : "white", color: addingLabelPanel !== null ? "white" : "#475569", fontSize: "12px", fontWeight: 600, cursor: "pointer", transition: "all 0.2s" }
     },
-    "\u2795 Add Label"
+    _alloW2T("visual_panel.ui.add_label", "\u2795 Add Label")
   )), /* @__PURE__ */ React.createElement("div", { style: { width: "1px", height: "20px", background: "#e2e8f0" } }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "2px", alignItems: "center" } }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleUndo, disabled: labelHistoryIndex <= 0, title: t("common.undo"), "aria-label": t("common.undo"), style: { padding: "4px 8px", borderRadius: "6px", border: "1px solid #e2e8f0", background: "white", cursor: "pointer", fontSize: "14px", opacity: labelHistoryIndex <= 0 ? 0.4 : 1 } }, "\u21A9\uFE0F"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleRedo, disabled: labelHistoryIndex >= labelHistory.length - 1, title: t("common.redo"), "aria-label": t("common.redo"), style: { padding: "4px 8px", borderRadius: "6px", border: "1px solid #e2e8f0", background: "white", cursor: "pointer", fontSize: "14px", opacity: labelHistoryIndex >= labelHistory.length - 1 ? 0.4 : 1 } }, "\u21AA\uFE0F")), /* @__PURE__ */ React.createElement("div", { style: { width: "1px", height: "20px", background: "#e2e8f0" } }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "3px", alignItems: "center" } }, /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": drawingMode === "freehand", onClick: () => setDrawingMode(drawingMode === "freehand" ? null : "freehand"), className: drawingMode === "freehand" ? "active" : "", title: t("common.freehand_draw"), "aria-label": t("common.freehand_draw"), style: { padding: "4px 8px", borderRadius: "6px", border: drawingMode === "freehand" ? "1px solid #4f46e5" : "1px solid #e2e8f0", background: drawingMode === "freehand" ? "#eef2ff" : "white", cursor: "pointer", fontSize: "14px" } }, "\u270F\uFE0F"), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": drawingMode === "arrow", onClick: () => setDrawingMode(drawingMode === "arrow" ? null : "arrow"), className: drawingMode === "arrow" ? "active" : "", title: t("common.draw_arrow"), "aria-label": t("common.draw_arrow"), style: { padding: "4px 8px", borderRadius: "6px", border: drawingMode === "arrow" ? "1px solid #4f46e5" : "1px solid #e2e8f0", background: drawingMode === "arrow" ? "#eef2ff" : "white", cursor: "pointer", fontSize: "14px" } }, "\u27A1\uFE0F"), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": drawingMode === "circle", onClick: () => setDrawingMode(drawingMode === "circle" ? null : "circle"), className: drawingMode === "circle" ? "active" : "", title: t("common.draw_circle"), "aria-label": t("common.draw_circle"), style: { padding: "4px 8px", borderRadius: "6px", border: drawingMode === "circle" ? "1px solid #4f46e5" : "1px solid #e2e8f0", background: drawingMode === "circle" ? "#eef2ff" : "white", cursor: "pointer", fontSize: "14px" } }, "\u2B55"), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": drawingMode === "highlight", onClick: () => setDrawingMode(drawingMode === "highlight" ? null : "highlight"), className: drawingMode === "highlight" ? "active" : "", title: t("common.highlighter"), "aria-label": t("common.highlighter"), style: { padding: "4px 8px", borderRadius: "6px", border: drawingMode === "highlight" ? "1px solid #4f46e5" : "1px solid #e2e8f0", background: drawingMode === "highlight" ? "#eef2ff" : "white", cursor: "pointer", fontSize: "14px" } }, "\u{1F58D}\uFE0F")), /* @__PURE__ */ React.createElement("div", { role: "radiogroup", "aria-label": t?.("common.drawing_color") || "Drawing color", style: { display: "flex", gap: "3px", alignItems: "center" } }, ["#ef4444", "#f59e0b", "#22c55e", "#3b82f6", "#8b5cf6", "#1e293b"].map((c) => {
     const colorName = { "#ef4444": "Red", "#f59e0b": "Amber", "#22c55e": "Green", "#3b82f6": "Blue", "#8b5cf6": "Purple", "#1e293b": "Dark" }[c] || c;
     return /* @__PURE__ */ React.createElement(
@@ -2096,7 +2119,7 @@ Return ONLY valid JSON:
         },
         role: "radio",
         "aria-checked": drawingColor === c,
-        "aria-label": `${colorName} drawing color`,
+        "aria-label": _alloW2T("visual_panel.ui.drawing_color", "{v1} drawing color", { v1: colorName }),
         tabIndex: 0,
         title: colorName,
         style: { width: 24, height: 24, borderRadius: "50%", background: c, border: drawingColor === c ? "2px solid #1e293b" : "2px solid transparent", cursor: "pointer", transition: "transform 0.15s", transform: drawingColor === c ? "scale(1.2)" : "scale(1)" }
@@ -2119,11 +2142,11 @@ Return ONLY valid JSON:
       onBlur: () => {
         if (confirmClearDrawings) setConfirmClearDrawings(false);
       },
-      title: confirmClearDrawings ? "Click again to clear drawings (Undo available)" : t("common.clear_drawings"),
-      "aria-label": confirmClearDrawings ? "Confirm clear all drawings" : t("common.clear_all_drawings"),
+      title: confirmClearDrawings ? _alloW2T("visual_panel.ui.click_again_to_clear_drawings_undo", "Click again to clear drawings (Undo available)") : t("common.clear_drawings"),
+      "aria-label": confirmClearDrawings ? _alloW2T("visual_panel.ui.confirm_clear_all_drawings", "Confirm clear all drawings") : t("common.clear_all_drawings"),
       style: { padding: "4px 8px", borderRadius: "6px", border: confirmClearDrawings ? "1px solid #dc2626" : "1px solid #fecaca", background: confirmClearDrawings ? "#dc2626" : "#fff1f2", color: confirmClearDrawings ? "white" : "#b91c1c", cursor: "pointer", fontSize: "12px", fontWeight: 600, marginLeft: "auto" }
     },
-    confirmClearDrawings ? "Confirm clear?" : "\u{1F5D1}\uFE0F Clear"
+    confirmClearDrawings ? _alloW2T("visual_panel.ui.confirm_clear", "Confirm clear?") : _alloW2T("visual_panel.ui.clear", "\u{1F5D1}\uFE0F Clear")
   ), /* @__PURE__ */ React.createElement("div", { style: { width: "1px", height: "20px", background: "#e2e8f0" } }), !isStudentChallenge && /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -2140,7 +2163,7 @@ Return ONLY valid JSON:
       "aria-label": t("common.export_all_panels_as_png_images"),
       style: { display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #cbd5e1", background: "white", color: "#475569", fontSize: "12px", fontWeight: 600, cursor: "pointer" }
     },
-    "\u{1F4F8} Export All"
+    _alloW2T("visual_panel.ui.export_all", "\u{1F4F8} Export All")
   ), isTeacherMode && !isStudentChallenge && (challengeMode ? /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "4px", alignItems: "center" } }, /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -2150,7 +2173,7 @@ Return ONLY valid JSON:
       style: { display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #16a34a", background: "#15803d", color: "white", fontSize: "12px", fontWeight: 700, cursor: "pointer" }
     },
     "\u{1F3C6} ",
-    challengeType === "fill-blank" ? "Fill-in-Blank" : "From Scratch",
+    challengeType === "fill-blank" ? _alloW2T("visual_panel.ui.fill_in_blank", "Fill-in-Blank") : _alloW2T("visual_panel.ui.from_scratch", "From Scratch"),
     " \u2713"
   ), /* @__PURE__ */ React.createElement(
     "button",
@@ -2160,7 +2183,7 @@ Return ONLY valid JSON:
       title: t("common.switch_challenge_mode"),
       style: { display: "flex", alignItems: "center", gap: "3px", padding: "5px 10px", borderRadius: "6px", border: "1px solid #d1d5db", background: "white", color: "#475569", fontSize: "11px", fontWeight: 600, cursor: "pointer" }
     },
-    "\u{1F504} Switch"
+    _alloW2T("visual_panel.ui.switch", "\u{1F504} Switch")
   )) : /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "4px", alignItems: "center" } }, /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -2169,7 +2192,7 @@ Return ONLY valid JSON:
       title: t("common.students_fill_in_blank_labels_at_existing_position"),
       style: { display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #86efac", background: "#f0fdf4", color: "#15803d", fontSize: "12px", fontWeight: 700, cursor: "pointer" }
     },
-    "\u{1F524} Fill-in-Blank"
+    _alloW2T("visual_panel.ui.fill_in_blank_2", "\u{1F524} Fill-in-Blank")
   ), /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -2179,17 +2202,17 @@ Return ONLY valid JSON:
       "aria-label": t("common.set_label_challenge_mode_from_scratch"),
       style: { display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #93c5fd", background: "#eff6ff", color: "#1d4ed8", fontSize: "12px", fontWeight: 700, cursor: "pointer" }
     },
-    "\u{1F3AF} From Scratch"
+    _alloW2T("visual_panel.ui.from_scratch_2", "\u{1F3AF} From Scratch")
   ))), isStudentChallenge && !challengeSubmitted && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "4px", alignItems: "center" } }, !isFillBlank && /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
       onClick: () => setAddingLabelPanel(addingLabelPanel !== null ? null : -1),
-      "aria-label": addingLabelPanel !== null ? "Cancel adding label" : "Add a label to the diagram",
+      "aria-label": addingLabelPanel !== null ? _alloW2T("visual_panel.ui.cancel_adding_label", "Cancel adding label") : _alloW2T("visual_panel.ui.add_a_label_to_the_diagram", "Add a label to the diagram"),
       "aria-pressed": addingLabelPanel !== null,
       style: { display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: addingLabelPanel !== null ? "1px solid #4f46e5" : "1px solid #cbd5e1", background: addingLabelPanel !== null ? "#4f46e5" : "white", color: addingLabelPanel !== null ? "white" : "#475569", fontSize: "12px", fontWeight: 600, cursor: "pointer" }
     },
-    "\u2795 Add Label"
+    _alloW2T("visual_panel.ui.add_label", "\u2795 Add Label")
   ), /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -2198,17 +2221,17 @@ Return ONLY valid JSON:
       disabled: isAnalyzing || (isFillBlank ? Object.values(fillBlankAnswers).filter((v) => v && v.trim()).length === 0 : Object.keys(studentLabels).length === 0),
       style: { display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #4f46e5", background: "#4f46e5", color: "white", fontSize: "12px", fontWeight: 700, cursor: isAnalyzing ? "wait" : "pointer", opacity: (isFillBlank ? Object.values(fillBlankAnswers).filter((v) => v && v.trim()).length === 0 : Object.keys(studentLabels).length === 0) ? 0.5 : 1 }
     },
-    isAnalyzing ? "\u23F3 Analyzing..." : "\u2705 Submit Answers"
-  ), /* @__PURE__ */ React.createElement("span", { style: { fontSize: "11px", color: "#6366f1", fontWeight: 600 } }, isFillBlank ? `${Object.values(fillBlankAnswers).filter((v) => v && v.trim()).length} answer${Object.values(fillBlankAnswers).filter((v) => v && v.trim()).length !== 1 ? "s" : ""} filled` : `${Object.values(studentLabels).flat().length} label${Object.values(studentLabels).flat().length !== 1 ? "s" : ""} placed`)), challengeSubmitted && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "4px", alignItems: "center" } }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowComparison(!showComparison), "aria-label": showComparison ? "Hide label comparison results" : "Show label comparison results", "aria-expanded": showComparison, style: { display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #6366f1", background: showComparison ? "#4f46e5" : "#eef2ff", color: showComparison ? "white" : "#4f46e5", fontSize: "12px", fontWeight: 600, cursor: "pointer" } }, showComparison ? "\u{1F4CB} Hide Comparison" : "\u{1F4CB} Show Comparison"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleResetChallenge, "aria-label": t("common.reset_the_challenge_and_try_again"), style: { display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #f59e0b", background: "#fffbeb", color: "#b45309", fontSize: "12px", fontWeight: 600, cursor: "pointer" } }, "\u{1F504} Try Again"), /* @__PURE__ */ React.createElement("span", { role: "status", "aria-live": "polite", "aria-atomic": "true", "aria-label": `Your score is ${challengeResult?.score || 0} percent`, style: { fontSize: "13px", fontWeight: 800, color: challengeResult?.score >= 80 ? "#16a34a" : challengeResult?.score >= 50 ? "#f59e0b" : "#ef4444" } }, "Score: ", challengeResult?.score || 0, "%"))), visualPlan.title && /* @__PURE__ */ React.createElement("div", { style: { textAlign: "center", margin: "0 0 10px 0", padding: "8px 16px", background: "linear-gradient(135deg, #eef2ff 0%, #e0e7ff 50%, #c7d2fe 100%)", borderRadius: "10px", border: "1px solid rgba(99,102,241,0.2)" } }, /* @__PURE__ */ React.createElement("h3", { style: { fontSize: "15px", fontWeight: 800, color: "#312e81", margin: 0, letterSpacing: "0.02em", fontFamily: "'Inter','Segoe UI',system-ui,sans-serif" } }, visualPlan.title), visualPlan.layout && /* @__PURE__ */ React.createElement("span", { style: { fontSize: "11px", color: "#6366f1", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.08em" } }, visualPlan.layout.replace("-", " "), " view")), isStudentChallenge && !challengeSubmitted && /* @__PURE__ */ React.createElement("div", { style: { textAlign: "center", padding: "10px 16px", background: isFillBlank ? "linear-gradient(135deg, #dcfce7 0%, #d1fae5 100%)" : "linear-gradient(135deg, #dbeafe 0%, #e0e7ff 100%)", borderRadius: "10px", border: isFillBlank ? "1px solid #86efac" : "1px solid #93c5fd", marginBottom: "8px" } }, /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", "aria-atomic": "true", style: { fontSize: "14px", fontWeight: 700, color: isFillBlank ? "#166534" : "#1e40af" } }, "\u{1F3C6} Label Challenge: ", isFillBlank ? "Fill in the Blanks" : "Label from Scratch"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", color: isFillBlank ? "#16a34a" : "#3b82f6", marginTop: "2px" } }, isFillBlank ? _vpAiUsable("text", callGemini) ? "Type the correct label in each blank field. Use your own words \u2014 synonyms and paraphrases are accepted!" : "Type the matching label in each blank field (exact or near-exact spelling)." : 'Click "\u2795 Add Label" then click on the diagram to place labels. Edit text by typing in the label.')), crisisAlert && /* @__PURE__ */ React.createElement("div", { role: "alert", style: { marginBottom: "8px", padding: "10px 14px", borderRadius: "10px", border: "1px solid #f59e0b", background: "#fffbeb", color: "#92400e", fontSize: "13px", fontWeight: 600 } }, crisisAlert), /* @__PURE__ */ React.createElement("div", { className: `visual-panel-grid layout-${visualPlan.layout || "single"}`, "data-labels-hidden": labelsHidden ? "true" : void 0 }, orderedPanels.map((panel, panelIdx) => /* @__PURE__ */ React.createElement(React.Fragment, { key: panel.id || panelIdx }, /* @__PURE__ */ React.createElement("figure", { className: "visual-panel", style: { position: "relative" }, "aria-label": `Diagram panel ${panelIdx + 1}${panel.role ? ": " + panel.role : ""}` }, panel.role && /* @__PURE__ */ React.createElement("span", { className: "visual-panel-role", style: { display: "block", textAlign: "center", fontWeight: 800 } }, panel.role === "before" ? "\u2B05\uFE0F Before" : panel.role === "after" ? "\u27A1\uFE0F After" : panel.role === "step" ? `Step ${panelIdx + 1}` : panel.role === "left" || panel.role === "right" ? panel.title || (panel.caption && panel.caption.match(/\*\*(.+?)\*\*/) ? panel.caption.match(/\*\*(.+?)\*\*/)[1] : panel.caption ? panel.caption.replace(/\*\*(.+?)\*\*/g, "$1").split(/\s+/).slice(0, 4).join(" ") : `Panel ${panelIdx + 1}`) : panel.role), /* @__PURE__ */ React.createElement("div", { style: { position: "relative", overflow: "hidden", background: "#f1f5f9" }, className: addingLabelPanel !== null ? "adding-label" : "" }, addingLabelPanel !== null && /* @__PURE__ */ React.createElement(
+    isAnalyzing ? _alloW2T("visual_panel.ui.analyzing", "\u23F3 Analyzing...") : _alloW2T("visual_panel.ui.submit_answers", "\u2705 Submit Answers")
+  ), /* @__PURE__ */ React.createElement("span", { style: { fontSize: "11px", color: "#6366f1", fontWeight: 600 } }, isFillBlank ? _alloW2T("visual_panel.ui.answer_filled", "{v1} answer{v2} filled", { v1: Object.values(fillBlankAnswers).filter((v) => v && v.trim()).length, v2: Object.values(fillBlankAnswers).filter((v) => v && v.trim()).length !== 1 ? "s" : "" }) : _alloW2T("visual_panel.ui.label_placed", "{v1} label{v2} placed", { v1: Object.values(studentLabels).flat().length, v2: Object.values(studentLabels).flat().length !== 1 ? "s" : "" }))), challengeSubmitted && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "4px", alignItems: "center" } }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowComparison(!showComparison), "aria-label": showComparison ? _alloW2T("visual_panel.ui.hide_label_comparison_results", "Hide label comparison results") : _alloW2T("visual_panel.ui.show_label_comparison_results", "Show label comparison results"), "aria-expanded": showComparison, style: { display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #6366f1", background: showComparison ? "#4f46e5" : "#eef2ff", color: showComparison ? "white" : "#4f46e5", fontSize: "12px", fontWeight: 600, cursor: "pointer" } }, showComparison ? _alloW2T("visual_panel.ui.hide_comparison", "\u{1F4CB} Hide Comparison") : _alloW2T("visual_panel.ui.show_comparison", "\u{1F4CB} Show Comparison")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleResetChallenge, "aria-label": t("common.reset_the_challenge_and_try_again"), style: { display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #f59e0b", background: "#fffbeb", color: "#b45309", fontSize: "12px", fontWeight: 600, cursor: "pointer" } }, _alloW2T("visual_panel.ui.try_again", "\u{1F504} Try Again")), /* @__PURE__ */ React.createElement("span", { role: "status", "aria-live": "polite", "aria-atomic": "true", "aria-label": _alloW2T("visual_panel.ui.your_score_is_percent", "Your score is {v1} percent", { v1: challengeResult?.score || 0 }), style: { fontSize: "13px", fontWeight: 800, color: challengeResult?.score >= 80 ? "#16a34a" : challengeResult?.score >= 50 ? "#f59e0b" : "#ef4444" } }, _alloW2T("visual_panel.ui.score", "Score:"), " ", challengeResult?.score || 0, "%"))), visualPlan.title && /* @__PURE__ */ React.createElement("div", { style: { textAlign: "center", margin: "0 0 10px 0", padding: "8px 16px", background: "linear-gradient(135deg, #eef2ff 0%, #e0e7ff 50%, #c7d2fe 100%)", borderRadius: "10px", border: "1px solid rgba(99,102,241,0.2)" } }, /* @__PURE__ */ React.createElement("h3", { style: { fontSize: "15px", fontWeight: 800, color: "#312e81", margin: 0, letterSpacing: "0.02em", fontFamily: "'Inter','Segoe UI',system-ui,sans-serif" } }, visualPlan.title), visualPlan.layout && /* @__PURE__ */ React.createElement("span", { style: { fontSize: "11px", color: "#6366f1", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.08em" } }, visualPlan.layout.replace("-", " "), " ", _alloW2T("visual_panel.ui.view", "view"))), isStudentChallenge && !challengeSubmitted && /* @__PURE__ */ React.createElement("div", { style: { textAlign: "center", padding: "10px 16px", background: isFillBlank ? "linear-gradient(135deg, #dcfce7 0%, #d1fae5 100%)" : "linear-gradient(135deg, #dbeafe 0%, #e0e7ff 100%)", borderRadius: "10px", border: isFillBlank ? "1px solid #86efac" : "1px solid #93c5fd", marginBottom: "8px" } }, /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", "aria-atomic": "true", style: { fontSize: "14px", fontWeight: 700, color: isFillBlank ? "#166534" : "#1e40af" } }, _alloW2T("visual_panel.ui.label_challenge", "\u{1F3C6} Label Challenge:"), " ", isFillBlank ? _alloW2T("visual_panel.ui.fill_in_the_blanks", "Fill in the Blanks") : _alloW2T("visual_panel.ui.label_from_scratch", "Label from Scratch")), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", color: isFillBlank ? "#16a34a" : "#3b82f6", marginTop: "2px" } }, isFillBlank ? _vpAiUsable("text", callGemini) ? _alloW2T("visual_panel.ui.type_the_correct_label_in_each", "Type the correct label in each blank field. Use your own words \u2014 synonyms and paraphrases are accepted!") : _alloW2T("visual_panel.ui.type_the_matching_label_in_each", "Type the matching label in each blank field (exact or near-exact spelling).") : _alloW2T("visual_panel.ui.click_add_label_then_click_on", 'Click "\u2795 Add Label" then click on the diagram to place labels. Edit text by typing in the label.'))), crisisAlert && /* @__PURE__ */ React.createElement("div", { role: "alert", style: { marginBottom: "8px", padding: "10px 14px", borderRadius: "10px", border: "1px solid #f59e0b", background: "#fffbeb", color: "#92400e", fontSize: "13px", fontWeight: 600 } }, crisisAlert), /* @__PURE__ */ React.createElement("div", { className: `visual-panel-grid layout-${visualPlan.layout || "single"}`, "data-labels-hidden": labelsHidden ? "true" : void 0 }, orderedPanels.map((panel, panelIdx) => /* @__PURE__ */ React.createElement(React.Fragment, { key: panel.id || panelIdx }, /* @__PURE__ */ React.createElement("figure", { className: "visual-panel", style: { position: "relative" }, "aria-label": _alloW2T("visual_panel.ui.diagram_panel", "Diagram panel {v1}{v2}", { v1: panelIdx + 1, v2: panel.role ? ": " + panel.role : "" }) }, panel.role && /* @__PURE__ */ React.createElement("span", { className: "visual-panel-role", style: { display: "block", textAlign: "center", fontWeight: 800 } }, panel.role === "before" ? _alloW2T("visual_panel.ui.before", "\u2B05\uFE0F Before") : panel.role === "after" ? _alloW2T("visual_panel.ui.after", "\u27A1\uFE0F After") : panel.role === "step" ? _alloW2T("visual_panel.ui.step", "Step {v1}", { v1: panelIdx + 1 }) : panel.role === "left" || panel.role === "right" ? panel.title || (panel.caption && panel.caption.match(/\*\*(.+?)\*\*/) ? panel.caption.match(/\*\*(.+?)\*\*/)[1] : panel.caption ? panel.caption.replace(/\*\*(.+?)\*\*/g, "$1").split(/\s+/).slice(0, 4).join(" ") : _alloW2T("visual_panel.ui.panel", "Panel {v1}", { v1: panelIdx + 1 })) : panel.role), /* @__PURE__ */ React.createElement("div", { style: { position: "relative", overflow: "hidden", background: "#f1f5f9" }, className: addingLabelPanel !== null ? "adding-label" : "" }, addingLabelPanel !== null && /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
       className: "visual-panel-add-label-target",
       onClick: (e) => isStudentChallenge ? handleAddStudentLabel(panelIdx, e) : handleAddUserLabel(panelIdx, e),
-      "aria-label": `Place a new label in diagram panel ${panelIdx + 1}. Keyboard activation places it in the center; pointer activation uses the selected location.`,
+      "aria-label": _alloW2T("visual_panel.ui.place_a_new_label_in_diagram", "Place a new label in diagram panel {v1}. Keyboard activation places it in the center; pointer activation uses the selected location.", { v1: panelIdx + 1 }),
       style: { position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 8, border: "3px dashed #4f46e5", background: "rgba(238,242,255,0.12)", cursor: "crosshair" }
     },
-    /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, "Place new label")
+    /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, _alloW2T("visual_panel.ui.place_new_label", "Place new label"))
   ), placingLabel && placingLabel.panelIdx === panelIdx && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -2290,11 +2313,11 @@ Return ONLY valid JSON:
     }
     const safeImgSrc = _vpSafeImageUrl(overrideUrl || panel.imageUrl);
     const altTextMod = typeof window !== "undefined" && window.AlloModules ? window.AlloModules.AltText : null;
-    return /* @__PURE__ */ React.createElement(React.Fragment, null, safeImgSrc && /* @__PURE__ */ React.createElement("img", { src: safeImgSrc, alt: panel.decorative ? "" : (!overrideUrl || !panelDescriptionStale(panel, overrideUrl, altTextMod)) && panel.alt || panel.caption || `Panel ${panelIdx + 1}`, role: panel.decorative ? "presentation" : void 0, loading: "lazy", style: { width: "100%", display: "block", maxHeight: "320px", objectFit: "contain", background: "#f8fafc" } }), renderAltField(panel, panelIdx));
-  })() : panel.failed ? /* @__PURE__ */ React.createElement("div", { "data-panel-failed": "true", style: { minHeight: 120, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, padding: 12, background: "#fef2f2", color: "#7f1d1d", textAlign: "center" } }, /* @__PURE__ */ React.createElement("p", { role: "status", style: { margin: 0, fontSize: 13, fontWeight: 600 } }, ts("visuals.panel_failed") || "This picture could not be made."), isTeacherMode && typeof onRetryFailed === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: (e) => {
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, safeImgSrc && /* @__PURE__ */ React.createElement("img", { src: safeImgSrc, alt: panel.decorative ? "" : (!overrideUrl || !panelDescriptionStale(panel, overrideUrl, altTextMod)) && panel.alt || panel.caption || _alloW2T("visual_panel.ui.panel", "Panel {v1}", { v1: panelIdx + 1 }), role: panel.decorative ? "presentation" : void 0, loading: "lazy", style: { width: "100%", display: "block", maxHeight: "320px", objectFit: "contain", background: "#f8fafc" } }), renderAltField(panel, panelIdx));
+  })() : panel.failed ? /* @__PURE__ */ React.createElement("div", { "data-panel-failed": "true", style: { minHeight: 120, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, padding: 12, background: "#fef2f2", color: "#7f1d1d", textAlign: "center" } }, /* @__PURE__ */ React.createElement("p", { role: "status", style: { margin: 0, fontSize: 13, fontWeight: 600 } }, ts("visuals.panel_failed") || _alloW2T("visual_panel.ui.this_picture_could_not_be_made", "This picture could not be made.")), isTeacherMode && typeof onRetryFailed === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: (e) => {
     e.stopPropagation();
     onRetryFailed();
-  }, style: { minHeight: 44, padding: "6px 12px", borderRadius: 8, border: "1px solid #b91c1c", background: "white", color: "#7f1d1d", fontSize: 13, fontWeight: 700, cursor: "pointer" } }, ts("visuals.panel_failed_retry") || "Make the pictures again")) : /* @__PURE__ */ React.createElement("div", { style: { height: 120, display: "flex", alignItems: "center", justifyContent: "center", background: "#f1f5f9", color: "#475569" } }, /* @__PURE__ */ React.createElement("div", { className: "animate-spin motion-reduce:animate-none", style: { width: 24, height: 24, border: "3px solid #cbd5e1", borderTopColor: "#6366f1", borderRadius: "50%" } })), !labelsHidden && (!isStudentChallenge || isFillBlank) && renderLeaderLines(panel, panelIdx), renderDrawingSVG(panelIdx), isStudentChallenge && renderStudentLeaderLines(panelIdx), Array.isArray(panel.labels) && !(labelsHidden || isStudentChallenge && !isFillBlank && !answerKeyRevealed) && panel.labels.map((label, labelIdx) => {
+  }, style: { minHeight: 44, padding: "6px 12px", borderRadius: 8, border: "1px solid #b91c1c", background: "white", color: "#7f1d1d", fontSize: 13, fontWeight: 700, cursor: "pointer" } }, ts("visuals.panel_failed_retry") || _alloW2T("visual_panel.ui.make_the_pictures_again", "Make the pictures again"))) : /* @__PURE__ */ React.createElement("div", { style: { height: 120, display: "flex", alignItems: "center", justifyContent: "center", background: "#f1f5f9", color: "#475569" } }, /* @__PURE__ */ React.createElement("div", { className: "animate-spin motion-reduce:animate-none", style: { width: 24, height: 24, border: "3px solid #cbd5e1", borderTopColor: "#6366f1", borderRadius: "50%" } })), !labelsHidden && (!isStudentChallenge || isFillBlank) && renderLeaderLines(panel, panelIdx), renderDrawingSVG(panelIdx), isStudentChallenge && renderStudentLeaderLines(panelIdx), Array.isArray(panel.labels) && !(labelsHidden || isStudentChallenge && !isFillBlank && !answerKeyRevealed) && panel.labels.map((label, labelIdx) => {
     const labelText = typeof label === "string" ? label : String(label && label.text || "");
     const labelPosition = label && typeof label === "object" ? label.position : "";
     const defaultPos = (labelPosition && Object.prototype.hasOwnProperty.call(LABEL_POSITIONS, labelPosition) ? LABEL_POSITIONS[labelPosition] : null) || LABEL_POSITIONS["bottom-center"];
@@ -2308,22 +2331,22 @@ Return ONLY valid JSON:
         key: labelIdx,
         className: "visual-label",
         style: { ...pos, display: "flex", alignItems: "center", gap: "4px", background: showFillInput ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.92)", backdropFilter: "blur(8px)", padding: "6px 14px", borderRadius: "8px", border: showFillInput ? "2px solid #86efac" : "2px solid rgba(99,102,241,0.5)", boxShadow: showFillInput ? "0 2px 12px rgba(22,163,74,0.2)" : "0 2px 12px rgba(99,102,241,0.2)", fontWeight: 800, fontSize: "13px", color: "#1e1b4b", cursor: showFillInput ? "text" : "grab", userSelect: "none", touchAction: "none", fontFamily: "'Inter','Segoe UI',system-ui,sans-serif" },
-        title: showFillInput ? "Type the correct label" : "Label controls",
+        title: showFillInput ? _alloW2T("visual_panel.ui.type_the_correct_label", "Type the correct label") : _alloW2T("visual_panel.ui.label_controls", "Label controls"),
         role: "group",
-        "aria-label": showFillInput ? `Blank label ${labelIdx + 1} \u2014 type your answer` : `Label ${labelText} controls`
+        "aria-label": showFillInput ? _alloW2T("visual_panel.ui.blank_label_type_your_answer", "Blank label {v1} \u2014 type your answer", { v1: labelIdx + 1 }) : _alloW2T("visual_panel.ui.label_controls_2", "Label {v1} controls", { v1: labelText })
       },
       showFillInput ? /* @__PURE__ */ React.createElement(
         "input",
         {
           autoFocus: false,
-          placeholder: "Label " + (labelIdx + 1) + "...",
+          placeholder: _alloW2T("visual_panel.ui.label", "Label") + " " + (labelIdx + 1) + "...",
           value: fillBlankAnswers[panelIdx + "-" + labelIdx] || "",
           onChange: (e) => {
             if (crisisAlert) setCrisisAlert("");
             setFillBlankAnswers((prev) => ({ ...prev, [panelIdx + "-" + labelIdx]: e.target.value }));
           },
           onMouseDown: (e) => e.stopPropagation(),
-          "aria-label": `Label ${labelIdx + 1} on panel ${panelIdx + 1} \u2014 type your answer`,
+          "aria-label": _alloW2T("visual_panel.ui.label_on_panel_type_your_answer", "Label {v1} on panel {v2} \u2014 type your answer", { v1: labelIdx + 1, v2: panelIdx + 1 }),
           style: { border: "none", background: "transparent", fontWeight: 700, fontSize: "13px", color: "#166534", width: Math.max(80, (fillBlankAnswers[panelIdx + "-" + labelIdx] || "").length * 9) + "px", fontFamily: "'Inter','Segoe UI',system-ui,sans-serif" },
           disabled: challengeSubmitted
         }
@@ -2338,7 +2361,7 @@ Return ONLY valid JSON:
             if (_vpIsImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key === "Enter") handleLabelChange(panelIdx, labelIdx, e.target.value);
           },
-          "aria-label": `Edit label ${labelIdx + 1} on panel ${panelIdx + 1}`
+          "aria-label": _alloW2T("visual_panel.ui.edit_label_on_panel", "Edit label {v1} on panel {v2}", { v1: labelIdx + 1, v2: panelIdx + 1 })
         }
       ) : /* @__PURE__ */ React.createElement(
         "button",
@@ -2357,7 +2380,7 @@ Return ONLY valid JSON:
           onDoubleClick: () => handleLabelClick(panelIdx, labelIdx),
           "aria-describedby": "visual-label-move-instructions",
           "aria-keyshortcuts": "Enter ArrowUp ArrowDown ArrowLeft ArrowRight",
-          "aria-label": `Label: ${labelText}. Press Enter to edit; use arrow keys to move.`,
+          "aria-label": _alloW2T("visual_panel.ui.label_press_enter_to_edit_use", "Label: {v1}. Press Enter to edit; use arrow keys to move.", { v1: labelText }),
           style: { border: "none", background: "transparent", color: "inherit", font: "inherit", fontWeight: "inherit", padding: "4px", minHeight: "32px", cursor: "grab", touchAction: "none" }
         },
         /* @__PURE__ */ React.createElement("span", { style: { pointerEvents: "none" } }, labelText)
@@ -2373,7 +2396,7 @@ Return ONLY valid JSON:
             e.stopPropagation();
             onUpdateLabel(panelIdx, labelIdx, null);
           },
-          "aria-label": `Remove label ${label.text || label} from panel ${panelIdx + 1}`,
+          "aria-label": _alloW2T("visual_panel.ui.remove_label_from_panel", "Remove label {v1} from panel {v2}", { v1: label.text || label, v2: panelIdx + 1 }),
           style: { cursor: "pointer", fontSize: "14px", lineHeight: 1, color: "#b91c1c", marginLeft: "6px", padding: 0, minWidth: "32px", minHeight: "32px", border: "1px solid #fecaca", borderRadius: "6px", background: "#fff1f2" },
           title: t("common.remove_label")
         },
@@ -2390,8 +2413,8 @@ Return ONLY valid JSON:
         className: "visual-label",
         style: { position: "absolute", display: "flex", alignItems: "center", gap: "4px", left: `${uLabel.x}%`, top: `${uLabel.y}%`, borderColor: isUserFillBlank ? "#86efac" : "#8b5cf6", background: isUserFillBlank ? "rgba(255,255,255,0.95)" : "rgba(245,243,255,0.95)", zIndex: 4, padding: "4px 10px", borderRadius: "8px", border: isUserFillBlank ? "2px solid #86efac" : "2px solid rgba(139,92,246,0.5)", boxShadow: isUserFillBlank ? "0 2px 12px rgba(22,163,74,0.2)" : "0 2px 8px rgba(139,92,246,0.15)", fontSize: "13px", fontWeight: 700, color: "#1e1b4b", cursor: isUserFillBlank ? "text" : "grab", userSelect: "none", touchAction: "none" },
         role: "group",
-        "aria-label": isUserFillBlank ? "Fill in this label" : uLabel.text + " label controls",
-        title: isUserFillBlank ? "Type the correct label" : "Label controls"
+        "aria-label": isUserFillBlank ? _alloW2T("visual_panel.ui.fill_in_this_label", "Fill in this label") : uLabel.text + (" " + _alloW2T("visual_panel.ui.label_controls_3", "label controls")),
+        title: isUserFillBlank ? _alloW2T("visual_panel.ui.type_the_correct_label", "Type the correct label") : _alloW2T("visual_panel.ui.label_controls", "Label controls")
       },
       isUserFillBlank ? /* @__PURE__ */ React.createElement(
         "input",
@@ -2401,7 +2424,7 @@ Return ONLY valid JSON:
           value: fillBlankAnswers[fillKey] || "",
           onChange: (e) => setFillBlankAnswers((prev) => ({ ...prev, [fillKey]: e.target.value })),
           onMouseDown: (e) => e.stopPropagation(),
-          "aria-label": `Teacher label ${uIdx + 1} on panel ${panelIdx + 1} \u2014 type your answer`,
+          "aria-label": _alloW2T("visual_panel.ui.teacher_label_on_panel_type_your", "Teacher label {v1} on panel {v2} \u2014 type your answer", { v1: uIdx + 1, v2: panelIdx + 1 }),
           style: { border: "none", background: "transparent", fontWeight: 700, fontSize: "13px", color: "#166534", width: Math.max(80, (fillBlankAnswers[fillKey] || "").length * 9) + "px", fontFamily: "'Inter','Segoe UI',system-ui,sans-serif" },
           disabled: challengeSubmitted
         }
@@ -2419,7 +2442,7 @@ Return ONLY valid JSON:
             if (_vpIsImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key === "Enter") e.target.blur();
           },
-          "aria-label": `Edit user label on panel ${panelIdx + 1}`,
+          "aria-label": _alloW2T("visual_panel.ui.edit_user_label_on_panel", "Edit user label on panel {v1}", { v1: panelIdx + 1 }),
           style: { cursor: "text", border: "none", background: "transparent", fontWeight: 700, fontSize: "13px", color: "#1e1b4b", width: Math.max(50, uLabel.text.length * 9) + "px", fontFamily: "'Inter','Segoe UI',system-ui,sans-serif" }
         }
       ) : /* @__PURE__ */ React.createElement(
@@ -2439,7 +2462,7 @@ Return ONLY valid JSON:
           onDoubleClick: () => setEditingLabel({ panelIdx, labelIdx: `user-${uLabel.id}` }),
           "aria-describedby": "visual-label-move-instructions",
           "aria-keyshortcuts": "Enter ArrowUp ArrowDown ArrowLeft ArrowRight",
-          "aria-label": uLabel.text + ". Press Enter to edit; use arrow keys to move.",
+          "aria-label": uLabel.text + _alloW2T("visual_panel.ui.press_enter_to_edit_use_arrow", ". Press Enter to edit; use arrow keys to move."),
           style: { border: "none", background: "transparent", color: "inherit", font: "inherit", fontWeight: "inherit", padding: "4px", minHeight: "32px", cursor: "grab", touchAction: "none" }
         },
         /* @__PURE__ */ React.createElement("span", { style: { pointerEvents: "none" } }, uLabel.text)
@@ -2455,7 +2478,7 @@ Return ONLY valid JSON:
             e.stopPropagation();
             handleDeleteUserLabel(panelIdx, uLabel.id);
           },
-          "aria-label": `Remove label ${uLabel.text} from panel ${panelIdx + 1}`,
+          "aria-label": _alloW2T("visual_panel.ui.remove_label_from_panel", "Remove label {v1} from panel {v2}", { v1: uLabel.text, v2: panelIdx + 1 }),
           style: { cursor: "pointer", fontSize: "14px", lineHeight: 1, color: "#b91c1c", padding: 0, marginLeft: "4px", minWidth: "32px", minHeight: "32px", border: "1px solid #fecaca", borderRadius: "6px", background: "#fff1f2" },
           title: t("common.delete_label")
         },
@@ -2483,14 +2506,14 @@ Return ONLY valid JSON:
         color: "#1e1b4b"
       }
     },
-    !challengeSubmitted && /* @__PURE__ */ React.createElement("button", { type: "button", className: "label-delete-btn", onClick: () => handleDeleteStudentLabel(panelIdx, sLabel.id), "aria-label": `Remove student label from panel ${panelIdx + 1}`, style: { background: "#fff1f2", border: "1px solid #fecaca", borderRadius: "6px", cursor: "pointer", fontSize: "14px", padding: 0, color: "#b91c1c", minWidth: "32px", minHeight: "32px" } }, "\u2715"),
+    !challengeSubmitted && /* @__PURE__ */ React.createElement("button", { type: "button", className: "label-delete-btn", onClick: () => handleDeleteStudentLabel(panelIdx, sLabel.id), "aria-label": _alloW2T("visual_panel.ui.remove_student_label_from_panel", "Remove student label from panel {v1}", { v1: panelIdx + 1 }), style: { background: "#fff1f2", border: "1px solid #fecaca", borderRadius: "6px", cursor: "pointer", fontSize: "14px", padding: 0, color: "#b91c1c", minWidth: "32px", minHeight: "32px" } }, "\u2715"),
     !challengeSubmitted ? /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "text",
         value: sLabel.text,
         onChange: (e) => handleStudentLabelTextChange(panelIdx, sLabel.id, e.target.value),
-        "aria-label": `Student label on panel ${panelIdx + 1}`,
+        "aria-label": _alloW2T("visual_panel.ui.student_label_on_panel", "Student label on panel {v1}", { v1: panelIdx + 1 }),
         style: { background: "transparent", border: "none", fontWeight: 700, fontSize: "13px", color: "#1e1b4b", width: Math.max(60, sLabel.text.length * 9) + "px", textAlign: "center" }
       }
     ) : /* @__PURE__ */ React.createElement("span", null, sLabel.text),
@@ -2503,7 +2526,7 @@ Return ONLY valid JSON:
       type: "button",
       "aria-label": t("common.refine_this_panel"),
       onClick: () => setRefiningPanelIdx(refiningPanelIdx === panelIdx ? null : panelIdx),
-      title: "Refine this panel"
+      title: _alloW2T("visual_panel.ui.refine_this_panel", "Refine this panel")
     },
     "\u270F\uFE0F"
   ), (!isStudentChallenge || challengeSubmitted || answerKeyRevealed) && /* @__PURE__ */ React.createElement(
@@ -2595,7 +2618,7 @@ Return ONLY valid JSON:
           e.target.blur();
         }
       },
-      "aria-label": `Edit caption for panel ${panelIdx + 1}`,
+      "aria-label": _alloW2T("visual_panel.ui.edit_caption_for_panel", "Edit caption for panel {v1}", { v1: panelIdx + 1 }),
       style: { width: "100%", padding: "6px 8px", borderRadius: "6px", border: "1px solid #c7d2fe", fontSize: "12px", fontFamily: "'Inter','Segoe UI',system-ui,sans-serif", resize: "vertical", minHeight: "40px", textAlign: "center", color: "#334155", lineHeight: 1.4 }
     }
   )) : /* @__PURE__ */ React.createElement(
@@ -2637,7 +2660,7 @@ Return ONLY valid JSON:
             setEditingCaptionIdx(panelIdx);
           }
         },
-        "aria-label": `Edit caption for panel ${panelIdx + 1}`,
+        "aria-label": _alloW2T("visual_panel.ui.edit_caption_for_panel", "Edit caption for panel {v1}", { v1: panelIdx + 1 }),
         title: t("common.edit") || "Edit caption",
         style: { flexShrink: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "32px", minWidth: "44px", padding: "2px 8px", borderRadius: "6px", border: "1px solid #cbd5e1", background: "#ffffff", color: "#334155", fontSize: "11px", fontWeight: 600, cursor: "pointer" }
       },
@@ -2648,13 +2671,13 @@ Return ONLY valid JSON:
     {
       value: refineInput,
       onChange: (e) => setRefineInput(e.target.value),
-      placeholder: `Describe changes for Panel ${panelIdx + 1}...`,
+      placeholder: _alloW2T("visual_panel.ui.describe_changes_for_panel", "Describe changes for Panel {v1}...", { v1: panelIdx + 1 }),
       onKeyDown: (e) => {
         if (_vpIsImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.key === "Enter") handleRefineSubmit(panelIdx);
       },
       autoFocus: true,
-      "aria-label": `Describe changes for Panel ${panelIdx + 1}`,
+      "aria-label": _alloW2T("visual_panel.ui.describe_changes_for_panel_2", "Describe changes for Panel {v1}", { v1: panelIdx + 1 }),
       style: { flex: 1, padding: "6px 10px", borderRadius: 6, border: "1px solid #c7d2fe", fontSize: 12, fontFamily: "'Inter','Segoe UI',system-ui,sans-serif" }
     }
   ), /* @__PURE__ */ React.createElement(
@@ -2744,7 +2767,7 @@ Return ONLY valid JSON:
           position: "relative"
         }
       },
-      src && /* @__PURE__ */ React.createElement("img", { src, alt: `Frame ${fIdx + 1}`, style: { display: "block", width: 56, height: 56, objectFit: "cover" } }),
+      src && /* @__PURE__ */ React.createElement("img", { src, alt: _alloW2T("visual_panel.ui.frame", "Frame {v1}", { v1: fIdx + 1 }), style: { display: "block", width: 56, height: 56, objectFit: "cover" } }),
       /* @__PURE__ */ React.createElement("span", { style: { position: "absolute", bottom: 1, left: 2, fontSize: 9, fontWeight: 700, color: "white", textShadow: "0 1px 2px rgba(0,0,0,0.6)" } }, isAnchor ? "\u2693" : fIdx + 1)
     ), !isAnchor && onDeleteFrame && /* @__PURE__ */ React.createElement(
       "button",

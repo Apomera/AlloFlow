@@ -13,26 +13,44 @@ var require_tmp_annotation_suite_entry = __commonJS({
   "_tmp_annotation_suite_entry.jsx"(exports, module) {
     (function(root, factory) {
       var api = factory();
-      if (typeof module === "object" && module.exports) module.exports = api;
-      if (root) root.AlloFlowAnnotationInquiryBridge = api;
-    })(typeof globalThis !== "undefined" ? globalThis : exports, function() {
+      if (typeof module === "object" && module && module.exports) module.exports = api;
+      if (root && (typeof root === "object" || typeof root === "function")) {
+        try {
+          root.AlloFlowAnnotationInquiryBridge = api;
+        } catch (_) {
+        }
+      }
+    })(typeof globalThis !== "undefined" ? globalThis : typeof window !== "undefined" ? window : typeof self !== "undefined" ? self : null, function() {
       "use strict";
       var VERSION = "1.0.0";
       var hasOwn = Object.prototype.hasOwnProperty;
       var STANCES = Object.freeze(["supports", "complicates", "context", "language", "question"]);
       var COLORS = Object.freeze({ supports: "green", complicates: "pink", context: "blue", language: "yellow", question: "blue" });
+      function safeStr(value) {
+        if (value == null || typeof value === "symbol") return "";
+        if (typeof value === "string") return value;
+        if (typeof value === "number") return Number.isFinite(value) ? String(value) : "";
+        if (typeof value === "boolean") return String(value);
+        return "";
+      }
+      function safeNum(value) {
+        if (typeof value === "number") return value;
+        if (typeof value === "string" && value.trim() !== "") return Number(value);
+        return NaN;
+      }
       function clip(value, limit) {
-        return String(value == null ? "" : value).replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim().slice(0, limit || 500);
+        return safeStr(value).replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim().slice(0, limit || 500);
       }
       function safeUrl(value, limit) {
-        var cleaned = clip(value, limit || 500);
-        if (!cleaned || /["'<>]/.test(cleaned)) return "";
+        var maxLen = limit || 500;
+        var cleaned = clip(value, maxLen);
+        if (!cleaned || /[\s"'<>\\]/.test(cleaned) || typeof URL !== "function") return "";
         try {
           var parsed = new URL(cleaned);
           if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
           if (parsed.username || parsed.password) return "";
-          if (/["'<>]/.test(parsed.href)) return "";
-          return parsed.href.slice(0, limit || 500);
+          if (/[\s"'<>\\]/.test(parsed.href)) return "";
+          return parsed.href.slice(0, maxLen);
         } catch (_) {
           return "";
         }
@@ -53,7 +71,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
         input = input && typeof input === "object" ? input : {};
         var source = input.source && typeof input.source === "object" ? input.source : {};
         var excerpts = (Array.isArray(input.excerpts) ? input.excerpts : []).slice(0, 10).map(function(row, index) {
-          var rawIdx = Number(row && row.sentenceIndex);
+          var rawIdx = safeNum(row && row.sentenceIndex);
           var sentenceIndex = Number.isFinite(rawIdx) && rawIdx >= 1 ? Math.min(1e6, Math.floor(rawIdx)) : index + 1;
           return { excerptId: "excerpt-" + (index + 1), sentenceIndex, excerpt: redact(row && row.excerpt).slice(0, 360) };
         }).filter(function(row) {
@@ -61,15 +79,16 @@ var require_tmp_annotation_suite_entry = __commonJS({
         });
         if (!excerpts.length) return { ok: false, reason: "At least one bounded concordance excerpt is required." };
         var stableUrl = safeUrl(source.stableUrl, 500);
-        var sourceRecordId = clip(input.sourceRecordId, 180) || "text-" + stableId([source.title, source.creator, source.edition, stableUrl].join("|"));
+        var sourceRecordId = clip(input.sourceRecordId, 180) || "text-" + stableId([clip(source.title, 180), clip(source.creator, 180), clip(source.edition, 220), stableUrl].join("|"));
+        var queryTerm = redact(input.queryTerm).slice(0, 80);
         return { ok: true, handoff: {
           schemaVersion: 1,
           bridgeVersion: VERSION,
-          handoffId: "annotation-handoff-" + stableId(sourceRecordId + "|" + clip(input.queryTerm, 80) + "|" + excerpts.map(function(row) {
+          handoffId: "annotation-handoff-" + stableId(sourceRecordId + "|" + queryTerm + "|" + excerpts.map(function(row) {
             return row.excerpt;
           }).join("|")),
           sourceRecordId,
-          queryTerm: clip(input.queryTerm, 80),
+          queryTerm,
           source: { title: redact(source.title).slice(0, 180), creator: redact(source.creator).slice(0, 180), edition: redact(source.edition).slice(0, 220), stableUrl, context: redact(source.context).slice(0, 1200) },
           excerpts,
           createdAt: clip(input.createdAt, 80) || (/* @__PURE__ */ new Date()).toISOString()
@@ -81,6 +100,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
           return { ok: false, reason: "A valid inquiry handoff is required." };
         }
         var excerptId = clip(input.excerptId, 80);
+        if (!excerptId) return { ok: false, reason: "Choose a current excerpt." };
         var target = handoff.excerpts.find(function(row) {
           return row && row.excerptId === excerptId;
         });
@@ -101,25 +121,28 @@ var require_tmp_annotation_suite_entry = __commonJS({
           authorName: redact(input.authorName).slice(0, 80),
           createdAt,
           inquiryStance: stance,
-          inquiryTarget: { handoffId: handoff.handoffId, sourceRecordId: handoff.sourceRecordId, queryTerm: handoff.queryTerm, excerptId: target.excerptId, sentenceIndex: target.sentenceIndex, excerpt: target.excerpt }
+          inquiryTarget: cloneTarget({ handoffId: handoff.handoffId, sourceRecordId: handoff.sourceRecordId, queryTerm: handoff.queryTerm, excerptId: target.excerptId, sentenceIndex: target.sentenceIndex, excerpt: target.excerpt })
         } };
       }
       function validateAnnotation(handoff, annotation) {
         if (!handoff || typeof handoff !== "object" || typeof handoff.handoffId !== "string" || !handoff.handoffId || !Array.isArray(handoff.excerpts)) return false;
         if (!annotation || typeof annotation !== "object" || annotation.kind !== "note" || !annotation.inquiryTarget || typeof annotation.inquiryTarget !== "object") return false;
         if (typeof annotation.inquiryStance !== "string" || STANCES.indexOf(annotation.inquiryStance) === -1 || typeof annotation.content !== "string" || clip(annotation.content, 900).length < 12) return false;
+        var targetExcerptId = annotation.inquiryTarget.excerptId;
+        if (typeof targetExcerptId !== "string" || !targetExcerptId) return false;
         return annotation.inquiryTarget.handoffId === handoff.handoffId && handoff.excerpts.some(function(row) {
-          return row && row.excerptId === annotation.inquiryTarget.excerptId;
+          return row && row.excerptId === targetExcerptId;
         });
       }
       function cloneTarget(t2) {
         if (!t2 || typeof t2 !== "object") return null;
+        var rawIdx = safeNum(t2.sentenceIndex);
         return {
           handoffId: clip(t2.handoffId, 120),
           sourceRecordId: clip(t2.sourceRecordId, 180),
-          queryTerm: clip(t2.queryTerm, 80),
+          queryTerm: redact(t2.queryTerm).slice(0, 80),
           excerptId: clip(t2.excerptId, 80),
-          sentenceIndex: Number.isFinite(Number(t2.sentenceIndex)) && Number(t2.sentenceIndex) >= 1 ? Math.min(1e6, Math.floor(Number(t2.sentenceIndex))) : 1,
+          sentenceIndex: Number.isFinite(rawIdx) && rawIdx >= 1 ? Math.min(1e6, Math.floor(rawIdx)) : 1,
           excerpt: redact(t2.excerpt).slice(0, 360)
         };
       }
@@ -136,9 +159,9 @@ var require_tmp_annotation_suite_entry = __commonJS({
         return {
           schemaVersion: 1,
           bridgeVersion: VERSION,
-          handoffId: handoff && handoff.handoffId,
-          sourceRecordId: handoff && handoff.sourceRecordId,
-          queryTerm: handoff && handoff.queryTerm,
+          handoffId: clip(handoff && handoff.handoffId, 120),
+          sourceRecordId: clip(handoff && handoff.sourceRecordId, 180),
+          queryTerm: redact(handoff && handoff.queryTerm).slice(0, 80),
           annotationCounts: counts,
           annotations: valid.map(function(annotation) {
             return { id: clip(annotation.id, 120), stance: annotation.inquiryStance, note: redact(annotation.content).slice(0, 900), target: cloneTarget(annotation.inquiryTarget) };
@@ -154,8 +177,8 @@ var require_tmp_annotation_suite_entry = __commonJS({
           docTitle: baseTitle + " \u2014 close reading",
           annotations: valid.map(function(annotation, idx) {
             var stance = annotation.inquiryStance;
-            var rawX = Number(annotation.x);
-            var rawY = Number(annotation.y);
+            var rawX = safeNum(annotation.x);
+            var rawY = safeNum(annotation.y);
             return {
               id: clip(annotation.id, 120) || "inquiry-note-" + stableId(String(idx) + "|" + clip(annotation.content, 120)),
               kind: "note",
@@ -173,8 +196,27 @@ var require_tmp_annotation_suite_entry = __commonJS({
           })
         };
       }
-      return Object.freeze({ version: VERSION, stances: STANCES.slice(), createHandoff, createAnnotation, validateAnnotation, summarizeForCapture, toAnnotationSuitePayload });
+      return Object.freeze({ version: VERSION, stances: STANCES, createHandoff, createAnnotation, validateAnnotation, summarizeForCapture, toAnnotationSuitePayload });
     });
+    var _alloW2PropT = null;
+    function _alloW2T(key, fallback, params) {
+      var fn = (typeof _alloW2PropT === "function" ? _alloW2PropT : null) || (typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT : null);
+      var val = null;
+      if (fn) {
+        try {
+          val = params !== void 0 ? fn(key, params) : fn(key);
+        } catch (_) {
+          val = null;
+        }
+      }
+      var out = typeof val === "string" && val.trim() && val !== key ? val : fallback;
+      if (params && typeof params === "object" && typeof out === "string") {
+        Object.keys(params).forEach(function(name) {
+          out = out.split("{" + name + "}").join(String(params[name]));
+        });
+      }
+      return out;
+    }
     const STICKER_ICONS = {
       star: "\u2B50",
       check: "\u2705",
@@ -206,6 +248,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
     const ANNOTATION_KINDS = ["sticker", "note", "highlight", "voice", "draw"];
     let _hostT = null;
     const _captureHostT = (props) => {
+      if (props && typeof props.t === "function") _alloW2PropT = props.t;
       if (props && typeof props.t === "function") _hostT = props.t;
     };
     function t(key, vars) {
@@ -255,23 +298,53 @@ var require_tmp_annotation_suite_entry = __commonJS({
     };
     const NOTE_COLOR_KEYS = ["yellow", "green", "blue", "pink"];
     const TEACHER_NOTE_TEMPLATES = [
-      { label: "Great work!", content: "\u2B50 Great work!" },
-      { label: "Strong evidence", content: "\u2705 Strong use of evidence here." },
-      { label: "Clear writing", content: "\u2705 Clear, well-organized writing." },
-      { label: "Add detail", content: "\u270F\uFE0F Can you add more specific detail or an example?" },
-      { label: "Cite your source", content: "\u{1F4DA} Where did this come from? Add a citation." },
-      { label: "Try again", content: "\u{1F501} Take another look at this \u2014 something is off." },
-      { label: "Show your work", content: "\u{1F9EE} Show the steps that got you to this answer." },
-      { label: "Reflect", content: "\u{1F914} How would you explain this in your own words?" },
-      { label: "Talk to me", content: "\u{1F4AC} Let\u2019s discuss this together at our next check-in." }
+      { get label() {
+        return _alloW2T("annotation.ui.great_work", "Great work!");
+      }, content: "\u2B50 Great work!" },
+      { get label() {
+        return _alloW2T("annotation.ui.strong_evidence", "Strong evidence");
+      }, content: "\u2705 Strong use of evidence here." },
+      { get label() {
+        return _alloW2T("annotation.ui.clear_writing", "Clear writing");
+      }, content: "\u2705 Clear, well-organized writing." },
+      { get label() {
+        return _alloW2T("annotation.ui.add_detail", "Add detail");
+      }, content: "\u270F\uFE0F Can you add more specific detail or an example?" },
+      { get label() {
+        return _alloW2T("annotation.ui.cite_your_source", "Cite your source");
+      }, content: "\u{1F4DA} Where did this come from? Add a citation." },
+      { get label() {
+        return _alloW2T("annotation.ui.try_again", "Try again");
+      }, content: "\u{1F501} Take another look at this \u2014 something is off." },
+      { get label() {
+        return _alloW2T("annotation.ui.show_your_work", "Show your work");
+      }, content: "\u{1F9EE} Show the steps that got you to this answer." },
+      { get label() {
+        return _alloW2T("annotation.ui.reflect", "Reflect");
+      }, content: "\u{1F914} How would you explain this in your own words?" },
+      { get label() {
+        return _alloW2T("annotation.ui.talk_to_me", "Talk to me");
+      }, content: "\u{1F4AC} Let\u2019s discuss this together at our next check-in." }
     ];
     const STUDENT_NOTE_TEMPLATES = [
-      { label: "Question", content: "\u2753 I have a question about this." },
-      { label: "Important", content: "\u2B50 This part feels important." },
-      { label: "Unclear", content: "\u{1F914} I\u2019m not sure I understand this." },
-      { label: "Surprised", content: "\u{1F62F} This surprised me \u2014 I didn\u2019t expect this." },
-      { label: "Reminds me of", content: "\u{1F4A1} This reminds me of\u2026" },
-      { label: "Need help", content: "\u{1F64B} Can you help me with this part?" }
+      { get label() {
+        return _alloW2T("annotation.ui.question", "Question");
+      }, content: "\u2753 I have a question about this." },
+      { get label() {
+        return _alloW2T("annotation.ui.important", "Important");
+      }, content: "\u2B50 This part feels important." },
+      { get label() {
+        return _alloW2T("annotation.ui.unclear", "Unclear");
+      }, content: "\u{1F914} I\u2019m not sure I understand this." },
+      { get label() {
+        return _alloW2T("annotation.ui.surprised", "Surprised");
+      }, content: "\u{1F62F} This surprised me \u2014 I didn\u2019t expect this." },
+      { get label() {
+        return _alloW2T("annotation.ui.reminds_me_of", "Reminds me of");
+      }, content: "\u{1F4A1} This reminds me of\u2026" },
+      { get label() {
+        return _alloW2T("annotation.ui.need_help", "Need help");
+      }, content: "\u{1F64B} Can you help me with this part?" }
     ];
     const HIGHLIGHT_COLORS = {
       yellow: { fill: "rgba(250, 204, 21, 0.40)", border: "rgba(202, 138, 4, 0.55)" },
@@ -435,7 +508,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
           className: "absolute text-3xl drop-shadow-md animate-[ping_0.4s_ease-out_reverse_forwards] motion-reduce:animate-none select-none z-50 hover:scale-110 transition-transform motion-reduce:transition-none motion-reduce:transform-none" + pointerClass + dragClass + ringClass,
           style: { top: s.y - 15, left: s.x - 15, touchAction: isDraggable ? "none" : void 0 },
           title: title || icon,
-          "aria-label": (title ? icon + " \u2014 " + title : icon) + (isDraggable ? ". Use arrow keys to move; hold Shift for a larger step." : ""),
+          "aria-label": (title ? icon + " \u2014 " + title : icon) + (isDraggable ? _alloW2T("annotation.ui.use_arrow_keys_to_move_hold", ". Use arrow keys to move; hold Shift for a larger step.") : ""),
           onPointerDown: isDraggable ? makeDragHandler(s, findAnnoHost, onMove) : void 0,
           onKeyDown: isDraggable ? makeKeyboardMoveHandler(s, findAnnoHost, onMove) : void 0,
           tabIndex: isDraggable ? 0 : void 0,
@@ -487,7 +560,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
             className: "absolute z-50 select-none transition-transform motion-reduce:transition-none motion-reduce:transform-none " + (isDraggable ? "cursor-grab active:cursor-grabbing hover:scale-110" : "cursor-pointer hover:scale-110"),
             style: { top: a.y - 14, left: a.x - 14, width: 28, height: 28, touchAction: isDraggable ? "none" : void 0 },
             title: (a.content ? a.content + " \u2014 " : "") + title,
-            "aria-label": "Sticky note from " + title + (a.content ? ": " + a.content : "") + (isDraggable ? ". Use arrow keys to move; hold Shift for a larger step." : ""),
+            "aria-label": _alloW2T("annotation.ui.sticky_note_from", "Sticky note from") + " " + title + (a.content ? ": " + a.content : "") + (isDraggable ? _alloW2T("annotation.ui.use_arrow_keys_to_move_hold", ". Use arrow keys to move; hold Shift for a larger step.") : ""),
             onPointerDown: handleDown,
             onClick: handleClick,
             onKeyDown: makeKeyboardMoveHandler(a, findAnnoHost, isDraggable ? onMove : null, function() {
@@ -531,7 +604,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
             className: "flex items-center justify-between gap-2 px-2 py-1 text-xs font-bold uppercase tracking-wide rounded-t-lg",
             style: { background: palette.border, color: palette.text }
           },
-          /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4DD} "), a.author === "teacher" ? "Teacher note" : a.authorName || "Student note"),
+          /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4DD} "), a.author === "teacher" ? _alloW2T("annotation.ui.teacher_note", "Teacher note") : a.authorName || _alloW2T("annotation.ui.student_note", "Student note")),
           /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
             "button",
             {
@@ -539,7 +612,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
               onClick: commit,
               className: "inline-flex min-h-6 min-w-6 items-center justify-center px-1.5 py-0.5 rounded bg-white/70 hover:bg-white text-xs font-bold",
               "aria-label": t("a11y.save_note"),
-              title: isEditable ? "Save & close" : "Close"
+              title: isEditable ? _alloW2T("annotation.ui.save_close", "Save & close") : _alloW2T("annotation.ui.close", "Close")
             },
             "\u2713"
           ), typeof onDelete === "function" && /* @__PURE__ */ React.createElement(
@@ -554,7 +627,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
               },
               className: "inline-flex min-h-6 min-w-6 items-center justify-center px-1.5 py-0.5 rounded bg-white/70 hover:bg-red-100 text-xs font-bold",
               "aria-label": t("a11y.delete_note"),
-              title: "Delete"
+              title: _alloW2T("annotation.ui.delete", "Delete")
             },
             "\u2715"
           ))
@@ -595,8 +668,8 @@ var require_tmp_annotation_suite_entry = __commonJS({
             className: "flex items-center justify-between gap-2 px-2 pb-1.5 text-xs opacity-80",
             style: { color: palette.text }
           },
-          /* @__PURE__ */ React.createElement("span", null, "Esc to save"),
-          draft.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "tabular-nums" }, draft.length, " chars")
+          /* @__PURE__ */ React.createElement("span", null, _alloW2T("annotation.ui.esc_to_save", "Esc to save")),
+          draft.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "tabular-nums" }, draft.length, " ", _alloW2T("annotation.ui.chars", "chars"))
         )
       );
     }
@@ -625,7 +698,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
             className: "absolute z-50 select-none transition-transform motion-reduce:transition-none motion-reduce:transform-none " + (isDraggable ? "cursor-grab active:cursor-grabbing hover:scale-110" : "cursor-pointer hover:scale-110"),
             style: { top: a.y - 14, left: a.x - 14, width: 28, height: 28, touchAction: isDraggable ? "none" : void 0 },
             title: title + (dur != null ? " \u2022 " + dur + "s" : ""),
-            "aria-label": "Voice note from " + title + (dur != null ? ", " + dur + " seconds" : "") + (isDraggable ? ". Use arrow keys to move; hold Shift for a larger step." : ""),
+            "aria-label": _alloW2T("annotation.ui.voice_note_from", "Voice note from") + " " + title + (dur != null ? ", " + dur + (" " + _alloW2T("annotation.ui.seconds", "seconds")) : "") + (isDraggable ? _alloW2T("annotation.ui.use_arrow_keys_to_move_hold", ". Use arrow keys to move; hold Shift for a larger step.") : ""),
             onPointerDown: handleDown,
             onClick: handleClick,
             onKeyDown: makeKeyboardMoveHandler(a, findAnnoHost, isDraggable ? onMove : null, function() {
@@ -669,7 +742,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
             className: "flex items-center justify-between gap-2 px-2 py-1 text-xs font-bold uppercase tracking-wide rounded-t-lg",
             style: { background: accent, color: "white" }
           },
-          /* @__PURE__ */ React.createElement("span", null, "\u{1F3A4} ", isT ? "Teacher voice note" : a.authorName || "Voice note", dur != null ? " \u2022 " + dur + "s" : ""),
+          /* @__PURE__ */ React.createElement("span", null, "\u{1F3A4} ", isT ? _alloW2T("annotation.ui.teacher_voice_note", "Teacher voice note") : a.authorName || _alloW2T("annotation.ui.voice_note", "Voice note"), dur != null ? " \u2022 " + dur + "s" : ""),
           /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
             "button",
             {
@@ -680,7 +753,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
               className: "inline-flex min-h-6 min-w-6 items-center justify-center px-1.5 py-0.5 rounded bg-white/70 hover:bg-white text-xs font-bold",
               style: { color: accent },
               "aria-label": t("a11y.close_voice_note"),
-              title: "Close"
+              title: _alloW2T("annotation.ui.close", "Close")
             },
             "\u2713"
           ), typeof onDelete === "function" && /* @__PURE__ */ React.createElement(
@@ -693,7 +766,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
               className: "inline-flex min-h-6 min-w-6 items-center justify-center px-1.5 py-0.5 rounded bg-white/70 hover:bg-red-100 text-xs font-bold",
               style: { color: accent },
               "aria-label": t("a11y.delete_voice_note"),
-              title: "Delete"
+              title: _alloW2T("annotation.ui.delete", "Delete")
             },
             "\u2715"
           ))
@@ -707,7 +780,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
             className: "w-full",
             style: { height: 32 }
           }
-        ) : /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 italic px-1 py-2" }, "No audio attached (recording may have failed)."))
+        ) : /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 italic px-1 py-2" }, _alloW2T("annotation.ui.no_audio_attached_recording_may_have", "No audio attached (recording may have failed).")))
       );
     }
     function RecordingOverlay({ x, y, elapsedSec, onStop, onCancel }) {
@@ -717,7 +790,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
         {
           className: "absolute z-[55] shadow-xl rounded-lg",
           role: "region",
-          "aria-label": "Voice note recording in progress",
+          "aria-label": _alloW2T("annotation.ui.voice_note_recording_in_progress", "Voice note recording in progress"),
           style: {
             top: (y || 0) - 14,
             left: (x || 0) - 14,
@@ -730,8 +803,8 @@ var require_tmp_annotation_suite_entry = __commonJS({
             e.stopPropagation();
           }
         },
-        /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 px-3 py-2 text-xs font-bold rounded-t-lg", style: { background: "#dc2626", color: "white" } }, /* @__PURE__ */ React.createElement("span", { className: "inline-block w-2 h-2 rounded-full bg-white animate-pulse motion-reduce:animate-none", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", null, "RECORDING"), /* @__PURE__ */ React.createElement("span", { className: "ms-auto font-mono" }, Math.floor(elapsedSec || 0), "s / ", VOICE_MAX_SECONDS, "s")),
-        /* @__PURE__ */ React.createElement("div", { className: "px-3 py-2" }, /* @__PURE__ */ React.createElement("div", { className: "w-full h-1.5 rounded-full bg-slate-200 overflow-hidden", role: "progressbar", "aria-label": "Voice note recording time", "aria-valuemin": 0, "aria-valuemax": VOICE_MAX_SECONDS, "aria-valuenow": Math.min(VOICE_MAX_SECONDS, Math.floor(elapsedSec || 0)) }, /* @__PURE__ */ React.createElement("div", { className: "h-full bg-red-500 transition-all motion-reduce:transition-none", style: { width: pct + "%" } })), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-end gap-2 mt-2" }, /* @__PURE__ */ React.createElement(
+        /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 px-3 py-2 text-xs font-bold rounded-t-lg", style: { background: "#dc2626", color: "white" } }, /* @__PURE__ */ React.createElement("span", { className: "inline-block w-2 h-2 rounded-full bg-white animate-pulse motion-reduce:animate-none", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", null, _alloW2T("annotation.ui.recording", "RECORDING")), /* @__PURE__ */ React.createElement("span", { className: "ms-auto font-mono" }, Math.floor(elapsedSec || 0), "s / ", VOICE_MAX_SECONDS, "s")),
+        /* @__PURE__ */ React.createElement("div", { className: "px-3 py-2" }, /* @__PURE__ */ React.createElement("div", { className: "w-full h-1.5 rounded-full bg-slate-200 overflow-hidden", role: "progressbar", "aria-label": _alloW2T("annotation.ui.voice_note_recording_time", "Voice note recording time"), "aria-valuemin": 0, "aria-valuemax": VOICE_MAX_SECONDS, "aria-valuenow": Math.min(VOICE_MAX_SECONDS, Math.floor(elapsedSec || 0)) }, /* @__PURE__ */ React.createElement("div", { className: "h-full bg-red-500 transition-all motion-reduce:transition-none", style: { width: pct + "%" } })), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-end gap-2 mt-2" }, /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",
@@ -739,7 +812,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
             className: "min-h-6 px-2 py-1 rounded text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200",
             "aria-label": t("a11y.cancel_recording")
           },
-          "Cancel"
+          _alloW2T("annotation.ui.cancel", "Cancel")
         ), /* @__PURE__ */ React.createElement(
           "button",
           {
@@ -749,7 +822,8 @@ var require_tmp_annotation_suite_entry = __commonJS({
             "aria-label": t("a11y.stop_save_recording")
           },
           /* @__PURE__ */ React.createElement("span", { className: "inline-block w-2 h-2 bg-white" }),
-          " Stop"
+          " ",
+          _alloW2T("annotation.ui.stop", "Stop")
         )))
       );
     }
@@ -775,7 +849,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
               boxShadow: "inset 0 -1px 0 " + palette.border
             },
             title: titleText,
-            "aria-label": "Highlight: " + titleText
+            "aria-label": _alloW2T("annotation.ui.highlight", "Highlight:") + " " + titleText
           }
         );
       }), /* @__PURE__ */ React.createElement(
@@ -818,7 +892,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
               zIndex: 50
             },
             "aria-label": t("a11y.delete_highlight"),
-            title: "Delete highlight"
+            title: _alloW2T("annotation.ui.delete_highlight", "Delete highlight")
           },
           "\u2715"
         )
@@ -941,7 +1015,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
               lineHeight: 1
             },
             "aria-label": t("a11y.delete_drawing"),
-            title: "Delete drawing"
+            title: _alloW2T("annotation.ui.delete_drawing", "Delete drawing")
           },
           "\u2715"
         )
@@ -1142,7 +1216,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
           onPointerUp: pointerUp,
           onPointerCancel: pointerUp,
           onPointerLeave: pointerLeave,
-          "aria-label": isErase ? "Eraser surface" : "Drawing surface"
+          "aria-label": isErase ? _alloW2T("annotation.ui.eraser_surface", "Eraser surface") : _alloW2T("annotation.ui.drawing_surface", "Drawing surface")
         },
         stroke && /* @__PURE__ */ React.createElement("svg", { width: "100%", height: "100%", style: { display: "block", position: "absolute", inset: 0, overflow: "visible", pointerEvents: "none" }, "aria-hidden": "true" }, renderPreview()),
         isErase && eraseCursor ? /* @__PURE__ */ React.createElement(
@@ -1165,6 +1239,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
       );
     }
     function Overlay({ annotations, mode, isTeacher, onNoteChange, onNoteDelete, onHighlightDelete, onVoiceDelete, onDrawDelete, onMove, t: hostT }) {
+      if (typeof hostT === "function") _alloW2PropT = hostT;
       if (typeof hostT === "function") _captureHostT({ t: hostT });
       if (!Array.isArray(annotations) || annotations.length === 0) return null;
       const migrated = migrateLegacyShape(annotations);
@@ -1197,6 +1272,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
       }));
     }
     function Toolbar(props) {
+      if (props && typeof props.t === "function") _alloW2PropT = props.t;
       const Smile = window.AlloIcons && window.AlloIcons.Smile || null;
       const StickyNote = window.AlloIcons && window.AlloIcons.StickyNote || null;
       const Highlighter = window.AlloIcons && window.AlloIcons.Highlighter || null;
@@ -1271,48 +1347,48 @@ var require_tmp_annotation_suite_entry = __commonJS({
           type: "button",
           onClick: toggleNoteMode,
           className: "min-h-11 min-w-11 py-2 rounded-full transition-all motion-reduce:transition-none flex items-center justify-center gap-1 text-xs font-bold px-2.5 me-1 " + (mode === "note" ? "bg-amber-100 text-amber-700 ring-2 ring-amber-200" : "text-slate-600 hover:bg-slate-100"),
-          title: "Sticky note: click anywhere to leave a note",
+          title: _alloW2T("annotation.ui.sticky_note_click_anywhere_to_leave", "Sticky note: click anywhere to leave a note"),
           "aria-pressed": mode === "note"
         },
         StickyNote ? /* @__PURE__ */ React.createElement(StickyNote, { size: 14 }) : /* @__PURE__ */ React.createElement("span", null, "\u{1F4DD}"),
         " ",
-        "Note"
+        _alloW2T("annotation.ui.note", "Note")
       ), /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
           onClick: toggleHighlightMode,
           className: "min-h-11 min-w-11 py-2 rounded-full transition-all motion-reduce:transition-none flex items-center justify-center gap-1 text-xs font-bold px-2.5 me-1 " + (mode === "highlight" ? "bg-yellow-100 text-yellow-800 ring-2 ring-yellow-300" : "text-slate-600 hover:bg-slate-100"),
-          title: "Highlighter: select text to highlight",
+          title: _alloW2T("annotation.ui.highlighter_select_text_to_highlight", "Highlighter: select text to highlight"),
           "aria-pressed": mode === "highlight"
         },
         Highlighter ? /* @__PURE__ */ React.createElement(Highlighter, { size: 14 }) : /* @__PURE__ */ React.createElement("span", null, "\u{1F58D}"),
         " ",
-        "Highlight"
+        _alloW2T("annotation.ui.highlight_2", "Highlight")
       ), /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
           onClick: toggleVoiceMode,
           className: "min-h-11 min-w-11 py-2 rounded-full transition-all motion-reduce:transition-none flex items-center justify-center gap-1 text-xs font-bold px-2.5 me-1 " + (mode === "voice" ? "bg-red-100 text-red-700 ring-2 ring-red-200" : "text-slate-600 hover:bg-slate-100"),
-          title: "Voice note: click to start recording (max 60s, stays local)",
+          title: _alloW2T("annotation.ui.voice_note_click_to_start_recording", "Voice note: click to start recording (max 60s, stays local)"),
           "aria-pressed": mode === "voice"
         },
         Mic ? /* @__PURE__ */ React.createElement(Mic, { size: 14 }) : /* @__PURE__ */ React.createElement("span", null, "\u{1F3A4}"),
         " ",
-        "Voice"
+        _alloW2T("annotation.ui.voice", "Voice")
       ), /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
           onClick: toggleDrawMode,
           className: "min-h-11 min-w-11 py-2 rounded-full transition-all motion-reduce:transition-none flex items-center justify-center gap-1 text-xs font-bold px-2.5 me-1 " + (mode === "draw" ? "bg-fuchsia-100 text-fuchsia-700 ring-2 ring-fuchsia-200" : "text-slate-600 hover:bg-slate-100"),
-          title: "Drawing: freehand pen overlay",
+          title: _alloW2T("annotation.ui.drawing_freehand_pen_overlay", "Drawing: freehand pen overlay"),
           "aria-pressed": mode === "draw"
         },
         /* @__PURE__ */ React.createElement("span", null, "\u270F\uFE0F"),
         " ",
-        "Draw"
+        _alloW2T("annotation.ui.draw", "Draw")
       ), mode === "sticker" && /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1 animate-in motion-reduce:animate-none slide-in-from-left-2 duration-200 border-s border-slate-200 ps-1" }, STICKER_TYPES.map(function(type) {
         return /* @__PURE__ */ React.createElement(
           "button",
@@ -1345,7 +1421,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
           {
             type: "button",
             key,
-            "aria-label": "Note color " + key,
+            "aria-label": _alloW2T("annotation.ui.note_color", "Note color") + " " + key,
             "aria-pressed": noteColor === key,
             onClick: function() {
               onPickNoteColor(key);
@@ -1364,10 +1440,10 @@ var require_tmp_annotation_suite_entry = __commonJS({
           },
           className: "text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 rounded px-1.5 py-0.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400 max-w-[150px]",
           "aria-label": tt("a11y.note_template"),
-          title: noteTemplate ? "Template active: next note auto-fills" : "Pick a template to auto-fill the next note",
+          title: noteTemplate ? _alloW2T("annotation.ui.template_active_next_note_auto_fills", "Template active: next note auto-fills") : _alloW2T("annotation.ui.pick_a_template_to_auto_fill", "Pick a template to auto-fill the next note"),
           style: { minHeight: 24 }
         },
-        /* @__PURE__ */ React.createElement("option", { value: "" }, "Custom (type)"),
+        /* @__PURE__ */ React.createElement("option", { value: "" }, _alloW2T("annotation.ui.custom_type", "Custom (type)")),
         templateSet.map(function(tmpl) {
           return /* @__PURE__ */ React.createElement("option", { key: tmpl.label, value: tmpl.content }, tmpl.label);
         })
@@ -1377,7 +1453,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
           type: "button",
           onClick: onClear,
           className: "w-6 h-6 inline-flex items-center justify-center text-slate-600 hover:text-red-500 rounded-full",
-          title: "Clear all annotations",
+          title: _alloW2T("annotation.ui.clear_all_annotations", "Clear all annotations"),
           "aria-label": tt("a11y.clear_all_annotations")
         },
         Trash2 ? /* @__PURE__ */ React.createElement(Trash2, { size: 12 }) : /* @__PURE__ */ React.createElement("span", null, "\u{1F5D1}")
@@ -1388,7 +1464,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
           {
             type: "button",
             key,
-            "aria-label": "Highlight color " + key,
+            "aria-label": _alloW2T("annotation.ui.highlight_color", "Highlight color") + " " + key,
             "aria-pressed": highlightColor === key,
             onClick: function() {
               onPickHighlightColor(key);
@@ -1404,7 +1480,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
           type: "button",
           onClick: onClear,
           className: "w-6 h-6 inline-flex items-center justify-center text-slate-600 hover:text-red-500 rounded-full",
-          title: "Clear all annotations",
+          title: _alloW2T("annotation.ui.clear_all_annotations", "Clear all annotations"),
           "aria-label": tt("a11y.clear_all_annotations")
         },
         Trash2 ? /* @__PURE__ */ React.createElement(Trash2, { size: 12 }) : /* @__PURE__ */ React.createElement("span", null, "\u{1F5D1}")
@@ -1433,7 +1509,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
           {
             type: "button",
             key,
-            "aria-label": "Draw color " + key,
+            "aria-label": _alloW2T("annotation.ui.draw_color", "Draw color") + " " + key,
             "aria-pressed": drawColor === key,
             onClick: function() {
               onPickDrawColor(key);
@@ -1455,8 +1531,8 @@ var require_tmp_annotation_suite_entry = __commonJS({
               background: "conic-gradient(red, yellow, lime, cyan, blue, magenta, red)",
               border: "2px solid " + (isCustom ? currentHex : "#94a3b8")
             },
-            title: "Pick any color",
-            "aria-label": "Pick a custom draw color"
+            title: _alloW2T("annotation.ui.pick_any_color", "Pick any color"),
+            "aria-label": _alloW2T("annotation.ui.pick_a_custom_draw_color", "Pick a custom draw color")
           },
           isCustom ? /* @__PURE__ */ React.createElement(
             "span",
@@ -1480,7 +1556,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
               },
               className: "absolute inset-0 opacity-0 cursor-pointer",
               style: { width: "100%", height: "100%" },
-              "aria-label": "Pick any color"
+              "aria-label": _alloW2T("annotation.ui.pick_any_color", "Pick any color")
             }
           )
         );
@@ -1490,7 +1566,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
           {
             type: "button",
             key: "w" + w,
-            "aria-label": "Line width " + w + "px",
+            "aria-label": _alloW2T("annotation.ui.line_width", "Line width") + " " + w + "px",
             "aria-pressed": drawWidth === w,
             onClick: function() {
               onPickDrawWidth(w);
@@ -1507,7 +1583,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
           type: "button",
           onClick: onClear,
           className: "w-6 h-6 inline-flex items-center justify-center text-slate-600 hover:text-red-500 rounded-full",
-          title: "Clear all annotations",
+          title: _alloW2T("annotation.ui.clear_all_annotations", "Clear all annotations"),
           "aria-label": tt("a11y.clear_all_annotations")
         },
         Trash2 ? /* @__PURE__ */ React.createElement(Trash2, { size: 12 }) : /* @__PURE__ */ React.createElement("span", null, "\u{1F5D1}")
@@ -1908,6 +1984,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
       return "";
     }
     function Sidebar(props) {
+      if (props && typeof props.t === "function") _alloW2PropT = props.t;
       const ChevronRight = window.AlloIcons && window.AlloIcons.ChevronRight || null;
       const X = window.AlloIcons && window.AlloIcons.X || null;
       const annotations = Array.isArray(props.annotations) ? migrateLegacyShape(props.annotations) : [];
@@ -1933,11 +2010,11 @@ var require_tmp_annotation_suite_entry = __commonJS({
         return kindCounts[k] > 0;
       });
       const kindMeta = {
-        note: { icon: "\u{1F4DD}", label: "Notes" },
-        highlight: { icon: "\u{1F58D}", label: "Highlights" },
-        sticker: { icon: "\u2B50", label: "Stickers" },
-        voice: { icon: "\u{1F3A4}", label: "Voice" },
-        draw: { icon: "\u270F\uFE0F", label: "Drawings" }
+        note: { icon: "\u{1F4DD}", label: _alloW2T("annotation.ui.notes", "Notes") },
+        highlight: { icon: "\u{1F58D}", label: _alloW2T("annotation.ui.highlights", "Highlights") },
+        sticker: { icon: "\u2B50", label: _alloW2T("annotation.ui.stickers", "Stickers") },
+        voice: { icon: "\u{1F3A4}", label: _alloW2T("annotation.ui.voice", "Voice") },
+        draw: { icon: "\u270F\uFE0F", label: _alloW2T("annotation.ui.drawings", "Drawings") }
       };
       const normalizedQuery = searchQuery.trim().toLowerCase();
       const visible = annotations.filter(function(a) {
@@ -2007,30 +2084,30 @@ var require_tmp_annotation_suite_entry = __commonJS({
             }
           }
         },
-        /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 px-3 py-2 border-b border-slate-200 bg-slate-50 rounded-t-xl" }, /* @__PURE__ */ React.createElement("h2", { id: "annotation-list-title", className: "text-xs font-bold text-slate-700" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4CB} "), "Annotations ", /* @__PURE__ */ React.createElement("span", { className: "text-slate-600 font-normal" }, "(", hasSidebarFilters ? visible.length + "/" + counts.total : counts.total, ")")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, onImport && /* @__PURE__ */ React.createElement(
+        /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 px-3 py-2 border-b border-slate-200 bg-slate-50 rounded-t-xl" }, /* @__PURE__ */ React.createElement("h2", { id: "annotation-list-title", className: "text-xs font-bold text-slate-700" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4CB} "), _alloW2T("annotation.ui.annotations", "Annotations"), " ", /* @__PURE__ */ React.createElement("span", { className: "text-slate-600 font-normal" }, "(", hasSidebarFilters ? visible.length + "/" + counts.total : counts.total, ")")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, onImport && /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",
             onClick: onImport,
             className: "min-h-6 px-2 py-0.5 text-xs font-bold text-slate-600 hover:text-indigo-700 rounded hover:bg-white border border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600",
-            "aria-label": "Import annotations from a saved file",
-            title: "Import annotations from a file (e.g., a student's downloaded annotations)"
+            "aria-label": _alloW2T("annotation.ui.import_annotations_from_a_saved_file", "Import annotations from a saved file"),
+            title: _alloW2T("annotation.ui.import_annotations_from_a_file_e", "Import annotations from a file (e.g., a student's downloaded annotations)")
           },
           /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4C2} "),
-          "Import"
+          _alloW2T("annotation.ui.import", "Import")
         ), /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",
             onClick: onClose,
             className: "inline-flex min-h-6 min-w-6 items-center justify-center p-1 text-slate-600 hover:text-red-500 rounded-full hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600",
-            "aria-label": "Close annotation list",
-            title: "Close"
+            "aria-label": _alloW2T("annotation.ui.close_annotation_list", "Close annotation list"),
+            title: _alloW2T("annotation.ui.close", "Close")
           },
           X ? /* @__PURE__ */ React.createElement(X, { size: 14, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2715")
         ))),
-        /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1 px-3 py-2 border-b border-slate-200", role: "group", "aria-label": "Filter annotations" }, Pill("all", "All", counts.total), Pill("teacher", "Teacher", counts.teacher), isTeacher ? Pill("student", "Students", counts.student) : Pill("mine", "Mine", mineCount)),
-        activeKinds.length >= 2 && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1 px-3 py-1.5 border-b border-slate-200 bg-slate-50/70", role: "group", "aria-label": "Filter by annotation type", "data-anno-kind-filters": "true" }, activeKinds.map(function(k) {
+        /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1 px-3 py-2 border-b border-slate-200", role: "group", "aria-label": _alloW2T("annotation.ui.filter_annotations", "Filter annotations") }, Pill("all", "All", counts.total), Pill("teacher", "Teacher", counts.teacher), isTeacher ? Pill("student", "Students", counts.student) : Pill("mine", "Mine", mineCount)),
+        activeKinds.length >= 2 && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1 px-3 py-1.5 border-b border-slate-200 bg-slate-50/70", role: "group", "aria-label": _alloW2T("annotation.ui.filter_by_annotation_type", "Filter by annotation type"), "data-anno-kind-filters": "true" }, activeKinds.map(function(k) {
           const info = kindMeta[k];
           const active = kindFilter === k;
           return /* @__PURE__ */ React.createElement(
@@ -2061,8 +2138,8 @@ var require_tmp_annotation_suite_entry = __commonJS({
             onChange: function(e) {
               setSearchQuery(e.target.value);
             },
-            placeholder: "Find annotation\u2026",
-            "aria-label": "Search annotations",
+            placeholder: _alloW2T("annotation.ui.find_annotation", "Find annotation\u2026"),
+            "aria-label": _alloW2T("annotation.ui.search_annotations", "Search annotations"),
             className: "w-full min-h-8 rounded-lg border border-slate-300 bg-white px-2.5 pr-8 text-xs text-slate-800 placeholder:text-slate-600 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
           }
         ), searchQuery && /* @__PURE__ */ React.createElement(
@@ -2073,12 +2150,12 @@ var require_tmp_annotation_suite_entry = __commonJS({
             onClick: function() {
               setSearchQuery("");
             },
-            "aria-label": "Clear annotation search",
+            "aria-label": _alloW2T("annotation.ui.clear_annotation_search", "Clear annotation search"),
             className: "absolute right-1 inline-flex min-h-6 min-w-6 items-center justify-center rounded text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
           },
           X ? /* @__PURE__ */ React.createElement(X, { size: 12, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2715")
         ))),
-        /* @__PURE__ */ React.createElement("div", { className: "overflow-y-auto flex-1 px-1 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-indigo-600", style: { minHeight: 100 }, role: "list", "aria-label": "Annotations", tabIndex: 0 }, visible.length === 0 && /* @__PURE__ */ React.createElement("div", { role: "listitem", className: "px-3 py-6 text-center text-xs text-slate-600 italic" }, /* @__PURE__ */ React.createElement("div", null, "No annotations match this filter."), hasSidebarFilters && /* @__PURE__ */ React.createElement(
+        /* @__PURE__ */ React.createElement("div", { className: "overflow-y-auto flex-1 px-1 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-indigo-600", style: { minHeight: 100 }, role: "list", "aria-label": _alloW2T("annotation.ui.annotations", "Annotations"), tabIndex: 0 }, visible.length === 0 && /* @__PURE__ */ React.createElement("div", { role: "listitem", className: "px-3 py-6 text-center text-xs text-slate-600 italic" }, /* @__PURE__ */ React.createElement("div", null, _alloW2T("annotation.ui.no_annotations_match_this_filter", "No annotations match this filter.")), hasSidebarFilters && /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",
@@ -2086,7 +2163,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
             onClick: resetSidebarFilters,
             className: "mt-2 inline-flex min-h-8 items-center justify-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-bold not-italic text-indigo-700 hover:bg-indigo-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
           },
-          "Reset filters"
+          _alloW2T("annotation.ui.reset_filters", "Reset filters")
         )), visible.map(function(a) {
           const isTeacherAnno = a.author === "teacher";
           const canDelete = isTeacher || a.author === "student";
@@ -2106,10 +2183,10 @@ var require_tmp_annotation_suite_entry = __commonJS({
                   onFocus(a.id);
                 },
                 className: "min-h-6 flex-1 min-w-0 rounded text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600",
-                "aria-label": "Jump to " + annotationPreview(a) + " from " + title
+                "aria-label": _alloW2T("annotation.ui.jump_to", "Jump to") + " " + annotationPreview(a) + (" " + _alloW2T("annotation.ui.from", "from") + " ") + title
               },
               /* @__PURE__ */ React.createElement("div", { className: "font-medium text-slate-800 truncate" }, annotationPreview(a)),
-              /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-0.5 truncate" }, title || (isTeacherAnno ? "Teacher" : "Student"))
+              /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-0.5 truncate" }, title || (isTeacherAnno ? _alloW2T("annotation.ui.teacher", "Teacher") : _alloW2T("annotation.ui.student", "Student")))
             ), canDelete && /* @__PURE__ */ React.createElement(
               "button",
               {
@@ -2119,8 +2196,8 @@ var require_tmp_annotation_suite_entry = __commonJS({
                   onDelete(a.id);
                 },
                 className: "inline-flex min-h-6 min-w-6 items-center justify-center opacity-70 group-hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 transition-opacity motion-reduce:transition-none p-0.5 text-slate-600 hover:text-red-500 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600",
-                "aria-label": "Delete " + annotationPreview(a),
-                title: "Delete"
+                "aria-label": _alloW2T("annotation.ui.delete", "Delete") + " " + annotationPreview(a),
+                title: _alloW2T("annotation.ui.delete", "Delete")
               },
               X ? /* @__PURE__ */ React.createElement(X, { size: 12, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2715")
             ))
@@ -2330,6 +2407,7 @@ var require_tmp_annotation_suite_entry = __commonJS({
       return display || annotations;
     }
     function Workspace(props) {
+      if (props && typeof props.t === "function") _alloW2PropT = props.t;
       const hostEl = props.hostEl || null;
       const layerEl = props.layerEl || hostEl;
       const annotations = Array.isArray(props.annotations) ? props.annotations : [];

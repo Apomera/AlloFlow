@@ -11,6 +11,25 @@
   var React = window.React;
   if (!React) { console.error('[TeacherHistoryTab] React not found on window'); return; }
 
+var _alloS2PropT = null;
+function _alloS2T(key, fallback, params) {
+  var fn = (typeof _alloS2PropT === "function" ? _alloS2PropT : null) || (typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try {
+      val = params !== void 0 ? fn(key, params) : fn(key);
+    } catch (_) {
+      val = null;
+    }
+  }
+  var out = typeof val === "string" && val.trim() && val !== key ? val : fallback;
+  if (params && typeof params === "object" && typeof out === "string") {
+    Object.keys(params).forEach(function(name) {
+      out = out.split("{" + name + "}").join(String(params[name]));
+    });
+  }
+  return out;
+}
 function TeacherHistoryTab({
   handleApplyRosterGroup,
   hasSourceOrAnalysis,
@@ -24,6 +43,7 @@ function TeacherHistoryTab({
   languageOptions = [],
   t
 }) {
+  if (typeof t === "function") _alloS2PropT = t;
   const label = (key, fallback) => {
     const value = t(key);
     return value && value !== key ? value : fallback;
@@ -126,7 +146,7 @@ function TeacherHistoryTab({
         },
         className: `min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-slate-800 transition-all motion-reduce:transition-none hover:scale-105 motion-reduce:hover:scale-100 border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${isApplied ? "ring-2 ring-indigo-600/40 shadow-sm" : ""}`,
         style: { backgroundColor: (g.color || "#6366f1") + "20", borderColor: isApplied ? "#4f46e5" : g.color && g.color !== "#f5f5f5" ? g.color + "80" : "#94a3b8" },
-        title: `${g.name} \xB7 ${gGrade || "No grade"} \xB7 ${gLang}`
+        title: `${g.name} \xB7 ${gGrade || _alloS2T("teacher_history.ui.no_grade", "No grade")} \xB7 ${gLang}`
       },
       /* @__PURE__ */ React.createElement("span", { className: "inline-block w-2 h-2 rounded-full align-middle", "aria-hidden": "true", style: { backgroundColor: g.color || "#6366f1" } }),
       /* @__PURE__ */ React.createElement("span", null, g.name),

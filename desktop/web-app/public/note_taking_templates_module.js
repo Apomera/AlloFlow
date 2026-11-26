@@ -53,6 +53,25 @@
   // NOTE-TAKING TEMPLATE COMPONENTS (JSX pre-transformed by esbuild)
   // ═══════════════════════════════════════════════════════════════
 
+var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === "function" ? _alloW2PropT : null) || (typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try {
+      val = params !== void 0 ? fn(key, params) : fn(key);
+    } catch (_) {
+      val = null;
+    }
+  }
+  var out = typeof val === "string" && val.trim() && val !== key ? val : fallback;
+  if (params && typeof params === "object" && typeof out === "string") {
+    Object.keys(params).forEach(function(name) {
+      out = out.split("{" + name + "}").join(String(params[name]));
+    });
+  }
+  return out;
+}
 function _ntAiUsable(kind, fn) {
   try {
     if (typeof window !== "undefined" && typeof window.__alloAiUsable === "function") return window.__alloAiUsable(kind, fn);
@@ -63,6 +82,24 @@ function _ntAiUsable(kind, fn) {
 const _ntSanitizeUntrusted = (val) => String(val == null ? "" : val).replace(/<\/?UNTRUSTED_[A-Z0-9_]*>/gi, "");
 const _ntFenceUntrusted = (tag, val) => "<UNTRUSTED_" + tag + ">\n" + _ntSanitizeUntrusted(val) + "\n</UNTRUSTED_" + tag + ">";
 const _genId = (prefix) => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+const _ntWrapT = (rawT) => (k, fb, params) => {
+  const p = fb && typeof fb === "object" ? fb : params;
+  const fallback = typeof fb === "string" ? fb : void 0;
+  if (typeof rawT === "function") {
+    try {
+      const v = p !== void 0 ? rawT(k, p) : rawT(k);
+      if (typeof v === "string" && v.trim() && v !== k) return v;
+    } catch (_) {
+    }
+  }
+  let out = fallback !== void 0 ? fallback : k;
+  if (p && typeof p === "object") {
+    Object.keys(p).forEach((name) => {
+      out = out.split("{" + name + "}").join(String(p[name]));
+    });
+  }
+  return out;
+};
 const _normalizeBlank = (s) => String(s == null ? "" : s).toLowerCase().normalize("NFKD").replace(/([\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}])\p{M}+/gu, "$1").normalize("NFC").replace(/[\p{Pd}\p{Pc}]+/gu, " ").replace(/[\p{P}`]+/gu, "").replace(/\s+/g, " ").trim();
 const _CardSection = ({ title, hint, color = "indigo", children }) => {
   const colors = {
@@ -337,6 +374,7 @@ function _normalizeNotesFeedback(value) {
   };
 }
 const _NotesFeedbackPanel = ({ feedback, xpEarned, onDismiss, t, earlierDraft, earlierSource }) => {
+  if (typeof t === "function") _alloW2PropT = t;
   if (!feedback) return null;
   return /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl mx-auto px-4 pb-6" }, /* @__PURE__ */ React.createElement("div", { className: "bg-gradient-to-br from-emerald-50 to-amber-50 border-2 border-emerald-300 rounded-xl p-5 shadow-md animate-in motion-reduce:animate-none slide-in-from-bottom-2 duration-300" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-2xl", "aria-hidden": "true" }, "\u{1F4AC}"), /* @__PURE__ */ React.createElement("h3", { className: "font-black text-base text-emerald-800" }, t("notes_feedback.title") || "Feedback on your notes")), /* @__PURE__ */ React.createElement(
     "button",
@@ -374,6 +412,7 @@ function _noteText(t, key, fallback) {
   return value && value !== key ? value : fallback;
 }
 function _useNotesFeedback(props, templateType) {
+  if (props && typeof props.t === "function") _alloW2PropT = props.t;
   const feedback = props.generatedContent?.data?.feedback || null;
   const [isLoading, setIsLoading] = React.useState(false);
   const [xpEarned, setXpEarned] = React.useState(0);
@@ -397,7 +436,7 @@ function _useNotesFeedback(props, templateType) {
     setIsLoading(false);
     setXpEarned(0);
   }, [generatedContent?.id, props.activeProfileId, props.previewMode, !!callGemini]);
-  const t = props.t || ((k, d) => d || k);
+  const t = _ntWrapT(props.t);
   const requestFeedback = React.useCallback(async () => {
     if (typeof callGemini !== "function") {
       addToast(t("notes_feedback.no_ai") || "AI feedback is not available right now.", "warning");
@@ -446,7 +485,7 @@ function _useNotesFeedback(props, templateType) {
           } catch (_) {
           }
         }
-        addToast("We paused feedback for a moment because what you wrote sounds heavy. Please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line). You are not alone.", "warn");
+        addToast(_alloW2T("note_taking.ui.we_paused_feedback_for_a_moment", "We paused feedback for a moment because what you wrote sounds heavy. Please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line). You are not alone."), "warn");
         if (window.SelHub && typeof window.SelHub.showCrisisModal === "function") {
           try {
             window.SelHub.showCrisisModal({ toolName: "Note-Taking Feedback", contentSnippet: _studentNoteText.slice(0, 200) });
@@ -506,6 +545,7 @@ function _useNotesFeedback(props, templateType) {
   return { feedback, isLoading, xpEarned, requestFeedback, dismiss, canRequest: !!callGemini, hideRequest: !props.isTeacherMode && !callGemini, teacherOnlyDisabled: !!props.isTeacherMode && !callGemini, isEarlierDraft: _notesFeedbackIsEarlier(feedback, current.current.draft), isEarlierSource: !!feedback?.sourceScope && feedback.sourceScope.sourceFingerprint !== current.current.sourceScope.sourceFingerprint };
 }
 const _ConnectionsSection = ({ value, onChange, hint, t }) => {
+  if (typeof t === "function") _alloW2PropT = t;
   const tt = t || ((k, d) => d || k);
   return /* @__PURE__ */ React.createElement(
     _CardSection,
@@ -529,6 +569,7 @@ const _ConnectionsSection = ({ value, onChange, hint, t }) => {
   );
 };
 const _GetFeedbackButton = ({ onClick, isLoading, disabled, hidden, t, colorClass = "emerald" }) => {
+  if (typeof t === "function") _alloW2PropT = t;
   if (hidden) return null;
   const palette = {
     emerald: "bg-emerald-700 hover:bg-emerald-800 text-white border-emerald-700",
@@ -557,6 +598,7 @@ const _formatNoteDate = (value) => {
   return Number.isFinite(d.getTime()) ? d.toLocaleString() : "";
 };
 const _NoteListenButton = ({ getText, t, resourceId, kind }) => {
+  if (typeof t === "function") _alloW2PropT = t;
   const [speaking, setSpeaking] = React.useState(false);
   const listenerRef = React.useRef(null);
   const stopListener = () => {
@@ -629,10 +671,11 @@ const _NoteListenButton = ({ getText, t, resourceId, kind }) => {
 };
 const _cornellCueGuidance = (cue) => typeof cue?.guidance === "string" && cue.guidance.length <= 1e3 ? cue.guidance.trim() : "";
 const CornellNotesView = React.memo((props) => {
+  if (props && typeof props.t === "function") _alloW2PropT = props.t;
   const generatedContent = props.generatedContent;
   const handleNoteUpdate = props.handleNoteUpdate || (() => {
   });
-  const t = props.t || ((k, d) => d || k);
+  const t = _ntWrapT(props.t);
   const isTeacherMode = !!props.isTeacherMode;
   const data = generatedContent && generatedContent.data || {};
   const title = data.title || "";
@@ -835,10 +878,11 @@ const CornellNotesView = React.memo((props) => {
   }))), /* @__PURE__ */ React.createElement(_ConnectionsSection, { value: data.connections, onChange: (e) => handleNoteUpdate("connections", e.target.value), t }), /* @__PURE__ */ React.createElement(_GetFeedbackButton, { onClick: fb.requestFeedback, isLoading: fb.isLoading, disabled: !fb.canRequest, hidden: fb.hideRequest, t, colorClass: "emerald" }), /* @__PURE__ */ React.createElement(_NotesFeedbackPanel, { feedback: fb.feedback, xpEarned: fb.xpEarned, onDismiss: fb.dismiss, t, earlierDraft: fb.isEarlierDraft, earlierSource: fb.isEarlierSource }), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 italic text-center" }, hasGuidance ? _noteText(t, "note_taking.cornell_footer_guided", "Cornell Notes: use cues and notes together, then summarize below.") : _noteText(t, "note_taking.cornell_footer", "Cornell Notes: cues on the left, notes on the right, summary below."), " ", _noteText(t, "studio_response.check_save_status", "Check the workspace save status before leaving.")));
 });
 const LabReportView = React.memo((props) => {
+  if (props && typeof props.t === "function") _alloW2PropT = props.t;
   const generatedContent = props.generatedContent;
   const handleNoteUpdate = props.handleNoteUpdate || (() => {
   });
-  const t = props.t || ((k, d) => d || k);
+  const t = _ntWrapT(props.t);
   const data = generatedContent && generatedContent.data || {};
   const title = data.title || "";
   const question = data.question || "";
@@ -960,10 +1004,11 @@ const LabReportView = React.memo((props) => {
   )), /* @__PURE__ */ React.createElement(_ConnectionsSection, { value: data.connections, onChange: (e) => handleNoteUpdate("connections", e.target.value), hint: _noteText(t, "note_taking.lab_connections_hint", "Optional \u2014 how do these results connect to the real world, another experiment, or a concept you've learned? An analogy or memory hook is welcome too."), t }), /* @__PURE__ */ React.createElement(_GetFeedbackButton, { onClick: fb.requestFeedback, isLoading: fb.isLoading, disabled: !fb.canRequest, hidden: fb.hideRequest, t, colorClass: "sky" }), /* @__PURE__ */ React.createElement(_NotesFeedbackPanel, { feedback: fb.feedback, xpEarned: fb.xpEarned, onDismiss: fb.dismiss, t, earlierDraft: fb.isEarlierDraft, earlierSource: fb.isEarlierSource }), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 italic text-center" }, _noteText(t, "note_taking.lab_footer", "Return to this Lab Report to keep adding observations across days."), " ", _noteText(t, "studio_response.check_save_status", "Check the workspace save status before leaving.")));
 });
 const ReadingResponseView = React.memo((props) => {
+  if (props && typeof props.t === "function") _alloW2PropT = props.t;
   const generatedContent = props.generatedContent;
   const handleNoteUpdate = props.handleNoteUpdate || (() => {
   });
-  const t = props.t || ((k, d) => d || k);
+  const t = _ntWrapT(props.t);
   const data = generatedContent && generatedContent.data || {};
   const title = data.title || "";
   const author = data.author || "";
@@ -1077,10 +1122,11 @@ const ReadingResponseView = React.memo((props) => {
   )), /* @__PURE__ */ React.createElement(_GetFeedbackButton, { onClick: fb.requestFeedback, isLoading: fb.isLoading, disabled: !fb.canRequest, hidden: fb.hideRequest, t, colorClass: "violet" }), /* @__PURE__ */ React.createElement(_NotesFeedbackPanel, { feedback: fb.feedback, xpEarned: fb.xpEarned, onDismiss: fb.dismiss, t, earlierDraft: fb.isEarlierDraft, earlierSource: fb.isEarlierSource }), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 italic text-center" }, _noteText(t, "note_taking.reading_response_footer", "Browse your Reading Responses to build a record of your reading life."), " ", _noteText(t, "studio_response.check_save_status", "Check the workspace save status before leaving.")));
 });
 const DoubleEntryView = React.memo((props) => {
+  if (props && typeof props.t === "function") _alloW2PropT = props.t;
   const generatedContent = props.generatedContent;
   const handleNoteUpdate = props.handleNoteUpdate || (() => {
   });
-  const t = props.t || ((k, d) => d || k);
+  const t = _ntWrapT(props.t);
   const data = generatedContent && generatedContent.data || {};
   const title = data.title || "";
   const author = data.author || "";
@@ -1164,10 +1210,11 @@ const DoubleEntryView = React.memo((props) => {
   )), /* @__PURE__ */ React.createElement(_GetFeedbackButton, { onClick: fb.requestFeedback, isLoading: fb.isLoading, disabled: !fb.canRequest, hidden: fb.hideRequest, t, colorClass: "rose" }), /* @__PURE__ */ React.createElement(_NotesFeedbackPanel, { feedback: fb.feedback, xpEarned: fb.xpEarned, onDismiss: fb.dismiss, t, earlierDraft: fb.isEarlierDraft, earlierSource: fb.isEarlierSource }), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 italic text-center" }, _noteText(t, "note_taking.double_entry_footer", "Double-Entry Journal: quotes on the left, your thinking on the right."), " ", _noteText(t, "studio_response.check_save_status", "Check the workspace save status before leaving.")));
 });
 const GuidedNotesView = React.memo((props) => {
+  if (props && typeof props.t === "function") _alloW2PropT = props.t;
   const generatedContent = props.generatedContent;
   const handleNoteUpdate = props.handleNoteUpdate || (() => {
   });
-  const t = props.t || ((k, d) => d || k);
+  const t = _ntWrapT(props.t);
   const data = generatedContent && generatedContent.data || {};
   const title = data.title || "";
   const blanks = Array.isArray(data.blanks) ? data.blanks : [];
@@ -1249,10 +1296,11 @@ const GuidedNotesView = React.memo((props) => {
   )), /* @__PURE__ */ React.createElement(_GetFeedbackButton, { onClick: fb.requestFeedback, isLoading: fb.isLoading, disabled: !fb.canRequest, hidden: fb.hideRequest, t, colorClass: "emerald" }), /* @__PURE__ */ React.createElement(_NotesFeedbackPanel, { feedback: fb.feedback, xpEarned: fb.xpEarned, onDismiss: fb.dismiss, t, earlierDraft: fb.isEarlierDraft, earlierSource: fb.isEarlierSource }), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 italic text-center" }, _noteText(t, "note_taking.guided_footer", "The blanks are the key terms \u2014 revisit them to study."), " ", _noteText(t, "studio_response.check_save_status", "Check the workspace save status before leaving.")));
 });
 const QAndAView = React.memo((props) => {
+  if (props && typeof props.t === "function") _alloW2PropT = props.t;
   const generatedContent = props.generatedContent;
   const handleNoteUpdate = props.handleNoteUpdate || (() => {
   });
-  const t = props.t || ((k, d) => d || k);
+  const t = _ntWrapT(props.t);
   const data = generatedContent && generatedContent.data || {};
   const title = data.title || "";
   const pairs = Array.isArray(data.pairs) ? data.pairs : [];
@@ -1403,6 +1451,7 @@ function _autoGrowAll(root) {
   root.querySelectorAll("textarea").forEach(_autoGrowTextarea);
 }
 const NoteTakingView = React.memo((props) => {
+  if (props && typeof props.t === "function") _alloW2PropT = props.t;
   const _autoGrowRootRef = React.useRef(null);
   const generatedContent = props.generatedContent;
   const isNoteTaking = !!(generatedContent && generatedContent.type === "note-taking");
@@ -1435,15 +1484,33 @@ const NoteTakingView = React.memo((props) => {
   } }, _view);
 });
 const NOTEBOOK_TEMPLATE_META = {
-  "cornell-notes": { label: "Cornell Notes", accent: "indigo", short: "Cornell", icon: "\u{1F4D3}" },
-  "lab-report": { label: "Lab Report", accent: "sky", short: "Lab", icon: "\u{1F9EA}" },
-  "reading-response": { label: "Reading Response", accent: "violet", short: "Reading", icon: "\u{1F4D6}" },
-  "double-entry": { label: "Double-Entry Journal", accent: "rose", short: "Dialectic", icon: "\u270D\uFE0F" },
-  "guided-notes": { label: "Guided Notes", accent: "emerald", short: "Guided", icon: "\u{1F4DD}" },
-  "q-and-a": { label: "Q&A Study Notes", accent: "cyan", short: "Q&A", icon: "\u2753" },
-  "anchor-chart": { label: "Anchor Chart", accent: "amber", short: "Chart", icon: "\u{1F4CB}" },
-  "memory-aid": { label: "Memory Aid", accent: "violet", short: "Memory", icon: "\u{1F9E0}" },
-  "applied-challenge": { label: "Applied Challenge", accent: "emerald", short: "Challenge", icon: "\u{1F6E0}\uFE0F" }
+  "cornell-notes": { get label() {
+    return _alloW2T("note_taking.ui.cornell_notes", "Cornell Notes");
+  }, accent: "indigo", short: "Cornell", icon: "\u{1F4D3}" },
+  "lab-report": { get label() {
+    return _alloW2T("note_taking.ui.lab_report", "Lab Report");
+  }, accent: "sky", short: "Lab", icon: "\u{1F9EA}" },
+  "reading-response": { get label() {
+    return _alloW2T("note_taking.ui.reading_response", "Reading Response");
+  }, accent: "violet", short: "Reading", icon: "\u{1F4D6}" },
+  "double-entry": { get label() {
+    return _alloW2T("note_taking.ui.double_entry_journal", "Double-Entry Journal");
+  }, accent: "rose", short: "Dialectic", icon: "\u270D\uFE0F" },
+  "guided-notes": { get label() {
+    return _alloW2T("note_taking.ui.guided_notes", "Guided Notes");
+  }, accent: "emerald", short: "Guided", icon: "\u{1F4DD}" },
+  "q-and-a": { get label() {
+    return _alloW2T("note_taking.ui.q_a_study_notes", "Q&A Study Notes");
+  }, accent: "cyan", short: "Q&A", icon: "\u2753" },
+  "anchor-chart": { get label() {
+    return _alloW2T("note_taking.ui.anchor_chart", "Anchor Chart");
+  }, accent: "amber", short: "Chart", icon: "\u{1F4CB}" },
+  "memory-aid": { get label() {
+    return _alloW2T("note_taking.ui.memory_aid", "Memory Aid");
+  }, accent: "violet", short: "Memory", icon: "\u{1F9E0}" },
+  "applied-challenge": { get label() {
+    return _alloW2T("note_taking.ui.applied_challenge", "Applied Challenge");
+  }, accent: "emerald", short: "Challenge", icon: "\u{1F6E0}\uFE0F" }
 };
 const _entryKind = (entry) => {
   if (!entry) return null;
@@ -1721,19 +1788,21 @@ function _useNoteDialogFocus(isOpen, dialogRef, onClose) {
   }, [isOpen, dialogRef]);
 }
 const _NoteInsightsModal = ({ isOpen, onClose, insights, isLoading, t }) => {
+  if (typeof t === "function") _alloW2PropT = t;
   const dialogRef = React.useRef(null);
   _useNoteDialogFocus(isOpen, dialogRef, onClose);
   if (!isOpen) return null;
-  return /* @__PURE__ */ React.createElement("div", { className: "fixed inset-0 z-[270] flex items-center justify-center p-4", role: "presentation" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 bg-slate-900/70 backdrop-blur-sm", onClick: onClose, "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { ref: dialogRef, tabIndex: -1, className: "allo-docsuite relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden border border-slate-200 focus:ring-4 focus:ring-inset focus:ring-indigo-500", role: "dialog", "aria-modal": "true", "aria-labelledby": "note-insights-modal-title", "aria-describedby": "note-insights-modal-subtitle" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between p-5 border-b border-slate-200 bg-gradient-to-r from-emerald-50 to-violet-50" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-emerald-700 uppercase tracking-wider" }, "Note-Taking Insights"), /* @__PURE__ */ React.createElement("h2", { id: "note-insights-modal-title", className: "text-2xl font-black text-slate-800 mt-0.5" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4CA}"), " ", t("note_insights.title") || "Your note-taking patterns"), /* @__PURE__ */ React.createElement("p", { id: "note-insights-modal-subtitle", className: "text-xs text-slate-600 mt-1 leading-snug" }, t("note_insights.subtitle") || "Growth-focused observations across your saved entries. Not a grade \u2014 a mirror.")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, className: "min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 text-2xl leading-none p-1 -mt-1 -mr-1 rounded hover:bg-slate-100", "aria-label": t("note_insights.close_aria") || "Close insights" }, "\u2715")), /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto p-5 bg-slate-50 space-y-3" }, isLoading ? /* @__PURE__ */ React.createElement("div", { className: "text-center py-12", role: "status", "aria-live": "polite", "aria-atomic": "true" }, /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3 animate-pulse motion-reduce:animate-none", "aria-hidden": "true" }, "\u{1F4D3}"), /* @__PURE__ */ React.createElement("p", { className: "text-slate-600 font-bold" }, t("note_insights.loading") || "Looking across your notebook..."), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1" }, t("note_insights.loading_hint") || "This takes a few seconds \u2014 patterns need a careful read.")) : !insights ? /* @__PURE__ */ React.createElement("div", { className: "text-center py-12 text-slate-600 text-sm" }, t("note_insights.no_data") || "No insights yet.") : /* @__PURE__ */ React.createElement(React.Fragment, null, insights.summary ? /* @__PURE__ */ React.createElement("div", { className: "bg-white border border-slate-200 rounded-xl p-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black text-slate-600 uppercase tracking-wider mb-1" }, t("note_insights.overview_label") || "Overview"), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-slate-700 leading-relaxed" }, insights.summary)) : null, Array.isArray(insights.patterns) && insights.patterns.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "bg-white border-l-4 border-violet-400 rounded-r-xl p-4 shadow-sm" }, p.title ? /* @__PURE__ */ React.createElement("div", { className: "text-sm font-black text-violet-800 mb-1" }, p.title) : null, p.observation ? /* @__PURE__ */ React.createElement("div", { className: "text-sm text-slate-700 leading-relaxed mb-2" }, p.observation) : null, p.tryNext ? /* @__PURE__ */ React.createElement("div", { className: "text-xs bg-violet-50 border border-violet-200 rounded p-2 text-violet-900" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, t("note_insights.try_next_label") || "Try next:"), " ", p.tryNext) : null)), insights.celebration ? /* @__PURE__ */ React.createElement("div", { className: "bg-emerald-50 border-2 border-emerald-300 rounded-xl p-4 mt-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black text-emerald-800 uppercase tracking-wider mb-1" }, "\u{1F331} ", t("note_insights.celebration_label") || "Keep doing this"), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-slate-700 leading-relaxed" }, insights.celebration)) : null)), /* @__PURE__ */ React.createElement("div", { className: "px-5 py-3 border-t border-slate-200 bg-white text-xs text-slate-600 italic" }, t("note_insights.footer") || "These observations are a mirror, not a grade. Use what's useful, set aside what isn't.")));
+  return /* @__PURE__ */ React.createElement("div", { className: "fixed inset-0 z-[270] flex items-center justify-center p-4", role: "presentation" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 bg-slate-900/70 backdrop-blur-sm", onClick: onClose, "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { ref: dialogRef, tabIndex: -1, className: "allo-docsuite relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden border border-slate-200 focus:ring-4 focus:ring-inset focus:ring-indigo-500", role: "dialog", "aria-modal": "true", "aria-labelledby": "note-insights-modal-title", "aria-describedby": "note-insights-modal-subtitle" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between p-5 border-b border-slate-200 bg-gradient-to-r from-emerald-50 to-violet-50" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-emerald-700 uppercase tracking-wider" }, _alloW2T("note_taking.ui.note_taking_insights", "Note-Taking Insights")), /* @__PURE__ */ React.createElement("h2", { id: "note-insights-modal-title", className: "text-2xl font-black text-slate-800 mt-0.5" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4CA}"), " ", t("note_insights.title") || "Your note-taking patterns"), /* @__PURE__ */ React.createElement("p", { id: "note-insights-modal-subtitle", className: "text-xs text-slate-600 mt-1 leading-snug" }, t("note_insights.subtitle") || "Growth-focused observations across your saved entries. Not a grade \u2014 a mirror.")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, className: "min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 text-2xl leading-none p-1 -mt-1 -mr-1 rounded hover:bg-slate-100", "aria-label": t("note_insights.close_aria") || "Close insights" }, "\u2715")), /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto p-5 bg-slate-50 space-y-3" }, isLoading ? /* @__PURE__ */ React.createElement("div", { className: "text-center py-12", role: "status", "aria-live": "polite", "aria-atomic": "true" }, /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3 animate-pulse motion-reduce:animate-none", "aria-hidden": "true" }, "\u{1F4D3}"), /* @__PURE__ */ React.createElement("p", { className: "text-slate-600 font-bold" }, t("note_insights.loading") || "Looking across your notebook..."), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1" }, t("note_insights.loading_hint") || "This takes a few seconds \u2014 patterns need a careful read.")) : !insights ? /* @__PURE__ */ React.createElement("div", { className: "text-center py-12 text-slate-600 text-sm" }, t("note_insights.no_data") || "No insights yet.") : /* @__PURE__ */ React.createElement(React.Fragment, null, insights.summary ? /* @__PURE__ */ React.createElement("div", { className: "bg-white border border-slate-200 rounded-xl p-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black text-slate-600 uppercase tracking-wider mb-1" }, t("note_insights.overview_label") || "Overview"), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-slate-700 leading-relaxed" }, insights.summary)) : null, Array.isArray(insights.patterns) && insights.patterns.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "bg-white border-l-4 border-violet-400 rounded-r-xl p-4 shadow-sm" }, p.title ? /* @__PURE__ */ React.createElement("div", { className: "text-sm font-black text-violet-800 mb-1" }, p.title) : null, p.observation ? /* @__PURE__ */ React.createElement("div", { className: "text-sm text-slate-700 leading-relaxed mb-2" }, p.observation) : null, p.tryNext ? /* @__PURE__ */ React.createElement("div", { className: "text-xs bg-violet-50 border border-violet-200 rounded p-2 text-violet-900" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, t("note_insights.try_next_label") || "Try next:"), " ", p.tryNext) : null)), insights.celebration ? /* @__PURE__ */ React.createElement("div", { className: "bg-emerald-50 border-2 border-emerald-300 rounded-xl p-4 mt-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black text-emerald-800 uppercase tracking-wider mb-1" }, "\u{1F331} ", t("note_insights.celebration_label") || "Keep doing this"), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-slate-700 leading-relaxed" }, insights.celebration)) : null)), /* @__PURE__ */ React.createElement("div", { className: "px-5 py-3 border-t border-slate-200 bg-white text-xs text-slate-600 italic" }, t("note_insights.footer") || "These observations are a mirror, not a grade. Use what's useful, set aside what isn't.")));
 };
 const NotebookOverlay = React.memo((props) => {
+  if (props && typeof props.t === "function") _alloW2PropT = props.t;
   const isOpen = !!props.isOpen;
   const onClose = props.onClose || (() => {
   });
   const history = Array.isArray(props.history) ? props.history : [];
   const onSelectEntry = props.onSelectEntry || (() => {
   });
-  const t = props.t || ((k, d) => d || k);
+  const t = _ntWrapT(props.t);
   const callGemini = props.allowRuntimeAi !== false && _ntAiUsable("text", props.callGemini) ? props.callGemini : null;
   const addToast = props.addToast || (() => {
   });
@@ -1840,14 +1909,14 @@ const NotebookOverlay = React.memo((props) => {
     }
   };
   const filters = [
-    { id: "all", label: "All", accent: "slate" },
-    { id: "cornell-notes", label: "Cornell Notes", accent: "indigo" },
-    { id: "lab-report", label: "Lab Reports", accent: "sky" },
-    { id: "reading-response", label: "Reading", accent: "violet" },
-    { id: "double-entry", label: "Double-Entry", accent: "rose" },
-    { id: "guided-notes", label: "Guided Notes", accent: "emerald" },
+    { id: "all", label: _alloW2T("note_taking.ui.all", "All"), accent: "slate" },
+    { id: "cornell-notes", label: _alloW2T("note_taking.ui.cornell_notes", "Cornell Notes"), accent: "indigo" },
+    { id: "lab-report", label: _alloW2T("note_taking.ui.lab_reports", "Lab Reports"), accent: "sky" },
+    { id: "reading-response", label: _alloW2T("note_taking.ui.reading", "Reading"), accent: "violet" },
+    { id: "double-entry", label: _alloW2T("note_taking.ui.double_entry", "Double-Entry"), accent: "rose" },
+    { id: "guided-notes", label: _alloW2T("note_taking.ui.guided_notes", "Guided Notes"), accent: "emerald" },
     { id: "q-and-a", label: "Q&A", accent: "cyan" },
-    { id: "anchor-chart", label: "Anchor Charts", accent: "amber" },
+    { id: "anchor-chart", label: _alloW2T("note_taking.ui.anchor_charts", "Anchor Charts"), accent: "amber" },
     { id: "memory-aid", label: _noteText(t, "notebook.memory_aid", "Memory Aids"), accent: "violet" },
     { id: "applied-challenge", label: _noteText(t, "notebook.applied_challenge", "Applied Challenges"), accent: "emerald" }
   ];
@@ -1865,7 +1934,7 @@ const NotebookOverlay = React.memo((props) => {
         "aria-hidden": "true"
       }
     ),
-    /* @__PURE__ */ React.createElement("div", { ref: notebookDialogRef, tabIndex: -1, className: "allo-docsuite nt-notebook-print relative bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden border border-slate-200 focus:ring-4 focus:ring-inset focus:ring-indigo-500", role: "dialog", "aria-modal": "true", "aria-labelledby": "notebook-dialog-title", "aria-describedby": "notebook-dialog-description", inert: insightsOpen ? true : void 0, "aria-hidden": insightsOpen ? "true" : void 0 }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between p-5 border-b border-slate-200 bg-gradient-to-r from-indigo-50 via-sky-50 to-violet-50" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-indigo-700 uppercase tracking-wider" }, "My Notebook"), /* @__PURE__ */ React.createElement("h2", { id: "notebook-dialog-title", className: "text-2xl font-black text-slate-800 mt-0.5" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4D3}"), " Notebook"), /* @__PURE__ */ React.createElement("p", { id: "notebook-dialog-description", className: "text-xs text-slate-600 mt-1 leading-snug" }, _noteText(t, "notebook.work_shelf_description", "Find your notes, Anchor Charts, Memory Aids and Applied Challenges in one place."))), /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("div", { ref: notebookDialogRef, tabIndex: -1, className: "allo-docsuite nt-notebook-print relative bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden border border-slate-200 focus:ring-4 focus:ring-inset focus:ring-indigo-500", role: "dialog", "aria-modal": "true", "aria-labelledby": "notebook-dialog-title", "aria-describedby": "notebook-dialog-description", inert: insightsOpen ? true : void 0, "aria-hidden": insightsOpen ? "true" : void 0 }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between p-5 border-b border-slate-200 bg-gradient-to-r from-indigo-50 via-sky-50 to-violet-50" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-indigo-700 uppercase tracking-wider" }, _alloW2T("note_taking.ui.my_notebook", "My Notebook")), /* @__PURE__ */ React.createElement("h2", { id: "notebook-dialog-title", className: "text-2xl font-black text-slate-800 mt-0.5" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4D3}"), " ", _alloW2T("note_taking.ui.notebook", "Notebook")), /* @__PURE__ */ React.createElement("p", { id: "notebook-dialog-description", className: "text-xs text-slate-600 mt-1 leading-snug" }, _noteText(t, "notebook.work_shelf_description", "Find your notes, Anchor Charts, Memory Aids and Applied Challenges in one place."))), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -1917,7 +1986,7 @@ const NotebookOverlay = React.memo((props) => {
       },
       "\u{1F5A8}\uFE0F ",
       _noteText(t, "notebook.print_button", "Print / PDF")
-    ))), /* @__PURE__ */ React.createElement("p", { className: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" }, filtered.length, " notebook entries shown."), /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto px-5 py-4 bg-slate-50" }, filtered.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "text-center py-12" }, /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3 opacity-50" }, "\u{1F4D3}"), /* @__PURE__ */ React.createElement("p", { className: "text-slate-600 font-bold mb-1" }, sortedEntries.length === 0 ? "Your notebook is empty." : "No entries match this filter."), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 max-w-sm mx-auto leading-relaxed" }, sortedEntries.length === 0 ? _noteText(t, "notebook.empty_work_hint", "Open Notes, Anchor Charts, Memory Aid or Applied Challenge from the resource tools to begin.") : "Switch filters above to see other entry types.")) : /* @__PURE__ */ React.createElement("ul", { className: "space-y-2" }, filtered.map((entry) => {
+    ))), /* @__PURE__ */ React.createElement("p", { className: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" }, filtered.length, " ", _alloW2T("note_taking.ui.notebook_entries_shown", "notebook entries shown.")), /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto px-5 py-4 bg-slate-50" }, filtered.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "text-center py-12" }, /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3 opacity-50" }, "\u{1F4D3}"), /* @__PURE__ */ React.createElement("p", { className: "text-slate-600 font-bold mb-1" }, sortedEntries.length === 0 ? _alloW2T("note_taking.ui.your_notebook_is_empty", "Your notebook is empty.") : _alloW2T("note_taking.ui.no_entries_match_this_filter", "No entries match this filter.")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 max-w-sm mx-auto leading-relaxed" }, sortedEntries.length === 0 ? _noteText(t, "notebook.empty_work_hint", "Open Notes, Anchor Charts, Memory Aid or Applied Challenge from the resource tools to begin.") : _alloW2T("note_taking.ui.switch_filters_above_to_see_other", "Switch filters above to see other entry types."))) : /* @__PURE__ */ React.createElement("ul", { className: "space-y-2" }, filtered.map((entry) => {
       const kind = _entryKind(entry) || "cornell-notes";
       const meta = NOTEBOOK_TEMPLATE_META[kind] || NOTEBOOK_TEMPLATE_META["cornell-notes"];
       const title = _entryTitle(entry);
@@ -1938,9 +2007,9 @@ const NotebookOverlay = React.memo((props) => {
           className: "w-full text-left bg-white border border-slate-200 rounded-lg p-3 hover:border-indigo-400 hover:shadow-md transition-all motion-reduce:transition-none group focus:ring-2 focus:ring-indigo-400",
           "aria-label": _noteText(t, "notebook.open_entry_aria", "Open {kind}: {title}").replace("{kind}", meta.label).replace("{title}", title)
         },
-        /* @__PURE__ */ React.createElement("div", { className: "flex items-start gap-3" }, /* @__PURE__ */ React.createElement("div", { className: `w-1 self-stretch rounded-full ${_accentClasses(meta.accent, "bar")}`, "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 flex-wrap mb-1" }, /* @__PURE__ */ React.createElement("span", { className: `text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${_accentClasses(meta.accent, "badge")}` }, meta.icon, " ", meta.short), when ? /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600" }, when) : null), /* @__PURE__ */ React.createElement("div", { className: "font-bold text-slate-800 text-sm truncate group-hover:text-indigo-700" }, title), previewTruncated ? /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-1 leading-snug line-clamp-2" }, previewTruncated) : /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 italic mt-1" }, "No notes yet \u2014 open to start writing.")))
+        /* @__PURE__ */ React.createElement("div", { className: "flex items-start gap-3" }, /* @__PURE__ */ React.createElement("div", { className: `w-1 self-stretch rounded-full ${_accentClasses(meta.accent, "bar")}`, "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 flex-wrap mb-1" }, /* @__PURE__ */ React.createElement("span", { className: `text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${_accentClasses(meta.accent, "badge")}` }, meta.icon, " ", meta.short), when ? /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600" }, when) : null), /* @__PURE__ */ React.createElement("div", { className: "font-bold text-slate-800 text-sm truncate group-hover:text-indigo-700" }, title), previewTruncated ? /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-1 leading-snug line-clamp-2" }, previewTruncated) : /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 italic mt-1" }, _alloW2T("note_taking.ui.no_notes_yet_open_to_start", "No notes yet \u2014 open to start writing."))))
       ));
-    }))), /* @__PURE__ */ React.createElement("div", { className: "px-5 py-3 border-t border-slate-200 bg-white text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", null, "Click any entry to open it. Your notebook stays with you across sessions."), /* @__PURE__ */ React.createElement("span", { className: "font-mono" }, sortedEntries.length, " total"))),
+    }))), /* @__PURE__ */ React.createElement("div", { className: "px-5 py-3 border-t border-slate-200 bg-white text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", null, _alloW2T("note_taking.ui.click_any_entry_to_open_it", "Click any entry to open it. Your notebook stays with you across sessions.")), /* @__PURE__ */ React.createElement("span", { className: "font-mono" }, sortedEntries.length, " ", _alloW2T("note_taking.ui.total", "total")))),
     /* @__PURE__ */ React.createElement(_NoteInsightsBoundary, { insights, onError: () => {
       setInsightsOpen(false);
       setInsights(null);

@@ -29,6 +29,25 @@
   var React = window.React;
   if (!React) { console.error('[UdlWalkthrough] React not found on window'); return; }
 
+var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === "function" ? _alloW2PropT : null) || (typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try {
+      val = params !== void 0 ? fn(key, params) : fn(key);
+    } catch (_) {
+      val = null;
+    }
+  }
+  var out = typeof val === "string" && val.trim() && val !== key ? val : fallback;
+  if (params && typeof params === "object" && typeof out === "string") {
+    Object.keys(params).forEach(function(name) {
+      out = out.split("{" + name + "}").join(String(params[name]));
+    });
+  }
+  return out;
+}
 const UDLWALK_CONFIG_KEY = "allo_udlwalk_config_v1";
 const UDLWALK_ROSTER_KEY = "allo_udlwalk_roster_v1";
 const UDLWALK_SESSIONS_KEY = "allo_udlwalk_sessions_v1";
@@ -43,16 +62,36 @@ function _ensureUdlWalkthroughA11yCss() {
   document.head.appendChild(st);
 }
 const UDLWALK_PRINCIPLES = [
-  { id: "engagement", label: "Engagement", hint: 'the "why" of learning', color: "amber" },
-  { id: "representation", label: "Representation", hint: 'the "what" of learning', color: "sky" },
-  { id: "action_expression", label: "Action & Expression", hint: 'the "how" of learning', color: "violet" }
+  { id: "engagement", get label() {
+    return _alloW2T("udlwalk.ui.engagement", "Engagement");
+  }, get hint() {
+    return _alloW2T("udlwalk.ui.the_why_of_learning", 'the "why" of learning');
+  }, color: "amber" },
+  { id: "representation", get label() {
+    return _alloW2T("udlwalk.ui.representation", "Representation");
+  }, get hint() {
+    return _alloW2T("udlwalk.ui.the_what_of_learning", 'the "what" of learning');
+  }, color: "sky" },
+  { id: "action_expression", get label() {
+    return _alloW2T("udlwalk.ui.action_expression", "Action & Expression");
+  }, get hint() {
+    return _alloW2T("udlwalk.ui.the_how_of_learning", 'the "how" of learning');
+  }, color: "violet" }
 ];
 const UDLWALK_RATINGS = ["observed", "partial", "not"];
 const UDLWALK_RATING_META = {
-  observed: { label: "Observed", short: "✓", chip: "bg-green-100 text-green-800 border-green-600" },
-  partial: { label: "Partial", short: "◐", chip: "bg-amber-100 text-amber-800 border-amber-600" },
-  not: { label: "Not observed", short: "✗", chip: "bg-rose-100 text-rose-800 border-rose-600" },
-  no_opp: { label: "No opportunity", short: "—", chip: "bg-slate-100 text-slate-600 border-slate-400" }
+  observed: { get label() {
+    return _alloW2T("udlwalk.ui.observed", "Observed");
+  }, short: "✓", chip: "bg-green-100 text-green-800 border-green-600" },
+  partial: { get label() {
+    return _alloW2T("udlwalk.ui.partial", "Partial");
+  }, short: "◐", chip: "bg-amber-100 text-amber-800 border-amber-600" },
+  not: { get label() {
+    return _alloW2T("udlwalk.ui.not_observed", "Not observed");
+  }, short: "✗", chip: "bg-rose-100 text-rose-800 border-rose-600" },
+  no_opp: { get label() {
+    return _alloW2T("udlwalk.ui.no_opportunity", "No opportunity");
+  }, short: "—", chip: "bg-slate-100 text-slate-600 border-slate-400" }
 };
 const UDLWALK_LOOK_FORS = [
   // ── Engagement · Guideline 7: Welcoming Interests & Identities ──
@@ -255,14 +294,30 @@ const UDLWALK_LOOK_FORS = [
   }
 ];
 const UDLWALK_STUDENT_INDICATORS = [
-  { id: "stu_1", label: "Used a support unprompted", detail: "Accessed a scaffold, tool, or format option without being told to." },
-  { id: "stu_2", label: "Exercised real choice", detail: "Different students visibly doing different legitimate versions of the task." },
-  { id: "stu_3", label: "Explained their strategy", detail: "Articulated how they were approaching the task, not just the answer." },
-  { id: "stu_4", label: "Persisted through difficulty", detail: "Hit an obstacle and used a strategy or support to continue." },
-  { id: "stu_5", label: "Self-monitored or self-corrected", detail: "Checked own work against criteria and revised without teacher direction." },
-  { id: "stu_6", label: "Peer support observed", detail: "Students helped each other via a structure (protocol, roles, norms), not ad hoc copying." },
-  { id: "stu_7", label: "All students had access", detail: "Everyone in view could enter the task — nobody waiting, excluded by format, or on a lesser parallel task." },
-  { id: "stu_8", label: "Regulated and re-engaged", detail: "Used a regulation support (break, movement, calm corner) and returned to learning." }
+  { id: "stu_1", get label() {
+    return _alloW2T("udlwalk.ui.used_a_support_unprompted", "Used a support unprompted");
+  }, detail: "Accessed a scaffold, tool, or format option without being told to." },
+  { id: "stu_2", get label() {
+    return _alloW2T("udlwalk.ui.exercised_real_choice", "Exercised real choice");
+  }, detail: "Different students visibly doing different legitimate versions of the task." },
+  { id: "stu_3", get label() {
+    return _alloW2T("udlwalk.ui.explained_their_strategy", "Explained their strategy");
+  }, detail: "Articulated how they were approaching the task, not just the answer." },
+  { id: "stu_4", get label() {
+    return _alloW2T("udlwalk.ui.persisted_through_difficulty", "Persisted through difficulty");
+  }, detail: "Hit an obstacle and used a strategy or support to continue." },
+  { id: "stu_5", get label() {
+    return _alloW2T("udlwalk.ui.self_monitored_or_self_corrected", "Self-monitored or self-corrected");
+  }, detail: "Checked own work against criteria and revised without teacher direction." },
+  { id: "stu_6", get label() {
+    return _alloW2T("udlwalk.ui.peer_support_observed", "Peer support observed");
+  }, detail: "Students helped each other via a structure (protocol, roles, norms), not ad hoc copying." },
+  { id: "stu_7", get label() {
+    return _alloW2T("udlwalk.ui.all_students_had_access", "All students had access");
+  }, detail: "Everyone in view could enter the task — nobody waiting, excluded by format, or on a lesser parallel task." },
+  { id: "stu_8", get label() {
+    return _alloW2T("udlwalk.ui.regulated_and_re_engaged", "Regulated and re-engaged");
+  }, detail: "Used a regulation support (break, movement, calm corner) and returned to learning." }
 ];
 const UDLWALK_SUGGESTIONS = {
   engagement: "Consider adding one structured choice point or a visible self-regulation support. In AlloFlow: the SEL Hub has ready-made regulation routines, and Class Goals supports effort-framed recognition.",
@@ -270,16 +325,32 @@ const UDLWALK_SUGGESTIONS = {
   action_expression: "Consider accepting one additional response format against the same rubric, or naming the strategy students should reuse. In AlloFlow: the Whiteboard and Symbol Studio widen expression options, and Dynamic Assessment scaffolds graduated prompts."
 };
 const UDLWALK_GROUPINGS = [
-  { id: "whole", label: "Whole group" },
-  { id: "small", label: "Small groups" },
-  { id: "stations", label: "Stations" },
-  { id: "independent", label: "Independent" }
+  { id: "whole", get label() {
+    return _alloW2T("udlwalk.ui.whole_group", "Whole group");
+  } },
+  { id: "small", get label() {
+    return _alloW2T("udlwalk.ui.small_groups", "Small groups");
+  } },
+  { id: "stations", get label() {
+    return _alloW2T("udlwalk.ui.stations", "Stations");
+  } },
+  { id: "independent", get label() {
+    return _alloW2T("udlwalk.ui.independent", "Independent");
+  } }
 ];
 const UDLWALK_PHASES = [
-  { id: "opening", label: "Opening" },
-  { id: "instruction", label: "Instruction" },
-  { id: "practice", label: "Practice" },
-  { id: "closing", label: "Closing" }
+  { id: "opening", get label() {
+    return _alloW2T("udlwalk.ui.opening", "Opening");
+  } },
+  { id: "instruction", get label() {
+    return _alloW2T("udlwalk.ui.instruction", "Instruction");
+  } },
+  { id: "practice", get label() {
+    return _alloW2T("udlwalk.ui.practice", "Practice");
+  } },
+  { id: "closing", get label() {
+    return _alloW2T("udlwalk.ui.closing", "Closing");
+  } }
 ];
 function udlwalkLoad(key, fallback) {
   try {
@@ -386,8 +457,8 @@ function udlwalkFeedbackText(session, teacher, anonymize) {
   return lines.join("\n");
 }
 function udlwalkCopyText(text, addToast) {
-  const done = () => addToast("Feedback copied to the clipboard.", "success");
-  const fail = () => addToast("Could not copy — select and copy the text manually.", "warning");
+  const done = () => addToast(_alloW2T("udlwalk.ui.feedback_copied_to_the_clipboard", "Feedback copied to the clipboard."), "success");
+  const fail = () => addToast(_alloW2T("udlwalk.ui.could_not_copy_select_and_copy", "Could not copy — select and copy the text manually."), "warning");
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done).catch(() => {
@@ -644,7 +715,7 @@ function UdlWalkLookForCard({ lookFor, entry, onCycle, onNoOpp, onNote, tt }) {
     {
       type: "button",
       onClick: onCycle,
-      "aria-label": lookFor.guideline + ". " + lookFor.prompt + " Current: " + stateLabel + ". Activate to cycle observed, partial, not observed, unrated.",
+      "aria-label": lookFor.guideline + ". " + lookFor.prompt + (" " + _alloW2T("udlwalk.ui.current", "Current:") + " ") + stateLabel + _alloW2T("udlwalk.ui.activate_to_cycle_observed_partial_not", ". Activate to cycle observed, partial, not observed, unrated."),
       className: "shrink-0 min-w-11 min-h-11 rounded-lg border-2 font-bold text-lg inline-flex items-center justify-center " + (meta ? meta.chip : "bg-slate-50 text-slate-600 border-slate-300")
     },
     /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, meta ? meta.short : "·")
@@ -788,6 +859,7 @@ function UdlWalkFeedbackCard({ session, teacher, anonymize, addToast, tt, onBack
   }))), session.summaryNote && /* @__PURE__ */ React.createElement("div", { className: "mt-3" }, /* @__PURE__ */ React.createElement("h5", { className: "text-sm font-bold text-slate-700" }, tt("udlwalk.summary_note", "Observer note")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 mt-1 whitespace-pre-wrap" }, session.summaryNote)), /* @__PURE__ */ React.createElement("p", { className: "mt-4 text-xs text-slate-600 border-t border-slate-200 pt-2" }, tt("udlwalk.integrity_note", "UDL-aligned look-fors based on the CAST UDL Guidelines 3.0 structure — not a validated fidelity instrument. Growth-framed: instructional-practice data, not teacher evaluation. All data stays on this device."))));
 }
 function UdlWalkthroughPanel(props) {
+  if (props && typeof props.t === "function") _alloW2PropT = props.t;
   const { onClose, t, addToast = (() => {
   }) } = props;
   const tt = React.useCallback((key, fallback) => {
@@ -1210,7 +1282,7 @@ function UdlWalkthroughPanel(props) {
         addToast(tt("udlwalk.import_failed", "Import failed: ") + String(e && e.message), "error");
       }
     };
-    reader.onerror = () => addToast(tt("udlwalk.import_failed", "Import failed: ") + "read error", "error");
+    reader.onerror = () => addToast(tt("udlwalk.import_failed", "Import failed: ") + _alloW2T("udlwalk.ui.read_error", "read error"), "error");
     reader.readAsText(file);
   };
   const teacherById = (id) => roster.find((r) => r.id === id) || null;

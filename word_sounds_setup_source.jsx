@@ -1,3 +1,16 @@
+let _alloW2DTFn = null;
+function _alloW2DT(key, english, params) {
+  const fn = typeof _alloW2DTFn === 'function'
+    ? _alloW2DTFn
+    : (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  let value = '';
+  try { value = fn ? fn(key, params) : ''; } catch (_) { value = ''; }
+  const out = (typeof value === 'string' && value && value !== key) ? value : english;
+  if (params && typeof params === 'object') {
+    return String(out).replace(/\{([^{}]+)\}/g, (m, k) => (params[k] !== undefined && params[k] !== null ? String(params[k]) : m));
+  }
+  return out;
+}
 // BEGIN GENERATED WORD SOUNDS CORE
 // Canonical Word Sounds logic. Embedded by dev-tools/sync_word_sounds_core.cjs.
 // Edge sounds use the application's English phoneme-bank convention (including
@@ -2796,8 +2809,8 @@ var wsActivityExampleText = function (id) {
         if (!word) return null;
         const g = phonemePackGrapheme(key);
         const idx = word.toLowerCase().indexOf(g.toLowerCase());
-        if (idx < 0) return <span>like {word}</span>;
-        return <span>like {word.slice(0, idx)}<b className="text-violet-700">{word.slice(idx, idx + g.length)}</b>{word.slice(idx + g.length)}</span>;
+        if (idx < 0) return <span>{_alloW2DT("word_sounds.ui.like", "like")} {word}</span>;
+        return <span>{_alloW2DT("word_sounds.ui.like", "like")} {word.slice(0, idx)}<b className="text-violet-700">{word.slice(idx, idx + g.length)}</b>{word.slice(idx + g.length)}</span>;
     }
     function loadPhonemeVoicePack() {
         try {
@@ -3003,7 +3016,7 @@ var wsActivityExampleText = function (id) {
             }
         } catch (e) { return dataUri; }
     }
-    const PhonemeVoicePackEditor = ({ onClose, t, focusKey }) => {
+    const PhonemeVoicePackEditor = ({ onClose, t, focusKey }) => { if (typeof t === 'function') _alloW2DTFn = t;
         // Resolve an i18n key to its (possibly translated) string, falling back to
         // the English `fb`, then interpolate {token} placeholders locally — the host
         // `t(key, fallback)` only knows key+fallback, so params are filled in here
@@ -3490,7 +3503,7 @@ var wsActivityExampleText = function (id) {
         const checkBadge = (key) => {
             const c = checks[key];
             if (!c) return null;
-            if (c.state === 'checking') return <span className="text-[10px] text-slate-600 italic">checking…</span>;
+            if (c.state === 'checking') return <span className="text-[10px] text-slate-600 italic">{_alloW2DT("word_sounds.ui.checking", "checking…")}</span>;
             const good = c.match === true && c.clipped !== false;
             return <span className={`text-[10px] font-semibold ${good ? 'text-emerald-700' : 'text-amber-700'}`} title={c.note || ''}>{good ? T('word_sounds.voice_pack_sounds_right', '✓ sounds right') : ('⚠ ' + (c.note || T('word_sounds.voice_pack_try_again', 'try again')))}</span>;
         };
@@ -3507,7 +3520,7 @@ var wsActivityExampleText = function (id) {
                     <div className="px-5 py-2 border-b border-slate-200 flex items-center gap-2 flex-wrap text-xs bg-slate-50">
                         <span className="font-bold text-slate-600 uppercase tracking-wider">{T('word_sounds.voice_pack_pack_label', 'Pack')}</span>
                         <select value={lib.activeId} onChange={(e) => selectPack(e.target.value)} aria-label={T('word_sounds.voice_pack_active_pack', 'Active pack')} className="min-h-11 border border-slate-300 rounded-lg px-2 py-1 text-xs font-semibold bg-white max-w-[180px]">
-                            {lib.packs.map((p) => <option key={p.id} value={p.id}>{(p.kind === 'student-voice' ? '🧒 ' : '🎓 ') + (p.name || 'Untitled') + (p.studentName ? ': ' + p.studentName : '')}</option>)}
+                            {lib.packs.map((p) => <option key={p.id} value={p.id}>{(p.kind === 'student-voice' ? '🧒 ' : '🎓 ') + (p.name || _alloW2DT("word_sounds.ui.untitled", "Untitled")) + (p.studentName ? ': ' + p.studentName : '')}</option>)}
                         </select>
                         <button type="button" onClick={newPack} className="min-h-11 px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-bold text-slate-600 hover:bg-slate-100 transition-colors motion-reduce:transition-none">➕ {T('word_sounds.voice_pack_new', 'New')}</button>
                         <button type="button" onClick={deletePack} disabled={lib.packs.length <= 1} className={`min-h-11 px-2.5 py-1 rounded-lg border font-bold transition-colors motion-reduce:transition-none ${lib.packs.length <= 1 ? 'text-slate-500 border-slate-200 cursor-not-allowed' : 'text-rose-800 border-rose-200 hover:bg-rose-50'}`}>🗑️ {T('word_sounds.voice_pack_delete', 'Delete')}</button>
@@ -3563,7 +3576,7 @@ var wsActivityExampleText = function (id) {
                                             <div key={k} className="flex items-center gap-2">
                                                 <div className="w-10 font-black text-slate-800 text-sm shrink-0">/{lbl}/</div>
                                                 <div className="flex items-center gap-1 flex-wrap flex-1 min-w-0">
-                                                    {arr.map((e, i) => { const cls = isGood(e) ? 'bg-emerald-500' : (isBad(e) ? 'bg-amber-400' : 'bg-slate-300'); return <span key={i} title={new Date(e.ts).toLocaleDateString() + (e.ai ? (e.ai.match ? ' · AI: matches' : ' · AI: keep practicing') : '') + (e.self === 'good' ? ' · me: ok' : (e.self === 'retry' ? ' · me: try again' : ''))} className={`inline-block w-2.5 h-2.5 rounded-full ${cls}`}></span>; })}
+                                                    {arr.map((e, i) => { const cls = isGood(e) ? 'bg-emerald-500' : (isBad(e) ? 'bg-amber-400' : 'bg-slate-300'); return <span key={i} title={new Date(e.ts).toLocaleDateString() + (e.ai ? (e.ai.match ? (" " + _alloW2DT("word_sounds.ui.ai_matches", "· AI: matches")) : (" " + _alloW2DT("word_sounds.ui.ai_keep_practicing", "· AI: keep practicing"))) : '') + (e.self === 'good' ? (" " + _alloW2DT("word_sounds.ui.me_ok", "· me: ok")) : (e.self === 'retry' ? (" " + _alloW2DT("word_sounds.ui.me_try_again", "· me: try again")) : ''))} className={`inline-block w-2.5 h-2.5 rounded-full ${cls}`}></span>; })}
                                                 </div>
                                                 <div className="text-[10px] text-slate-600 shrink-0">{arr.length}× · {new Date(last.ts).toLocaleDateString()}</div>
                                             </div>
@@ -3681,11 +3694,11 @@ var wsActivityExampleText = function (id) {
                  {showDeletePackConfirm && (
                      <div role="presentation" className="fixed inset-0 z-[420] bg-black/70 flex items-center justify-center p-4">
                          <div ref={deletePackDialogRef} role="alertdialog" aria-modal="true" aria-labelledby="voice-pack-delete-title" aria-describedby="voice-pack-delete-message" tabIndex={-1} onKeyDownCapture={handleDeletePackDialogKeyDown} className="w-full max-w-sm rounded-2xl border-2 border-rose-300 bg-white p-6 shadow-2xl">
-                             <h3 id="voice-pack-delete-title" className="text-lg font-black text-slate-900">Delete voice pack?</h3>
-                             <p id="voice-pack-delete-message" className="mt-2 text-sm text-slate-700">Delete "{pack.name || 'Untitled'}"? Its recordings and progress log will be permanently removed.</p>
+                             <h3 id="voice-pack-delete-title" className="text-lg font-black text-slate-900">{_alloW2DT("word_sounds.ui.delete_voice_pack", "Delete voice pack?")}</h3>
+                             <p id="voice-pack-delete-message" className="mt-2 text-sm text-slate-700">{_alloW2DT("word_sounds.ui.delete", "Delete \"")}{pack.name || _alloW2DT("word_sounds.ui.untitled", "Untitled")}{_alloW2DT("word_sounds.ui.its_recordings_and_progress_log_will", "\"? Its recordings and progress log will be permanently removed.")}</p>
                              <div className="mt-5 flex justify-end gap-2">
-                                 <button ref={deletePackCancelRef} type="button" onClick={() => setShowDeletePackConfirm(false)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors motion-reduce:transition-none">Keep pack</button>
-                                 <button type="button" onClick={performDeletePack} className="min-h-11 rounded-lg bg-rose-600 px-4 py-2 text-sm font-bold text-white hover:bg-rose-700 transition-colors motion-reduce:transition-none">Delete pack</button>
+                                 <button ref={deletePackCancelRef} type="button" onClick={() => setShowDeletePackConfirm(false)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors motion-reduce:transition-none">{_alloW2DT("word_sounds.ui.keep_pack", "Keep pack")}</button>
+                                 <button type="button" onClick={performDeletePack} className="min-h-11 rounded-lg bg-rose-600 px-4 py-2 text-sm font-bold text-white hover:bg-rose-700 transition-colors motion-reduce:transition-none">{_alloW2DT("word_sounds.ui.delete_pack", "Delete pack")}</button>
                              </div>
                          </div>
                      </div>
@@ -5535,7 +5548,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
 
     // The lesson script's sound links open this editor on one sound.
     if (typeof window !== 'undefined' && typeof PhonemeVoicePackEditor !== 'undefined') { window.AlloModules = window.AlloModules || {}; window.AlloModules.WordSoundsVoicePackEditor = PhonemeVoicePackEditor; }
-    const WordSoundsGenerator = React.memo(({ glossaryTerms, onStartGame, onClose, callGemini, callImagen, callTTS, gradeLevel, t: tProp, currentUiLanguage, preloadedWords = [], preparedSessionConfig = {}, preparedLessonPlan = null, syllableReviewSession, onShowReview , onMinimize, onExpand, isTeacherMode = true, isProbeMode, probeActivity, probeGradeLevel, probeForm, selectedVoice: appVoice, isCanvasEnv, ttsSpeed, onRequestKokoroOffer, wordSoundsLanguage, probeStudentNames = [], universalImageStyle = '', initialCustomWords}) => {
+    const WordSoundsGenerator = React.memo(({ glossaryTerms, onStartGame, onClose, callGemini, callImagen, callTTS, gradeLevel, t: tProp, currentUiLanguage, preloadedWords = [], preparedSessionConfig = {}, preparedLessonPlan = null, syllableReviewSession, onShowReview , onMinimize, onExpand, isTeacherMode = true, isProbeMode, probeActivity, probeGradeLevel, probeForm, selectedVoice: appVoice, isCanvasEnv, ttsSpeed, onRequestKokoroOffer, wordSoundsLanguage, probeStudentNames = [], universalImageStyle = '', initialCustomWords}) => { if (typeof t === 'function') _alloW2DTFn = t;
         const localReviewSession = React.useRef({});
         const reviewSession = syllableReviewSession || localReviewSession.current;
         // Keep the complete setup with the host's authoring session, alongside
@@ -7946,7 +7959,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                  <span>{tf('word_sounds.preparing_heading', 'Getting the lesson ready...')}</span>
                                  <span>{generatedCount} / {selectedIndices.size}</span>
                              </div>
-                             <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden" role="progressbar" aria-label="Preparing Word Sounds activity" aria-valuemin={0} aria-valuemax={selectedIndices.size} aria-valuenow={generatedCount}>
+                             <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden" role="progressbar" aria-label={_alloW2DT("word_sounds.ui.preparing_word_sounds_activity", "Preparing Word Sounds activity")} aria-valuemin={0} aria-valuemax={selectedIndices.size} aria-valuenow={generatedCount}>
                                  <div
                                      className="h-full bg-violet-600 transition-all duration-300 motion-reduce:transition-none"
                                      style={{ width: `${selectedIndices.size ? (generatedCount / selectedIndices.size) * 100 : 0}%` }}
@@ -7954,7 +7967,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                              </div>
                              {prewarmTotal > 0 && (
                                  <div className="flex justify-between text-[11px] font-medium text-teal-600">
-                                     <span>🔊 Preloading voices</span>
+                                     <span>{_alloW2DT("word_sounds.ui.preloading_voices", "🔊 Preloading voices")}</span>
                                      <span>{prewarmCount} / {prewarmTotal}</span>
                                  </div>
                              )}
@@ -7966,9 +7979,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                   aria-label={tf('word_sounds.expand_setup', 'Expand Word Sounds setup')}
                                   data-help-key="ws_gen_expand" onClick={() => { setIsMinimized(false); if (onExpand) onExpand(); }}
                                   className="min-h-11 inline-flex items-center text-xs bg-violet-100 text-violet-700 font-bold px-3 py-1.5 rounded-full hover:bg-violet-200 transition-colors motion-reduce:transition-none"
-                              >
-                                  Tap to Expand
-                              </button>
+                              >{_alloW2DT("word_sounds.ui.tap_to_expand", "Tap to Expand")}</button>
                           </div>
                      )}
                 </div>
@@ -8098,7 +8109,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                     <span className="font-bold text-emerald-800">{tf('word_sounds.words_prepared_count', '{count} words prepared', { count: preloadedWords.length })}</span>
                                     <span className="text-emerald-700 text-sm ml-2">
                                         {preloadedWords.slice(0, 5).map(w => w.targetWord || w.word || w).join(', ')}
-                                        {preloadedWords.length > 5 && `, +${preloadedWords.length - 5} more`}
+                                        {preloadedWords.length > 5 && _alloW2DT("word_sounds.ui.more", ", +{v1} more", { v1: preloadedWords.length - 5 })}
                                     </span>
                                 </div>
                             </div>
@@ -8106,9 +8117,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                 data-help-key="ws_gen_review_btn" onClick={handleShowReview}
                                 className="min-h-11 px-4 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-full font-bold text-sm flex items-center gap-2 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 shadow-sm"
                             >
-                                <Eye size={14} aria-hidden="true" />
-                                Review Words
-                            </button>
+                                <Eye size={14} aria-hidden="true" />{_alloW2DT("word_sounds.review_words", "Review Words")}</button>
                         </div>
                     )}
                     <div data-word-sounds-recording-voice className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-slate-200 px-6 py-2 text-sm text-slate-700">
@@ -8141,9 +8150,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <p className="font-bold text-amber-900 text-sm mb-1">{t('word_sounds.kokoro_recommended') || 'Recommended for Word Sounds: Kokoro local voice'}</p>
-                                        <p className="text-amber-800 text-xs leading-relaxed mb-2">
-                                            Preloading can synthesize dozens of audio clips per word—including prompts, choices, phonemes, syllables, and feedback. On Gemini this can hit the 60-second rate-limit cooldown mid-preload. Kokoro is a free on-device voice—one-time ~40 MB download, then every Word Sounds session is instant and rate-limit-free.
-                                        </p>
+                                        <p className="text-amber-800 text-xs leading-relaxed mb-2">{_alloW2DT("word_sounds.ui.preloading_can_synthesize_dozens_of_audio", "Preloading can synthesize dozens of audio clips per word—including prompts, choices, phonemes, syllables, and feedback. On Gemini this can hit the 60-second rate-limit cooldown mid-preload. Kokoro is a free on-device voice—one-time ~40 MB download, then every Word Sounds session is instant and rate-limit-free.")}</p>
                                         <div className="flex gap-2">
                                             <button type="button"
                                                 onClick={() => {
@@ -8165,9 +8172,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                                     setKokoroRecDismissed(true);
                                                 }}
                                                 className="min-h-11 inline-flex items-center px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-400 rounded-lg font-bold text-xs transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700"
-                                            >
-                                                Keep Gemini
-                                            </button>
+                                            >{_alloW2DT("word_sounds.ui.keep_gemini", "Keep Gemini")}</button>
                                         </div>
                                     </div>
                                 </div>
@@ -8314,8 +8319,8 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                     <button type="button" onClick={() => setPlanEditorOpen(open => !open)} aria-expanded={planEditorOpen} aria-controls="ws-plan-editor" data-ws-change-activities="true"
                                         className="min-h-11 rounded-lg border border-indigo-300 bg-white px-3 py-1.5 text-sm font-bold text-indigo-800 hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">{tf('word_sounds.plan_change_activities', 'Change activities')}</button>
                                     {planEditorOpen && (
-                                        <div id="ws-plan-editor" className="space-y-2 mt-1 animate-in motion-reduce:animate-none fade-in slide-in-from-top-1" role="list" aria-label="Lesson plan activity order" data-ws-lesson-activities="true">
-                                            <p className="text-xs text-slate-600">Drag activities or use the Move up and Move down buttons to reorder.</p>
+                                        <div id="ws-plan-editor" className="space-y-2 mt-1 animate-in motion-reduce:animate-none fade-in slide-in-from-top-1" role="list" aria-label={_alloW2DT("word_sounds.ui.lesson_plan_activity_order", "Lesson plan activity order")} data-ws-lesson-activities="true">
+                                            <p className="text-xs text-slate-600">{_alloW2DT("word_sounds.ui.drag_activities_or_use_the_move", "Drag activities or use the Move up and Move down buttons to reorder.")}</p>
                                             <div className="flex flex-wrap items-center gap-2" data-ws-recommended-order="true">
                                                 <button type="button" onClick={applyRecommendedLessonOrder} disabled={lessonOrderIsRecommended}
                                                     className="min-h-11 rounded-lg border border-indigo-300 bg-white px-3 py-1.5 text-sm font-semibold text-indigo-800 hover:bg-indigo-50 disabled:opacity-60">
@@ -8417,9 +8422,9 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                                                 {exampleText && <span id={`ws-activity-example-${activity.id}`} data-ws-activity-example="true" className="block text-xs leading-tight italic text-slate-600">{exampleText}</span>}
                                                             </span>
                                                         </div>
-                                                        <div className="flex shrink-0 items-center gap-1" role="group" aria-label={`Reorder ${activity.label}`}>
-                                                            <button type="button" onClick={() => moveLessonPlanActivity(activity.id, activity.label, 'up')} disabled={activityIndex === 0} className="min-h-11 min-w-11 rounded-lg border border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2" aria-label={`Move ${activity.label} up`}><span aria-hidden="true">↑</span></button>
-                                                            <button type="button" onClick={() => moveLessonPlanActivity(activity.id, activity.label, 'down')} disabled={activityIndex === lessonPlanOrder.length - 1} className="min-h-11 min-w-11 rounded-lg border border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2" aria-label={`Move ${activity.label} down`}><span aria-hidden="true">↓</span></button>
+                                                        <div className="flex shrink-0 items-center gap-1" role="group" aria-label={_alloW2DT("word_sounds.ui.reorder", "Reorder {v1}", { v1: activity.label })}>
+                                                            <button type="button" onClick={() => moveLessonPlanActivity(activity.id, activity.label, 'up')} disabled={activityIndex === 0} className="min-h-11 min-w-11 rounded-lg border border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2" aria-label={_alloW2DT("word_sounds.ui.move_up", "Move {v1} up", { v1: activity.label })}><span aria-hidden="true">↑</span></button>
+                                                            <button type="button" onClick={() => moveLessonPlanActivity(activity.id, activity.label, 'down')} disabled={activityIndex === lessonPlanOrder.length - 1} className="min-h-11 min-w-11 rounded-lg border border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2" aria-label={_alloW2DT("word_sounds.ui.move_down", "Move {v1} down", { v1: activity.label })}><span aria-hidden="true">↓</span></button>
                                                         </div>
                                                     </div>
                                                     {lessonPlan[activity.id]?.enabled && planFineTuneOpen && (
@@ -8487,9 +8492,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                                         }
                                                     }}
                                                     className="min-h-11 px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold rounded-lg transition-colors motion-reduce:transition-none"
-                                                >
-                                                    + Add
-                                                </button>
+                                                >{_alloW2DT("word_sounds.add_distractor", "+ Add")}</button>
                                             </div>
                                             <textarea data-ws-my-words="true"
                                                 aria-label={tf('word_sounds.type_words', 'Type words here')}
@@ -8678,7 +8681,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                     </div>
                                     {!imageAiHere && <p className="text-xs font-semibold text-amber-900 mb-2" data-ws-image-ai-off="true">{tf('word_sounds.image_ai_off_note', 'AI pictures are off here, so no new pictures will be made.')}</p>}
                                     <select
-                                        aria-label="Image style source"
+                                        aria-label={_alloW2DT("word_sounds.ui.image_style_source", "Image style source")}
                                         disabled={!imageAiHere}
                                         value={imageThemeMode}
                                         onChange={(e) => {
@@ -8688,14 +8691,14 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                         }}
                                         className="w-full min-h-11 p-2 rounded-lg border border-slate-400 text-sm focus:ring-2 focus:ring-pink-400 focus:outline-none disabled:opacity-60"
                                     >
-                                        <option value="inherit">Use Universal style</option>
-                                        <option value="override">Override for this resource</option>
+                                        <option value="inherit">{_alloW2DT("word_sounds.ui.use_universal_style", "Use Universal style")}</option>
+                                        <option value="override">{_alloW2DT("word_sounds.ui.override_for_this_resource", "Override for this resource")}</option>
                                     </select>
                                     {imageThemeMode === 'inherit' && (
                                         <p className="text-xs text-slate-600 mt-2">
                                             {String(universalImageStyle || '').trim()
-                                                ? `Using Universal style: ${String(universalImageStyle).trim()}`
-                                                : 'No Universal style is set; the app default will be used.'}
+                                                ? _alloW2DT("word_sounds.ui.using_universal_style", "Using Universal style: {v1}", { v1: String(universalImageStyle).trim() })
+                                                : _alloW2DT("word_sounds.ui.no_universal_style_is_set_the", "No Universal style is set; the app default will be used.")}
                                         </p>
                                     )}
                                     {imageThemeMode === 'override' && (
@@ -8708,7 +8711,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                             className="w-full min-h-11 mt-2 p-2 rounded-lg border border-slate-400 text-sm focus-visible:ring-2 focus-visible:ring-pink-600 focus-visible:outline-none disabled:opacity-60 disabled:bg-slate-50"
                                         />
                                     )}
-                                    <p className="text-xs text-slate-600 mt-2">Style changes apply to new Word Sounds images, not Glossary images.</p>
+                                    <p className="text-xs text-slate-600 mt-2">{_alloW2DT("word_sounds.ui.style_changes_apply_to_new_word", "Style changes apply to new Word Sounds images, not Glossary images.")}</p>
                                     <label className={`min-h-11 flex items-start gap-2 mt-3 ${imageAiHere ? 'cursor-pointer' : 'opacity-60'}`}>
                                         <input type="checkbox" checked={includeAacImages && imageAiHere} disabled={!imageAiHere}
                                             onChange={(e) => setIncludeAacImages(e.target.checked)}
@@ -8753,7 +8756,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <div className="flex-1">
-                                            <label htmlFor="ws-syllable-min" className="text-xs text-slate-600 block mb-1">Min</label>
+                                            <label htmlFor="ws-syllable-min" className="text-xs text-slate-600 block mb-1">{_alloW2DT("word_sounds.ui.min", "Min")}</label>
                                             <input id="ws-syllable-min" aria-label={tf('common.min', 'Minimum syllables')}
                                                 type="number" min="1" max="12"
                                                 data-help-key="ws_gen_syllable_min" value={syllableRange.min}
@@ -8767,7 +8770,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                         </div>
                                         <span className="text-slate-600 mt-4" aria-hidden="true">-</span>
                                         <div className="flex-1">
-                                            <label htmlFor="ws-syllable-max" className="text-xs text-slate-600 block mb-1">Max</label>
+                                            <label htmlFor="ws-syllable-max" className="text-xs text-slate-600 block mb-1">{_alloW2DT("word_sounds.ui.max", "Max")}</label>
                                             <input id="ws-syllable-max" aria-label={tf('common.max', 'Maximum syllables')}
                                                 type="number" min="1" max="12"
                                                 data-help-key="ws_gen_syllable_max" value={syllableRange.max}
@@ -8852,7 +8855,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                              <button type="button" onClick={cancelPreparation} data-ws-cancel-preparation="true" className="min-h-11 rounded-lg border border-violet-400 bg-white px-4 py-2 text-sm font-bold text-violet-900 hover:bg-violet-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-2">{tf('word_sounds.prepare_cancel', 'Cancel')}</button>
                                          </div>
                                      </div>
-                                     <div className="w-full h-4 bg-violet-200/50 rounded-full overflow-hidden" role="progressbar" aria-label="Preparing Word Sounds activity" aria-valuemin={0} aria-valuemax={Math.max(1, selectedIndices.size)} aria-valuenow={generatedCount} aria-valuetext={`${generatedCount} of ${Math.max(1, selectedIndices.size)} words prepared`}>
+                                     <div className="w-full h-4 bg-violet-200/50 rounded-full overflow-hidden" role="progressbar" aria-label={_alloW2DT("word_sounds.ui.preparing_word_sounds_activity", "Preparing Word Sounds activity")} aria-valuemin={0} aria-valuemax={Math.max(1, selectedIndices.size)} aria-valuenow={generatedCount} aria-valuetext={_alloW2DT("word_sounds.ui.of_words_prepared", "{v1} of {v2} words prepared", { v1: generatedCount, v2: Math.max(1, selectedIndices.size) })}>
                                          <div
                                              className="h-full bg-gradient-to-r from-violet-500 to-indigo-500 rounded-full transition-all duration-500 ease-out motion-reduce:transition-none"
                                              style={{ width: `${Math.min(100, (generatedCount / Math.max(1, selectedIndices.size)) * 100)}%` }}
@@ -8872,7 +8875,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                                  </div>
                                                  <span className="text-teal-700 font-bold text-sm">{prewarmCount} / {prewarmTotal}</span>
                                              </div>
-                                             <div className="w-full h-2 bg-teal-100 rounded-full overflow-hidden" role="progressbar" aria-label={t('word_sounds.preloading_voices') || 'Preloading voices'} aria-valuemin={0} aria-valuemax={Math.max(1, prewarmTotal)} aria-valuenow={prewarmCount} aria-valuetext={`${prewarmCount} of ${prewarmTotal} voices preloaded`}>
+                                             <div className="w-full h-2 bg-teal-100 rounded-full overflow-hidden" role="progressbar" aria-label={t('word_sounds.preloading_voices') || 'Preloading voices'} aria-valuemin={0} aria-valuemax={Math.max(1, prewarmTotal)} aria-valuenow={prewarmCount} aria-valuetext={_alloW2DT("word_sounds.ui.of_voices_preloaded", "{v1} of {v2} voices preloaded", { v1: prewarmCount, v2: prewarmTotal })}>
                                                  <div
                                                      className="h-full bg-gradient-to-r from-teal-500 to-emerald-500 rounded-full transition-all duration-300 motion-reduce:transition-none"
                                                      style={{ width: `${prewarmTotal ? (prewarmCount / prewarmTotal) * 100 : 0}%` }}
@@ -8955,7 +8958,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                                  disabled={isProcessing}
                                                  onClick={() => toggleSelection(i)}
                                                  aria-pressed={isSelected}
-                                                 aria-label={String(word) + ': ' + (isSelected ? 'selected' : 'not selected')}
+                                                 aria-label={String(word) + ': ' + (isSelected ? _alloW2DT("word_sounds.ui.selected", "selected") : _alloW2DT("word_sounds.ui.not_selected", "not selected"))}
                                                  className={`border-2 rounded-xl min-h-11 px-4 py-3 flex items-center text-start group cursor-pointer transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-1 disabled:opacity-60 disabled:cursor-not-allowed ${
                                                      isSelected
                                                          ? 'bg-violet-50 border-violet-500 shadow-md'

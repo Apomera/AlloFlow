@@ -1,3 +1,16 @@
+var _alloE2PropT = null;
+function _alloE2T(key, fallback, params) {
+  var fn = (typeof _alloE2PropT === 'function' ? _alloE2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 // large_file_source.jsx — Chunked audio/video transcription CDN module
 // Extracted from AlloFlowANTI.txt 2026-04-21 (Option A continuation).
 // Contents:
@@ -563,7 +576,7 @@ const LargeFileTranscriptionModal = React.memo(({
     status,
     isProcessing,
     t
-}) => {
+}) => { if (typeof t === 'function') _alloE2PropT = t; 
     const dialogRef = React.useRef(null);
     const processingRef = React.useRef(isProcessing);
     const closeRef = React.useRef(onClose);
@@ -708,7 +721,7 @@ const LargeFileTranscriptionModal = React.memo(({
                                 ? (t?.('large_file.title_video') || 'Large Video File Detected')
                                 : (t?.('large_file.title') || 'Large Audio File Detected')}
                         </h2>
-                        <p className="text-sm text-slate-600 font-medium break-words">{file.name || 'Untitled media file'}</p>
+                        <p className="text-sm text-slate-600 font-medium break-words">{file.name || _alloE2T("large_file.ui.untitled_media_file", "Untitled media file")}</p>
                     </div>
                 </div>
                 <div id="large-file-description" className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-4">
@@ -735,9 +748,7 @@ const LargeFileTranscriptionModal = React.memo(({
                             className="mt-0.5 h-4 w-4 accent-emerald-700"
                         />
                         <span className="text-xs leading-snug text-slate-800">
-                            <strong className="block text-slate-900">Local Whisper (Default · Private &amp; Offline)</strong>
-                            Runs on your device; audio never leaves your device and uses no API key.
-                        </span>
+                            <strong className="block text-slate-900">{_alloE2T("large_file.ui.local_whisper_default_private_offline", "Local Whisper (Default · Private & Offline)")}</strong>{_alloE2T("large_file.ui.runs_on_your_device_audio_never", "Runs on your device; audio never leaves your device and uses no API key.")}</span>
                     </label>
                     <label className={`flex items-start gap-2.5 rounded-lg border p-2.5 ${canGemini ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'} ${backend === 'gemini' ? 'border-indigo-600 bg-indigo-50/70' : 'border-slate-200 bg-white'}`}>
                         <input
@@ -750,31 +761,27 @@ const LargeFileTranscriptionModal = React.memo(({
                             className="mt-0.5 h-4 w-4 accent-indigo-700"
                         />
                         <span className="text-xs leading-snug text-slate-800">
-                            <strong className="block text-slate-900">Gemini Audio (Cloud · Optional)</strong>
+                            <strong className="block text-slate-900">{_alloE2T("large_file.ui.gemini_audio_cloud_optional", "Gemini Audio (Cloud · Optional)")}</strong>
                             {canGemini
-                                ? 'No model download; stronger on technical jargon, accents, and noisy multi-speaker audio. Sends 4-minute audio chunks to Gemini.'
-                                : 'Unavailable right now (requires a configured Gemini API key with AI audio enabled).'}
+                                ? _alloE2T("large_file.ui.no_model_download_stronger_on_technical", "No model download; stronger on technical jargon, accents, and noisy multi-speaker audio. Sends 4-minute audio chunks to Gemini.")
+                                : _alloE2T("large_file.ui.unavailable_right_now_requires_a_configured", "Unavailable right now (requires a configured Gemini API key with AI audio enabled).")}
                         </span>
                     </label>
                 </fieldset>
                 {backend === 'whisper' && !whisperCached && !iosCanvas && (
                     <div data-testid="large-file-whisper-warning" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">
-                        <strong>First-time download notice:</strong> Local Whisper is not cached on this device yet. Starting will download the on-device speech model once (~39–73 MB, ~1–2 min), then keep it offline for future recordings. Your audio stays on this device.
-                    </div>
+                        <strong>{_alloE2T("large_file.ui.first_time_download_notice", "First-time download notice:")}</strong> {_alloE2T("large_file.ui.local_whisper_is_not_cached_on", "Local Whisper is not cached on this device yet. Starting will download the on-device speech model once (~39–73 MB, ~1–2 min), then keep it offline for future recordings. Your audio stays on this device.")}</div>
                 )}
                 {iosCanvas && (
                     <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">
-                        <strong>iPhone/iPad Canvas notice:</strong> Local Whisper is paused inside Gemini Canvas to prevent page reloads. Use Gemini Audio here or open AlloFlow in a desktop browser.
-                    </div>
+                        <strong>{_alloE2T("large_file.ui.iphone_ipad_canvas_notice", "iPhone/iPad Canvas notice:")}</strong> {_alloE2T("large_file.ui.local_whisper_is_paused_inside_gemini", "Local Whisper is paused inside Gemini Canvas to prevent page reloads. Use Gemini Audio here or open AlloFlow in a desktop browser.")}</div>
                 )}
                 <details data-testid="large-file-engine-guide" className="mb-4 rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-700">
-                    <summary className="cursor-pointer font-bold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 rounded">
-                        Strengths of Local Whisper vs. Gemini — and why use both
-                    </summary>
+                    <summary className="cursor-pointer font-bold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 rounded">{_alloE2T("large_file.ui.strengths_of_local_whisper_vs_gemini", "Strengths of Local Whisper vs. Gemini — and why use both")}</summary>
                     <div className="mt-2 space-y-2 leading-relaxed">
-                        <p><strong>Local Whisper:</strong> Private (audio never leaves your device), works offline after a one-time download, costs zero API quota, and handles long verbatim recordings reliably.</p>
-                        <p><strong>Gemini Audio:</strong> No model download; stronger on domain vocabulary, proper nouns, accented speech, noisy classrooms, and punctuation.</p>
-                        <p><strong>Why use both (Cross-Triangulation):</strong> Transcribe privately with Local Whisper first, then optionally verify against audio with Gemini in Dictation Studio to flag only substantive word discrepancies (homophones, names, or technical terms) with 5-second local audio replay.</p>
+                        <p><strong>{_alloE2T("large_file.ui.local_whisper", "Local Whisper:")}</strong> {_alloE2T("large_file.ui.private_audio_never_leaves_your_device", "Private (audio never leaves your device), works offline after a one-time download, costs zero API quota, and handles long verbatim recordings reliably.")}</p>
+                        <p><strong>{_alloE2T("large_file.ui.gemini_audio", "Gemini Audio:")}</strong> {_alloE2T("large_file.ui.no_model_download_stronger_on_domain", "No model download; stronger on domain vocabulary, proper nouns, accented speech, noisy classrooms, and punctuation.")}</p>
+                        <p><strong>{_alloE2T("large_file.ui.why_use_both_cross_triangulation", "Why use both (Cross-Triangulation):")}</strong> {_alloE2T("large_file.ui.transcribe_privately_with_local_whisper_firs", "Transcribe privately with Local Whisper first, then optionally verify against audio with Gemini in Dictation Studio to flag only substantive word discrepancies (homophones, names, or technical terms) with 5-second local audio replay.")}</p>
                     </div>
                 </details>
                 {isProcessing && (
@@ -787,7 +794,7 @@ const LargeFileTranscriptionModal = React.memo(({
                                 {chunkProgress}/{chunkTotal} ({progressPercent}%)
                             </span>
                         </div>
-                        <div className="h-3 bg-slate-100 rounded-full overflow-hidden" role="progressbar" aria-label={status || 'Transcription progress'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={chunkTotal > 0 ? progressPercent : undefined} aria-valuetext={progressValueText}>
+                        <div className="h-3 bg-slate-100 rounded-full overflow-hidden" role="progressbar" aria-label={status || _alloE2T("large_file.ui.transcription_progress", "Transcription progress")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={chunkTotal > 0 ? progressPercent : undefined} aria-valuetext={progressValueText}>
                             <div
                                 className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-300 ease-out motion-reduce:transition-none"
                                 style={{ width: `${progressPercent}%` }}

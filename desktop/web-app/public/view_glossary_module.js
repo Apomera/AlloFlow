@@ -3128,7 +3128,7 @@ function GlossaryView(props) {
     }
     try {
       var ok = await sendFn({
-        title: generatedContent && generatedContent.title || 'Vocabulary',
+        title: generatedContent && generatedContent.title || glossaryText('glossary.default_title', 'Vocabulary'),
         lang: glossaryBaseLanguage || leveledTextLanguage || currentUiLanguage || 'English',
         entries: entries
       });
@@ -6364,7 +6364,7 @@ function GlossaryView(props) {
     }, /*#__PURE__*/React.createElement(ExternalLink, {
       size: 16,
       "aria-hidden": "true"
-    }), " Send to Vocabulary Packet"), activityWords.length > 0 && /*#__PURE__*/React.createElement("button", {
+    }), " ", glossaryText('glossary.send_vocab_packet', 'Send to Vocabulary Packet')), activityWords.length > 0 && /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-testid": "glossary-download-worksheet",
       onClick: downloadGlossaryVocabWorksheet,
@@ -6372,7 +6372,7 @@ function GlossaryView(props) {
     }, /*#__PURE__*/React.createElement(Download, {
       size: 16,
       "aria-hidden": "true"
-    }), " Download Vocabulary Worksheet")), vocabPacketNotice && /*#__PURE__*/React.createElement("p", {
+    }), " ", glossaryText('glossary.download_vocab_worksheet', 'Download Vocabulary Worksheet'))), vocabPacketNotice && /*#__PURE__*/React.createElement("p", {
       role: "status",
       "aria-live": "polite",
       className: "mt-2 text-xs text-indigo-900"
@@ -7051,7 +7051,10 @@ function GlossaryView(props) {
       e.stopPropagation();
       handleGlossarySpeak(generatedContent?.data[flashcardIndex], 'definition', generatedContent?.data[flashcardIndex].def, 'fc-front-def', glossaryFieldLanguage(generatedContent, generatedContent?.data[flashcardIndex], 'definition'));
     },
-    "aria-label": `${t('common.click_read_aloud')}: ${generatedContent?.data[flashcardIndex].term} definition`,
+    "aria-label": glossaryText('glossary.read_definition_aria', '{action}: {term} definition', {
+      action: t('common.click_read_aloud') || 'Click to read aloud',
+      term: generatedContent?.data[flashcardIndex].term || ''
+    }),
     className: "min-h-11 max-w-full inline-flex items-center justify-center appearance-none border-0 bg-transparent p-0 text-center text-inherit [font:inherit] cursor-pointer rounded  focus-visible:ring-2 focus-visible:ring-indigo-700 focus-visible:ring-offset-2"
   }, /*#__PURE__*/React.createElement("span", _extends({
     "data-flashcard-definition-text": true
@@ -7152,7 +7155,10 @@ function GlossaryView(props) {
       e.stopPropagation();
       handleGlossarySpeak(generatedContent?.data[flashcardIndex], 'definition', generatedContent?.data[flashcardIndex].def, 'fc-back-def', glossaryFieldLanguage(generatedContent, generatedContent?.data[flashcardIndex], 'definition'));
     },
-    "aria-label": `${t('common.click_read_aloud')}: ${generatedContent?.data[flashcardIndex].term} definition`,
+    "aria-label": glossaryText('glossary.read_definition_aria', '{action}: {term} definition', {
+      action: t('common.click_read_aloud') || 'Click to read aloud',
+      term: generatedContent?.data[flashcardIndex].term || ''
+    }),
     title: t('flashcards.tooltip_audio'),
     className: "min-h-11 max-w-full inline-flex items-center justify-center appearance-none border-0 bg-transparent p-0 text-center text-inherit [font:inherit] cursor-pointer rounded  focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:ring-offset-blue-600 focus-visible:ring-offset-2"
   }, /*#__PURE__*/React.createElement("span", _extends({

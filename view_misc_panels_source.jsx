@@ -1,3 +1,16 @@
+var _alloS2PropT = null;
+function _alloS2T(key, fallback, params) {
+  var fn = (typeof _alloS2PropT === 'function' ? _alloS2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 // view_misc_panels_source.jsx — 6-component bundle (Round 7, May 2026)
 //
 // Bundles six small/medium panels + modals from AlloFlowANTI.txt:
@@ -133,7 +146,7 @@ function _createPdfDiffOperationManager(controllerFactory) {
   };
 }
 // ── PdfDiffViewer: PORTAL from AlloFlowANTI.txt L22149-L22512 ──
-function PdfDiffViewer(props) {
+function PdfDiffViewer(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   // `t` is the host's i18n translator. It was missing from this destructure
   // and from the host's prop-passing block, so 2026-06-06 the live Canvas
   // crashed with `ReferenceError: t is not defined` (at the first `t(...)`
@@ -663,10 +676,10 @@ function PdfDiffViewer(props) {
               if (!committed) return;
               setDiffChunks(null);
               setDiffSelection(null);
-              addToast((t('diff_view.refine_applied') || 'AI refine applied to the selection') + ' (' + (usedFallback ? 'via Gemini' : 'via text surgery') + '). Use "Revert last apply" to undo.', 'success');
+              addToast((t('diff_view.refine_applied') || 'AI refine applied to the selection') + ' (' + (usedFallback ? _alloS2T("misc_panels.ui.via_gemini", "via Gemini") : _alloS2T("misc_panels.ui.via_text_surgery", "via text surgery")) + _alloS2T("misc_panels.ui.use_revert_last_apply_to_undo", "). Use \"Revert last apply\" to undo."), 'success');
               try { window.dispatchEvent(new CustomEvent('alloflow:fidelity-stale')); } catch (_) {}
             } else {
-              addToast((t('diff_view.refine_failed') || '⚠ AI refine not applied — the rewrite could not be spliced cleanly') + ' (' + failReason + '). Selection unchanged.', 'warning');
+              addToast((t('diff_view.refine_failed') || '⚠ AI refine not applied — the rewrite could not be spliced cleanly') + ' (' + failReason + _alloS2T("misc_panels.ui.selection_unchanged", "). Selection unchanged."), 'warning');
             }
           } finally { finishRemarkupOperation(_remarkupOwner); }
         };
@@ -833,7 +846,7 @@ function PdfDiffViewer(props) {
                             onClick={() => toggleDiffChunk(c.id)}
                             onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleDiffChunk(c.id); } }}
                             className={`bg-emerald-100 text-emerald-900 no-underline rounded px-0.5 cursor-pointer hover:ring-2 hover:ring-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${baseCls}`}
-                            title={c.rejected ? 'Rejected — click to keep' : 'Added during remediation — click to reject'}
+                            title={c.rejected ? _alloS2T("misc_panels.ui.rejected_click_to_keep", "Rejected — click to keep") : _alloS2T("misc_panels.ui.added_during_remediation_click_to_reject", "Added during remediation — click to reject")}
                           >{c.value}</ins>
                         );
                       }
@@ -947,8 +960,8 @@ function PdfDiffViewer(props) {
                   <h3 id="allo-diff-confirm-title" className="text-lg font-black text-slate-900">{diffConfirmation.title}</h3>
                   <p id="allo-diff-confirm-message" className="mt-2 text-sm leading-relaxed text-slate-700">{diffConfirmation.message}</p>
                   <div className="mt-5 flex flex-wrap justify-end gap-2">
-                    <button ref={diffConfirmCancelRef} type="button" onClick={() => finishDiffConfirmation(false)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700">{diffConfirmation.cancelLabel || 'Cancel'}</button>
-                    <button type="button" onClick={() => finishDiffConfirmation(true)} className="min-h-11 rounded-lg bg-amber-700 px-4 py-2 text-sm font-bold text-white hover:bg-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-800 focus-visible:ring-offset-1">{diffConfirmation.confirmLabel || 'Continue'}</button>
+                    <button ref={diffConfirmCancelRef} type="button" onClick={() => finishDiffConfirmation(false)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700">{diffConfirmation.cancelLabel || _alloS2T("misc_panels.ui.cancel", "Cancel")}</button>
+                    <button type="button" onClick={() => finishDiffConfirmation(true)} className="min-h-11 rounded-lg bg-amber-700 px-4 py-2 text-sm font-bold text-white hover:bg-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-800 focus-visible:ring-offset-1">{diffConfirmation.confirmLabel || _alloS2T("misc_panels.ui.continue", "Continue")}</button>
                   </div>
                 </div>
               </div>
@@ -959,7 +972,7 @@ function PdfDiffViewer(props) {
 }
 
 // ── GroupSessionModal: IIFE from AlloFlowANTI.txt L20282-L20596 ──
-function GroupSessionModal(props) {
+function GroupSessionModal(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   const {
     activeSessionCode, addToast, appId,
     db, doc, dragOverResourceId, draggedResourceId,
@@ -1203,7 +1216,7 @@ function GroupSessionModal(props) {
                                                     ${isDragging ? 'opacity-40 scale-95 shadow-lg' : ''}
                                                     ${isDragOver ? 'border-purple-500 bg-purple-50 scale-105 shadow-lg' : ''}
                                                 `}
-                                                title={res.title || 'Untitled'}
+                                                title={res.title || _alloS2T("misc_panels.ui.untitled", "Untitled")}
                                             >
                                                 <div className="absolute top-1 right-1 text-slate-600 hover:text-slate-900">
                                                     <GripVertical size={14} />
@@ -1214,7 +1227,7 @@ function GroupSessionModal(props) {
                                                 <div className="flex items-start gap-2 mb-2">
                                                     <span className="text-2xl">{icon}</span>
                                                     <div className="flex-1 min-w-0">
-                                                        <div className="text-sm font-semibold text-slate-700 truncate">{res.title || 'Untitled'}</div>
+                                                        <div className="text-sm font-semibold text-slate-700 truncate">{res.title || _alloS2T("misc_panels.ui.untitled", "Untitled")}</div>
                                                         <div className="text-xs text-slate-600 capitalize">{res.type?.replace('-', ' ')}</div>
                                                     </div>
                                                 </div>
@@ -1284,7 +1297,7 @@ function GroupSessionModal(props) {
                                                 }}
                                                 onBlur={() => { if (confirmDeleteGroupId === gid) setConfirmDeleteGroupId(''); }}
                                                 className={`min-w-11 min-h-11 inline-flex items-center justify-center px-2 py-1.5 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 ${confirmDeleteGroupId === gid ? 'bg-red-600 text-white hover:bg-red-700' : 'text-red-800 hover:text-red-900 hover:bg-red-50'}`}
-                                                aria-label={(confirmDeleteGroupId === gid ? 'Confirm delete' : (t('common.delete') || 'Delete')) + ': ' + (group.name || '')}
+                                                aria-label={(confirmDeleteGroupId === gid ? _alloS2T("misc_panels.ui.confirm_delete", "Confirm delete") : (t('common.delete') || 'Delete')) + ': ' + (group.name || '')}
                                             >
                                                 {confirmDeleteGroupId === gid ? (t('common.confirm_delete') || 'Delete?') : <X size={16} aria-hidden="true"/>}
                                             </button>
@@ -1314,7 +1327,7 @@ function GroupSessionModal(props) {
                                                 const desc = getResourceDescription(res);
                                                 return (
                                                     <option key={res.id} value={res.id}>
-                                                        {icon} {res.title || 'Untitled'}{desc ? ` (${desc})` : ''}
+                                                        {icon} {res.title || _alloS2T("misc_panels.ui.untitled", "Untitled")}{desc ? ` (${desc})` : ''}
                                                     </option>
                                                 );
                                             })}
@@ -1374,7 +1387,7 @@ function GroupSessionModal(props) {
 }
 
 // ── FluencyModePanel: JSX from AlloFlowANTI.txt L28047-L28420 ──
-function FluencyModePanel(props) {
+function FluencyModePanel(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   const {
     ConfettiExplosion, FLUENCY_BENCHMARKS, calculateRunningRecordMetrics, exportFluencyCSV,
     fluencyBenchmarkGrade, fluencyBenchmarkSeason, fluencyCustomNorms, fluencyFeedback,
@@ -1674,7 +1687,7 @@ function FluencyModePanel(props) {
                                                 onChange={(e) => setFluencyCustomNorms(prev => ({ ...prev, [s]: parseInt(e.target.value) || 0 }))}
                                                 className="w-16 text-center text-xs font-bold border border-slate-400 rounded-lg px-1 py-1 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-300"
                                                 placeholder="0"
-                                                aria-label={`${s} target WCPM`}
+                                                aria-label={_alloS2T("misc_panels.ui.target_wcpm", "{v1} target WCPM", { v1: s })}
                                             />
                                             <span className="text-xs text-slate-600 font-bold uppercase">{t(`fluency.season_${s}`) || s}</span>
                                         </div>
@@ -1691,7 +1704,7 @@ function FluencyModePanel(props) {
                                                 ? flText('evidence_median', 'Median of {count}: ', { count: evidenceSummary.sampleCount })
                                                 : flText('evidence_current', 'Current sample: ')}
                                             {evidenceSummary.medianWcpm ?? 0} WCPM
-                                            {evidenceSummary.medianAccuracy != null ? ` | ${evidenceSummary.medianAccuracy}% accuracy` : ''}
+                                            {evidenceSummary.medianAccuracy != null ? (" " + _alloS2T("misc_panels.ui.accuracy", "| {v1}% accuracy", { v1: evidenceSummary.medianAccuracy })) : ''}
                                         </div>
                                     </div>
                                     <div className="text-xs text-slate-600 mt-1">{evidenceSummary.message}</div>
@@ -1751,7 +1764,7 @@ function FluencyModePanel(props) {
                                                     aria-valuemin={0}
                                                     aria-valuemax={5}
                                                     aria-valuenow={val}
-                                                    aria-valuetext={`${label}: ${val} of 5`}
+                                                    aria-valuetext={_alloS2T("misc_panels.ui.of_5", "{v1}: {v2} of 5", { v1: label, v2: val })}
                                                     className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden"
                                                 >
                                                     <div className={`h-full ${tone.bar} rounded-full transition-all motion-reduce:transition-none duration-500`} style={{ width: `${pct}%` }}></div>
@@ -1927,7 +1940,7 @@ function FluencyModePanel(props) {
                                     <span
                                         key={i}
                                         tabIndex={w.said ? 0 : undefined}
-                                        title={w.said ? `${t('fluency.said_label')}: "${w.said}"${w.lowConfidence ? ' (⚠ low confidence)' : ''}` : (w.lowConfidence ? '⚠ AI is uncertain about this word' : '')}
+                                        title={w.said ? `${t('fluency.said_label')}: "${w.said}"${w.lowConfidence ? (" " + _alloS2T("misc_panels.ui.low_confidence", "(⚠ low confidence)")) : ''}` : (w.lowConfidence ? _alloS2T("misc_panels.ui.ai_is_uncertain_about_this_word", "⚠ AI is uncertain about this word") : '')}
                                         className={`px-1 rounded relative group cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${w.lowConfidence ? 'ring-1 ring-amber-400 ring-offset-1 ' : ''}${
                                             w.status === 'correct' ? 'text-green-700 font-medium' :
                                             w.status === 'missed' ? 'bg-red-700 text-white' :
@@ -2208,7 +2221,7 @@ function plainStandardText(value, limit) {
 // snapshots), the MODEL proposes, the TEACHER chooses. Renders nothing when
 // the engine, a registered local snapshot provider, or an AI backend is
 // unavailable — absence of data never renders as a broken affordance.
-function SurpriseTopicLauncher(props) {
+function SurpriseTopicLauncher(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   const { addToast, gradeLevel, setSourceTopic, setSourceTone, setSourceVocabulary, setStandardInputValue, sourceVocabulary, studentInterests, t } = props;
   const [surpriseQuery, setSurpriseQuery] = React.useState('');
   // The seed box is the OTHER feature that lived here: it resolves a code or
@@ -2301,7 +2314,7 @@ function SurpriseTopicLauncher(props) {
     const seed = String(surpriseQuery || '').trim().slice(0, 600);
     if (!seed) return;
     if (_mpCheckCrisisText(seed)) {
-      if (addToast) addToast('You matter, and help is available right now. Call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, or call 911 in an emergency.', 'warning');
+      if (addToast) addToast(_alloS2T("misc_panels.ui.you_matter_and_help_is_available", "You matter, and help is available right now. Call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, or call 911 in an emergency."), 'warning');
       return;
     }
     setCodeState('loading');
@@ -2380,12 +2393,12 @@ function SurpriseTopicLauncher(props) {
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={rollTheDice} disabled={surpriseState === 'loading'}
           className="rounded bg-violet-700 px-2 py-1 font-bold text-white hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-50">
-          {surpriseState === 'loading' ? 'Drawing…' : '✨ Surprise me'}
+          {surpriseState === 'loading' ? _alloS2T("misc_panels.ui.drawing", "Drawing…") : _alloS2T("misc_panels.ui.surprise_me", "✨ Surprise me")}
         </button>
-        <span className="text-slate-600">a standard{gradeLevel ? ' for ' + gradeLevel : ''}, at random</span>
+        <span className="text-slate-600">{_alloS2T("misc_panels.ui.a_standard", "a standard")}{gradeLevel ? ' for ' + gradeLevel : ''}{_alloS2T("misc_panels.ui.at_random", ", at random")}</span>
         <button type="button" onClick={() => setSeedOpen(!seedOpen)} aria-expanded={seedOpen}
           className="ml-auto underline text-violet-800 hover:text-violet-900">
-          {seedOpen ? 'Hide' : 'Start from a standard or idea'}
+          {seedOpen ? _alloS2T("misc_panels.ui.hide", "Hide") : _alloS2T("misc_panels.ui.start_from_a_standard_or_idea", "Start from a standard or idea")}
         </button>
       </div>
       {seedOpen && <div className="mt-1 flex gap-1">
@@ -2394,18 +2407,17 @@ function SurpriseTopicLauncher(props) {
           value={surpriseQuery}
           onChange={(e) => setSurpriseQuery(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && resolveAndPropose()}
-          placeholder="A code, a skill, or a goal — e.g. 3.OA.A.1, compare fractions"
-          aria-label="Standard code, skill, or learning goal for surprise lesson directions"
+          placeholder={_alloS2T("misc_panels.ui.a_code_a_skill_or_a", "A code, a skill, or a goal — e.g. 3.OA.A.1, compare fractions")}
+          aria-label={_alloS2T("misc_panels.ui.standard_code_skill_or_learning_goal", "Standard code, skill, or learning goal for surprise lesson directions")}
           className="flex-grow rounded border border-violet-300 p-1.5 focus:border-violet-500 focus:ring-2 focus:ring-violet-200 outline-none"
         />
         <button type="button" onClick={resolveAndPropose} disabled={surpriseState === 'loading' || !surpriseQuery.trim()}
           className="rounded bg-violet-700 px-2 py-1 font-bold text-white hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-50">
-          {surpriseState === 'loading' ? 'Proposing…' : 'Propose 3 directions'}
+          {surpriseState === 'loading' ? _alloS2T("misc_panels.ui.proposing", "Proposing…") : _alloS2T("misc_panels.ui.propose_3_directions", "Propose 3 directions")}
         </button>
       </div>}
       {resolution && resolution.status === 'ambiguous' && (
-        <div role="status" className="mt-1">Multiple exact matches — choose one:
-          {(resolution.candidates || []).slice(0, 4).map((candidate) => (
+        <div role="status" className="mt-1">{_alloS2T("misc_panels.ui.multiple_exact_matches_choose_one", "Multiple exact matches — choose one:")}{(resolution.candidates || []).slice(0, 4).map((candidate) => (
             <button type="button" key={candidate.id} onClick={() => chooseCandidate(candidate)}
               className="ml-1 rounded border border-violet-300 bg-white px-1.5 py-0.5 font-bold hover:bg-violet-100">
               {candidate.code} · {candidate.framework || candidate.jurisdiction || candidate.id}
@@ -2418,8 +2430,7 @@ function SurpriseTopicLauncher(props) {
           found". Those candidates used to be computed and discarded, so typing
           a skill produced a dead end while the answer sat unrendered. */}
       {resolution && resolution.status === 'not-found' && (resolution.candidates || []).length > 0 && (
-        <div role="status" className="mt-1">Closest standards in the loaded snapshots — pick one to ground the proposals:
-          {(resolution.candidates || []).slice(0, 4).map((candidate) => (
+        <div role="status" className="mt-1">{_alloS2T("misc_panels.ui.closest_standards_in_the_loaded_snapshots", "Closest standards in the loaded snapshots — pick one to ground the proposals:")}{(resolution.candidates || []).slice(0, 4).map((candidate) => (
             <button type="button" key={candidate.id} onClick={() => chooseCandidate(candidate)}
               className="ml-1 mt-1 rounded border border-violet-300 bg-white px-1.5 py-0.5 text-left font-bold hover:bg-violet-100">
               {candidate.code}<span className="font-normal"> · {plainStandardText(candidate.label || candidate.text, 60)}</span>
@@ -2432,14 +2443,10 @@ function SurpriseTopicLauncher(props) {
           one. Say which of the two it looks like instead of implying the
           teacher typed something wrong. */}
       {resolution && resolution.status === 'not-found' && !(resolution.candidates || []).length && (
-        <div role="status" className="mt-1">
-          No word-for-word match in the loaded snapshots, so I asked the AI which standard this is. If it turns out to be a
-          <strong>context</strong> rather than a skill — a gecko, a World Cup, a school garden — put it in the topic field above
-          and choose a standard; the proposals will use it as the hook.
-          <div className="mt-1">
+        <div role="status" className="mt-1">{_alloS2T("misc_panels.ui.no_word_for_word_match_in", "No word-for-word match in the loaded snapshots, so I asked the AI which standard this is. If it turns out to be a")}<strong>context</strong> {_alloS2T("misc_panels.ui.rather_than_a_skill_a_gecko", "rather than a skill — a gecko, a World Cup, a school garden — put it in the topic field above and choose a standard; the proposals will use it as the hook.")}<div className="mt-1">
             <button type="button" onClick={askForCodes} disabled={codeState === 'loading'}
               className="rounded border border-violet-400 bg-white px-2 py-1 font-bold hover:bg-violet-100 disabled:opacity-50">
-              {codeState === 'loading' ? 'Looking…' : 'Ask again'}
+              {codeState === 'loading' ? _alloS2T("misc_panels.ui.looking", "Looking…") : _alloS2T("misc_panels.ui.ask_again", "Ask again")}
             </button>
           </div>
         </div>
@@ -2448,8 +2455,7 @@ function SurpriseTopicLauncher(props) {
           so choosing one lands in exactly the same grounded flow as typing the
           code by hand. */}
       {codeState === 'done' && codeHits.length > 0 && (
-        <div role="status" className="mt-1">Found in the loaded snapshots — pick one to ground the proposals:
-          {codeHits.map((hit) => (
+        <div role="status" className="mt-1">{_alloS2T("misc_panels.ui.found_in_the_loaded_snapshots_pick", "Found in the loaded snapshots — pick one to ground the proposals:")}{codeHits.map((hit) => (
             <button type="button" key={hit.match.id} onClick={() => chooseCandidate(hit.match)}
               className="ml-1 mt-1 rounded border border-violet-300 bg-white px-1.5 py-0.5 text-left font-bold hover:bg-violet-100">
               {hit.match.code}<span className="font-normal"> · {plainStandardText(hit.match.label, 55)}</span>
@@ -2462,24 +2468,22 @@ function SurpriseTopicLauncher(props) {
           can tell the difference, so it is offered for the teacher to check and
           never used to ground a proposal. */}
       {codeState === 'done' && codeMisses.length > 0 && (
-        <div role="status" className="mt-1 text-slate-600">
-          Also suggested, but <strong>not in the loaded snapshots</strong> — unverified, check before relying on it:
-          {codeMisses.map((miss) => (
+        <div role="status" className="mt-1 text-slate-600">{_alloS2T("misc_panels.ui.also_suggested_but", "Also suggested, but")} <strong>{_alloS2T("misc_panels.ui.not_in_the_loaded_snapshots", "not in the loaded snapshots")}</strong> {_alloS2T("misc_panels.ui.unverified_check_before_relying_on_it", "— unverified, check before relying on it:")}{codeMisses.map((miss) => (
             <button type="button" key={miss.code}
               onClick={() => { if (setStandardInputValue) setStandardInputValue(miss.code); if (addToast) addToast(_mpCopy(t, 'surprise_topic.code_prefilled', 'Code {code} prefilled in Universal Settings — verify it before use.').replace('{code}', miss.code), 'info'); }}
               className="ml-1 mt-1 rounded border border-slate-300 bg-white px-1.5 py-0.5 font-bold hover:bg-slate-100">
               {miss.code}
             </button>
           ))}
-          <span className="block mt-0.5">No graph is available for these, so no grounded directions can be proposed from them.</span>
+          <span className="block mt-0.5">{_alloS2T("misc_panels.ui.no_graph_is_available_for_these", "No graph is available for these, so no grounded directions can be proposed from them.")}</span>
         </div>
       )}
       {codeState === 'done' && !codeHits.length && !codeMisses.length && (
-        <div role="status" className="mt-1 text-slate-600">No standard code came back for that seed either.</div>
+        <div role="status" className="mt-1 text-slate-600">{_alloS2T("misc_panels.ui.no_standard_code_came_back_for", "No standard code came back for that seed either.")}</div>
       )}
-      {resolution && resolution.status === 'error' && <div role="alert" className="mt-1 text-red-700">The local snapshot could not resolve this entry.</div>}
+      {resolution && resolution.status === 'error' && <div role="alert" className="mt-1 text-red-700">{_alloS2T("misc_panels.ui.the_local_snapshot_could_not_resolve", "The local snapshot could not resolve this entry.")}</div>}
       {surpriseState === 'ready' && resolvedMatch && hood && (
-        <p className="mt-1 text-violet-900">Graph context: {hood.prerequisites.length} prerequisite(s), {hood.leadsTo.length} next, {hood.related.length} related{hood.dataset && hood.dataset.provider ? ' — ' + hood.dataset.provider : ''}. Directions are AI proposals grounded in these source edges, for educator judgment — not certification.</p>
+        <p className="mt-1 text-violet-900">{_alloS2T("misc_panels.ui.graph_context", "Graph context:")} {hood.prerequisites.length} {_alloS2T("misc_panels.ui.prerequisite_s", "prerequisite(s),")} {hood.leadsTo.length} {_alloS2T("misc_panels.ui.next", "next,")} {hood.related.length} related{hood.dataset && hood.dataset.provider ? ' — ' + hood.dataset.provider : ''}{_alloS2T("misc_panels.ui.directions_are_ai_proposals_grounded_in", ". Directions are AI proposals grounded in these source edges, for educator judgment — not certification.")}</p>
       )}
       {surpriseState === 'ready' && directions.length > 0 && window.AlloModules && window.AlloModules.SurpriseMeCompare &&
         React.createElement(window.AlloModules.SurpriseMeCompare, { directions: directions, hood: hood, onUse: useDirection })}
@@ -2711,7 +2715,7 @@ function sourceReviewLinkedVideoStart(value) {
   return Number.isSafeInteger(seconds) ? seconds : null;
 }
 
-function sourceReviewVideoClipReady(props = {}) {
+function sourceReviewVideoClipReady(props = {}) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   const _win = typeof window !== 'undefined' ? window : null;
   const fn = props.callGemini !== undefined ? props.callGemini : (_win ? _win.callGemini : undefined);
   return sourceReviewVideoAvailability(props) === 'ready' && fn?._alloflowVideoClipInput === true && typeof _win?.AlloModules?.SourceResearchReview?.transcriptKey === 'function';
@@ -2750,7 +2754,7 @@ function SourceTranscriptChooser({ snapshot, packet, disabled, sourceText, onApp
   const apply = () => {
     try { onApply(snapshot, chosen); setError(''); } catch (failure) { setError(failure.message || sourceText('input.research_transcript_apply_error', 'The excerpt selection could not be applied.')); }
   };
-  return <details data-transcript-chooser role="group" aria-label={(snapshot.title || 'YouTube video') + ': ' + rangeLabel}>
+  return <details data-transcript-chooser role="group" aria-label={(snapshot.title || _alloS2T("misc_panels.ui.youtube_video", "YouTube video")) + ': ' + rangeLabel}>
     <summary className="min-h-11 py-3 cursor-pointer font-medium">{sourceText('input.research_choose_transcript', 'Choose transcript excerpts')}{snapshot.videoClip && <span className="block text-xs font-normal">{label('input.research_requested_clip', 'Requested clip {start} to {end}', { start: sourceReviewVideoTime(snapshot.videoClip.startSeconds), end: sourceReviewVideoTime(snapshot.videoClip.endSeconds) })}</span>}</summary>
     <div className="space-y-3">
       {!snapshot.videoClip && <p className="text-xs font-medium">{sourceText('input.research_whole_video', 'Whole video')}</p>}
@@ -2961,14 +2965,14 @@ function SourceResearchReviewPanel({ topic, includeWeb, includeDocuments, docume
     const item = previous.items.find(row => sourceReviewKey(row) === key);
     if (reviewApi?.setSourceIncluded) {
       const next = reviewApi.setSourceIncluded({ ...previous, items: previous.items.map(row => ({ ...row })), sourceDecisions: { ...previous.sourceDecisions }, passageDecisions: { ...previous.passageDecisions }, removedSources: { ...previous.removedSources }, activity: [...(previous.activity || [])] }, key, included);
-      next.activity = [...next.activity, { at: new Date().toISOString(), type: 'selection', detail: (included ? 'Included: ' : 'Excluded: ') + item.title }].slice(-40);
+      next.activity = [...next.activity, { at: new Date().toISOString(), type: 'selection', detail: (included ? (_alloS2T("misc_panels.ui.included", "Included:") + " ") : (_alloS2T("misc_panels.ui.excluded", "Excluded:") + " ")) + item.title }].slice(-40);
       return { ...next };
     }
     const passageDecisions = { ...previous.passageDecisions };
     previous.items.forEach(row => { if (sourceReviewKey(row) === key) delete passageDecisions[row.id]; });
     return { ...previous, sourceDecisions: { ...previous.sourceDecisions, [key]: included }, passageDecisions,
       items: previous.items.map(row => sourceReviewKey(row) === key ? { ...row, included } : row),
-      activity: [...(previous.activity || []), { at: new Date().toISOString(), type: 'selection', detail: (included ? 'Included: ' : 'Excluded: ') + item.title }].slice(-40) };
+      activity: [...(previous.activity || []), { at: new Date().toISOString(), type: 'selection', detail: (included ? (_alloS2T("misc_panels.ui.included", "Included:") + " ") : (_alloS2T("misc_panels.ui.excluded", "Excluded:") + " ")) + item.title }].slice(-40) };
   }); };
   const editPassage = (id, included) => setPacket(previous => {
     const item = previous?.items.find(row => row.id === id);
@@ -2981,7 +2985,7 @@ function SourceResearchReviewPanel({ topic, includeWeb, includeDocuments, docume
     passageDecisions[id] = included;
     return { ...previous, passageDecisions, sourceDecisions,
       items: previous.items.map(row => row.id === id ? { ...row, included } : row),
-      activity: [...(previous.activity || []), { at: new Date().toISOString(), type: 'selection', detail: (included ? 'Included passage: ' : 'Excluded passage: ') + item.title }].slice(-40) };
+      activity: [...(previous.activity || []), { at: new Date().toISOString(), type: 'selection', detail: (included ? (_alloS2T("misc_panels.ui.included_passage", "Included passage:") + " ") : (_alloS2T("misc_panels.ui.excluded_passage", "Excluded passage:") + " ")) + item.title }].slice(-40) };
   });
   const remove = key => {
     if (!packet) return;
@@ -2996,12 +3000,12 @@ function SourceResearchReviewPanel({ topic, includeWeb, includeDocuments, docume
       if (reviewApi?.removeSource) {
         const title = copy.items.find(item => sourceReviewKey(item) === key)?.title || '';
         const next = reviewApi.removeSource(copy, key);
-        next.activity = [...next.activity, { at: new Date().toISOString(), type: 'selection', detail: 'Removed: ' + title }].slice(-40);
+        next.activity = [...next.activity, { at: new Date().toISOString(), type: 'selection', detail: (_alloS2T("misc_panels.ui.removed", "Removed:") + " ") + title }].slice(-40);
         return { ...next };
       }
       removed.forEach(entry => { delete copy.passageDecisions[entry.item.id]; });
       return { ...copy, items: copy.items.filter(item => sourceReviewKey(item) !== key), sourceDecisions: { ...copy.sourceDecisions, [key]: false }, removedSources: { ...copy.removedSources, [key]: true },
-        activity: [...copy.activity, { at: new Date().toISOString(), type: 'selection', detail: 'Removed: ' + removed[0].item.title }].slice(-40) };
+        activity: [...copy.activity, { at: new Date().toISOString(), type: 'selection', detail: (_alloS2T("misc_panels.ui.removed", "Removed:") + " ") + removed[0].item.title }].slice(-40) };
     });
   };
   const undoRemove = () => {
@@ -3027,7 +3031,7 @@ function SourceResearchReviewPanel({ topic, includeWeb, includeDocuments, docume
         if (lastRemoved.removedSource === undefined) delete next.removedSources[lastRemoved.key]; else next.removedSources[lastRemoved.key] = lastRemoved.removedSource;
       }
       Object.entries(lastRemoved.passageDecisions).forEach(([id, decision]) => { if (!Object.prototype.hasOwnProperty.call(next.passageDecisions, id)) next.passageDecisions[id] = decision; });
-      next.activity = [...(previous.activity || []), { at: new Date().toISOString(), type: 'selection', detail: 'Restored: ' + lastRemoved.items[0].item.title }].slice(-40);
+      next.activity = [...(previous.activity || []), { at: new Date().toISOString(), type: 'selection', detail: (_alloS2T("misc_panels.ui.restored", "Restored:") + " ") + lastRemoved.items[0].item.title }].slice(-40);
       return next;
     });
     setLastRemoved(null); setError('');
@@ -3195,7 +3199,7 @@ function SourceResearchReviewPanel({ topic, includeWeb, includeDocuments, docume
   </section>;
 }
 
-function SourceGenPanel(props) {
+function SourceGenPanel(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   const {
     addToast, aiStandardQuery, aiStandardRegion, gradeLevel,
     handleAddStandard, handleFindStandards, handleGenerateSource, handleRemoveStandard,
@@ -4019,7 +4023,7 @@ function SourceGenPanel(props) {
 SourceGenPanel.getGradeMismatch = _getSourceGradeMismatch;
 
 // ── TourOverlay: JSX from AlloFlowANTI.txt L27802-L28035 ──
-function TourOverlay(props) {
+function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   const {
     botSpotlightPos, handleNextTourStep, handlePrevTourStep, handleSetRunTourToFalse,
     isBotVisible = true, isSpotlightMode, onJumpStep = null, onRefocusTarget = null, runTour, setIsSpotlightMode, setRunTour,
@@ -4769,13 +4773,11 @@ function TourOverlay(props) {
                                 data-help-ignore="true"
                                 data-tour-minimize="true"
                                 aria-expanded="false"
-                                aria-label="Expand tour panel"
-                                title="Expand tour panel (M)"
+                                aria-label={_alloS2T("misc_panels.ui.expand_tour_panel", "Expand tour panel")}
+                                title={_alloS2T("misc_panels.ui.expand_tour_panel_m", "Expand tour panel (M)")}
                                 onClick={() => setTourMinimized(false)}
                                 className={`${iconBtnClass} px-2.5 text-xs font-bold`}
-                            >
-                                Expand
-                            </button>
+                            >{_alloS2T("misc_panels.ui.expand", "Expand")}</button>
                             <button type="button"
                                 data-help-ignore="true"
                                 data-tour-close="true"
@@ -4802,8 +4804,8 @@ function TourOverlay(props) {
                                         data-help-ignore="true"
                                         data-tour-refocus="true"
                                         onClick={() => { setShowTourIndex(false); onRefocusTarget(); }}
-                                        aria-label="Scroll to highlighted element"
-                                        title="Scroll to highlighted element"
+                                        aria-label={_alloS2T("misc_panels.ui.scroll_to_highlighted_element", "Scroll to highlighted element")}
+                                        title={_alloS2T("misc_panels.ui.scroll_to_highlighted_element", "Scroll to highlighted element")}
                                         className={iconBtnClass}
                                     >
                                         <span aria-hidden="true" style={{ fontSize: '16px', lineHeight: 1 }}>⌖</span>
@@ -4830,8 +4832,8 @@ function TourOverlay(props) {
                                     data-help-ignore="true"
                                     data-tour-minimize="true"
                                     aria-expanded="true"
-                                    aria-label="Minimize tour panel to peek at workspace"
-                                    title="Minimize to peek at workspace (M)"
+                                    aria-label={_alloS2T("misc_panels.ui.minimize_tour_panel_to_peek_at", "Minimize tour panel to peek at workspace")}
+                                    title={_alloS2T("misc_panels.ui.minimize_to_peek_at_workspace_m", "Minimize to peek at workspace (M)")}
                                     onClick={() => { setShowTourIndex(false); setTourMinimized(true); }}
                                     className={iconBtnClass}
                                 >
@@ -4863,7 +4865,7 @@ function TourOverlay(props) {
                                     aria-valuemin={1}
                                     aria-valuemax={totalSteps}
                                     aria-valuenow={currentStepNum}
-                                    aria-valuetext={`Step ${currentStepNum} of ${totalSteps} (${pct}%)`}
+                                    aria-valuetext={_alloS2T("misc_panels.ui.step_of", "Step {v1} of {v2} ({v3}%)", { v1: currentStepNum, v2: totalSteps, v3: pct })}
                                     className={`shrink-0 h-1.5 w-full rounded-full overflow-hidden ${isContrast ? 'bg-yellow-950 border border-yellow-400/60' : isDark ? 'bg-slate-800' : 'bg-indigo-100'}`}
                                 >
                                     <div className={`h-full transition-all motion-reduce:transition-none duration-200 ${isContrast ? 'bg-yellow-400' : isDark ? 'bg-indigo-400' : 'bg-indigo-600'}`} style={{ width: `${pct}%` }} />
@@ -4874,7 +4876,7 @@ function TourOverlay(props) {
                             <div
                                 data-tour-compact-dots="true"
                                 role="group"
-                                aria-label="Jump to tour step"
+                                aria-label={_alloS2T("misc_panels.ui.jump_to_tour_step", "Jump to tour step")}
                                 className="allo-tour-pills shrink-0 flex flex-wrap items-center gap-1.5"
                             >
                                 {tourSteps.map((st, idx) => {
@@ -4891,12 +4893,12 @@ function TourOverlay(props) {
                                             data-help-ignore="true"
                                             data-tour-compact-step={idx}
                                             aria-current={isCur ? 'step' : undefined}
-                                            aria-label={`Step ${idx + 1}: ${st?.title || ''}`}
-                                            title={st?.title || `Step ${idx + 1}`}
+                                            aria-label={_alloS2T("misc_panels.ui.step", "Step {v1}: {v2}", { v1: idx + 1, v2: st?.title || '' })}
+                                            title={st?.title || _alloS2T("misc_panels.ui.step_2", "Step {v1}", { v1: idx + 1 })}
                                             onClick={() => onJumpStep(idx)}
                                             className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 ${isContrast ? 'focus-visible:ring-yellow-300' : isDark ? 'focus-visible:ring-indigo-300' : 'focus-visible:ring-indigo-700'} ${dotCls}`}
                                         >
-                                            {idx + 1}. {st?.title ? (st.title.length > 22 ? st.title.slice(0, 20).trim() + '…' : st.title) : `Step ${idx + 1}`}
+                                            {idx + 1}. {st?.title ? (st.title.length > 22 ? st.title.slice(0, 20).trim() + '…' : st.title) : _alloS2T("misc_panels.ui.step_2", "Step {v1}", { v1: idx + 1 })}
                                         </button>
                                     );
                                 })}
@@ -4985,7 +4987,7 @@ function TourOverlay(props) {
                                             }`}
                                         >
                                             <Layout size={14} aria-hidden="true" />
-                                            <span>{showTourIndex ? 'Hide index' : (totalIndexSteps > 0 && tourVisitedSet.size > 0 ? `Index (${tourVisitedSet.size}/${totalIndexSteps})` : 'Index')}</span>
+                                            <span>{showTourIndex ? _alloS2T("misc_panels.ui.hide_index", "Hide index") : (totalIndexSteps > 0 && tourVisitedSet.size > 0 ? _alloS2T("misc_panels.ui.index", "Index ({v1}/{v2})", { v1: tourVisitedSet.size, v2: totalIndexSteps }) : _alloS2T("misc_panels.ui.index_2", "Index"))}</span>
                                         </button>
                                     </div>
                                 </div>
@@ -5001,16 +5003,16 @@ function TourOverlay(props) {
                             >
                                 <span className="inline-flex items-center gap-1.5">
                                     <span aria-hidden="true" className={`w-2 h-2 rounded-full ${ttsState === 'playing' ? 'bg-amber-400 animate-pulse motion-reduce:animate-none' : 'bg-indigo-400'}`} />
-                                    <span>{ttsState === 'loading' ? (t('common.loading_voice') || 'Loading voice…') : (tourReadingLine >= 0 && tourReadableLines.length > 0 ? `Reading line ${tourReadingLine + 1} of ${tourReadableLines.length}` : (t('common.reading_aloud') || 'Reading aloud…'))}</span>
+                                    <span>{ttsState === 'loading' ? (t('common.loading_voice') || 'Loading voice…') : (tourReadingLine >= 0 && tourReadableLines.length > 0 ? _alloS2T("misc_panels.ui.reading_line_of", "Reading line {v1} of {v2}", { v1: tourReadingLine + 1, v2: tourReadableLines.length }) : (t('common.reading_aloud') || 'Reading aloud…'))}</span>
                                 </span>
-                                <span className="opacity-80">Press R to stop</span>
+                                <span className="opacity-80">{_alloS2T("misc_panels.ui.press_r_to_stop", "Press R to stop")}</span>
                             </div>
                         )}
                         {showTourIndex && tourNavigator ? (
                             <nav
                                 id="allo-tour-index-panel"
                                 data-tour-index-panel="true"
-                                aria-label="Tour index"
+                                aria-label={_alloS2T("misc_panels.ui.tour_index", "Tour index")}
                                 onKeyDown={(e) => {
                                     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
                                     const panel = e.currentTarget;
@@ -5035,7 +5037,7 @@ function TourOverlay(props) {
                                 className="allo-tour-copy flex flex-col gap-3 min-h-0 flex-1 overflow-y-auto pr-1"
                             >
                                 <div className="flex items-center gap-2 shrink-0">
-                                    <label htmlFor="allo-tour-index-search" className="sr-only">Filter tour elements</label>
+                                    <label htmlFor="allo-tour-index-search" className="sr-only">{_alloS2T("misc_panels.ui.filter_tour_elements", "Filter tour elements")}</label>
                                     <input
                                         ref={tourIndexSearchRef}
                                         id="allo-tour-index-search"
@@ -5052,7 +5054,7 @@ function TourOverlay(props) {
                                                 tourNavigator.onJump(firstHit.index);
                                             }
                                         }}
-                                        placeholder="Filter elements or sections (Enter to jump)…"
+                                        placeholder={_alloS2T("misc_panels.ui.filter_elements_or_sections_enter_to", "Filter elements or sections (Enter to jump)…")}
                                         className={`min-h-11 w-full rounded-lg border px-3 text-sm focus-visible:outline focus-visible:outline-2 ${isContrast ? 'border-yellow-400 bg-black text-yellow-300 placeholder:text-yellow-300/60 focus-visible:outline-yellow-300' : isDark ? 'border-slate-600 bg-slate-800 text-slate-100 placeholder:text-slate-400 focus-visible:outline-indigo-300' : 'border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 focus-visible:outline-indigo-700'}`}
                                     />
                                     {tourIndexQuery && (
@@ -5061,21 +5063,17 @@ function TourOverlay(props) {
                                             data-help-ignore="true"
                                             onClick={() => setTourIndexQuery('')}
                                             className={`min-h-11 shrink-0 rounded-lg border px-3 text-xs font-bold ${isContrast ? 'border-yellow-400 bg-black text-yellow-300 hover:bg-yellow-400/15' : isDark ? 'border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700' : 'border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100'}`}
-                                        >
-                                            Clear
-                                        </button>
+                                        >{_alloS2T("misc_panels.ui.clear", "Clear")}</button>
                                     )}
                                 </div>
                                 {totalIndexSteps > 0 && (
                                     <div data-tour-index-summary="true" className={`flex items-center justify-between text-xs font-semibold px-1 ${isContrast ? 'text-yellow-300' : isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                                        <span>Click any section or element to jump straight there.</span>
+                                        <span>{_alloS2T("misc_panels.ui.click_any_section_or_element_to", "Click any section or element to jump straight there.")}</span>
                                         <span className="shrink-0 font-bold">{tourVisitedSet.size} / {totalIndexSteps} visited</span>
                                     </div>
                                 )}
                                 {tourIndexSections.length === 0 ? (
-                                    <p className={`text-sm py-4 text-center ${isContrast ? 'text-yellow-200' : isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                                        No matching tour elements found.
-                                    </p>
+                                    <p className={`text-sm py-4 text-center ${isContrast ? 'text-yellow-200' : isDark ? 'text-slate-300' : 'text-slate-600'}`}>{_alloS2T("misc_panels.ui.no_matching_tour_elements_found", "No matching tour elements found.")}</p>
                                 ) : (
                                     tourIndexSections.map((section) => {
                                         const sectionFirstIdx = section.items[0]?.index ?? 0;
@@ -5116,8 +5114,8 @@ function TourOverlay(props) {
                                                                     <span className="min-w-0 flex-1 flex flex-col gap-0.5">
                                                                         <span className="flex items-center gap-1.5 text-sm font-bold leading-snug">
                                                                             <span className="truncate">{item.title}</span>
-                                                                            {isCurrent && <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-black uppercase ${isContrast ? 'bg-black text-yellow-400' : isDark ? 'bg-indigo-500 text-white' : 'bg-indigo-700 text-white'}`}>Here</span>}
-                                                                            {!isCurrent && isVisited && <span aria-label="Visited" className="shrink-0 text-xs font-black opacity-80">✓</span>}
+                                                                            {isCurrent && <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-black uppercase ${isContrast ? 'bg-black text-yellow-400' : isDark ? 'bg-indigo-500 text-white' : 'bg-indigo-700 text-white'}`}>{_alloS2T("misc_panels.ui.here", "Here")}</span>}
+                                                                            {!isCurrent && isVisited && <span aria-label={_alloS2T("misc_panels.ui.visited", "Visited")} className="shrink-0 text-xs font-black opacity-80">✓</span>}
                                                                         </span>
                                                                         {item.summary && (
                                                                             <span className={`text-xs leading-snug ${isContrast ? (isCurrent ? 'text-black/90' : 'text-yellow-200/85') : isDark ? 'text-slate-300' : 'text-slate-600'}`}>
@@ -5192,7 +5190,7 @@ function TourOverlay(props) {
                             })()}
                             {relatedTourLinks.length > 0 && (
                                 <div data-tour-related-links="true" className={`mt-2 pt-3 border-t flex flex-col gap-1.5 ${isContrast ? 'border-yellow-400/60' : isDark ? 'border-slate-700' : 'border-slate-200'}`}>
-                                    <span className={`text-[11px] font-black uppercase tracking-wider ${isContrast ? 'text-yellow-400' : isDark ? 'text-indigo-300' : 'text-indigo-700'}`}>Related steps</span>
+                                    <span className={`text-[11px] font-black uppercase tracking-wider ${isContrast ? 'text-yellow-400' : isDark ? 'text-indigo-300' : 'text-indigo-700'}`}>{_alloS2T("misc_panels.ui.related_steps", "Related steps")}</span>
                                     <div className="flex flex-wrap gap-1.5">
                                         {relatedTourLinks.map((rel) => (
                                             <a
@@ -5232,7 +5230,7 @@ function TourOverlay(props) {
                         <>
                             <div className="flex flex-col items-start gap-0.5">
                                 <button type="button" data-help-ignore="true" onClick={closeTourOverlay} className={`min-h-11 px-2 -ml-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 ${isContrast ? 'text-yellow-300 hover:bg-yellow-400/15 focus-visible:ring-yellow-300' : isDark ? 'text-slate-300 hover:text-white hover:bg-slate-800 focus-visible:ring-indigo-300' : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus-visible:ring-indigo-700'}`}>{t('tour.exit') || 'Exit tour'}</button>
-                                <span aria-hidden="true" className={`text-[11px] font-medium ${isContrast ? 'text-yellow-300/80' : isDark ? 'text-slate-400' : 'text-slate-500'}`}>{tourNavigator ? '← / → · I index · M peek · Esc' : '← / → · M peek · Esc'}</span>
+                                <span aria-hidden="true" className={`text-[11px] font-medium ${isContrast ? 'text-yellow-300/80' : isDark ? 'text-slate-400' : 'text-slate-500'}`}>{tourNavigator ? _alloS2T("misc_panels.ui.i_index_m_peek_esc", "← / → · I index · M peek · Esc") : _alloS2T("misc_panels.ui.m_peek_esc", "← / → · M peek · Esc")}</span>
                             </div>
                             <div className="flex gap-2">
                                 <button type="button"
@@ -5263,7 +5261,7 @@ function TourOverlay(props) {
 }
 
 // ── VolumeBuilderView: IIFE from AlloFlowANTI.txt L24748-L25008 ──
-function VolumeBuilderView(props) {
+function VolumeBuilderView(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   const {
     cubeAnswer, cubeChallenge, cubeDims, cubeDragRef,
     cubeFeedback, cubeNotch, cubeRotation, cubeScale,
@@ -5515,8 +5513,8 @@ function VolumeBuilderView(props) {
                                     ref={cubeStageRef}
                                     role="img"
                                     aria-label={vbHideAnswer
-                                      ? `3D ${isLBlock ? 'L-block' : 'rectangular prism'}, ${cubeDims.l} by ${cubeDims.w} by ${cubeDims.h}, volume hidden for challenge`
-                                      : `3D ${isLBlock ? 'L-block' : 'rectangular prism'}, ${cubeDims.l} by ${cubeDims.w} by ${cubeDims.h}, volume ${volume} cubic units`}
+                                      ? _alloS2T("misc_panels.ui.3d_by_by_volume_hidden_for", "3D {v1}, {v2} by {v3} by {v4}, volume hidden for challenge", { v1: isLBlock ? 'L-block' : 'rectangular prism', v2: cubeDims.l, v3: cubeDims.w, v4: cubeDims.h })
+                                      : _alloS2T("misc_panels.ui.3d_by_by_volume_cubic_units", "3D {v1}, {v2} by {v3} by {v4}, volume {v5} cubic units", { v1: isLBlock ? 'L-block' : 'rectangular prism', v2: cubeDims.l, v3: cubeDims.w, v4: cubeDims.h, v5: volume })}
                                     className="bg-gradient-to-b from-slate-900 to-slate-800 rounded-xl border-2 border-emerald-300/30 flex items-center justify-center overflow-hidden cursor-grab active:cursor-grabbing select-none"
                                     style={{ minHeight: '400px', perspective: '900px' }}
                                     onMouseDown={(e) => { if (typeof cubeDragCleanupRef.current === 'function') cubeDragCleanupRef.current(); cubeDragRef.current = { x: e.clientX, y: e.clientY }; cubeDragCleanupRef.current = handleCubeDragEnd; window.addEventListener('mousemove', handleCubeDrag, { passive: true }); window.addEventListener('mouseup', handleCubeDragEnd); }}
@@ -5539,7 +5537,7 @@ function VolumeBuilderView(props) {
                                     <span className="text-xs font-bold text-emerald-800 whitespace-nowrap">{t('volume_builder.layers_label') || 'Layers:'}</span>
                                     <input type="range" min="1" max={cubeDims.h} value={cubeShowLayers !== null ? cubeShowLayers : cubeDims.h}
                                         aria-label={t('stem.layers_slider') || 'Visible layers'}
-                                        aria-valuetext={`Showing ${cubeShowLayers !== null ? cubeShowLayers : cubeDims.h} of ${cubeDims.h} layers`}
+                                        aria-valuetext={_alloS2T("misc_panels.ui.showing_of_layers", "Showing {v1} of {v2} layers", { v1: cubeShowLayers !== null ? cubeShowLayers : cubeDims.h, v2: cubeDims.h })}
                                         onChange={(e) => { const v = parseInt(e.target.value, 10); if (Number.isFinite(v)) setCubeShowLayers(Math.max(1, Math.min(cubeDims.h || 1, v))); }}
                                         className="flex-1 h-1.5 bg-emerald-200 rounded-lg appearance-none cursor-pointer accent-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700" />
                                     <span className="text-xs font-mono text-emerald-800 font-bold w-12 text-center">{cubeShowLayers !== null ? cubeShowLayers : cubeDims.h} / {cubeDims.h}</span>

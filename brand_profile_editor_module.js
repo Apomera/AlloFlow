@@ -17,47 +17,88 @@ if (window.AlloModules && window.AlloModules.BrandProfileEditor) { console.log('
 // React auto-escapes the text, so no XSS in the preview). All persistence goes
 // through the data module's validated API — this file never touches localStorage.
 
+let _alloW2DTFn = null;
+function _alloW2DT(key, english, params) {
+  const fn = typeof _alloW2DTFn === 'function' ? _alloW2DTFn : typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null;
+  let value = '';
+  try {
+    value = fn ? fn(key, params) : '';
+  } catch (_) {
+    value = '';
+  }
+  const out = typeof value === 'string' && value && value !== key ? value : english;
+  if (params && typeof params === 'object') {
+    return String(out).replace(/\{([^{}]+)\}/g, (m, k) => params[k] !== undefined && params[k] !== null ? String(params[k]) : m);
+  }
+  return out;
+}
 const FONT_CHOICES = [{
-  label: 'Inter / system sans',
+  get label() {
+    return _alloW2DT('brand_profile.ui.font_inter', 'Inter / system sans');
+  },
   value: "'Inter', system-ui, sans-serif"
 }, {
-  label: 'Georgia serif',
+  get label() {
+    return _alloW2DT('brand_profile.ui.font_georgia', 'Georgia serif');
+  },
   value: "Georgia, 'Times New Roman', serif"
 }, {
-  label: 'System serif',
+  get label() {
+    return _alloW2DT('brand_profile.ui.font_system_serif', 'System serif');
+  },
   value: "ui-serif, Georgia, serif"
 }, {
-  label: 'Verdana (high legibility)',
+  get label() {
+    return _alloW2DT('brand_profile.ui.font_verdana', 'Verdana (high legibility)');
+  },
   value: "Verdana, Geneva, sans-serif"
 }, {
-  label: 'Atkinson Hyperlegible',
+  get label() {
+    return _alloW2DT('brand_profile.ui.font_atkinson', 'Atkinson Hyperlegible');
+  },
   value: "'Atkinson Hyperlegible', system-ui, sans-serif"
 }, {
-  label: 'Monospace',
+  get label() {
+    return _alloW2DT('brand_profile.ui.font_monospace', 'Monospace');
+  },
   value: "ui-monospace, 'Cascadia Code', monospace"
 }];
 const COLOR_FIELDS = [{
   key: 'heading',
-  label: 'Heading'
+  get label() {
+    return _alloW2DT('brand_profile.ui.color_heading', 'Heading');
+  }
 }, {
   key: 'body',
-  label: 'Body text'
+  get label() {
+    return _alloW2DT('brand_profile.ui.color_body', 'Body text');
+  }
 }, {
   key: 'accent',
-  label: 'Accent / links'
+  get label() {
+    return _alloW2DT('brand_profile.ui.color_accent', 'Accent / links');
+  }
 }, {
   key: 'bg',
-  label: 'Page background'
+  get label() {
+    return _alloW2DT('brand_profile.ui.color_bg', 'Page background');
+  }
 }, {
   key: 'cardBg',
-  label: 'Card background'
+  get label() {
+    return _alloW2DT('brand_profile.ui.color_card_bg', 'Card background');
+  }
 }, {
   key: 'cardBorder',
-  label: 'Card border'
+  get label() {
+    return _alloW2DT('brand_profile.ui.color_card_border', 'Card border');
+  }
 }];
 const BRAND_PALETTE_PRESETS = [{
   id: 'classic_navy',
-  label: 'Classic Navy',
+  get label() {
+    return _alloW2DT('brand_profile.ui.preset_classic_navy', 'Classic Navy');
+  },
   colors: {
     heading: '#1e3a5f',
     accent: '#1d4ed8',
@@ -68,7 +109,9 @@ const BRAND_PALETTE_PRESETS = [{
   }
 }, {
   id: 'forest_slate',
-  label: 'Forest Slate',
+  get label() {
+    return _alloW2DT('brand_profile.ui.preset_forest_slate', 'Forest Slate');
+  },
   colors: {
     heading: '#14532d',
     accent: '#0f766e',
@@ -79,7 +122,9 @@ const BRAND_PALETTE_PRESETS = [{
   }
 }, {
   id: 'warm_burgundy',
-  label: 'Warm Heritage',
+  get label() {
+    return _alloW2DT('brand_profile.ui.preset_warm_heritage', 'Warm Heritage');
+  },
   colors: {
     heading: '#7f1d1d',
     accent: '#9a3412',
@@ -90,7 +135,9 @@ const BRAND_PALETTE_PRESETS = [{
   }
 }, {
   id: 'high_contrast_ink',
-  label: 'High-Contrast Ink',
+  get label() {
+    return _alloW2DT('brand_profile.ui.preset_high_contrast_ink', 'High-Contrast Ink');
+  },
   colors: {
     heading: '#0f172a',
     accent: '#4338ca',
@@ -126,9 +173,11 @@ function toPickerHex(v) {
 }
 function BrandProfileEditor(props) {
   const onClose = props.onClose || function () {};
-  const t = function (k, d) {
-    const raw = typeof props.t === 'function' ? props.t(k, d) : null;
-    return raw && raw !== k ? raw : d || k;
+  if (typeof props.t === 'function') _alloW2DTFn = props.t;
+  const t = function (k, d, params) {
+    const p = params && typeof params === 'object' ? params : d && typeof d === 'object' ? d : undefined;
+    const fb = typeof d === 'string' ? d : k;
+    return _alloW2DT(k, fb, p);
   };
   const addToast = typeof props.addToast === 'function' ? props.addToast : function () {};
   const api = BP();
@@ -825,7 +874,7 @@ function BrandProfileEditor(props) {
       },
       className: "text-left text-sm font-semibold text-slate-800 truncate flex-1 min-h-6",
       title: p.name
-    }, p.name || '(unnamed)'), isActive && /*#__PURE__*/React.createElement("span", {
+    }, p.name || _alloW2DT("brand_profile.ui.unnamed", "(unnamed)")), isActive && /*#__PURE__*/React.createElement("span", {
       className: "text-xs font-bold uppercase text-green-700 bg-green-100 px-1.5 py-0.5 rounded"
     }, t('brand.active', 'Active'))), /*#__PURE__*/React.createElement("div", {
       className: "flex flex-wrap items-center gap-2 mt-1"
@@ -935,7 +984,7 @@ function BrandProfileEditor(props) {
       className: "text-xs text-slate-600 truncate"
     }, f.label), /*#__PURE__*/React.createElement("input", {
       value: val,
-      "aria-label": f.label + ' hex value',
+      "aria-label": f.label + (" " + _alloW2DT("brand_profile.ui.hex_value", "hex value")),
       "aria-invalid": !valid,
       "aria-describedby": !valid ? 'brand-validation-status' : undefined,
       onChange: function (e) {
@@ -967,7 +1016,7 @@ function BrandProfileEditor(props) {
   }, FONT_CHOICES.concat(FONT_CHOICES.some(function (x) {
     return x.value === bodyFont;
   }) ? [] : [{
-    label: 'Current',
+    label: _alloW2DT("brand_profile.ui.current", "Current"),
     value: bodyFont
   }]).map(function (f) {
     return /*#__PURE__*/React.createElement("option", {
@@ -1165,7 +1214,7 @@ function BrandProfileEditor(props) {
       className: "text-xs font-extrabold font-mono"
     }, item.formatted), /*#__PURE__*/React.createElement("div", {
       className: "text-xs font-bold"
-    }, item.passesAAA ? 'AAA' : item.passesAA ? 'AA ✓' : 'Low'));
+    }, item.passesAAA ? 'AAA' : item.passesAA ? 'AA ✓' : _alloW2DT("brand_profile.ui.low", "Low")));
   }))), /*#__PURE__*/React.createElement("div", {
     id: "brand-validation-status",
     className: "mt-3 space-y-1",

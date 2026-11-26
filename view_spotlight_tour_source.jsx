@@ -506,7 +506,7 @@ function SpotlightTourView(props) {
                                     : 'border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100 hover:text-indigo-950 focus-visible:ring-indigo-700'
                               }`}
                            >
-                              <span>View in Guided Tour</span>
+                              <span>{_label('tour.view_in_guided_tour', 'View in Guided Tour')}</span>
                               <span aria-hidden="true">→</span>
                            </button>
                         )}
@@ -522,11 +522,11 @@ function SpotlightTourView(props) {
                            {canReadAloud && (
                               <>
                                  <kbd className={`px-1.5 py-0.5 rounded border text-[11px] font-mono ${isContrast ? 'bg-black border-yellow-400 text-yellow-300' : isDark ? 'bg-white/10 border-white/20 text-slate-100' : 'bg-slate-100 border-slate-300 text-slate-800'}`}>R</kbd>
-                                 <span>read ·</span>
+                                 <span>{_label('tour.shortcut_read', 'read')} ·</span>
                               </>
                            )}
                            <kbd className={`px-1.5 py-0.5 rounded border text-[11px] font-mono ${isContrast ? 'bg-black border-yellow-400 text-yellow-300' : isDark ? 'bg-white/10 border-white/20 text-slate-100' : 'bg-slate-100 border-slate-300 text-slate-800'}`}>Esc</kbd>
-                           <span>close</span>
+                           <span>{_label('tour.shortcut_close', 'close')}</span>
                         </span>
                      </div>
                      <svg className="absolute w-8 h-8 pointer-events-none filter drop-shadow opacity-95" aria-hidden="true"

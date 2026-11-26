@@ -12,7 +12,26 @@
   var React = window.React;
   if (!React) { console.error('[SpeechSetup] React not found'); return; }
 
-  // Speech setup: one place to choose how speech becomes text, download the on-device
+  var _alloE2PropT = null;
+function _alloE2T(key, fallback, params) {
+  var fn = (typeof _alloE2PropT === 'function' ? _alloE2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try {
+      val = params !== undefined ? fn(key, params) : fn(key);
+    } catch (_) {
+      val = null;
+    }
+  }
+  var out = typeof val === 'string' && val.trim() && val !== key ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) {
+      out = out.split('{' + name + '}').join(String(params[name]));
+    });
+  }
+  return out;
+}
+// Speech setup: one place to choose how speech becomes text, download the on-device
 // model, and test the microphone. Opened by 'alloflow:open-speech-setup' or
 // 'alloflow:speech-setup-needed'; the host owns the open state and focus trap.
 var TIER_SIZES_MB = {
@@ -136,6 +155,7 @@ function summaryKind(choice, modelReady) {
 var SPEECH_SETUP_CSS = ['.allo-ss-backdrop{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.72)}', '.allo-ss{--ss-bg:#fff;--ss-text:#0f172a;--ss-soft:#475569;--ss-line:#cbd5e1;--ss-tint:#f1f5f9;--ss-accent:#3730a3;--ss-on-accent:#fff;--ss-good:#166534;--ss-warn:#92400e;box-sizing:border-box;width:100%;max-width:560px;max-height:100%;overflow-y:auto;border-radius:14px;padding:20px;background:var(--ss-bg);color:var(--ss-text);font-size:14px;line-height:1.5;box-shadow:0 20px 50px rgba(0,0,0,.4)}', '.allo-ss--dark{--ss-bg:#0f172a;--ss-text:#f1f5f9;--ss-soft:#cbd5e1;--ss-line:#475569;--ss-tint:#1e293b;--ss-accent:#a5b4fc;--ss-on-accent:#0f172a;--ss-good:#86efac;--ss-warn:#fcd34d}', '.allo-ss--contrast{--ss-bg:#000;--ss-text:#fff;--ss-soft:#fff;--ss-line:#fff;--ss-tint:#000;--ss-accent:#fde047;--ss-on-accent:#000;--ss-good:#fde047;--ss-warn:#fde047;border:2px solid #fff}', '.allo-ss *{box-sizing:border-box}', '.allo-ss:focus-visible{outline:3px solid var(--ss-accent);outline-offset:2px}', '.allo-ss-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}', '.allo-ss-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border:1px solid var(--ss-line);border-radius:999px;background:var(--ss-tint);color:var(--ss-text);font-size:12px;font-weight:700}', '.allo-ss-pill[data-tone="good"]{border-color:var(--ss-good);color:var(--ss-good)}', '.allo-ss-pill[data-tone="warn"]{border-color:var(--ss-warn);color:var(--ss-warn)}', '.allo-ss-heard-row{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px}', '.allo-ss h2{margin:0;font-size:20px;font-weight:800;color:inherit}', '.allo-ss h3{margin:0 0 8px;font-size:15px;font-weight:800;color:inherit}', '.allo-ss p{margin:0;color:inherit}', '.allo-ss-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}', '.allo-ss-section{border:0;border-top:1px solid var(--ss-line);margin:16px 0 0;padding:14px 0 0;min-width:0}', '.allo-ss-section legend{float:left;width:100%;padding:0;margin:0 0 8px;font-size:15px;font-weight:800}', '.allo-ss-section legend + *{clear:both}', '.allo-ss-soft{color:var(--ss-soft);font-size:13px}', '.allo-ss-banner{border:1px solid var(--ss-line);border-left:5px solid var(--ss-accent);border-radius:8px;padding:10px 12px;background:var(--ss-tint);font-weight:650}', '.allo-ss-banner[data-kind="ready"],.allo-ss-banner[data-kind="desktop"]{border-left-color:var(--ss-good)}', '.allo-ss-banner[data-kind="browser"],.allo-ss-banner[data-kind="needs-model"],.allo-ss-banner[data-kind="unavailable"]{border-left-color:var(--ss-warn)}', '.allo-ss-note{margin-top:8px;border-radius:8px;padding:8px 10px;background:var(--ss-tint);font-size:13px}', '.allo-ss-error{margin-top:8px;font-size:13px;font-weight:650;color:var(--ss-warn)}', '.allo-ss-option{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:8px 10px;margin-top:6px;border:1px solid var(--ss-line);border-radius:8px;cursor:pointer}', '.allo-ss-option[data-selected="true"]{border-color:var(--ss-accent);box-shadow:inset 0 0 0 1px var(--ss-accent)}', '.allo-ss-option[data-disabled="true"]{cursor:not-allowed}', '.allo-ss-option input{margin:3px 0 0;flex:none;width:16px;height:16px;accent-color:var(--ss-accent)}', '.allo-ss-option strong{display:block;font-weight:750}', '.allo-ss-option span{display:block;color:var(--ss-soft);font-size:13px}', '.allo-ss-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--ss-line)}', '.allo-ss-row:last-of-type{border-bottom:0}', '.allo-ss-ok{font-weight:750;color:var(--ss-good)}', '.allo-ss-tag{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid var(--ss-line);border-radius:999px;font-size:12px;font-weight:650}', '.allo-ss-button{min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--ss-accent);border-radius:8px;background:var(--ss-accent);color:var(--ss-on-accent);font:inherit;font-weight:750;cursor:pointer}', '.allo-ss-button[data-quiet="true"]{background:transparent;color:var(--ss-text);border-color:var(--ss-line)}', '.allo-ss-button:disabled{cursor:not-allowed;opacity:.65}', '.allo-ss-close{min-width:44px;min-height:44px;border:1px solid var(--ss-line);border-radius:8px;background:transparent;color:var(--ss-text);font-size:20px;line-height:1;cursor:pointer}', '.allo-ss button:focus-visible,.allo-ss input:focus-visible{outline:3px solid var(--ss-accent);outline-offset:2px}', '.allo-ss-track{height:10px;margin-top:6px;border:1px solid var(--ss-line);border-radius:999px;background:var(--ss-tint);overflow:hidden}', '.allo-ss-fill{height:100%;background:var(--ss-accent)}', '.allo-ss-quote{margin:8px 0;padding:8px 10px;border-left:3px solid var(--ss-line);font-style:italic}', '.allo-ss-heard{margin-top:8px;padding:8px 10px;border:1px solid var(--ss-line);border-radius:8px;background:var(--ss-tint)}', '.allo-ss-foot{display:flex;justify-content:flex-end;margin-top:16px}', '@media (prefers-reduced-motion: reduce){.allo-ss,.allo-ss *{transition:none!important;animation:none!important}}', '@media (forced-colors: active){.allo-ss-fill{background:Highlight}.allo-ss-button{border:1px solid ButtonText}}'].join('');
 var EMPTY_LANG_CONTEXT = typeof React !== 'undefined' && typeof React.createContext === 'function' ? React.createContext(null) : null;
 function SpeechSetupPanel(props) {
+  if (props && typeof props.t === 'function') _alloE2PropT = props.t;
   props = props && typeof props === 'object' ? props : {};
   var t = props.t || function () {
     return '';
@@ -765,7 +785,7 @@ function SpeechSetupPanel(props) {
   })), freeMb != null && /*#__PURE__*/React.createElement("span", {
     className: "allo-ss-pill",
     "data-tone": lowStorage ? 'warn' : 'neutral'
-  }, freeMb, " MB free")), props.automatic && /*#__PURE__*/React.createElement("p", {
+  }, freeMb, " ", _alloE2T("speech_setup.ui.mb_free", "MB free"))), props.automatic && /*#__PURE__*/React.createElement("p", {
     className: "allo-ss-note"
   }, say(t('speech_setup.opened_from_mic'), 'The microphone button needs this setup first. After the download, press it again.')), kind === 'needs-model' && canUseOnDevice && profile.supported && !downloading && /*#__PURE__*/React.createElement("div", {
     style: {
@@ -991,7 +1011,7 @@ function SpeechSetupPanel(props) {
     onClick: function () {
       copyTestTranscript(report.transcript);
     }
-  }, copiedTranscript ? '✓ Copied' : 'Copy'))), assessment && /*#__PURE__*/React.createElement("p", {
+  }, copiedTranscript ? _alloE2T("speech_setup.ui.copied", "✓ Copied") : _alloE2T("speech_setup.ui.copy", "Copy")))), assessment && /*#__PURE__*/React.createElement("p", {
     className: "allo-ss-note",
     "data-testid": "speech-setup-speed",
     "data-verdict": assessment.verdict
@@ -1024,6 +1044,7 @@ function SpeechSetupPanel(props) {
 // Defaults to Local Whisper with an explicit first-time download warning, live progress,
 // and an inline microphone test — keeping the full SpeechSetupPanel modal unchanged.
 function SpeechReadinessCard(props) {
+  if (props && typeof props.t === 'function') _alloE2PropT = props.t;
   var t = props.t || function () {
     return '';
   };
@@ -1736,6 +1757,7 @@ function alignSegmentsToSentences(text, segments) {
 // warning, strengths comparison, opt-in text-only AI cleanup, and explicit opt-in Gemini
 // audio cross-triangulation with 5-second local audio slice replay.
 function DictationSourceStudio(props) {
+  if (props && typeof props.t === 'function') _alloE2PropT = props.t;
   var t = props.t || function () {
     return '';
   };
@@ -2455,11 +2477,11 @@ function DictationSourceStudio(props) {
       className: "rounded border border-slate-200 bg-slate-50 p-2"
     }, /*#__PURE__*/React.createElement("strong", {
       className: "block text-slate-700"
-    }, "Local Whisper:"), " ", item.whisperText || '—'), /*#__PURE__*/React.createElement("div", {
+    }, _alloE2T("speech_setup.ui.local_whisper", "Local Whisper:")), " ", item.whisperText || '—'), /*#__PURE__*/React.createElement("div", {
       className: "rounded border border-indigo-200 bg-indigo-50/50 p-2"
     }, /*#__PURE__*/React.createElement("strong", {
       className: "block text-indigo-900"
-    }, "Gemini Audio:"), " ", item.geminiText || '—')), editingId === item.id ? /*#__PURE__*/React.createElement("div", {
+    }, _alloE2T("speech_setup.ui.gemini_audio", "Gemini Audio:")), " ", item.geminiText || '—')), editingId === item.id ? /*#__PURE__*/React.createElement("div", {
       className: "flex flex-wrap gap-2"
     }, /*#__PURE__*/React.createElement("input", {
       type: "text",
@@ -2467,7 +2489,7 @@ function DictationSourceStudio(props) {
       onChange: function (e) {
         setEditDraft(e.target.value);
       },
-      "aria-label": "Edited phrase",
+      "aria-label": _alloE2T("speech_setup.ui.edited_phrase", "Edited phrase"),
       className: "min-h-11 flex-1 rounded-lg border border-slate-300 px-2.5 text-xs"
     }), /*#__PURE__*/React.createElement("button", {
       type: "button",
@@ -2475,14 +2497,14 @@ function DictationSourceStudio(props) {
         resolveDiscrepancy(item.id, 'edit', editDraft);
       },
       className: "min-h-11 rounded-lg bg-emerald-700 px-3 font-bold text-white"
-    }, "Save edit"), /*#__PURE__*/React.createElement("button", {
+    }, _alloE2T("speech_setup.ui.save_edit", "Save edit")), /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: function () {
         setEditingId(null);
         setEditDraft('');
       },
       className: "min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-bold text-slate-700"
-    }, "Cancel")) : /*#__PURE__*/React.createElement("div", {
+    }, _alloE2T("speech_setup.ui.cancel", "Cancel"))) : /*#__PURE__*/React.createElement("div", {
       className: "flex flex-wrap gap-1.5"
     }, audioSegCount > 0 && /*#__PURE__*/React.createElement("button", {
       type: "button",
@@ -2491,30 +2513,30 @@ function DictationSourceStudio(props) {
         playDiscrepancySlice(item);
       },
       className: "min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-bold text-slate-800 hover:bg-slate-100"
-    }, playingId === item.id ? 'Stop clip' : 'Play 5s clip'), !resolved && item.geminiText && /*#__PURE__*/React.createElement("button", {
+    }, playingId === item.id ? _alloE2T("speech_setup.ui.stop_clip", "Stop clip") : _alloE2T("speech_setup.ui.play_5s_clip", "Play 5s clip")), !resolved && item.geminiText && /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-testid": 'dictation-accept-' + item.id,
       onClick: function () {
         resolveDiscrepancy(item.id, 'accept');
       },
       className: "min-h-11 rounded-lg bg-indigo-700 px-3 font-bold text-white hover:bg-indigo-800"
-    }, "Accept Gemini"), !resolved && /*#__PURE__*/React.createElement("button", {
+    }, _alloE2T("speech_setup.ui.accept_gemini", "Accept Gemini")), !resolved && /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-testid": 'dictation-keep-' + item.id,
       onClick: function () {
         resolveDiscrepancy(item.id, 'keep');
       },
       className: "min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-bold text-slate-700 hover:bg-slate-100"
-    }, "Keep Whisper"), !resolved && /*#__PURE__*/React.createElement("button", {
+    }, _alloE2T("speech_setup.ui.keep_whisper", "Keep Whisper")), !resolved && /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: function () {
         setEditingId(item.id);
         setEditDraft(item.geminiText || item.whisperText);
       },
       className: "min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-bold text-slate-700 hover:bg-slate-100"
-    }, "Edit"), resolved && /*#__PURE__*/React.createElement("span", {
+    }, _alloE2T("speech_setup.ui.edit", "Edit")), resolved && /*#__PURE__*/React.createElement("span", {
       className: "inline-flex items-center font-semibold text-emerald-800"
-    }, item.status === 'accept' ? '✓ Accepted Gemini' : item.status === 'edit' ? '✓ Edited' : '✓ Kept Whisper')));
+    }, item.status === 'accept' ? _alloE2T("speech_setup.ui.accepted_gemini", "✓ Accepted Gemini") : item.status === 'edit' ? _alloE2T("speech_setup.ui.edited", "✓ Edited") : _alloE2T("speech_setup.ui.kept_whisper", "✓ Kept Whisper"))));
   }))), (typeof props.onApplyToSource === 'function' || sendToReadAlongFn && value.trim()) && /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center justify-end gap-2"
   }, sendToReadAlongFn && value.trim() && audioSegCount > 0 && /*#__PURE__*/React.createElement("label", {
@@ -2527,7 +2549,7 @@ function DictationSourceStudio(props) {
       setIncludeVoiceClips(!!e.target.checked);
     },
     className: "h-4 w-4 rounded border-slate-400 accent-indigo-700 focus-visible:ring-2 focus-visible:ring-indigo-600"
-  }), /*#__PURE__*/React.createElement("span", null, 'Include my recorded voice clips (' + audioSegCount + ')')), sendToReadAlongFn && value.trim() && /*#__PURE__*/React.createElement("button", {
+  }), /*#__PURE__*/React.createElement("span", null, _alloE2T("speech_setup.ui.include_my_recorded_voice_clips", "Include my recorded voice clips (") + audioSegCount + ')')), sendToReadAlongFn && value.trim() && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-testid": "dictation-send-read-along",
     onClick: function () {

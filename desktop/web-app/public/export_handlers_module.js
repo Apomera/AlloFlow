@@ -16,6 +16,19 @@
 
 (function() {
   'use strict';
+var _alloE2PropT = null;
+function _alloE2T(key, fallback, params) {
+  var fn = (typeof _alloE2PropT === 'function' ? _alloE2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
   if (typeof window === 'undefined') return;
   if (window.AlloModules && window.AlloModules.ExportHandlersModule) {
     console.log('[CDN] ExportHandlersModule already loaded, skipping');
@@ -44,7 +57,7 @@
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
-  const generateExportAudio = async (text, label, deps) => {
+  const generateExportAudio = async (text, label, deps) => { if (deps && typeof deps.t === 'function') _alloE2PropT = deps.t; 
     const { callTTS, selectedVoice } = deps || {};
     if (!text || !callTTS) return '';
     try {
@@ -280,7 +293,7 @@
   // Single-file HTML download fallback used when JSZip is unavailable.
   // Routes through the App-scope safeDownloadBlob helper so cross-browser
   // quirks (Safari blob handling, sandbox restrictions) stay centralized.
-  const downloadHtmlBlob = (content, deps) => {
+  const downloadHtmlBlob = (content, deps) => { if (deps && typeof deps.t === 'function') _alloE2PropT = deps.t; 
     const { safeDownloadBlob, addToast, t } = deps || {};
     const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
     const fname = _alloExportFilename(content, t ? t('export.filenames.html_pack') : 'alloflow-export');
@@ -381,7 +394,7 @@
   const _alloOfferPrivateTeacherDownload = (file) => _alloOfferSecondaryDownload(file, {
     id: 'allo-private-teacher-download',
     errorMessage: 'Private teacher materials could not be prepared.',
-    ariaLabel: 'Private teacher materials download',
+    ariaLabel: _alloE2T("export_handlers.ui.private_teacher_materials_download", "Private teacher materials download"),
     message: 'Student HTML downloaded. Keep this separate teacher download private:',
     linkText: 'Download private teacher materials',
     panelStyle: 'position:fixed;right:16px;bottom:16px;z-index:2147483646;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:min(560px,calc(100vw - 32px));padding:14px 16px;border:3px solid #9f1239;border-radius:12px;background:#fff1f2;color:#881337;box-shadow:0 12px 32px rgba(15,23,42,.28);font:700 15px/1.4 system-ui,sans-serif;',
@@ -390,7 +403,7 @@
   });
   const _alloOfferProjectBackupDownload = (file) => _alloOfferSecondaryDownload(file, {
     id: 'allo-project-backup-download',
-    ariaLabel: 'Editable project backup download',
+    ariaLabel: _alloE2T("export_handlers.ui.editable_project_backup_download", "Editable project backup download"),
     message: 'HTML downloaded. Keep an editable project backup too:',
     linkText: 'Download project backup'
   });
@@ -497,7 +510,7 @@
   const _alloEmbedFontForDownload = async (html, addToast) => {
     const result = await _alloEmbedDocumentFont(html);
     if (!result.embedded && result.reason !== 'none' && addToast) {
-      addToast('The chosen font could not be saved inside the file, so it will only show when the page is opened online.', 'info');
+      addToast(_alloE2T("export_handlers.ui.the_chosen_font_could_not_be", "The chosen font could not be saved inside the file, so it will only show when the page is opened online."), 'info');
     }
     return result.html;
   };
@@ -1339,8 +1352,8 @@
       if (!chunks.length) continue;
       plans.push({
         variant: variant,
-        label: variant === 'structured' ? 'Structured audio' : 'Standard narration',
-        description: variant === 'structured' ? 'Screen-reader-style narration with headings, lists, tables, and image cues.' : 'Plain full-document narration in the selected voice.',
+        label: variant === 'structured' ? _alloE2T("export_handlers.ui.structured_audio", "Structured audio") : _alloE2T("export_handlers.ui.standard_narration", "Standard narration"),
+        description: variant === 'structured' ? _alloE2T("export_handlers.ui.screen_reader_style_narration_with_headings", "Screen-reader-style narration with headings, lists, tables, and image cues.") : _alloE2T("export_handlers.ui.plain_full_document_narration_in_the", "Plain full-document narration in the selected voice."),
         chunks: chunks
       });
     }
@@ -1649,7 +1662,7 @@
     };
     const result = { assets: [], downloads: [] };
     if (typeof callTTS !== 'function') {
-      if (addToast) addToast('Selected-voice audio is not available right now, so the export will download without audio.', 'info');
+      if (addToast) addToast(_alloE2T("export_handlers.ui.selected_voice_audio_is_not_available", "Selected-voice audio is not available right now, so the export will download without audio."), 'info');
       return result;
     }
     const studentSafeAudio = !!opts.studentSafeAudio;
@@ -1677,10 +1690,10 @@
       sections = _picked;
     }
     if (!sections.length && !downloadPlans.length) {
-      if (addToast) addToast('No reading passages in this document to read aloud — exporting without audio.', 'info');
+      if (addToast) addToast(_alloE2T("export_handlers.ui.no_reading_passages_in_this_document", "No reading passages in this document to read aloud — exporting without audio."), 'info');
       return result;
     }
-    if (addToast) addToast(compressAudio ? 'Generating and compressing selected-voice audio... this may take a moment.' : 'Generating read-aloud audio... this may take a moment.', 'info');
+    if (addToast) addToast(compressAudio ? _alloE2T("export_handlers.ui.generating_and_compressing_selected_voice_au", "Generating and compressing selected-voice audio... this may take a moment.") : _alloE2T("export_handlers.ui.generating_read_aloud_audio_this_may", "Generating read-aloud audio... this may take a moment."), 'info');
     // Self-contained highlighter + CSS — inject so the file works even when the
     // CDN serves an older doc_pipeline that lacks them. Idempotent at runtime via
     // window.__alloKaBound (a freshly-propagated doc highlighter sets it too).
@@ -1765,7 +1778,7 @@
       processed.push(passage);
     }
     if (!processed.length && !downloadPlans.length) {
-      if (addToast) addToast('No readable passage text was found for read-aloud.', 'info');
+      if (addToast) addToast(_alloE2T("export_handlers.ui.no_readable_passage_text_was_found", "No readable passage text was found for read-aloud."), 'info');
       return result;
     }
     const downloadChunkTotal = downloadPlans.reduce((n, p) => n + ((p && p.chunks && p.chunks.length) || 0), 0);
@@ -1841,18 +1854,18 @@
       }
     }
     if (audioJobs.length && !embeddedCount) {
-      if (addToast) addToast('Could not generate inline passage audio, so that playback control was removed.', 'info');
+      if (addToast) addToast(_alloE2T("export_handlers.ui.could_not_generate_inline_passage_audio", "Could not generate inline passage audio, so that playback control was removed."), 'info');
     } else if (audioJobs.length && embeddedCount < audioJobs.length) {
       // #12: some sentences voiced, some did not — the rest still play, but say so.
-      if (addToast) addToast('Audio could not be generated for ' + (audioJobs.length - embeddedCount) + ' of ' + audioJobs.length + ' sentences; the others play normally.', 'info');
+      if (addToast) addToast((_alloE2T("export_handlers.ui.audio_could_not_be_generated_for", "Audio could not be generated for") + " ") + (audioJobs.length - embeddedCount) + (" " + _alloE2T("export_handlers.ui.of", "of") + " ") + audioJobs.length + (" " + _alloE2T("export_handlers.ui.sentences_the_others_play_normally", "sentences; the others play normally.")), 'info');
     }
     const built = await _alloBuildAudioDownloadAssets(downloadPlans, { callTTS: callTTS, selectedVoice: selectedVoice, quality: audioConfig.quality, singleFile: !!opts.singleFile, language: docLanguage }, progress, progressState);
     result.assets = built.assets || [];
     result.downloads = built.downloads || [];
     if (result.downloads.length) _alloInsertAudioDownloads(root, result.downloads);
     // #12: never report a clean success when the downloadable audio is incomplete.
-    if (addToast && built.failedVariants && built.failedVariants.length) addToast('Some audio versions could not be generated (' + built.failedVariants.join(', ') + ') and were skipped. The exported document still opens normally.', 'error');
-    if (addToast && built.anyPartial) addToast('Heads up: the downloadable audio is missing the audio portions that could not be voiced (the download card shows how many).', 'info');
+    if (addToast && built.failedVariants && built.failedVariants.length) addToast(_alloE2T("export_handlers.ui.some_audio_versions_could_not_be", "Some audio versions could not be generated (") + built.failedVariants.join(', ') + _alloE2T("export_handlers.ui.and_were_skipped_the_exported_document", ") and were skipped. The exported document still opens normally."), 'error');
+    if (addToast && built.anyPartial) addToast(_alloE2T("export_handlers.ui.heads_up_the_downloadable_audio_is", "Heads up: the downloadable audio is missing the audio portions that could not be voiced (the download card shows how many)."), 'info');
     if (progress) progress.done('Audio ready. Starting download...');
     return result;
   };
@@ -2063,14 +2076,14 @@
     ];
     if (typeof window !== 'undefined' && window.JSZip) {
       try {
-        if (opts.addToast) opts.addToast('Building the student file and private teacher package...', 'info');
+        if (opts.addToast) opts.addToast(_alloE2T("export_handlers.ui.building_the_student_file_and_private", "Building the student file and private teacher package..."), 'info');
         const teacherZip = new window.JSZip();
         teacherZip.file(teacherName, copies.teacherHtml);
         teacherZip.file(projectName, JSON.stringify(opts.history == null ? [] : opts.history, null, 2));
         const teacherBlob = await teacherZip.generateAsync({ type: 'blob' });
         files.push({ name: htmlName + '-TEACHER-MATERIALS-' + dateSuffix + '.zip', blob: teacherBlob });
       } catch (zipError) {
-        if (opts.addToast) opts.addToast('The private teacher ZIP could not be built, so the teacher HTML will download separately instead.', 'info');
+        if (opts.addToast) opts.addToast(_alloE2T("export_handlers.ui.the_private_teacher_zip_could_not", "The private teacher ZIP could not be built, so the teacher HTML will download separately instead."), 'info');
         files.push({ name: teacherName, blob: new Blob([copies.teacherHtml], { type: 'text/html;charset=utf-8' }) });
       }
     } else {
@@ -2083,7 +2096,7 @@
     return { copies: copies, files: files.map((file) => file.name) };
   };
 
-  const executeExportFromPreview = async (deps) => {
+  const executeExportFromPreview = async (deps) => { if (deps && typeof deps.t === 'function') _alloE2PropT = deps.t; 
     const {
       _docPipeline, addToast, t,
       exportPreviewMode, exportPreviewRef,
@@ -2245,11 +2258,11 @@
       const skipped = getSkippedResources();
       if (addToast) {
         if (exportable.length === 0 && skipped.length > 0) {
-          addToast('No exportable resources — ' + skipped.length + ' interactive resource' + (skipped.length === 1 ? '' : 's') + ' (' + skipped.slice(0, 3).join(', ') + (skipped.length > 3 ? '…' : '') + ') can\'t be exported as static documents.', 'error');
+          addToast((_alloE2T("export_handlers.ui.no_exportable_resources", "No exportable resources —") + " ") + skipped.length + (" " + _alloE2T("export_handlers.ui.interactive_resource", "interactive resource")) + (skipped.length === 1 ? '' : 's') + ' (' + skipped.slice(0, 3).join(', ') + (skipped.length > 3 ? '…' : '') + _alloE2T("export_handlers.ui.cant_be_exported_as_static_documents", ") can't be exported as static documents."), 'error');
         } else if (exportable.length === 0) {
-          addToast('No resources in history to export yet.', 'error');
+          addToast(_alloE2T("export_handlers.ui.no_resources_in_history_to_export", "No resources in history to export yet."), 'error');
         } else {
-          addToast('Export came back empty — the document pipeline may not be ready. Please try again.', 'error');
+          addToast(_alloE2T("export_handlers.ui.export_came_back_empty_the_document", "Export came back empty — the document pipeline may not be ready. Please try again."), 'error');
         }
       }
       _closePreopenedPrint();
@@ -2339,7 +2352,7 @@
       const _htmlName = _alloExportFilename(htmlContent, 'alloflow-export');
       if (_assessmentStudentOnly) {
         await _alloDownloadFiles([{ name: _htmlName + '.html', blob: new Blob([htmlContent], { type: 'text/html;charset=utf-8' }) }]);
-        if (addToast) addToast('Assessment HTML downloaded without answer-bearing project data.', 'success');
+        if (addToast) addToast(_alloE2T("export_handlers.ui.assessment_html_downloaded_without_answer_be", "Assessment HTML downloaded without answer-bearing project data."), 'success');
         if (typeof setShowExportPreview === 'function') setShowExportPreview(false);
         return true;
       }
@@ -2356,7 +2369,7 @@
           _alloExportNotice(copyError && copyError.message ? copyError.message : 'Could not safely separate student and teacher files.', 'error', addToast);
           return false;
         }
-        if (addToast) addToast('Student file ready. Keep the separately named TEACHER file or package private—it contains answers.', 'success');
+        if (addToast) addToast(_alloE2T("export_handlers.ui.student_file_ready_keep_the_separately", "Student file ready. Keep the separately named TEACHER file or package private—it contains answers."), 'success');
         if (typeof setShowExportPreview === 'function') setShowExportPreview(false);
         return true;
       }
@@ -2387,16 +2400,16 @@
           setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 4000);
         }
         _alloOfferProjectBackupDownload({ name: _htmlName + '-project.json', blob: new Blob([JSON.stringify(history, null, 2)], { type: 'application/json' }) });
-        if (addToast) addToast('Export downloaded. Project backup is ready from the on-screen button.', 'success');
+        if (addToast) addToast(_alloE2T("export_handlers.ui.export_downloaded_project_backup_is_ready", "Export downloaded. Project backup is ready from the on-screen button."), 'success');
       } else if (!_wantSingleFile) {
         // Auto-download the lesson once, then require a real user gesture for
         // its editable project backup so browsers cannot silently block it.
-        if (addToast) addToast('Downloading HTML…', 'info');
+        if (addToast) addToast(_alloE2T("export_handlers.ui.downloading_html", "Downloading HTML…"), 'info');
         const htmlFile = { name: _htmlName + '.html', blob: new Blob([htmlContent], { type: 'text/html;charset=utf-8' }) };
         const projectFile = { name: _htmlName + '-project.json', blob: new Blob([JSON.stringify(history, null, 2)], { type: 'application/json' }) };
         await _alloDownloadFiles([htmlFile]);
         _alloOfferProjectBackupDownload(projectFile);
-        if (addToast) addToast('HTML downloaded. Project backup is ready from the on-screen button.', 'success');
+        if (addToast) addToast(_alloE2T("export_handlers.ui.html_downloaded_project_backup_is_ready", "HTML downloaded. Project backup is ready from the on-screen button."), 'success');
       } else {
         const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);
@@ -2408,7 +2421,7 @@
           try { if (link.parentNode) link.parentNode.removeChild(link); } catch (_) {}
           setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 4000);
         }
-        if (addToast) addToast('HTML export downloaded!', 'success');
+        if (addToast) addToast(_alloE2T("export_handlers.ui.html_export_downloaded", "HTML export downloaded!"), 'success');
       }
       if (typeof setShowExportPreview === 'function') setShowExportPreview(false);
       return true;
@@ -2420,7 +2433,7 @@
   // Top-level export entry. Skips the preview path: regenerates HTML
   // from history directly, runs WCAG audits in print mode (toasts the
   // results, doesn't block), and routes to print / worksheet / ZIP.
-  const handleExport = async (mode, deps) => {
+  const handleExport = async (mode, deps) => { if (deps && typeof deps.t === 'function') _alloE2PropT = deps.t; 
     if (typeof mode === 'undefined') mode = 'html';
     const {
       _docPipeline, addToast, t,
@@ -2465,11 +2478,11 @@
       const skipped = getSkippedResources();
       if (addToast) {
         if (exportable.length === 0 && skipped.length > 0) {
-          addToast('No exportable resources — ' + skipped.length + ' interactive resource' + (skipped.length === 1 ? '' : 's') + ' (' + skipped.slice(0, 3).join(', ') + (skipped.length > 3 ? '…' : '') + ') can\'t be exported as static documents.', 'error');
+          addToast((_alloE2T("export_handlers.ui.no_exportable_resources", "No exportable resources —") + " ") + skipped.length + (" " + _alloE2T("export_handlers.ui.interactive_resource", "interactive resource")) + (skipped.length === 1 ? '' : 's') + ' (' + skipped.slice(0, 3).join(', ') + (skipped.length > 3 ? '…' : '') + _alloE2T("export_handlers.ui.cant_be_exported_as_static_documents", ") can't be exported as static documents."), 'error');
         } else if (exportable.length === 0) {
-          addToast('No resources in history to export yet.', 'error');
+          addToast(_alloE2T("export_handlers.ui.no_resources_in_history_to_export", "No resources in history to export yet."), 'error');
         } else {
-          addToast('Export came back empty — the document pipeline may not be ready. Please try again.', 'error');
+          addToast(_alloE2T("export_handlers.ui.export_came_back_empty_the_document", "Export came back empty — the document pipeline may not be ready. Please try again."), 'error');
         }
       }
       return;
@@ -2481,7 +2494,7 @@
           auditOutputAccessibility(htmlContent).then(function(outputAudit) {
             if (outputAudit && outputAudit.score >= 0 && addToast) {
               const emoji = outputAudit.score >= 80 ? '✅' : outputAudit.score >= 60 ? '⚠️' : '❌';
-              addToast(emoji + ' AI audit: ' + outputAudit.score + '/100 — ' + outputAudit.summary, outputAudit.score >= 60 ? 'success' : 'info');
+              addToast(emoji + (" " + _alloE2T("export_handlers.ui.ai_audit", "AI audit:") + " ") + outputAudit.score + '/100 — ' + outputAudit.summary, outputAudit.score >= 60 ? 'success' : 'info');
             }
           }).catch(function() {});
         }
@@ -2489,7 +2502,7 @@
           runAxeAudit(htmlContent).then(function(axeResult) {
             if (axeResult && addToast) {
               const emoji = axeResult.totalViolations === 0 ? '✅' : axeResult.totalViolations <= 3 ? '⚠️' : '❌';
-              addToast(emoji + ' axe-core: ' + axeResult.totalViolations + ' violation' + (axeResult.totalViolations !== 1 ? 's' : '') + ', ' + axeResult.totalPasses + ' checks passed', axeResult.totalViolations === 0 ? 'success' : 'info');
+              addToast(emoji + (" " + _alloE2T("export_handlers.ui.axe_core", "axe-core:") + " ") + axeResult.totalViolations + (" " + _alloE2T("export_handlers.ui.violation", "violation")) + (axeResult.totalViolations !== 1 ? 's' : '') + ', ' + axeResult.totalPasses + (" " + _alloE2T("export_handlers.ui.checks_passed", "checks passed")), axeResult.totalViolations === 0 ? 'success' : 'info');
             }
           }).catch(function() {});
         }
@@ -2538,7 +2551,7 @@
           await _alloDownloadFiles([
             { name: _htmlName + '.html', blob: new Blob([htmlContent], { type: 'text/html;charset=utf-8' }) }
           ]);
-          if (addToast) addToast('Assessment HTML downloaded without answer-bearing project data.', 'success');
+          if (addToast) addToast(_alloE2T("export_handlers.ui.assessment_html_downloaded_without_answer_be", "Assessment HTML downloaded without answer-bearing project data."), 'success');
           if (alloBotRef && alloBotRef.current && t) alloBotRef.current.speak(t('bot_events.feedback_export_complete'), 'happy');
           return true;
         } catch (assessmentError) {
@@ -2740,7 +2753,7 @@
     if (typeof input.select === 'function') input.select();
   };
 
-  const applyA11yInspector = (deps) => {
+  const applyA11yInspector = (deps) => { if (deps && typeof deps.t === 'function') _alloE2PropT = deps.t; 
     const { exportPreviewRef, enabled } = deps || {};
     const iframe = exportPreviewRef && exportPreviewRef.current;
     const doc = iframe && iframe.contentDocument;
@@ -2788,7 +2801,7 @@
   // landmarks; supports click-to-edit on alt text and ARIA attributes.
   // Mutates an iframe-scope <style> tag + DOM nodes — no React state
   // beyond the boolean toggle.
-  const toggleA11yInspect = (deps) => {
+  const toggleA11yInspect = (deps) => { if (deps && typeof deps.t === 'function') _alloE2PropT = deps.t; 
     const { setA11yInspectMode, exportPreviewRef } = deps || {};
     if (typeof setA11yInspectMode !== 'function') return;
     setA11yInspectMode(function(prev) {
@@ -2839,8 +2852,8 @@
             openA11yInspectorEditor(doc, {
               returnFocus: b,
               currentValue: current,
-              title: 'Edit ' + attrName,
-              label: 'New ' + attrName + ' value',
+              title: (_alloE2T("export_handlers.ui.edit", "Edit") + " ") + attrName,
+              label: (_alloE2T("export_handlers.ui.new", "New") + " ") + attrName + ' value',
               onSave: function(newVal) {
                 el.setAttribute(attrName, newVal);
                 b.textContent = (attrName === 'aria-label' ? 'ARIA: ' : attrName.toUpperCase() + ': ') + (newVal || '(empty)');
@@ -2890,8 +2903,8 @@
           openA11yInspectorEditor(doc, {
             returnFocus: b,
             currentValue: currentAlt,
-            title: 'Edit image alternative text',
-            label: 'Alternative text',
+            title: _alloE2T("export_handlers.ui.edit_image_alternative_text", "Edit image alternative text"),
+            label: _alloE2T("export_handlers.ui.alternative_text", "Alternative text"),
             onSave: function(newAlt) {
               img.setAttribute('alt', newAlt);
               b.textContent = 'ALT: ' + (newAlt || '(empty)');
@@ -3013,7 +3026,7 @@
   // resource payload are both inspected because some lazy renderers do not
   // mount their visual until after Read This Page has opened. The collector is
   // read-only and bounded; it never fetches media or infers a description.
-  const getMediaDescriptionItems = function(deps) {
+  const getMediaDescriptionItems = function(deps) { if (deps && typeof deps.t === 'function') _alloE2PropT = deps.t; 
     const options = deps || {};
     const items = [];
     const bySource = new Map();
@@ -3133,7 +3146,7 @@
     visit(options.generatedContent, 'generatedContent', 0);
     return items;
   };
-  const getReadableContent = (deps) => {
+  const getReadableContent = (deps) => { if (deps && typeof deps.t === 'function') _alloE2PropT = deps.t; 
     const { activeView, inputText, generatedContent, filteredGlossaryData } = deps || {};
     const items = [];
     if (activeView === 'input') {
@@ -3721,7 +3734,7 @@
   // Markdown toolbar ops on a textarea: wraps the selection in bold,
   // italic, highlight, h1, h2, or list markers and bumps the cursor
   // past the inserted markers.
-  const handleFormatText = (formatType, overrideRef, overrideText, overrideCallback, deps) => {
+  const handleFormatText = (formatType, overrideRef, overrideText, overrideCallback, deps) => { if (deps && typeof deps.t === 'function') _alloE2PropT = deps.t; 
     const { textEditorRef, generatedContent, handleSimplifiedTextChange } = deps || {};
     const ref = overrideRef || textEditorRef;
     const textarea = ref && ref.current;
@@ -3824,7 +3837,7 @@
     }));
   };
   let _adventureImageDBInstance = null;
-  const getAdventureImageDB = (deps) => {
+  const getAdventureImageDB = (deps) => { if (deps && typeof deps.t === 'function') _alloE2PropT = deps.t; 
     const { warnLog } = deps || {};
     const _warn = typeof warnLog === 'function' ? warnLog : function() {};
     if (_adventureImageDBInstance) return _adventureImageDBInstance;
@@ -3940,7 +3953,7 @@
 
   // ── getChatThemeStyles ───────────────────────────────────────────
   // Pure function: theme + colorOverlay → Tailwind class map for the chat UI.
-  const getChatThemeStyles = (deps) => {
+  const getChatThemeStyles = (deps) => { if (deps && typeof deps.t === 'function') _alloE2PropT = deps.t; 
     const { theme, colorOverlay } = deps || {};
     if (theme === 'contrast') {
       return {
@@ -4010,14 +4023,14 @@
     }
     return false;
   };
-  const runGlossaryHealthCheck = async (terms, sourceText, deps) => {
+  const runGlossaryHealthCheck = async (terms, sourceText, deps) => { if (deps && typeof deps.t === 'function') _alloE2PropT = deps.t; 
     const { debugLog, warnLog, callGemini, setIsRunningHealthCheck, setShowHealthCheckPanel, setGlossaryHealthCheck } = deps || {};
     const _dbg = typeof debugLog === 'function' ? debugLog : function() {};
     const _warn = typeof warnLog === 'function' ? warnLog : function() {};
     _dbg('🩺 [HealthCheck] runGlossaryHealthCheck called with', terms && terms.length, 'terms');
     if (!terms || terms.length === 0) { _dbg('🩺 [HealthCheck] ABORTED: No terms'); return null; }
     if (_alloIsExportAiBlocked(callGemini)) {
-      if (typeof setGlossaryHealthCheck === 'function') setGlossaryHealthCheck({ error: true, summary: 'AI glossary review is unavailable under the current policy.' });
+      if (typeof setGlossaryHealthCheck === 'function') setGlossaryHealthCheck({ error: true, summary: _alloE2T("export_handlers.ui.ai_glossary_review_is_unavailable_under", "AI glossary review is unavailable under the current policy.") });
       if (typeof setIsRunningHealthCheck === 'function') setIsRunningHealthCheck(false);
       return null;
     }
@@ -4060,7 +4073,7 @@
       }
     } catch (e) {
       _warn('🩺 [HealthCheck] FAILED:', e && e.message || e);
-      if (typeof setGlossaryHealthCheck === 'function') setGlossaryHealthCheck({ error: true, summary: 'Analysis could not be completed.' });
+      if (typeof setGlossaryHealthCheck === 'function') setGlossaryHealthCheck({ error: true, summary: _alloE2T("export_handlers.ui.analysis_could_not_be_completed", "Analysis could not be completed.") });
     }
     if (typeof setIsRunningHealthCheck === 'function') setIsRunningHealthCheck(false);
     return null;
@@ -4143,7 +4156,7 @@
   // ── getSlidesPreviewHTML ─────────────────────────────────────────
   // Builds a deck of 16:9 slide HTML cards from the current export
   // history (simplified text, glossary, quiz, outline, etc.). Pure.
-  const getSlidesPreviewHTML = (deps) => {
+  const getSlidesPreviewHTML = (deps) => { if (deps && typeof deps.t === 'function') _alloE2PropT = deps.t; 
     const { sourceTopic, gradeLevel, getExportableHistory, t, exportConfig } = deps || {};
     const _escSlide = function(v) {
       return String(v == null ? '' : v)
@@ -5147,7 +5160,7 @@
   // Pulls the latest of each major resource type out of `history` and
   // strings together a context blob the lesson-planner / Socratic chat
   // / scaffold builders consume. No state writes.
-  const getLessonContext = (historySource, deps) => {
+  const getLessonContext = (historySource, deps) => { if (deps && typeof deps.t === 'function') _alloE2PropT = deps.t; 
     const { history, targetStandards: rawStandards, inputText: rawInputText } = deps || {};
     const targetStandards = Array.isArray(rawStandards) ? rawStandards.filter(value => typeof value === 'string' && value.trim()) : [];
     const inputText = typeof rawInputText === 'string' ? rawInputText : '';
@@ -5359,7 +5372,7 @@
     };
   };
   // Copy the same saved lesson sections shown in the plan view.
-  const handleCopyToClipboard = async (deps) => {
+  const handleCopyToClipboard = async (deps) => { if (deps && typeof deps.t === 'function') _alloE2PropT = deps.t; 
     const { generatedContent, addToast, t, warnLog, isParentMode, isIndependentMode } = deps || {};
     const tr = (key, fallback) => { const value = typeof t === 'function' ? t(key) : ''; return typeof value === 'string' && value && value !== key ? value : fallback; };
     try {

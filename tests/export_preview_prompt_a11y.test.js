@@ -8,8 +8,8 @@ const deployed = readFileSync('desktop/web-app/public/view_export_preview_module
 describe('Document Builder text-entry dialogs', () => {
   it('uses the shared hardened prompt for preset names and links', () => {
     expect(source).toContain('const promptForBuilderText = React.useCallback(async');
-    expect(source).toContain("title: 'Save export preset'");
-    expect(source).toContain("title: 'Insert link'");
+    expect(source).toContain('Save export preset');
+    expect(source).toContain('Insert link');
     expect(source).not.toContain("const name = prompt('Preset name:')");
     expect(source).not.toContain("const url = prompt('Link URL:')");
   });

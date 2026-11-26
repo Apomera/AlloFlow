@@ -1,3 +1,16 @@
+var _alloS2PropT = null;
+function _alloS2T(key, fallback, params) {
+  var fn = (typeof _alloS2PropT === 'function' ? _alloS2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 // @mode react
 // The same local-only boundary is bundled into chat, command routing and Store.
 const _commandRecognitionTools = typeof createSchoolStoreRecognitionTools === 'function' ? createSchoolStoreRecognitionTools() : null;
@@ -87,7 +100,7 @@ const { useState, useEffect, useRef, useMemo, useCallback } = React;
 const _mkT = (rawT) => (k, f) => { let r = null; try { r = rawT ? rawT(k) : null; } catch (_) {} return (r && r !== k) ? r : (f || k); };
 // Small adapter surfaces (tutorial/resource/voice scopes) are built outside
 // buildAlloCommands but still receive the same host translator on ctx.
-const tx = (ctx, key, fallback, params) => {
+const tx = (ctx, key, fallback, params) => { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   let result = null;
   try { result = ctx && typeof ctx.t === 'function' ? ctx.t(key, params) : null; } catch (_) {}
   result = result && result !== key ? String(result) : String(fallback || '');
@@ -235,13 +248,13 @@ function _readingSourceLabel(book) {
   const id = String(book && book.sourceId || '').toLowerCase();
   const labels = {
     storyweaver: 'StoryWeaver',
-    frontiers: 'Frontiers for Young Minds',
-    gutenberg: 'Project Gutenberg',
+    frontiers: _alloS2T("cmd.ui.frontiers_for_young_minds", "Frontiers for Young Minds"),
+    gutenberg: _alloS2T("cmd.ui.project_gutenberg", "Project Gutenberg"),
     nasa: 'NASA',
     noaa: 'NOAA',
     usgs: 'USGS',
-    wikisource: 'Wikisource',
-    loc: 'Library of Congress',
+    wikisource: _alloS2T("cmd.ui.wikisource", "Wikisource"),
+    loc: _alloS2T("cmd.ui.library_of_congress", "Library of Congress"),
     openstax: 'OpenStax'
   };
   return labels[id] || id || '';
@@ -423,12 +436,12 @@ const PLAN_CONTRACTS = Object.freeze({
   },
   rebuild_lesson_step: {
     demoSafe: false, requires: ['blueprint'], params: ['step'],
-    paramSchema: { step: { type: 'integer', required: true, min: 1, aliases: ['position', 'index', 'number'], labelKey: 'cmd.param_step', label: 'Step number' } },
+    paramSchema: { step: { type: 'integer', required: true, min: 1, aliases: ['position', 'index', 'number'], labelKey: 'cmd.param_step', get label() { return _alloS2T("cmd.ui.step_number", "Step number"); } } },
     reason: 'Regenerates the selected row of the current lesson Blueprint.'
   },
   apply_lesson_template: {
     demoSafe: false, terminal: true, params: ['name'],
-    paramSchema: { name: { type: 'string', required: true, maxLength: 200, aliases: ['template', 'topic'], labelKey: 'cmd.param_template', label: 'Template name' } },
+    paramSchema: { name: { type: 'string', required: true, maxLength: 200, aliases: ['template', 'topic'], labelKey: 'cmd.param_template', get label() { return _alloS2T("cmd.ui.template_name", "Template name"); } } },
     reason: 'Opens a saved lesson template as a new draft for review.'
   },
   start_lesson_blueprint: {
@@ -470,7 +483,7 @@ const PLAN_CONTRACTS = Object.freeze({
   open_stem_tool: { params: ['tool', 'query', 'raw'] },
   open_word_sounds: {
     params: ['goal'],
-    paramSchema: { goal: { type: 'string', required: false, maxLength: 1500, aliases: ['goals', 'topic', 'request'], labelKey: 'cmd.param_goal', label: 'Lesson goals' } },
+    paramSchema: { goal: { type: 'string', required: false, maxLength: 1500, aliases: ['goals', 'topic', 'request'], labelKey: 'cmd.param_goal', get label() { return _alloS2T("cmd.ui.lesson_goals", "Lesson goals"); } } },
     reason: 'Opens Word Sounds setup with the goals filled in for the teacher to review; it generates nothing by itself.'
   },
   send_teacher_signal: {
@@ -710,7 +723,7 @@ function getCommandContract(commandOrId) {
   };
 }
 
-function _planCapabilities(ctx) {
+function _planCapabilities(ctx) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   const out = new Set();
   if (ctx && ctx.hasSourceOrAnalysis) out.add('source');
   if (ctx && ctx.hasActiveBlueprint) out.add('blueprint');
@@ -740,7 +753,7 @@ function sanitizeCommandParams(commandOrId, params) {
   return _contractPlanParams(params, getCommandContract(commandOrId));
 }
 
-function validateCommandParams(commandOrId, params, ctx = {}) {
+function validateCommandParams(commandOrId, params, ctx = {}) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   const contract = getCommandContract(commandOrId);
   const clean = sanitizeCommandParams(commandOrId, params);
   const errors = [];
@@ -762,7 +775,7 @@ function validateCommandParams(commandOrId, params, ctx = {}) {
   return { ok: !errors.length, params: clean, errors };
 }
 
-function formatCommandResult(result, ctx = {}) {
+function formatCommandResult(result, ctx = {}) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   const status = !result || !result.handled ? 'unavailable'
     : result.needsInput ? 'needs-input' : result.pending || result.timedOut ? 'pending'
     : result.partial || result.status === 'partial' ? 'partial'
@@ -781,7 +794,7 @@ function formatCommandResult(result, ctx = {}) {
 // is the presentation boundary used by the ordinary Teacher/Student view toggle,
 // while the explicit link/independent/parent flags identify specialized paths.
 // One resolver keeps palette, chat, voice, plans, and direct execution aligned.
-function getCommandAudience(ctx) {
+function getCommandAudience(ctx) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   const explicit = ctx && ctx.commandAudience;
   if (['teacher', 'student', 'independent', 'parent'].includes(explicit)) return explicit;
   if (ctx && (ctx.isStudentLinkMode || ctx.isTeacherMode === false)) return 'student';
@@ -827,7 +840,7 @@ const COMMAND_CAPABILITIES = Object.freeze({
   }
 });
 
-function getCommandAvailability(command, ctx) {
+function getCommandAvailability(command, ctx) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   const c = ctx || {};
   const required = Array.isArray(command && command.requiresCapabilities) ? command.requiresCapabilities : [];
   const missingCapabilities = [];
@@ -864,7 +877,7 @@ function _boundedPlanStepLimit(value, fallback = COMMAND_PLAN_MAX_STEPS) {
 // Pure, non-mutating plan preflight. It simulates declared produces/requires
 // contracts while still checking today's live command guards. Both AlloBot and
 // Video Studio use the same result, so readiness logic cannot drift.
-function validatePlan(ctx, rawSteps, opts = {}) {
+function validatePlan(ctx, rawSteps, opts = {}) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   const maxSteps = _boundedPlanStepLimit(opts.maxSteps, COMMAND_PLAN_MAX_STEPS);
   const rawList = Array.isArray(rawSteps) ? rawSteps : [];
   const list = rawList.slice(0, maxSteps);
@@ -935,7 +948,7 @@ function validatePlan(ctx, rawSteps, opts = {}) {
   };
 }
 
-function buildAlloCommands(ctx, opts = {}) {
+function buildAlloCommands(ctx, opts = {}) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   const t = _mkT(ctx && ctx.t);
   const audience = getCommandAudience(ctx || {});
   const cmds = [
@@ -1654,7 +1667,7 @@ function listMainVoiceEditableFields(context = {}) {
   if (sourceOpen) {
     fields.push({
       id: 'source-text',
-      label: 'Source text',
+      label: _alloS2T("cmd.ui.source_text", "Source text"),
       aliases: ['source input', 'source material', 'reading text'],
       value: inputText,
       maxLength: 20000,
@@ -1667,7 +1680,7 @@ function listMainVoiceEditableFields(context = {}) {
       (generatedContent.data.items || []).forEach((item, index) => {
         fields.push({
           id: 'sentence-frame-' + index,
-          label: 'Sentence frame response ' + (index + 1),
+          label: (_alloS2T("cmd.ui.sentence_frame_response", "Sentence frame response") + " ") + (index + 1),
           aliases: ['response ' + (index + 1), 'answer ' + (index + 1), 'sentence frame ' + (index + 1)],
           value: responses[index] || '',
           maxLength: 8000,
@@ -1683,7 +1696,7 @@ function listMainVoiceEditableFields(context = {}) {
         const key = 'paragraph-' + renderIndex;
         fields.push({
           id: 'sentence-frame-' + renderIndex,
-          label: 'Sentence frame response ' + responseIndex,
+          label: (_alloS2T("cmd.ui.sentence_frame_response", "Sentence frame response") + " ") + responseIndex,
           aliases: ['response ' + responseIndex, 'answer ' + responseIndex, 'sentence frame ' + responseIndex],
           value: responses[key] || '',
           maxLength: 2000,
@@ -1727,7 +1740,7 @@ function listMainVoiceEditableFields(context = {}) {
       const problemKey = _cmdMathProblemKey(problem, index);
       fields.push({
         id: 'math-work-' + index,
-        label: 'Show your work for problem ' + (index + 1),
+        label: (_alloS2T("cmd.ui.show_your_work_for_problem", "Show your work for problem") + " ") + (index + 1),
         aliases: ['math response ' + (index + 1), 'problem ' + (index + 1), 'student work ' + (index + 1)],
         value: responses[problemKey] != null ? responses[problemKey] : (responses[index] || ''),
         maxLength: 8000,
@@ -1744,7 +1757,7 @@ function listMainVoiceEditableFields(context = {}) {
     const setDbqResponse = (key, next) => handleStudentInput(generatedContent.id, key, next);
     fields.push({
       id: 'dbq-synthesis-essay',
-      label: 'Synthesis essay',
+      label: _alloS2T("cmd.ui.synthesis_essay", "Synthesis essay"),
       aliases: ['DBQ essay', 'essay draft', 'synthesis response'],
       value: responses._essayText || '',
       maxLength: 20000,
@@ -1771,7 +1784,7 @@ function listMainVoiceEditableFields(context = {}) {
       ].forEach(([key, name]) => {
         fields.push({
           id: 'dbq-happ-' + documentId + '-' + key,
-          label: name + ' analysis for ' + documentName,
+          label: name + (" " + _alloS2T("cmd.ui.analysis_for", "analysis for") + " ") + documentName,
           aliases: [documentName + ' ' + name, name + ' for ' + documentName],
           value: (happ[documentId] || {})[key] || '',
           maxLength: 8000,
@@ -1785,7 +1798,7 @@ function listMainVoiceEditableFields(context = {}) {
         const responseKey = 'doc-' + documentId + '-sourcing-' + questionIndex;
         fields.push({
           id: 'dbq-' + responseKey,
-          label: 'Sourcing question ' + (questionIndex + 1) + ' for ' + documentName,
+          label: (_alloS2T("cmd.ui.sourcing_question", "Sourcing question") + " ") + (questionIndex + 1) + ' for ' + documentName,
           aliases: [documentName + ' sourcing question ' + (questionIndex + 1), documentName + ' sourcing answer ' + (questionIndex + 1)],
           value: responses[responseKey] || '',
           maxLength: 8000,
@@ -1796,7 +1809,7 @@ function listMainVoiceEditableFields(context = {}) {
         const responseKey = 'doc-' + documentId + '-analysis-' + questionIndex;
         fields.push({
           id: 'dbq-' + responseKey,
-          label: 'Analysis question ' + (questionIndex + 1) + ' for ' + documentName,
+          label: (_alloS2T("cmd.ui.analysis_question", "Analysis question") + " ") + (questionIndex + 1) + ' for ' + documentName,
           aliases: [documentName + ' analysis question ' + (questionIndex + 1), documentName + ' analysis answer ' + (questionIndex + 1)],
           value: responses[responseKey] || '',
           maxLength: 8000,
@@ -1806,7 +1819,7 @@ function listMainVoiceEditableFields(context = {}) {
       const reliabilityKey = '_reliability_' + documentId;
       fields.push({
         id: 'dbq-reliability-' + documentId,
-        label: 'Source reliability reasoning for ' + documentName,
+        label: (_alloS2T("cmd.ui.source_reliability_reasoning_for", "Source reliability reasoning for") + " ") + documentName,
         aliases: [documentName + ' reliability reasoning', documentName + ' source reliability'],
         value: (responses[reliabilityKey] || {}).reasoning || '',
         maxLength: 8000,
@@ -1821,7 +1834,7 @@ function listMainVoiceEditableFields(context = {}) {
       claims.forEach((claim, claimIndex) => {
         fields.push({
           id: 'dbq-corroboration-' + claimIndex,
-          label: 'Corroboration analysis for claim ' + (claimIndex + 1),
+          label: (_alloS2T("cmd.ui.corroboration_analysis_for_claim", "Corroboration analysis for claim") + " ") + (claimIndex + 1),
           aliases: ['corroboration claim ' + (claimIndex + 1), 'claim ' + (claimIndex + 1) + ' analysis'],
           value: corroboration[claimIndex] || '',
           maxLength: 8000,
@@ -1937,16 +1950,16 @@ function listMainVoiceEditableFields(context = {}) {
     const workspace = challengeData.workspace && typeof challengeData.workspace === 'object' ? challengeData.workspace : {};
     const compactIds = new Set(['workingQuestion', 'possibilities', 'evidence', 'tradeoffs', 'response', 'transferReflection']);
     const phaseFields = [
-      { id: 'workingQuestion', label: 'Frame the challenge', aliases: ['challenge question', 'working question'] },
-      { id: 'stakeholders', label: 'People, systems, and constraints', aliases: ['stakeholders', 'people and systems'] },
-      { id: 'possibilities', label: 'Possibilities', aliases: ['options', 'possible approaches'] },
-      { id: 'evidence', label: 'Evidence and lesson connections', aliases: ['evidence', 'lesson connections'] },
-      { id: 'assumptions', label: 'Assumptions and uncertainties', aliases: ['assumptions', 'uncertainties'] },
-      { id: 'tradeoffs', label: 'Tradeoffs and alternatives', aliases: ['tradeoffs', 'alternatives'] },
-      { id: 'response', label: 'Draft deliverable', aliases: ['draft response', 'deliverable'], maxLength: 12000 },
-      { id: 'testReflection', label: 'Test or challenge the draft', aliases: ['test reflection', 'challenge the draft'] },
-      { id: 'revision', label: 'Revision', aliases: ['revised response', 'revision note'], maxLength: 12000 },
-      { id: 'transferReflection', label: 'Transfer reflection', aliases: ['transfer', 'where else this applies'] },
+      { id: 'workingQuestion', label: _alloS2T("cmd.ui.frame_the_challenge", "Frame the challenge"), aliases: ['challenge question', 'working question'] },
+      { id: 'stakeholders', label: _alloS2T("cmd.ui.people_systems_and_constraints", "People, systems, and constraints"), aliases: ['stakeholders', 'people and systems'] },
+      { id: 'possibilities', label: _alloS2T("cmd.ui.possibilities", "Possibilities"), aliases: ['options', 'possible approaches'] },
+      { id: 'evidence', label: _alloS2T("cmd.ui.evidence_and_lesson_connections", "Evidence and lesson connections"), aliases: ['evidence', 'lesson connections'] },
+      { id: 'assumptions', label: _alloS2T("cmd.ui.assumptions_and_uncertainties", "Assumptions and uncertainties"), aliases: ['assumptions', 'uncertainties'] },
+      { id: 'tradeoffs', label: _alloS2T("cmd.ui.tradeoffs_and_alternatives", "Tradeoffs and alternatives"), aliases: ['tradeoffs', 'alternatives'] },
+      { id: 'response', label: _alloS2T("cmd.ui.draft_deliverable", "Draft deliverable"), aliases: ['draft response', 'deliverable'], maxLength: 12000 },
+      { id: 'testReflection', label: _alloS2T("cmd.ui.test_or_challenge_the_draft", "Test or challenge the draft"), aliases: ['test reflection', 'challenge the draft'] },
+      { id: 'revision', label: _alloS2T("cmd.ui.revision", "Revision"), aliases: ['revised response', 'revision note'], maxLength: 12000 },
+      { id: 'transferReflection', label: _alloS2T("cmd.ui.transfer_reflection", "Transfer reflection"), aliases: ['transfer', 'where else this applies'] },
     ];
     // ONE derivation: the studio module decides which phases are visible and
     // what they are called (family-aware, translated). The table above only
@@ -1992,7 +2005,7 @@ function listMainVoiceEditableFields(context = {}) {
       const rowLabel = (item.kind === 'criterion' ? 'Criterion' : 'Constraint') + ' ' + (item.index + 1);
       fields.push({
         id: 'applied-challenge-selfcheck-' + item.key,
-        label: rowLabel + ' self-check note',
+        label: rowLabel + (" " + _alloS2T("cmd.ui.self_check_note", "self-check note")),
         aliases: ['self check ' + (item.index + 1), rowLabel.toLowerCase() + ' note', item.kind + ' note ' + (item.index + 1)],
         value: criteriaCheck[item.key] && typeof criteriaCheck[item.key].note === 'string' ? criteriaCheck[item.key].note : '',
         maxLength: 1200,
@@ -2012,7 +2025,7 @@ function listMainVoiceEditableFields(context = {}) {
       const comment = challengeData.teacherComment && typeof challengeData.teacherComment === 'object' ? challengeData.teacherComment : null;
       fields.push({
         id: 'applied-challenge-teacher-comment',
-        label: 'Teacher comment',
+        label: _alloS2T("cmd.ui.teacher_comment", "Teacher comment"),
         aliases: ['teacher comment', 'comment for the student', 'teacher note'],
         value: comment && typeof comment.text === 'string' ? comment.text : '',
         maxLength: 4000,
@@ -2556,7 +2569,7 @@ function createGeneratedResourceCommandAdapter(options = {}) {
 }
 
 
-function _listActiveCommandScopeRegistrations(ctx) {
+function _listActiveCommandScopeRegistrations(ctx) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   const active = [];
   _learnerCommandScopes.forEach((registration) => {
     try { if (registration.adapter.isActive(ctx || {})) active.push(registration); } catch (_) {}
@@ -2565,11 +2578,11 @@ function _listActiveCommandScopeRegistrations(ctx) {
   return active;
 }
 
-function listActiveCommandScopes(ctx) {
+function listActiveCommandScopes(ctx) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   return _listActiveCommandScopeRegistrations(ctx).map((entry) => entry.adapter);
 }
 
-function _commandsForLearnerAdapter(adapter, ctx) {
+function _commandsForLearnerAdapter(adapter, ctx) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   let commands = [];
   try { commands = adapter.getCommands(ctx || {}); } catch (_) { commands = []; }
   if (!Array.isArray(commands)) return [];
@@ -2599,7 +2612,7 @@ function _safeLearnerSnapshot(value, depth = 0) {
   return out;
 }
 
-function getLearnerContextSnapshot(ctx) {
+function getLearnerContextSnapshot(ctx) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   const c = ctx || {};
   const scopes = listActiveCommandScopes(c).map((adapter) => {
     let capabilities = {}, state = {};
@@ -2616,7 +2629,7 @@ function getLearnerContextSnapshot(ctx) {
   return { audience: getCommandAudience(c), activeScopeIds: scopes.map((scope) => scope.id), scopes };
 }
 
-function _findLearnerScopedCommand(ctx, commandId, requestedScopeId) {
+function _findLearnerScopedCommand(ctx, commandId, requestedScopeId) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   const id = String(commandId || '');
   for (const registration of _listActiveCommandScopeRegistrations(ctx || {})) {
     const adapter = registration.adapter;
@@ -2639,7 +2652,7 @@ function _sanitizeLearnerScopedParams(command, params) {
   }, {});
 }
 
-async function routeScopedUtterance(ctx, rawText, meta = {}) {
+async function routeScopedUtterance(ctx, rawText, meta = {}) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   if (_isPrivateRecognitionText(rawText)) return null;
   const text = String(rawText || '').trim();
   if (!text || text.length > 200) return null;
@@ -3057,7 +3070,7 @@ function stripExplicitCommandPrefix(rawText) {
 // What AlloBot says when it has a match but will not act on it. Deliberately
 // shaped as an offer with a visible exit: the user may answer, or simply keep
 // talking, and keeping talking is not a failure.
-function commandOfferPrompt(command, ctx, params) {
+function commandOfferPrompt(command, ctx, params) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   const t = _mkT(ctx && ctx.t);
   const label = (command && command.label) ? String(command.label) : String((command && command.id) || 'that').replace(/_/g, ' ');
   const hint = (command && command.hint) ? String(command.hint) : '';
@@ -3089,22 +3102,22 @@ const _COMMAND_SUGGESTION_HANDLERS = Object.freeze({
 function _suggestionStartsWork(id) {
   return /^(?:generate_|rebuild_)/.test(id) || ['create_lesson', 'start_lesson_blueprint', 'run_lesson_blueprint', 'plan_full_pack', 'apply_lesson_template', 'create_activity_rubric'].includes(id);
 }
-function _suggestionCommands(ctx) {
+function _suggestionCommands(ctx) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   return buildAlloCommands(ctx || {}).filter(command => !command.destructive && !command.chatSkip
     && (!ctx || !ctx.generationBusy || !_suggestionStartsWork(command.id))
     && (!_COMMAND_SUGGESTION_HANDLERS[command.id] || typeof ctx[_COMMAND_SUGGESTION_HANDLERS[command.id]] === 'function'));
 }
-function validateCommandSuggestion(ctx, suggestion) {
+function validateCommandSuggestion(ctx, suggestion) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   const id = suggestion && typeof suggestion.commandId === 'string' ? suggestion.commandId : '';
   const command = _suggestionCommands(ctx || {}).find(candidate => candidate.id === id);
   if (!command) return { ok: false, reasonCode: 'unavailable', reason: 'That action is no longer available in the current workspace.', params: {} };
   const checked = validateCommandParams(command, suggestion.params || {}, ctx || {});
   return { ok: checked.ok, reasonCode: checked.ok ? '' : 'params', params: checked.params, reason: checked.ok ? '' : checked.errors.map(error => error.message).join(' ') };
 }
-function _suggestionText(ctx, key, fallback, limit) {
+function _suggestionText(ctx, key, fallback, limit) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   return String(_mkT(ctx && ctx.t)('cmd.suggestion.' + key, fallback) || fallback).replace(/\s+/g, ' ').trim().slice(0, limit);
 }
-function _suggestionDescription(ctx, command) {
+function _suggestionDescription(ctx, command) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   const source = !!(ctx.hasSourceText || ctx.hasSourceOrAnalysis);
   const descriptions = {
     create_lesson: source
@@ -3167,7 +3180,7 @@ function _commandSummaryGrade(value) {
   const match = raw.match(/^(?:(?:grade|year)\s+)?(1[0-2]|[1-9])(?:st|nd|rd|th)?(?:\s+grade)?$/);
   return match ? 'Grade ' + Number(match[1]) : '';
 }
-function getCommandContextSummary(ctx) {
+function getCommandContextSummary(ctx) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   ctx = ctx || {};
   const count = ctx.commandResourceCount;
   return {
@@ -3177,7 +3190,7 @@ function getCommandContextSummary(ctx) {
     resourceCount: typeof count === 'number' && Number.isFinite(count) ? Math.max(0, Math.min(999, Math.floor(count))) : 0,
   };
 }
-function getCommandCompletionActions(ctx, commandId, result) {
+function getCommandCompletionActions(ctx, commandId, result) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   ctx = ctx || {};
   if (!result || result.handled !== true || result.ok !== true || result.partial || result.pending || result.cancelled
       || (result.status != null && result.status !== 'completed') || getCommandAudience(ctx) === 'student' || ctx.generationBusy) return [];
@@ -3207,7 +3220,7 @@ function getCommandCompletionActions(ctx, commandId, result) {
   return actions.slice(0, 3);
 }
 
-function getCommandClarification(ctx, rawText, matchedPreview) {
+function getCommandClarification(ctx, rawText, matchedPreview) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   ctx = ctx || {};
   if (getCommandAudience(ctx) !== 'teacher' || ctx.generationBusy || (matchedPreview && matchedPreview.commandId)) return null;
   const raw = typeof rawText === 'string' ? rawText.trim() : '';
@@ -3226,7 +3239,7 @@ function getCommandClarification(ctx, rawText, matchedPreview) {
   return choices.length > 1 ? { question: _suggestionText(ctx, 'clarify.question', 'What would you like help with?', 180), choices } : null;
 }
 
-function getCommandSuggestions(ctx, rawText, matchedPreview) {
+function getCommandSuggestions(ctx, rawText, matchedPreview) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   ctx = ctx || {};
   const text = String(rawText || '').trim().slice(0, 600);
   if (!text || _isPrivateRecognitionText(text)) return [];
@@ -3314,7 +3327,7 @@ function getCommandSuggestions(ctx, rawText, matchedPreview) {
   return output;
 }
 
-async function routeUtterance(ctx, rawText, opts = {}) {
+async function routeUtterance(ctx, rawText, opts = {}) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   if (_isPrivateRecognitionText(rawText)) return _privateRecognitionResult(rawText);
   const text = String(rawText || '').trim();
   const t = _mkT(ctx && ctx.t);
@@ -3445,7 +3458,7 @@ function _statedParamsOnly(text, params) {
 
 // Run a specific command by id (used by the bot chat AFTER the user confirms a
 // previewed match). Mirrors routeUtterance's _runCmd side-effect handling.
-function _commandConfirmationText(command, ctx, t, params) {
+function _commandConfirmationText(command, ctx, t, params) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   if (command && typeof command.confirmMessage === 'function') {
     try { const message = command.confirmMessage(ctx || {}, params || {}); if (message) return String(message); } catch (_) {}
   }
@@ -3462,7 +3475,7 @@ function _rememberCommandNarration(narration) {
   return text;
 }
 
-function _emitCommandLifecycle(ctx, command, status, narration, via, notifyUser, metadata) {
+function _emitCommandLifecycle(ctx, command, status, narration, via, notifyUser, metadata) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   const detail = Object.assign({ commandId: command && command.id, label: command && command.label, status, narration: narration || '', via: via || 'confirm', at: Date.now() }, metadata || {});
   if (narration && status !== 'pending') _rememberCommandNarration(narration);
   try { if (ctx && typeof ctx.onCommandState === 'function') ctx.onCommandState(detail); } catch (_) {}
@@ -3475,11 +3488,11 @@ function _emitCommandLifecycle(ctx, command, status, narration, via, notifyUser,
 
 const _activeAsyncCommands = new Map();
 
-function _commandExecutionKey(ctx, command) {
+function _commandExecutionKey(ctx, command) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   return getCommandAudience(ctx || {}) + ':' + String(command && command.id || '');
 }
 
-function _watchCommandStop(ctx, command, entry, shouldStop) {
+function _watchCommandStop(ctx, command, entry, shouldStop) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   if (!entry || typeof shouldStop !== 'function') return null;
   let timerId = null;
   const clear = () => {
@@ -3513,7 +3526,7 @@ function _awaitCommandCompletion(completion, timeoutMs, t, command, via) {
 // previewed match). Re-resolves permissions, emits a shared async lifecycle,
 // and never invokes run + runAsync for the same execution. Repeated requests
 // for the same audience/command share one in-flight completion promise.
-function executeCommand(ctx, commandOrId, params, opts = {}) {
+function executeCommand(ctx, commandOrId, params, opts = {}) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   const t = _mkT(ctx && ctx.t);
   const id = String(commandOrId && typeof commandOrId === 'object' ? commandOrId.id : (commandOrId || ''));
   const commands = buildAlloCommands(ctx);
@@ -3623,7 +3636,7 @@ function executeCommand(ctx, commandOrId, params, opts = {}) {
 // looksMultiStep: cheap deterministic smell test so the planner's Gemini
 // call only fires on utterances that read as a SEQUENCE. Conservative on
 // purpose — a miss just means the bot chats normally.
-function cancelCommand(ctx, commandOrId, opts = {}) {
+function cancelCommand(ctx, commandOrId, opts = {}) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   const t = _mkT(ctx && ctx.t);
   const id = String(commandOrId && typeof commandOrId === 'object' ? commandOrId.id : (commandOrId || ''));
   if (!id) return { handled: false, commandId: id };
@@ -3642,7 +3655,7 @@ function cancelCommand(ctx, commandOrId, opts = {}) {
   const narration = t('cmd.cancelled', 'Cancellation requested. The current operation will stop when its provider honors it.');
   _emitCommandLifecycle(ctx, cmd, 'cancelled', narration, active.via, true, { params: active.params, startedAt: active.startedAt, retryable: false, cancellable: false, cancelled: true });
   return { handled: true, ok: false, cancelled: true, narration, commandId: cmd.id, via: active.via, completion: active.completion, startedAt: active.startedAt };
-}function runCommandById(ctx, id, params, opts = {}) {
+}function runCommandById(ctx, id, params, opts = {}) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   return executeCommand(ctx, id, params, opts);
 }
 
@@ -3661,7 +3674,7 @@ function _intentRecentCommandIds(limit) {
       .slice(0, limit || 4);
   } catch (_) { return []; }
 }
-function _intentContextBrief(ctx) {
+function _intentContextBrief(ctx) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   if (!ctx) return "";
   const lines = [];
   const add = (label, value) => { if (value) lines.push(label + ": " + String(value).slice(0, 120)); };
@@ -3768,7 +3781,7 @@ function _cleanPlanParams(p) {
 // Ordinary chains stay compact, Demo Autopilot may use 16 steps, and complete
 // lesson-creation goals reuse the 24-step Agent Core CommandWorkflow horizon.
 // or null. Nothing here executes — the caller must confirm + runPlan.
-async function planUtterance(ctx, rawText, opts = {}) {
+async function planUtterance(ctx, rawText, opts = {}) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   if (_isPrivateRecognitionText(rawText)) return null;
   const text = String(rawText || '').trim();
   if (!text) return null;
@@ -5213,7 +5226,7 @@ function createVoiceLoop(getCtx, opts = {}) {
       const pending = pendingConfirmation;
       if (/^(?:repeat(?: the)? details|repeat|say that again|what will happen|details)[.!]?$/i.test(text)) {
         let repeated = null;
-        if (pending.kind === "kernel-command") { try { repeated = commandKernel.confirm("repeat details", { channel: "voice" }); } catch (_) {} }
+        if (pending.kind === "kernel-command") { try { repeated = commandKernel.confirm(_alloS2T("cmd.ui.repeat_details", "repeat details"), { channel: "voice" }); } catch (_) {} }
         if (pending.kind === "kernel-command" && (!repeated || !repeated.confirmationRequired)) {
           clearPendingConfirmation();
            announce((repeated && repeated.narration) || tx(getCtx(), 'voice.confirmation_expired', 'That confirmation expired. Please ask again.'));
@@ -5982,7 +5995,7 @@ const CMD_CONTEXT = {
   next_assignment_step:['content'], read_assignment_directions:['content','reading'], show_success_criteria:['content'], send_teacher_signal:['liveSession'], review_teacher_feedback:['content'],
 };
 const GROUP_ORDER = ['navigate','live','create','tools','accessibility','display','pipeline','help','voice'];
-const GROUP_LABEL_FALLBACK = { navigate:'Navigate', live:'Live class', create:'Create from this content', tools:'Open a tool', accessibility:'Reading & access', display:'Display & motion', pipeline:'Pipeline results', help:'Help', voice:'Voice' };
+const GROUP_LABEL_FALLBACK = { get navigate() { return _alloS2T("cmd.ui.navigate", "Navigate"); }, get live() { return _alloS2T("cmd.ui.live_class", "Live class"); }, get create() { return _alloS2T("cmd.ui.create_from_this_content", "Create from this content"); }, get tools() { return _alloS2T("cmd.ui.open_a_tool", "Open a tool"); }, get accessibility() { return _alloS2T("cmd.ui.reading_access", "Reading & access"); }, get display() { return _alloS2T("cmd.ui.display_motion", "Display & motion"); }, get pipeline() { return _alloS2T("cmd.ui.pipeline_results", "Pipeline results"); }, get help() { return _alloS2T("cmd.ui.help", "Help"); }, get voice() { return _alloS2T("cmd.ui.voice", "Voice"); } };
 const COMMAND_RECENTS_KEY = 'allo_command_recents_v1';
 const COMMAND_RECENTS_LIMIT = 5;
 const COMMAND_FAVORITES_KEY = 'allo_command_favorites_v1';
@@ -6043,8 +6056,8 @@ function _recordCommandUse(commandId) {
 const CTX_FLAG = { liveSession:'liveSessionActive', pipeline:'pipelineOpen', educatorHub:'educatorHubOpen', learningHub:'learningHubOpen', sourceSetup:'sourceSetupOpen', symbolStudio:'symbolStudioOpen', videoStudio:'videoStudioOpen', alloStudio:'alloStudioOpen', cinematicStudio:'cinematicStudioOpen', stemLab:'stemLabOpen', openGroove:'openGrooveOpen', timelineStudio:'timelineStudioOpen', linguaPractice:'linguaPracticeOpen', testPrepHub:'testPrepHubOpen', researchSuite:'researchSuiteOpen', researchHub:'researchHubOpen', litLab:'litLabOpen', learningWebExplorer:'learningWebExplorerOpen', mindMap:'mindMapOpen', poetTree:'poetTreeOpen', behaviorLens:'behaviorLensOpen', content:'contentLoaded', reading:(c)=>!!(c.zenActive||c.focusActive) };
 // Priority when several contexts are active (tool > pipeline > hub > content > reading).
 const CTX_PRIORITY = ['sourceSetup','liveSession','videoStudio','alloStudio','cinematicStudio','symbolStudio','stemLab','openGroove','timelineStudio','linguaPractice','testPrepHub','researchSuite','researchHub','litLab','learningWebExplorer','mindMap','poetTree','behaviorLens','pipeline','educatorHub','learningHub','content','reading'];
-const CONTEXT_LABEL_FALLBACK = { sourceSetup:'Here — Source setup', liveSession:'Here — Live session', pipeline:'Here — Pipeline results', educatorHub:'Here — Educator Hub', learningHub:'Here — Learning Hub', symbolStudio:'Here — Symbol Studio', videoStudio:'Here — Video Studio', alloStudio:'Here — Page Designer', cinematicStudio:'Here — Cinematic Studio', stemLab:'Here — STEAM Lab', openGroove:'Here — Open Groove Studio', timelineStudio:'Here — Timeline Studio', linguaPractice:'Here — Lingua Practice', testPrepHub:'Here — Test Prep Hub', researchSuite:'Here — Research Suite', researchHub:'Here — Research Hub', litLab:'Here — Lit Lab', learningWebExplorer:'Here — Learning Web: Explore', mindMap:'Here — Learning Web: Unit Path', poetTree:'Here — Poet Tree', behaviorLens:'Here — Behavior Lens', content:'Here — this content', reading:'Here — Reading mode' };
-function _activeContexts(ctx) {
+const CONTEXT_LABEL_FALLBACK = { get sourceSetup() { return _alloS2T("cmd.ui.here_source_setup", "Here — Source setup"); }, get liveSession() { return _alloS2T("cmd.ui.here_live_session", "Here — Live session"); }, get pipeline() { return _alloS2T("cmd.ui.here_pipeline_results", "Here — Pipeline results"); }, get educatorHub() { return _alloS2T("cmd.ui.here_educator_hub", "Here — Educator Hub"); }, get learningHub() { return _alloS2T("cmd.ui.here_learning_hub", "Here — Learning Hub"); }, get symbolStudio() { return _alloS2T("cmd.ui.here_symbol_studio", "Here — Symbol Studio"); }, get videoStudio() { return _alloS2T("cmd.ui.here_video_studio", "Here — Video Studio"); }, get alloStudio() { return _alloS2T("cmd.ui.here_page_designer", "Here — Page Designer"); }, get cinematicStudio() { return _alloS2T("cmd.ui.here_cinematic_studio", "Here — Cinematic Studio"); }, get stemLab() { return _alloS2T("cmd.ui.here_steam_lab", "Here — STEAM Lab"); }, get openGroove() { return _alloS2T("cmd.ui.here_open_groove_studio", "Here — Open Groove Studio"); }, get timelineStudio() { return _alloS2T("cmd.ui.here_timeline_studio", "Here — Timeline Studio"); }, get linguaPractice() { return _alloS2T("cmd.ui.here_lingua_practice", "Here — Lingua Practice"); }, get testPrepHub() { return _alloS2T("cmd.ui.here_test_prep_hub", "Here — Test Prep Hub"); }, get researchSuite() { return _alloS2T("cmd.ui.here_research_suite", "Here — Research Suite"); }, get researchHub() { return _alloS2T("cmd.ui.here_research_hub", "Here — Research Hub"); }, get litLab() { return _alloS2T("cmd.ui.here_lit_lab", "Here — Lit Lab"); }, get learningWebExplorer() { return _alloS2T("cmd.ui.here_learning_web_explore", "Here — Learning Web: Explore"); }, get mindMap() { return _alloS2T("cmd.ui.here_learning_web_unit_path", "Here — Learning Web: Unit Path"); }, get poetTree() { return _alloS2T("cmd.ui.here_poet_tree", "Here — Poet Tree"); }, get behaviorLens() { return _alloS2T("cmd.ui.here_behavior_lens", "Here — Behavior Lens"); }, get content() { return _alloS2T("cmd.ui.here_this_content", "Here — this content"); }, get reading() { return _alloS2T("cmd.ui.here_reading_mode", "Here — Reading mode"); } };
+function _activeContexts(ctx) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   if (!ctx) return [];
   return CTX_PRIORITY.filter((k) => { const f = CTX_FLAG[k]; return typeof f === 'function' ? f(ctx) : !!ctx[f]; });
 }

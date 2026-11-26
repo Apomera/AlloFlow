@@ -108,7 +108,7 @@
       duplicateError.name = 'RemediationAlreadyRunningError';
       duplicateError.isAlreadyRunning = true;
       warnLog('[fixAndVerifyPdf] Concurrent remediation start ignored; the active run still owns the pipeline.');
-      try { if (!managedBatch && addToast) addToast('Remediation is already running. The duplicate start was ignored.', 'info'); } catch (_) {}
+      try { if (!managedBatch && addToast) addToast(_alloW2T("doc_pipeline.ui.remediation_is_already_running_the_duplicate", "Remediation is already running. The duplicate start was ignored."), 'info'); } catch (_) {}
       return Promise.reject(duplicateError);
     }
     // Pre-claim with a sentinel BEFORE invoking the async worker. An async function runs

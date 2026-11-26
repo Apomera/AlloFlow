@@ -1,3 +1,16 @@
+var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 // view_gemini_bridge_source.jsx — Gemini Bridge cluster (Round 6)
 //
 // Extracted from AlloFlowANTI.txt:
@@ -21,12 +34,12 @@
 // Written as React.createElement (not JSX) so the source + compiled module stay
 // byte-aligned without an esbuild round-trip. ──
 var BRIDGE_PHRASES = [
-  { id: 'welcome', icon: '👋', label: 'Welcome', phrases: ['Hello, thank you for coming.', 'It is good to meet you.', 'Please have a seat.', 'I am glad we can talk today.'] },
-  { id: 'reassure', icon: '💚', label: 'Reassure', phrases: ['Your child is doing well.', 'There is nothing to worry about.', 'We are a team, and we are here to help.', 'Your child is safe and cared for here.'] },
-  { id: 'update', icon: '📈', label: 'Share an update', phrases: ['I would like to share an update.', 'Your child is making good progress.', 'Here is something your child did well today.', 'Let us work on this together.'] },
-  { id: 'ask', icon: '❓', label: 'Ask', phrases: ['Do you have any questions?', 'Is there anything you would like to share?', 'What works best for your family?', 'How can we support you?'] },
-  { id: 'plan', icon: '🗓️', label: 'Plan together', phrases: ['Can we set up a time to meet?', 'What time works for you?', 'Please bring this form back when you can.', 'I will send this home with your child.'] },
-  { id: 'close', icon: '🙏', label: 'Close', phrases: ['Thank you for your time.', 'Please reach out anytime.', 'We appreciate you.', 'Goodbye, and take care.'] }
+  { id: 'welcome', icon: '👋', get label() { return _alloW2T("bridge.ui.welcome", "Welcome"); }, phrases: ['Hello, thank you for coming.', 'It is good to meet you.', 'Please have a seat.', 'I am glad we can talk today.'] },
+  { id: 'reassure', icon: '💚', get label() { return _alloW2T("bridge.ui.reassure", "Reassure"); }, phrases: ['Your child is doing well.', 'There is nothing to worry about.', 'We are a team, and we are here to help.', 'Your child is safe and cared for here.'] },
+  { id: 'update', icon: '📈', get label() { return _alloW2T("bridge.ui.share_an_update", "Share an update"); }, phrases: ['I would like to share an update.', 'Your child is making good progress.', 'Here is something your child did well today.', 'Let us work on this together.'] },
+  { id: 'ask', icon: '❓', get label() { return _alloW2T("bridge.ui.ask", "Ask"); }, phrases: ['Do you have any questions?', 'Is there anything you would like to share?', 'What works best for your family?', 'How can we support you?'] },
+  { id: 'plan', icon: '🗓️', get label() { return _alloW2T("bridge.ui.plan_together", "Plan together"); }, phrases: ['Can we set up a time to meet?', 'What time works for you?', 'Please bring this form back when you can.', 'I will send this home with your child.'] },
+  { id: 'close', icon: '🙏', get label() { return _alloW2T("bridge.ui.close", "Close"); }, phrases: ['Thank you for your time.', 'Please reach out anytime.', 'We appreciate you.', 'Goodbye, and take care.'] }
 ];
 // Handle to the single active Face-to-Face SpeechRecognition instance. It is
 // created as a bare local inside _startListening, so without this the "stop",
@@ -406,7 +419,7 @@ function _bridgeAiBubble(msg, aLang, bLang, handleAudio, t, _bt) {
 try { window.__alloBridgePure = { BRIDGE_PHRASES: BRIDGE_PHRASES, _bridgeTranscript: _bridgeTranscript }; } catch (e) {}
 
 // ── BridgeSendModal: Teacher-side bridge Send modal (gates on bridgeSendOpen + isTeacherMode). Includes nested bridgeChatOpen IIFE inside. ──
-function BridgeSendModal(props) {
+function BridgeSendModal(props) { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
   const {
     activeSessionAppId, activeSessionCode, addToast, appId, bridgeChatMessages,
     bridgeChatOpen, bridgeF2FCustomLangA, bridgeF2FCustomLangB, bridgeF2FLang,
@@ -581,12 +594,12 @@ function BridgeSendModal(props) {
                 <div style={{fontSize:'12px',fontWeight:700,color:_bt.textSecondary,textTransform:'uppercase',letterSpacing:'0.08em',marginBottom:'8px'}}>{_bridgeCopy(t, 'resource_builder.quick_templates', 'Quick templates')}</div>
                 <div role="group" aria-label={_bridgeCopy(t, 'resource_builder.quick_templates', 'Quick templates')} style={{display:'flex',gap:'8px',flexWrap:'wrap'}}>
                   {[
-                    {icon:'📖',label:'Vocabulary',prompt:'Introduce and explain the following vocabulary word to students: '},
-                    {icon:'🎯',label:'Objective',prompt:'Today\'s learning objective is: '},
-                    {icon:'📋',label:'Instructions',prompt:'Instructions for this activity: '},
-                    {icon:'💬',label:'Discussion',prompt:'Think about and discuss with a partner: '},
-                    {icon:'🔍',label:'Review',prompt:'Let\'s review what we learned about: '},
-                    {icon:'❗',label:'Reminder',prompt:'Important reminder for class: '}
+                    {icon:'📖',label:_alloW2T("bridge.ui.vocabulary", "Vocabulary"),prompt:'Introduce and explain the following vocabulary word to students: '},
+                    {icon:'🎯',label:_alloW2T("bridge.ui.objective", "Objective"),prompt:'Today\'s learning objective is: '},
+                    {icon:'📋',label:_alloW2T("bridge.ui.instructions", "Instructions"),prompt:'Instructions for this activity: '},
+                    {icon:'💬',label:_alloW2T("bridge.ui.discussion", "Discussion"),prompt:'Think about and discuss with a partner: '},
+                    {icon:'🔍',label:_alloW2T("bridge.ui.review", "Review"),prompt:'Let\'s review what we learned about: '},
+                    {icon:'❗',label:_alloW2T("bridge.ui.reminder", "Reminder"),prompt:'Important reminder for class: '}
                   ].map((tmpl, ti) => (
                     <button type="button"
                       key={ti}
@@ -597,7 +610,7 @@ function BridgeSendModal(props) {
                         if (counter) counter.textContent = tmpl.prompt.length + ' chars';
                       }}
                       style={{background:_bt.cardBg,border:_bt.cardBorder,borderRadius:'10px',minHeight:'44px',padding:'8px 12px',color:_bt.textSecondary,fontSize:'12px',fontWeight:600,cursor:'pointer',display:'flex',alignItems:'center',gap:'5px',transition:'all 0.2s',whiteSpace:'nowrap'}}
-                      aria-label={tmpl.label + ' template'}
+                      aria-label={tmpl.label + (" " + _alloW2T("bridge.ui.template", "template"))}
                       onMouseEnter={(e) => { e.currentTarget.style.background = _bt.cardActiveBg; e.currentTarget.style.borderColor = _bt.cardActiveBorder; e.currentTarget.style.color = _bt.textAccent; }}
                       onMouseLeave={(e) => { e.currentTarget.style.background = _bt.cardBg; e.currentTarget.style.borderColor = _bt.cardBorder; e.currentTarget.style.color = _bt.textSecondary; }}
                     ><span aria-hidden="true">{tmpl.icon}</span> {tmpl.label}</button>
@@ -634,7 +647,7 @@ function BridgeSendModal(props) {
                   onFocus={(e) => { e.target.style.borderColor = 'rgba(20,184,166,0.4)'; e.target.style.boxShadow = '0 0 0 3px rgba(20,184,166,0.1)'; }}
                   onBlur={(e) => { e.target.style.borderColor = ''; e.target.style.boxShadow = 'none'; }}
                 />
-                <span id="bridge-char-count" style={{position:'absolute',bottom:'10px',right:'16px',fontSize:'11px',color:_bt.textMuted,pointerEvents:'none'}}>0 chars</span>
+                <span id="bridge-char-count" style={{position:'absolute',bottom:'10px',right:'16px',fontSize:'11px',color:_bt.textMuted,pointerEvents:'none'}}>{_alloW2T("bridge.ui.0_chars", "0 chars")}</span>
               </div>
               <div style={{display:'flex',gap:'8px',marginBottom:'20px',flexWrap:'wrap'}}>
                 <button type="button"
@@ -719,11 +732,11 @@ function BridgeSendModal(props) {
                 <div style={{fontSize:'12px',fontWeight:700,color:_bt.textSecondary,textTransform:'uppercase',letterSpacing:'0.08em',marginBottom:'10px'}}>{_bridgeCopy(t, 'resource_builder.generation_mode', 'Generation mode')}</div>
                 <div role="group" aria-label={_bridgeCopy(t, 'resource_builder.generation_mode', 'Generation mode')} data-help-key="bridge_send_mode_selector" id="bridge-mode-selector" data-card-bg={_bt.cardBg} data-card-border={_bt.cardBorder} data-card-active-bg={_bt.cardActiveBg} data-card-active-border={_bt.cardActiveBorder} data-text-secondary={_bt.textSecondary} data-text-accent={_bt.textAccent} data-dot-active={_bt.dotActive} data-dot-inactive={_bt.dotInactive} style={{display:'grid',gridTemplateColumns:'repeat(auto-fill, minmax(120px, 1fr))',gap:'8px'}}>
                   {[
-                    {id:'explain', icon:'📝', title:'Explain', desc:'AI explains the concept bilingually'},
-                    {id:'translate', icon:'🌐', title:'Translate', desc:'Direct translation to target language'},
-                    {id:'visual', icon:'🖼️', title:'Visual + Explain', desc:'Explanation with AI-generated visual'},
-                    {id:'simplify', icon:'✨', title:'Simplify', desc:'Rewrite at selected grade reading level'},
-                    {id:'livechat', icon:'💬', title:'Live Chat', desc:'Face-to-face translation with TTS'}
+                    {id:'explain', icon:'📝', title:_alloW2T("bridge.ui.explain", "Explain"), desc:_alloW2T("bridge.ui.ai_explains_the_concept_bilingually", "AI explains the concept bilingually")},
+                    {id:'translate', icon:'🌐', title:_alloW2T("bridge.ui.translate", "Translate"), desc:_alloW2T("bridge.ui.direct_translation_to_target_language", "Direct translation to target language")},
+                    {id:'visual', icon:'🖼️', title:_alloW2T("bridge.ui.visual_explain", "Visual + Explain"), desc:_alloW2T("bridge.ui.explanation_with_ai_generated_visual", "Explanation with AI-generated visual")},
+                    {id:'simplify', icon:'✨', title:_alloW2T("bridge.ui.simplify", "Simplify"), desc:_alloW2T("bridge.ui.rewrite_at_selected_grade_reading_level", "Rewrite at selected grade reading level")},
+                    {id:'livechat', icon:'💬', title:_alloW2T("bridge.ui.live_chat", "Live Chat"), desc:_alloW2T("bridge.ui.face_to_face_translation_with_tts", "Face-to-face translation with TTS")}
                   ].map((m, mi) => (
                     <button type="button"
                       key={m.id}
@@ -781,13 +794,13 @@ function BridgeSendModal(props) {
                      style={{width:'16px',height:'16px',accentColor:'#f59e0b',cursor:'pointer'}}
                    />
                    <span style={{fontSize:'13px',fontWeight:700,color: bridgeOverrideGroups ? _bt.warningText : _bt.textSecondary}}>
-                     {bridgeOverrideGroups ? '🔒 Override group settings' : '🔓 Use group settings (default)'}
+                     {bridgeOverrideGroups ? _alloW2T("bridge.ui.override_group_settings", "🔒 Override group settings") : _alloW2T("bridge.ui.use_group_settings_default", "🔓 Use group settings (default)")}
                    </span>
                  </label>
                  <span style={{fontSize:'11px',color:_bt.textMuted,maxWidth:'280px'}}>
                    {bridgeOverrideGroups
-                     ? 'All students will receive this exact language & reading level'
-                     : 'Each group auto-translates to its own language & level'}
+                     ? _alloW2T("bridge.ui.all_students_will_receive_this_exact", "All students will receive this exact language & reading level")
+                     : _alloW2T("bridge.ui.each_group_auto_translates_to_its", "Each group auto-translates to its own language & level")}
                  </span>
                </div>
               <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(160px, 1fr))',gap:'12px',marginBottom:'20px'}}>
@@ -801,14 +814,14 @@ function BridgeSendModal(props) {
                     onChange={(e) => { window.__bridgeTarget = e.target.value; }}
                     style={{width:'100%',minWidth:0,maxWidth:'100%',minHeight:'44px',background:_bt.inputBg,border:_bt.inputBorder,borderRadius:'12px',padding:'12px 14px',color:_bt.inputText,fontSize:'13px',fontWeight:600,cursor:'pointer',appearance:'auto'}}
                   >
-                    <option value="all" style={{background:_bt.selectBg,color:_bt.selectText}}>🎯 All Groups</option>
+                    <option value="all" style={{background:_bt.selectBg,color:_bt.selectText}}>{_alloW2T("bridge.ui.all_groups", "🎯 All Groups")}</option>
                     {rosterKey?.groups && Object.entries(rosterKey.groups).map(([gId, g]) => (
                       <option key={gId} value={gId} style={{background:_bt.selectBg,color:_bt.selectText}}>{g.name}</option>
                     ))}
                   </select>
                 </div>
                 <div style={{minWidth:0}}>
-                  <div style={{fontSize:'12px',fontWeight:700,color:_bt.textSecondary,textTransform:'uppercase',letterSpacing:'0.08em',marginBottom:'8px'}}>{t('bridge.target_language_label') || 'Target Language'} <span style={{fontSize:'9px',fontWeight:400,color: bridgeOverrideGroups ? _bt.warningText : _bt.textMuted,textTransform:'none'}}>{bridgeOverrideGroups ? '(all students)' : '(your preview)'}</span></div>
+                  <div style={{fontSize:'12px',fontWeight:700,color:_bt.textSecondary,textTransform:'uppercase',letterSpacing:'0.08em',marginBottom:'8px'}}>{t('bridge.target_language_label') || 'Target Language'} <span style={{fontSize:'9px',fontWeight:400,color: bridgeOverrideGroups ? _bt.warningText : _bt.textMuted,textTransform:'none'}}>{bridgeOverrideGroups ? _alloW2T("bridge.ui.all_students", "(all students)") : _alloW2T("bridge.ui.your_preview", "(your preview)")}</span></div>
                   <select
                     data-help-key="bridge_send_language_select"
                     id="bridge-language-selector"
@@ -835,7 +848,7 @@ function BridgeSendModal(props) {
                     ].map(l => (
                       <option key={l.v} value={l.v} style={{background:_bt.selectBg,color:_bt.selectText}}>{l.f} {l.v}</option>
                     ))}
-                    <option value="__custom__" style={{background:_bt.selectBg,color:_bt.selectText}}>✏️ Custom language...</option>
+                    <option value="__custom__" style={{background:_bt.selectBg,color:_bt.selectText}}>{_alloW2T("bridge.ui.custom_language", "✏️ Custom language...")}</option>
                   </select>
                   <input
                     id="bridge-custom-lang-input"
@@ -851,7 +864,7 @@ function BridgeSendModal(props) {
                   />
                 </div>
                 <div style={{minWidth:0}}>
-                  <div style={{fontSize:'12px',fontWeight:700,color:_bt.textSecondary,textTransform:'uppercase',letterSpacing:'0.08em',marginBottom:'8px'}}>{t('bridge.reading_level_label') || 'Reading Level'} <span style={{fontSize:'9px',fontWeight:400,color: bridgeOverrideGroups ? _bt.warningText : _bt.textMuted,textTransform:'none'}}>{bridgeOverrideGroups ? '(all students)' : '(your preview)'}</span></div>
+                  <div style={{fontSize:'12px',fontWeight:700,color:_bt.textSecondary,textTransform:'uppercase',letterSpacing:'0.08em',marginBottom:'8px'}}>{t('bridge.reading_level_label') || 'Reading Level'} <span style={{fontSize:'9px',fontWeight:400,color: bridgeOverrideGroups ? _bt.warningText : _bt.textMuted,textTransform:'none'}}>{bridgeOverrideGroups ? _alloW2T("bridge.ui.all_students", "(all students)") : _alloW2T("bridge.ui.your_preview", "(your preview)")}</span></div>
                   <select
                     data-help-key="bridge_send_grade_select"
                     id="bridge-grade-selector"
@@ -869,26 +882,25 @@ function BridgeSendModal(props) {
               <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(140px, 1fr))',gap:'12px 16px',marginBottom:'20px',background:_bt.cardBg,border:_bt.cardBorder,borderRadius:'14px',padding:'14px 18px'}}>
                 <div style={{minWidth:0,display:'flex',alignItems:'center',gap:'8px',fontSize:'13px',flexWrap:'wrap'}}>
                   <span style={{fontSize:'16px'}}>🗣️</span>
-                  <span style={{color:_bt.textMuted}}>Language:</span>
-                  <span id="bridge-settings-preview-lang" style={{color:_bt.textAccent,fontWeight:700}}>{leveledTextLanguage || 'English'}</span>
+                  <span style={{color:_bt.textMuted}}>{_alloW2T("bridge.ui.language", "Language:")}</span>
+                  <span id="bridge-settings-preview-lang" style={{color:_bt.textAccent,fontWeight:700}}>{leveledTextLanguage || _alloW2T("bridge.ui.english", "English")}</span>
                 </div>
                 <div style={{minWidth:0,display:'flex',alignItems:'center',gap:'8px',fontSize:'13px',flexWrap:'wrap'}}>
                   <span style={{fontSize:'16px'}}>📚</span>
-                  <span style={{color:_bt.textMuted}}>Grade:</span>
-                  <span id="bridge-settings-preview-grade" style={{color:_bt.textAccent,fontWeight:700}}>{gradeLevel || '5th Grade'}</span>
+                  <span style={{color:_bt.textMuted}}>{_alloW2T("bridge.ui.grade", "Grade:")}</span>
+                  <span id="bridge-settings-preview-grade" style={{color:_bt.textAccent,fontWeight:700}}>{gradeLevel || _alloW2T("bridge.ui.5th_grade", "5th Grade")}</span>
                 </div>
                 <div style={{minWidth:0,display:'flex',alignItems:'center',gap:'8px',fontSize:'13px',flexWrap:'wrap'}}>
                   <span style={{fontSize:'16px'}}>📡</span>
-                  <span style={{color:_bt.textMuted}}>Session:</span>
-                  <span style={{color: activeSessionCode ? _bt.successText : _bt.warningText,fontWeight:700}}>{activeSessionCode ? 'Live' : 'Preview only'}</span>
+                  <span style={{color:_bt.textMuted}}>{_alloW2T("bridge.ui.session", "Session:")}</span>
+                  <span style={{color: activeSessionCode ? _bt.successText : _bt.warningText,fontWeight:700}}>{activeSessionCode ? _alloW2T("bridge.ui.live", "Live") : _alloW2T("bridge.ui.preview_only", "Preview only")}</span>
                 </div>
               </div>
               {rosterKey?.groups && Object.keys(rosterKey.groups).length > 0 && (
                 <div style={{marginBottom:'20px',background:_bt.cardBg,border:_bt.cardBorder,borderRadius:'14px',padding:'14px 16px'}}>
                   <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'10px'}}>
                     <div style={{fontSize:'12px',fontWeight:700,color:_bt.textAccent,textTransform:'uppercase',letterSpacing:'0.08em',display:'flex',alignItems:'center',gap:'6px'}}>
-                      <span>🌐</span> Language Blast Preview
-                    </div>
+                      <span>🌐</span> {_alloW2T("bridge.ui.language_blast_preview", "Language Blast Preview")}</div>
                     <span style={{fontSize:'11px',color:_bt.textMuted}}>{t('bridge.autotranslate_hint') || "Each student device auto-translates to its group's language & reading level"}</span>
                      <div style={{fontSize:'10px',color:_bt.textAccent,background:'rgba(20,184,166,0.08)',border:'1px solid rgba(20,184,166,0.15)',borderRadius:'8px',padding:'6px 10px',marginTop:'8px',lineHeight:1.5}}>
                        💡 <strong>{t('bridge.how_it_works_label') || 'How it works:'}</strong> {t('bridge.how_it_works_desc') || "In a live session, each student device automatically generates the translation using its group's configured language and reading level. The language/grade selectors above only affect your teacher preview unless you enable 'Override group settings'."}
@@ -932,7 +944,7 @@ function BridgeSendModal(props) {
                     style={{accentColor:'#14b8a6',width:'16px',height:'16px',cursor:'pointer'}}
                   />
                   <div>
-                    <div style={{fontSize:'13px',fontWeight:700,color:_bt.textPrimary}}>🔊 Audio-First Delivery</div>
+                    <div style={{fontSize:'13px',fontWeight:700,color:_bt.textPrimary}}>{_alloW2T("bridge.ui.audio_first_delivery", "🔊 Audio-First Delivery")}</div>
                     <div style={{fontSize:'11px',color:_bt.textMuted}}>{t('bridge.autoplay_toggle_desc') || 'Auto-play TTS when students receive'}</div>
                   </div>
                 </label>
@@ -951,7 +963,7 @@ function BridgeSendModal(props) {
                     }}
                   >
                     <span style={{display:'flex',alignItems:'center',gap:'8px'}}>
-                      <span style={{fontSize:'16px'}}>📋</span> Message History ({safeBridgeHistory.length})
+                      <span style={{fontSize:'16px'}}>📋</span> {_alloW2T("bridge.ui.message_history", "Message History (")}{safeBridgeHistory.length})
                     </span>
                     <span style={{transform: bridgeHistoryOpen ? 'rotate(180deg)' : 'none',transition:'transform 0.2s',fontSize:'12px'}}>▼</span>
                   </button>
@@ -974,7 +986,7 @@ function BridgeSendModal(props) {
                           <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:'12px'}}>
                             <div style={{flex:1,minWidth:0}}>
                               <div style={{fontSize:'13px',fontWeight:600,color:_bt.textPrimary,marginBottom:'4px',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>
-                                {msg.originalPrompt || msg.english?.substring(0, 60) || 'Message'}
+                                {msg.originalPrompt || msg.english?.substring(0, 60) || _alloW2T("bridge.ui.message", "Message")}
                               </div>
                               <div style={{display:'flex',gap:'8px',alignItems:'center',flexWrap:'wrap'}}>
                                 <span style={{fontSize:'11px',color:_bt.textMuted}}>
@@ -984,10 +996,10 @@ function BridgeSendModal(props) {
                                   {msg.languageName || msg.language}
                                 </span>
                                 <span style={{fontSize:'11px',padding:'2px 8px',borderRadius:'6px',background:'rgba(99,102,241,0.12)',color:_bt.secondaryAccent,fontWeight:600}}>
-                                  {msg.mode === 'explain' ? '💡 Explain' : msg.mode === 'translate' ? '🌐 Translate' : '🎨 Visual'}
+                                  {msg.mode === 'explain' ? _alloW2T("bridge.ui.explain_2", "💡 Explain") : msg.mode === 'translate' ? _alloW2T("bridge.ui.translate_2", "🌐 Translate") : _alloW2T("bridge.ui.visual", "🎨 Visual")}
                                 </span>
                                 {msg.terms && msg.terms.length > 0 && (
-                                  <span style={{fontSize:'11px',color:_bt.textMuted}}>{msg.terms.length} terms</span>
+                                  <span style={{fontSize:'11px',color:_bt.textMuted}}>{msg.terms.length} {_alloW2T("bridge.ui.terms", "terms")}</span>
                                 )}
                               </div>
                             </div>
@@ -1009,7 +1021,7 @@ function BridgeSendModal(props) {
                                 }}
                                 title={t('common.view_this_message')}
                                 style={{background:'rgba(99,102,241,0.15)',border:'1px solid rgba(99,102,241,0.25)',color:_bt.secondaryAccent,padding:'6px 10px',borderRadius:'8px',fontSize:'11px',fontWeight:700,cursor:'pointer',transition:'all 0.2s',whiteSpace:'nowrap'}}
-                              >👁️ View</button>
+                              >{_alloW2T("bridge.ui.view", "👁️ View")}</button>
                               <button type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -1020,7 +1032,7 @@ function BridgeSendModal(props) {
                                 }}
                                 title={t('common.re_use_this_prompt')}
                                 style={{background:'rgba(20,184,166,0.15)',border:'1px solid rgba(20,184,166,0.25)',color:_bt.textAccent,padding:'6px 10px',borderRadius:'8px',fontSize:'11px',fontWeight:700,cursor:'pointer',transition:'all 0.2s',whiteSpace:'nowrap'}}
-                              >♻️ Reuse</button>
+                              >{_alloW2T("bridge.ui.reuse", "♻️ Reuse")}</button>
                             </div>
                           </div>
                         </div>
@@ -1032,7 +1044,7 @@ function BridgeSendModal(props) {
                             style={{background:'none',border:'none',color:'#475569',fontSize:'11px',cursor:'pointer',padding:'4px 8px',transition:'color 0.2s'}}
                             onMouseEnter={(e) => e.target.style.color = '#ef4444'}
                             onMouseLeave={(e) => e.target.style.color = '#475569'}
-                          >🗑️ Clear History</button>
+                          >{_alloW2T("bridge.ui.clear_history", "🗑️ Clear History")}</button>
                         </div>
                       )}
                     </div>
@@ -1235,7 +1247,7 @@ function BridgeSendModal(props) {
                     }
                   } catch(err) {
                     console.error('[BRIDGE] Send failed:', err && err.message ? err.message : 'send-failed'); warnLog('Bridge send failed:', err && err.message ? err.message : 'send-failed');
-                    addToast(_bridgeCopy(t, 'bridge.send_failed', 'Bridge send failed:') + ' ' + (err && err.message ? err.message : 'Unknown error'), 'error');
+                    addToast(_bridgeCopy(t, 'bridge.send_failed', 'Bridge send failed:') + ' ' + (err && err.message ? err.message : _alloW2T("bridge.ui.unknown_error", "Unknown error")), 'error');
                   } finally {
                     setBridgeSending(false);
                   }
@@ -1309,7 +1321,7 @@ function BridgeSendModal(props) {
                     }
                   } catch(err) {
                     setBridgeChatMessages(prev => (Array.isArray(prev) ? prev : []).map(m => m.id === msgId ? {...m, translated:'[' + (t('roster.bridge_f2f_translate_failed') || 'Translation failed') + ']', translating:false} : m));
-                    addToast((t('roster.bridge_f2f_translate_failed') || 'Translation failed') + ': ' + (err && err.message ? err.message : 'Unknown error'), 'error');
+                    addToast((t('roster.bridge_f2f_translate_failed') || 'Translation failed') + ': ' + (err && err.message ? err.message : _alloW2T("bridge.ui.unknown_error", "Unknown error")), 'error');
                   }
                   setBridgeF2FTranslating(false);
                 };
@@ -1366,7 +1378,7 @@ function BridgeSendModal(props) {
                     }
                   } catch(err) {
                     setBridgeChatMessages(prev => (Array.isArray(prev) ? prev : []).map(m => m.id === msgId ? {...m, answer:'[' + (t('roster.bridge_ai_unavailable') || 'AI unavailable right now') + ']', translating:false} : m));
-                    addToast((t('roster.bridge_ai_unavailable') || 'AI unavailable right now') + ': ' + (err && err.message ? err.message : 'Unknown error'), 'error');
+                    addToast((t('roster.bridge_ai_unavailable') || 'AI unavailable right now') + ': ' + (err && err.message ? err.message : _alloW2T("bridge.ui.unknown_error", "Unknown error")), 'error');
                   }
                   setBridgeF2FTranslating(false);
                 };
@@ -1412,7 +1424,7 @@ function BridgeSendModal(props) {
                     setBridgeGenPhrases(arr);
                     if (!arr.length) addToast(t('roster.bridge_gen_none') || 'No phrases generated. Try rephrasing.', 'info');
                   } catch(err) {
-                    addToast((t('roster.bridge_gen_failed') || 'Could not generate phrases') + ': ' + (err && err.message ? err.message : 'Unknown error'), 'error');
+                    addToast((t('roster.bridge_gen_failed') || 'Could not generate phrases') + ': ' + (err && err.message ? err.message : _alloW2T("bridge.ui.unknown_error", "Unknown error")), 'error');
                   }
                   setBridgeGenLoading(false);
                 };
@@ -1439,79 +1451,79 @@ function BridgeSendModal(props) {
                         style={{width:'100%',minWidth:0,maxWidth:'100%',background:typeof _bt!=='undefined'?_bt.inputBg:'rgba(255,255,255,0.04)',border:typeof _bt!=='undefined'?_bt.inputBorder:'1px solid rgba(255,255,255,0.1)',borderRadius:'10px',padding:'8px 10px',color:typeof _bt!=='undefined'?_bt.inputText:'#e2e8f0',fontSize:'12px',fontWeight:600,cursor:'pointer',}}
                       >
                         <option value="custom" style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>✏️ {t('roster.bridge_f2f_custom_lang') || 'Custom...'}</option>
-                          <option key='English' value='English' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>English</option>
-                          <option key='Spanish' value='Spanish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Spanish</option>
-                          <option key='French' value='French' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>French</option>
-                          <option key='Arabic' value='Arabic' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Arabic</option>
-                          <option key='Somali' value='Somali' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Somali</option>
-                          <option key='Vietnamese' value='Vietnamese' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Vietnamese</option>
-                          <option key='Portuguese' value='Portuguese' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Portuguese</option>
-                          <option key='Mandarin' value='Mandarin' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Mandarin</option>
-                          <option key='Korean' value='Korean' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Korean</option>
-                          <option key='Tagalog' value='Tagalog' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Tagalog</option>
-                          <option key='Russian' value='Russian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Russian</option>
-                          <option key='Japanese' value='Japanese' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Japanese</option>
+                          <option key='English' value='English' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.english", "English")}</option>
+                          <option key='Spanish' value='Spanish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.spanish", "Spanish")}</option>
+                          <option key='French' value='French' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.french", "French")}</option>
+                          <option key='Arabic' value='Arabic' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.arabic", "Arabic")}</option>
+                          <option key='Somali' value='Somali' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.somali", "Somali")}</option>
+                          <option key='Vietnamese' value='Vietnamese' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.vietnamese", "Vietnamese")}</option>
+                          <option key='Portuguese' value='Portuguese' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.portuguese", "Portuguese")}</option>
+                          <option key='Mandarin' value='Mandarin' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.mandarin", "Mandarin")}</option>
+                          <option key='Korean' value='Korean' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.korean", "Korean")}</option>
+                          <option key='Tagalog' value='Tagalog' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.tagalog", "Tagalog")}</option>
+                          <option key='Russian' value='Russian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.russian", "Russian")}</option>
+                          <option key='Japanese' value='Japanese' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.japanese", "Japanese")}</option>
                           <option key='Haitian Creole' value='Haitian Creole' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{t('common.haitian_creole')}</option>
-                          <option key='Swahili' value='Swahili' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Swahili</option>
-                          <option key='Hmong' value='Hmong' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Hmong</option>
-                          <option key='Burmese' value='Burmese' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Burmese</option>
-                          <option key='Nepali' value='Nepali' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Nepali</option>
-                          <option key='German' value='German' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>German</option>
-                          <option key='Italian' value='Italian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Italian</option>
-                          <option key='Polish' value='Polish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Polish</option>
-                          <option key='Ukrainian' value='Ukrainian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Ukrainian</option>
-                          <option key='Hindi' value='Hindi' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Hindi</option>
-                          <option key='Urdu' value='Urdu' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Urdu</option>
-                          <option key='Bengali' value='Bengali' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Bengali</option>
-                          <option key='Thai' value='Thai' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Thai</option>
-                          <option key='Indonesian' value='Indonesian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Indonesian</option>
-                          <option key='Malay' value='Malay' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Malay</option>
-                          <option key='Turkish' value='Turkish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Turkish</option>
-                          <option key='Dutch' value='Dutch' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Dutch</option>
-                          <option key='Greek' value='Greek' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Greek</option>
-                          <option key='Czech' value='Czech' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Czech</option>
-                          <option key='Romanian' value='Romanian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Romanian</option>
-                          <option key='Hungarian' value='Hungarian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Hungarian</option>
-                          <option key='Swedish' value='Swedish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Swedish</option>
-                          <option key='Norwegian' value='Norwegian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Norwegian</option>
-                          <option key='Danish' value='Danish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Danish</option>
-                          <option key='Finnish' value='Finnish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Finnish</option>
-                          <option key='Hebrew' value='Hebrew' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Hebrew</option>
-                          <option key='Persian' value='Persian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Persian</option>
-                          <option key='Pashto' value='Pashto' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Pashto</option>
-                          <option key='Amharic' value='Amharic' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Amharic</option>
-                          <option key='Tigrinya' value='Tigrinya' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Tigrinya</option>
-                          <option key='Yoruba' value='Yoruba' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Yoruba</option>
-                          <option key='Igbo' value='Igbo' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Igbo</option>
-                          <option key='Hausa' value='Hausa' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Hausa</option>
-                          <option key='Zulu' value='Zulu' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Zulu</option>
-                          <option key='Xhosa' value='Xhosa' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Xhosa</option>
-                          <option key='Afrikaans' value='Afrikaans' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Afrikaans</option>
-                          <option key='Maori' value='Maori' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Maori</option>
-                          <option key='Samoan' value='Samoan' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Samoan</option>
-                          <option key='Tongan' value='Tongan' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Tongan</option>
-                          <option key='Hawaiian' value='Hawaiian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Hawaiian</option>
-                          <option key='Cherokee' value='Cherokee' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Cherokee</option>
-                          <option key='Navajo' value='Navajo' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Navajo</option>
-                          <option key='Marshallese' value='Marshallese' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Marshallese</option>
-                          <option key='Chuukese' value='Chuukese' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Chuukese</option>
-                          <option key='Gujarati' value='Gujarati' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Gujarati</option>
-                          <option key='Punjabi' value='Punjabi' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Punjabi</option>
-                          <option key='Tamil' value='Tamil' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Tamil</option>
-                          <option key='Telugu' value='Telugu' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Telugu</option>
-                          <option key='Kannada' value='Kannada' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Kannada</option>
-                          <option key='Malayalam' value='Malayalam' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Malayalam</option>
-                          <option key='Sinhala' value='Sinhala' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Sinhala</option>
-                          <option key='Khmer' value='Khmer' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Khmer</option>
-                          <option key='Lao' value='Lao' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Lao</option>
-                          <option key='Dari' value='Dari' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Dari</option>
-                          <option key='Kurdish' value='Kurdish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Kurdish</option>
-                          <option key='Azerbaijani' value='Azerbaijani' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Azerbaijani</option>
-                          <option key='Georgian' value='Georgian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Georgian</option>
-                          <option key='Armenian' value='Armenian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Armenian</option>
-                          <option key='Mongolian' value='Mongolian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Mongolian</option>
-                          <option key='Kazakh' value='Kazakh' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Kazakh</option>
-                          <option key='Uzbek' value='Uzbek' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Uzbek</option>
+                          <option key='Swahili' value='Swahili' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.swahili", "Swahili")}</option>
+                          <option key='Hmong' value='Hmong' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.hmong", "Hmong")}</option>
+                          <option key='Burmese' value='Burmese' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.burmese", "Burmese")}</option>
+                          <option key='Nepali' value='Nepali' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.nepali", "Nepali")}</option>
+                          <option key='German' value='German' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.german", "German")}</option>
+                          <option key='Italian' value='Italian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.italian", "Italian")}</option>
+                          <option key='Polish' value='Polish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.polish", "Polish")}</option>
+                          <option key='Ukrainian' value='Ukrainian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.ukrainian", "Ukrainian")}</option>
+                          <option key='Hindi' value='Hindi' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.hindi", "Hindi")}</option>
+                          <option key='Urdu' value='Urdu' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.urdu", "Urdu")}</option>
+                          <option key='Bengali' value='Bengali' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.bengali", "Bengali")}</option>
+                          <option key='Thai' value='Thai' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.thai", "Thai")}</option>
+                          <option key='Indonesian' value='Indonesian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.indonesian", "Indonesian")}</option>
+                          <option key='Malay' value='Malay' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.malay", "Malay")}</option>
+                          <option key='Turkish' value='Turkish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.turkish", "Turkish")}</option>
+                          <option key='Dutch' value='Dutch' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.dutch", "Dutch")}</option>
+                          <option key='Greek' value='Greek' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.greek", "Greek")}</option>
+                          <option key='Czech' value='Czech' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.czech", "Czech")}</option>
+                          <option key='Romanian' value='Romanian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.romanian", "Romanian")}</option>
+                          <option key='Hungarian' value='Hungarian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.hungarian", "Hungarian")}</option>
+                          <option key='Swedish' value='Swedish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.swedish", "Swedish")}</option>
+                          <option key='Norwegian' value='Norwegian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.norwegian", "Norwegian")}</option>
+                          <option key='Danish' value='Danish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.danish", "Danish")}</option>
+                          <option key='Finnish' value='Finnish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.finnish", "Finnish")}</option>
+                          <option key='Hebrew' value='Hebrew' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.hebrew", "Hebrew")}</option>
+                          <option key='Persian' value='Persian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.persian", "Persian")}</option>
+                          <option key='Pashto' value='Pashto' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.pashto", "Pashto")}</option>
+                          <option key='Amharic' value='Amharic' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.amharic", "Amharic")}</option>
+                          <option key='Tigrinya' value='Tigrinya' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.tigrinya", "Tigrinya")}</option>
+                          <option key='Yoruba' value='Yoruba' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.yoruba", "Yoruba")}</option>
+                          <option key='Igbo' value='Igbo' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.igbo", "Igbo")}</option>
+                          <option key='Hausa' value='Hausa' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.hausa", "Hausa")}</option>
+                          <option key='Zulu' value='Zulu' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.zulu", "Zulu")}</option>
+                          <option key='Xhosa' value='Xhosa' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.xhosa", "Xhosa")}</option>
+                          <option key='Afrikaans' value='Afrikaans' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.afrikaans", "Afrikaans")}</option>
+                          <option key='Maori' value='Maori' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.maori", "Maori")}</option>
+                          <option key='Samoan' value='Samoan' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.samoan", "Samoan")}</option>
+                          <option key='Tongan' value='Tongan' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.tongan", "Tongan")}</option>
+                          <option key='Hawaiian' value='Hawaiian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.hawaiian", "Hawaiian")}</option>
+                          <option key='Cherokee' value='Cherokee' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.cherokee", "Cherokee")}</option>
+                          <option key='Navajo' value='Navajo' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.navajo", "Navajo")}</option>
+                          <option key='Marshallese' value='Marshallese' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.marshallese", "Marshallese")}</option>
+                          <option key='Chuukese' value='Chuukese' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.chuukese", "Chuukese")}</option>
+                          <option key='Gujarati' value='Gujarati' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.gujarati", "Gujarati")}</option>
+                          <option key='Punjabi' value='Punjabi' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.punjabi", "Punjabi")}</option>
+                          <option key='Tamil' value='Tamil' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.tamil", "Tamil")}</option>
+                          <option key='Telugu' value='Telugu' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.telugu", "Telugu")}</option>
+                          <option key='Kannada' value='Kannada' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.kannada", "Kannada")}</option>
+                          <option key='Malayalam' value='Malayalam' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.malayalam", "Malayalam")}</option>
+                          <option key='Sinhala' value='Sinhala' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.sinhala", "Sinhala")}</option>
+                          <option key='Khmer' value='Khmer' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.khmer", "Khmer")}</option>
+                          <option key='Lao' value='Lao' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.lao", "Lao")}</option>
+                          <option key='Dari' value='Dari' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.dari", "Dari")}</option>
+                          <option key='Kurdish' value='Kurdish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.kurdish", "Kurdish")}</option>
+                          <option key='Azerbaijani' value='Azerbaijani' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.azerbaijani", "Azerbaijani")}</option>
+                          <option key='Georgian' value='Georgian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.georgian", "Georgian")}</option>
+                          <option key='Armenian' value='Armenian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.armenian", "Armenian")}</option>
+                          <option key='Mongolian' value='Mongolian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.mongolian", "Mongolian")}</option>
+                          <option key='Kazakh' value='Kazakh' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.kazakh", "Kazakh")}</option>
+                          <option key='Uzbek' value='Uzbek' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.uzbek", "Uzbek")}</option>
                       </select>
                       {bridgeF2FTeacherLang === 'custom' && (
                         <input type="text" aria-label={t('roster.bridge_f2f_custom_lang_a') || 'Person A custom language'} value={bridgeF2FCustomLangA} onChange={(e) => setBridgeF2FCustomLangA(e.target.value)}
@@ -1531,79 +1543,79 @@ function BridgeSendModal(props) {
                         style={{width:'100%',minWidth:0,maxWidth:'100%',background:typeof _bt!=='undefined'?_bt.inputBg:'rgba(255,255,255,0.04)',border:typeof _bt!=='undefined'?_bt.inputBorder:'1px solid rgba(255,255,255,0.1)',borderRadius:'10px',padding:'8px 10px',color:typeof _bt!=='undefined'?_bt.inputText:'#e2e8f0',fontSize:'12px',fontWeight:600,cursor:'pointer',}}
                       >
                         <option value="custom" style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>✏️ {t('roster.bridge_f2f_custom_lang') || 'Custom...'}</option>
-                          <option key='English' value='English' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>English</option>
-                          <option key='Spanish' value='Spanish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Spanish</option>
-                          <option key='French' value='French' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>French</option>
-                          <option key='Arabic' value='Arabic' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Arabic</option>
-                          <option key='Somali' value='Somali' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Somali</option>
-                          <option key='Vietnamese' value='Vietnamese' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Vietnamese</option>
-                          <option key='Portuguese' value='Portuguese' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Portuguese</option>
-                          <option key='Mandarin' value='Mandarin' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Mandarin</option>
-                          <option key='Korean' value='Korean' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Korean</option>
-                          <option key='Tagalog' value='Tagalog' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Tagalog</option>
-                          <option key='Russian' value='Russian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Russian</option>
-                          <option key='Japanese' value='Japanese' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Japanese</option>
+                          <option key='English' value='English' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.english", "English")}</option>
+                          <option key='Spanish' value='Spanish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.spanish", "Spanish")}</option>
+                          <option key='French' value='French' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.french", "French")}</option>
+                          <option key='Arabic' value='Arabic' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.arabic", "Arabic")}</option>
+                          <option key='Somali' value='Somali' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.somali", "Somali")}</option>
+                          <option key='Vietnamese' value='Vietnamese' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.vietnamese", "Vietnamese")}</option>
+                          <option key='Portuguese' value='Portuguese' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.portuguese", "Portuguese")}</option>
+                          <option key='Mandarin' value='Mandarin' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.mandarin", "Mandarin")}</option>
+                          <option key='Korean' value='Korean' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.korean", "Korean")}</option>
+                          <option key='Tagalog' value='Tagalog' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.tagalog", "Tagalog")}</option>
+                          <option key='Russian' value='Russian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.russian", "Russian")}</option>
+                          <option key='Japanese' value='Japanese' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.japanese", "Japanese")}</option>
                           <option key='Haitian Creole' value='Haitian Creole' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{t('common.haitian_creole')}</option>
-                          <option key='Swahili' value='Swahili' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Swahili</option>
-                          <option key='Hmong' value='Hmong' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Hmong</option>
-                          <option key='Burmese' value='Burmese' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Burmese</option>
-                          <option key='Nepali' value='Nepali' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Nepali</option>
-                          <option key='German' value='German' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>German</option>
-                          <option key='Italian' value='Italian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Italian</option>
-                          <option key='Polish' value='Polish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Polish</option>
-                          <option key='Ukrainian' value='Ukrainian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Ukrainian</option>
-                          <option key='Hindi' value='Hindi' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Hindi</option>
-                          <option key='Urdu' value='Urdu' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Urdu</option>
-                          <option key='Bengali' value='Bengali' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Bengali</option>
-                          <option key='Thai' value='Thai' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Thai</option>
-                          <option key='Indonesian' value='Indonesian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Indonesian</option>
-                          <option key='Malay' value='Malay' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Malay</option>
-                          <option key='Turkish' value='Turkish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Turkish</option>
-                          <option key='Dutch' value='Dutch' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Dutch</option>
-                          <option key='Greek' value='Greek' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Greek</option>
-                          <option key='Czech' value='Czech' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Czech</option>
-                          <option key='Romanian' value='Romanian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Romanian</option>
-                          <option key='Hungarian' value='Hungarian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Hungarian</option>
-                          <option key='Swedish' value='Swedish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Swedish</option>
-                          <option key='Norwegian' value='Norwegian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Norwegian</option>
-                          <option key='Danish' value='Danish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Danish</option>
-                          <option key='Finnish' value='Finnish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Finnish</option>
-                          <option key='Hebrew' value='Hebrew' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Hebrew</option>
-                          <option key='Persian' value='Persian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Persian</option>
-                          <option key='Pashto' value='Pashto' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Pashto</option>
-                          <option key='Amharic' value='Amharic' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Amharic</option>
-                          <option key='Tigrinya' value='Tigrinya' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Tigrinya</option>
-                          <option key='Yoruba' value='Yoruba' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Yoruba</option>
-                          <option key='Igbo' value='Igbo' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Igbo</option>
-                          <option key='Hausa' value='Hausa' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Hausa</option>
-                          <option key='Zulu' value='Zulu' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Zulu</option>
-                          <option key='Xhosa' value='Xhosa' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Xhosa</option>
-                          <option key='Afrikaans' value='Afrikaans' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Afrikaans</option>
-                          <option key='Maori' value='Maori' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Maori</option>
-                          <option key='Samoan' value='Samoan' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Samoan</option>
-                          <option key='Tongan' value='Tongan' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Tongan</option>
-                          <option key='Hawaiian' value='Hawaiian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Hawaiian</option>
-                          <option key='Cherokee' value='Cherokee' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Cherokee</option>
-                          <option key='Navajo' value='Navajo' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Navajo</option>
-                          <option key='Marshallese' value='Marshallese' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Marshallese</option>
-                          <option key='Chuukese' value='Chuukese' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Chuukese</option>
-                          <option key='Gujarati' value='Gujarati' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Gujarati</option>
-                          <option key='Punjabi' value='Punjabi' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Punjabi</option>
-                          <option key='Tamil' value='Tamil' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Tamil</option>
-                          <option key='Telugu' value='Telugu' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Telugu</option>
-                          <option key='Kannada' value='Kannada' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Kannada</option>
-                          <option key='Malayalam' value='Malayalam' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Malayalam</option>
-                          <option key='Sinhala' value='Sinhala' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Sinhala</option>
-                          <option key='Khmer' value='Khmer' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Khmer</option>
-                          <option key='Lao' value='Lao' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Lao</option>
-                          <option key='Dari' value='Dari' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Dari</option>
-                          <option key='Kurdish' value='Kurdish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Kurdish</option>
-                          <option key='Azerbaijani' value='Azerbaijani' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Azerbaijani</option>
-                          <option key='Georgian' value='Georgian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Georgian</option>
-                          <option key='Armenian' value='Armenian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Armenian</option>
-                          <option key='Mongolian' value='Mongolian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Mongolian</option>
-                          <option key='Kazakh' value='Kazakh' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Kazakh</option>
-                          <option key='Uzbek' value='Uzbek' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>Uzbek</option>
+                          <option key='Swahili' value='Swahili' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.swahili", "Swahili")}</option>
+                          <option key='Hmong' value='Hmong' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.hmong", "Hmong")}</option>
+                          <option key='Burmese' value='Burmese' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.burmese", "Burmese")}</option>
+                          <option key='Nepali' value='Nepali' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.nepali", "Nepali")}</option>
+                          <option key='German' value='German' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.german", "German")}</option>
+                          <option key='Italian' value='Italian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.italian", "Italian")}</option>
+                          <option key='Polish' value='Polish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.polish", "Polish")}</option>
+                          <option key='Ukrainian' value='Ukrainian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.ukrainian", "Ukrainian")}</option>
+                          <option key='Hindi' value='Hindi' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.hindi", "Hindi")}</option>
+                          <option key='Urdu' value='Urdu' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.urdu", "Urdu")}</option>
+                          <option key='Bengali' value='Bengali' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.bengali", "Bengali")}</option>
+                          <option key='Thai' value='Thai' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.thai", "Thai")}</option>
+                          <option key='Indonesian' value='Indonesian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.indonesian", "Indonesian")}</option>
+                          <option key='Malay' value='Malay' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.malay", "Malay")}</option>
+                          <option key='Turkish' value='Turkish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.turkish", "Turkish")}</option>
+                          <option key='Dutch' value='Dutch' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.dutch", "Dutch")}</option>
+                          <option key='Greek' value='Greek' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.greek", "Greek")}</option>
+                          <option key='Czech' value='Czech' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.czech", "Czech")}</option>
+                          <option key='Romanian' value='Romanian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.romanian", "Romanian")}</option>
+                          <option key='Hungarian' value='Hungarian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.hungarian", "Hungarian")}</option>
+                          <option key='Swedish' value='Swedish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.swedish", "Swedish")}</option>
+                          <option key='Norwegian' value='Norwegian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.norwegian", "Norwegian")}</option>
+                          <option key='Danish' value='Danish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.danish", "Danish")}</option>
+                          <option key='Finnish' value='Finnish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.finnish", "Finnish")}</option>
+                          <option key='Hebrew' value='Hebrew' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.hebrew", "Hebrew")}</option>
+                          <option key='Persian' value='Persian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.persian", "Persian")}</option>
+                          <option key='Pashto' value='Pashto' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.pashto", "Pashto")}</option>
+                          <option key='Amharic' value='Amharic' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.amharic", "Amharic")}</option>
+                          <option key='Tigrinya' value='Tigrinya' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.tigrinya", "Tigrinya")}</option>
+                          <option key='Yoruba' value='Yoruba' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.yoruba", "Yoruba")}</option>
+                          <option key='Igbo' value='Igbo' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.igbo", "Igbo")}</option>
+                          <option key='Hausa' value='Hausa' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.hausa", "Hausa")}</option>
+                          <option key='Zulu' value='Zulu' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.zulu", "Zulu")}</option>
+                          <option key='Xhosa' value='Xhosa' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.xhosa", "Xhosa")}</option>
+                          <option key='Afrikaans' value='Afrikaans' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.afrikaans", "Afrikaans")}</option>
+                          <option key='Maori' value='Maori' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.maori", "Maori")}</option>
+                          <option key='Samoan' value='Samoan' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.samoan", "Samoan")}</option>
+                          <option key='Tongan' value='Tongan' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.tongan", "Tongan")}</option>
+                          <option key='Hawaiian' value='Hawaiian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.hawaiian", "Hawaiian")}</option>
+                          <option key='Cherokee' value='Cherokee' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.cherokee", "Cherokee")}</option>
+                          <option key='Navajo' value='Navajo' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.navajo", "Navajo")}</option>
+                          <option key='Marshallese' value='Marshallese' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.marshallese", "Marshallese")}</option>
+                          <option key='Chuukese' value='Chuukese' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.chuukese", "Chuukese")}</option>
+                          <option key='Gujarati' value='Gujarati' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.gujarati", "Gujarati")}</option>
+                          <option key='Punjabi' value='Punjabi' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.punjabi", "Punjabi")}</option>
+                          <option key='Tamil' value='Tamil' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.tamil", "Tamil")}</option>
+                          <option key='Telugu' value='Telugu' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.telugu", "Telugu")}</option>
+                          <option key='Kannada' value='Kannada' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.kannada", "Kannada")}</option>
+                          <option key='Malayalam' value='Malayalam' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.malayalam", "Malayalam")}</option>
+                          <option key='Sinhala' value='Sinhala' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.sinhala", "Sinhala")}</option>
+                          <option key='Khmer' value='Khmer' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.khmer", "Khmer")}</option>
+                          <option key='Lao' value='Lao' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.lao", "Lao")}</option>
+                          <option key='Dari' value='Dari' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.dari", "Dari")}</option>
+                          <option key='Kurdish' value='Kurdish' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.kurdish", "Kurdish")}</option>
+                          <option key='Azerbaijani' value='Azerbaijani' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.azerbaijani", "Azerbaijani")}</option>
+                          <option key='Georgian' value='Georgian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.georgian", "Georgian")}</option>
+                          <option key='Armenian' value='Armenian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.armenian", "Armenian")}</option>
+                          <option key='Mongolian' value='Mongolian' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.mongolian", "Mongolian")}</option>
+                          <option key='Kazakh' value='Kazakh' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.kazakh", "Kazakh")}</option>
+                          <option key='Uzbek' value='Uzbek' style={{background:typeof _bt!=='undefined'?_bt.selectBg:'#1e293b',color:typeof _bt!=='undefined'?_bt.selectText:'#e2e8f0'}}>{_alloW2T("bridge.ui.uzbek", "Uzbek")}</option>
                       </select>
                       {bridgeF2FLang === 'custom' && (
                         <input type="text" aria-label={t('roster.bridge_f2f_custom_lang_b') || 'Person B custom language'} value={bridgeF2FCustomLangB} onChange={(e) => setBridgeF2FCustomLangB(e.target.value)}
@@ -1699,10 +1711,10 @@ function BridgeSendModal(props) {
                             )}
                             {msg.translated && (
                               <div style={{marginTop:'8px',display:'flex',gap:'6px'}}>
-                                <button type="button" aria-label={`Play original in ${msg.sender === 'personA' ? _personALang : _personBLang}`} onClick={() => handleAudio(msg.text, msg.sender === 'personA' ? _personALang : _personBLang)}
+                                <button type="button" aria-label={_alloW2T("bridge.ui.play_original_in", "Play original in {v1}", { v1: msg.sender === 'personA' ? _personALang : _personBLang })} onClick={() => handleAudio(msg.text, msg.sender === 'personA' ? _personALang : _personBLang)}
                                   style={{background:'rgba(255,255,255,0.06)',border:'1px solid rgba(255,255,255,0.1)',color:_bt.textSecondary,minHeight:'44px',padding:'8px 12px',borderRadius:'8px',fontSize:'11px',cursor:'pointer',display:'flex',alignItems:'center',gap:'4px'}}
                                 ><span aria-hidden="true">🔊</span> {msg.sender === 'personA' ? _personALang.slice(0,3) : _personBLang.slice(0,3)}</button>
-                                <button type="button" aria-label={`Play translation in ${msg.sender === 'personA' ? _personBLang : _personALang}`} onClick={() => handleAudio(msg.translated, msg.sender === 'personA' ? _personBLang : _personALang)}
+                                <button type="button" aria-label={_alloW2T("bridge.ui.play_translation_in", "Play translation in {v1}", { v1: msg.sender === 'personA' ? _personBLang : _personALang })} onClick={() => handleAudio(msg.translated, msg.sender === 'personA' ? _personBLang : _personALang)}
                                   style={{background:'rgba(255,255,255,0.06)',border:'1px solid rgba(255,255,255,0.1)',color:_bt.textSecondary,minHeight:'44px',padding:'8px 12px',borderRadius:'8px',fontSize:'11px',cursor:'pointer',display:'flex',alignItems:'center',gap:'4px'}}
                                 ><span aria-hidden="true">🔊</span> {msg.sender === 'personA' ? _personBLang.slice(0,3) : _personALang.slice(0,3)}</button>
                               </div>
@@ -1804,7 +1816,7 @@ function BridgeSendModal(props) {
 }
 
 // ── BridgeMessageModal: Student-side bridge Receive modal (gates on bridgeMessage truthy). Renders translated text + glossary terms. ──
-function BridgeMessageModal(props) {
+function BridgeMessageModal(props) { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
   const {
     activeSessionAppId, activeSessionCode, addToast, bridgeActiveLanguage,
     bridgeKaraokeIndex, bridgeMessage, bridgeProjectionMode, bridgeTermsSaved,
@@ -2055,7 +2067,7 @@ function BridgeMessageModal(props) {
                     const _enTotal = Math.max(1, String(bridgeMessage.english || '').split(/\s+/).filter(Boolean).length);
                     const _enPct = bridgeKaraokeIndex >= 0 ? Math.min(100, Math.round(((bridgeKaraokeIndex + 1) / _enTotal) * 100)) : 0;
                     return (
-                    <div role="progressbar" aria-label={t('roster.bridge_play_en') || 'English narration progress'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={_enPct} aria-valuetext={bridgeKaraokeIndex >= 0 ? `Word ${Math.min(_enTotal, bridgeKaraokeIndex + 1)} of ${_enTotal} (${_enPct}%)` : '0%'} style={{flex:1,height:'4px',background:'rgba(255,255,255,0.06)',borderRadius:'2px',overflow:'hidden'}}>
+                    <div role="progressbar" aria-label={t('roster.bridge_play_en') || 'English narration progress'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={_enPct} aria-valuetext={bridgeKaraokeIndex >= 0 ? _alloW2T("bridge.ui.word_of", "Word {v1} of {v2} ({v3}%)", { v1: Math.min(_enTotal, bridgeKaraokeIndex + 1), v2: _enTotal, v3: _enPct }) : '0%'} style={{flex:1,height:'4px',background:'rgba(255,255,255,0.06)',borderRadius:'2px',overflow:'hidden'}}>
                       <div style={{height:'100%',background:'linear-gradient(90deg,#6366f1,#818cf8)',borderRadius:'2px',transition:'width 0.15s',width: `${_enPct}%`}} />
                     </div>
                     );
@@ -2147,7 +2159,7 @@ function BridgeMessageModal(props) {
                       const _trTotal = Math.max(1, String(bridgeMessage.translated || '').split(/\s+/).filter(Boolean).length);
                       const _trPct = bridgeKaraokeIndex >= 0 ? Math.min(100, Math.round(((bridgeKaraokeIndex + 1) / _trTotal) * 100)) : 0;
                       return (
-                      <div role="progressbar" aria-label={t('roster.bridge_play_translated') || 'Translation narration progress'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={_trPct} aria-valuetext={bridgeKaraokeIndex >= 0 ? `Word ${Math.min(_trTotal, bridgeKaraokeIndex + 1)} of ${_trTotal} (${_trPct}%)` : '0%'} style={{flex:1,height:'4px',background:'rgba(255,255,255,0.06)',borderRadius:'2px',overflow:'hidden'}}>
+                      <div role="progressbar" aria-label={t('roster.bridge_play_translated') || 'Translation narration progress'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={_trPct} aria-valuetext={bridgeKaraokeIndex >= 0 ? _alloW2T("bridge.ui.word_of", "Word {v1} of {v2} ({v3}%)", { v1: Math.min(_trTotal, bridgeKaraokeIndex + 1), v2: _trTotal, v3: _trPct }) : '0%'} style={{flex:1,height:'4px',background:'rgba(255,255,255,0.06)',borderRadius:'2px',overflow:'hidden'}}>
                         <div style={{height:'100%',background:'linear-gradient(90deg,#0d9488,#14b8a6)',borderRadius:'2px',transition:'width 0.15s',width: `${_trPct}%`}} />
                       </div>
                       );
@@ -2157,7 +2169,7 @@ function BridgeMessageModal(props) {
               )}
               {Array.isArray(bridgeMessage.terms) && bridgeMessage.terms.length > 0 && (
                 <div style={{marginBottom:'20px'}}>
-                  <div style={{fontSize:'12px',fontWeight:700,color:_dt.textSecondary,textTransform:'uppercase',letterSpacing:'0.08em',marginBottom:'10px'}}>📖 Key Vocabulary</div>
+                  <div style={{fontSize:'12px',fontWeight:700,color:_dt.textSecondary,textTransform:'uppercase',letterSpacing:'0.08em',marginBottom:'10px'}}>{_alloW2T("bridge.ui.key_vocabulary", "📖 Key Vocabulary")}</div>
                   <div style={{display:'grid',gridTemplateColumns: bridgeMessage.terms.some(t => t && typeof t === 'object' && t.definition) ? 'repeat(auto-fill, minmax(200px, 1fr))' : 'none',gap: bridgeMessage.terms.some(t => t && typeof t === 'object' && t.definition) ? '12px' : '8px',flexWrap:'wrap',flexDirection:'row'}}>
                     {bridgeMessage.terms.map((termRaw, ti) => {
                       const isObj = !!(termRaw && typeof termRaw === 'object');
@@ -2189,7 +2201,7 @@ function BridgeMessageModal(props) {
                                   }
                                 }
                                 catch(err) { warnLog('Bridge term save failed:', err && err.message); }
-                              }} style={{background:'rgba(99,102,241,0.12)',border:'1px solid rgba(99,102,241,0.2)',color:_dt.textAccent,minHeight:'44px',padding:'8px 12px',borderRadius:'8px',fontSize:'12px',cursor:'pointer',fontWeight:700,width:'100%',transition:'all 0.2s'}}>+ Save to Glossary</button>
+                              }} style={{background:'rgba(99,102,241,0.12)',border:'1px solid rgba(99,102,241,0.2)',color:_dt.textAccent,minHeight:'44px',padding:'8px 12px',borderRadius:'8px',fontSize:'12px',cursor:'pointer',fontWeight:700,width:'100%',transition:'all 0.2s'}}>{_alloW2T("bridge.ui.save_to_glossary", "+ Save to Glossary")}</button>
                             )}
                           </div>
                         );
@@ -2204,7 +2216,7 @@ function BridgeMessageModal(props) {
                         }}>
                           {word}
                           {!isSaved ? (
-                            <button type="button" aria-label={`Save ${word} to glossary`} onClick={async (e) => {
+                            <button type="button" aria-label={_alloW2T("bridge.ui.save_to_glossary_2", "Save {v1} to glossary", { v1: word })} onClick={async (e) => {
                               e.stopPropagation();
                               try {
                                 const ok = await handleQuickAddGlossary(word, true);
@@ -2214,7 +2226,7 @@ function BridgeMessageModal(props) {
                                 }
                               }
                               catch(err) { warnLog('Bridge term save failed:', err && err.message); }
-                            }} style={{background:'none',border:'1px solid rgba(165,180,252,0.3)',color:_dt.textAccent,minHeight:'44px',padding:'6px 10px',borderRadius:'8px',fontSize:'12px',cursor:'pointer',fontWeight:700}}>+ Save</button>
+                            }} style={{background:'none',border:'1px solid rgba(165,180,252,0.3)',color:_dt.textAccent,minHeight:'44px',padding:'6px 10px',borderRadius:'8px',fontSize:'12px',cursor:'pointer',fontWeight:700}}>{_alloW2T("bridge.ui.save", "+ Save")}</button>
                           ) : (
                             <span style={{fontSize:'12px',opacity:0.8}}>✓</span>
                           )}
@@ -2254,13 +2266,13 @@ function BridgeMessageModal(props) {
                       if (savedCount > 0 && failedCount === 0) {
                         addToast(_bridgeCopy(t, 'roster.bridge_all_terms_saved', 'All terms saved to glossary!'), 'success');
                       } else if (savedCount > 0) {
-                        addToast(`Saved ${savedCount} of ${savedCount + failedCount} terms to glossary.`, 'warning');
+                        addToast(_alloW2T("bridge.ui.saved_of_terms_to_glossary", "Saved {v1} of {v2} terms to glossary.", { v1: savedCount, v2: savedCount + failedCount }), 'warning');
                       } else {
                         addToast(_bridgeCopy(t, 'glossary.actions.add_failed', 'Could not save terms to glossary.'), 'error');
                       }
                     }}
                     style={{background:'rgba(99,102,241,0.15)',border:'1px solid rgba(99,102,241,0.25)',color:_dt.textAccent,minHeight:'44px',padding:'10px 18px',borderRadius:'12px',fontSize:'13px',fontWeight:700,cursor:'pointer',transition:'all 0.2s',flex:1}}
-                  >{bridgeMessage.terms.every(t2 => safeBridgeTermsSaved.includes(String(t2 && typeof t2 === 'object' ? (t2.word ?? '') : (t2 ?? '')))) ? '✅ All Saved' : '📖 Save All Terms'}</button>
+                  >{bridgeMessage.terms.every(t2 => safeBridgeTermsSaved.includes(String(t2 && typeof t2 === 'object' ? (t2.word ?? '') : (t2 ?? '')))) ? _alloW2T("bridge.ui.all_saved", "✅ All Saved") : _alloW2T("bridge.ui.save_all_terms", "📖 Save All Terms")}</button>
                 )}
                 <button type="button"
                   data-help-key="bridge_message_read_again_btn"
@@ -2318,7 +2330,7 @@ function BridgeMessageModal(props) {
                     }
                   }}
                   style={{background:'rgba(20,184,166,0.15)',border:'1px solid rgba(20,184,166,0.25)',color:_dt.translatedAccent,minHeight:'44px',padding:'10px 18px',borderRadius:'12px',fontSize:'13px',fontWeight:700,cursor:bridgeTtsPlaying ? 'not-allowed' : 'pointer',opacity:bridgeTtsPlaying ? 0.55 : 1,transition:'all 0.2s',flex:1}}
-                ><span aria-hidden="true">🔄 </span>Read Again</button>
+                ><span aria-hidden="true">🔄 </span>{_alloW2T("bridge.ui.read_again", "Read Again")}</button>
                 <button type="button"
                   data-help-key="bridge_message_copy_btn"
                   onClick={() => {
@@ -2379,7 +2391,7 @@ function BridgeMessageModal(props) {
                     }
                   }}
                   style={{background:'rgba(168,85,247,0.15)',border:'1px solid rgba(168,85,247,0.25)',color:_dt.purpleAccent,minHeight:'44px',padding:'10px 18px',borderRadius:'12px',fontSize:'13px',fontWeight:700,cursor:'pointer',transition:'all 0.2s',flex:1}}
-                ><span aria-hidden="true">🖨️ </span>Print</button>
+                ><span aria-hidden="true">🖨️ </span>{_alloW2T("bridge.ui.print", "Print")}</button>
                 <button type="button"
                   onClick={closeBridgeMessageModal}
                   style={{background:_dt.btnBg,border:_dt.btnBorder,color:_dt.btnColor,minHeight:'44px',padding:'10px 18px',borderRadius:'12px',fontSize:'13px',fontWeight:700,cursor:'pointer',transition:'all 0.2s',flex:1}}
@@ -2398,9 +2410,9 @@ function BridgeMessageModal(props) {
                 const _rosterSize = Object.keys(sessionData?.roster || {}).length;
                 return (
                   <div style={{marginTop:'20px',padding:'16px',background:'rgba(255,255,255,0.02)',border:'1px solid rgba(255,255,255,0.04)',borderRadius:'14px'}}>
-                    <div style={{fontSize:'12px',fontWeight:700,color:_dt.textSecondary,textTransform:'uppercase',letterSpacing:'0.08em',marginBottom:'10px'}}>📊 Student Reactions</div>
+                    <div style={{fontSize:'12px',fontWeight:700,color:_dt.textSecondary,textTransform:'uppercase',letterSpacing:'0.08em',marginBottom:'10px'}}>{_alloW2T("bridge.ui.student_reactions", "📊 Student Reactions")}</div>
                     <div style={{display:'flex',gap:'10px',justifyContent:'center'}}>
-                      {[{emoji:'👍',label:'Got it!',text:'#86efac'},{emoji:'🤔',label:'Confused',text:'#fcd34d'},{emoji:'❓',label:'Question',text:'#a5b4fc'}].map((r,ri) => (
+                      {[{emoji:'👍',label:_alloW2T("bridge.ui.got_it", "Got it!"),text:'#86efac'},{emoji:'🤔',label:_alloW2T("bridge.ui.confused", "Confused"),text:'#fcd34d'},{emoji:'❓',label:_alloW2T("bridge.ui.question", "Question"),text:'#a5b4fc'}].map((r,ri) => (
                         <div key={ri} style={{textAlign:'center',flex:1}}>
                           <div style={{fontSize:'32px',marginBottom:'4px'}}>{r.emoji}</div>
                           <div style={{fontSize:'11px',color:_dReactionText[r.emoji],fontWeight:600}}>{r.label}</div>
@@ -2409,8 +2421,7 @@ function BridgeMessageModal(props) {
                       ))}
                     </div>
                     <div style={{fontSize:'11px',color:_dt.textSecondary,textAlign:'center',marginTop:'8px'}}>
-                      {_brTotal} {_rosterSize > 0 ? `of ${_rosterSize}` : ''} student{_brTotal !== 1 ? 's' : ''} responded
-                    </div>
+                      {_brTotal} {_rosterSize > 0 ? `of ${_rosterSize}` : ''} {_alloW2T("bridge.ui.student", "student")}{_brTotal !== 1 ? 's' : ''} {_alloW2T("bridge.ui.responded", "responded")}</div>
                   </div>
                 );
               })()}
@@ -2422,9 +2433,9 @@ function BridgeMessageModal(props) {
                     <div style={{fontSize:'12px',fontWeight:700,color:_dt.textSecondary,textTransform:'uppercase',letterSpacing:'0.08em',marginBottom:'12px'}}>{t('bridge.reaction_prompt') || 'How do you feel about this?'}</div>
                     <div role="group" aria-label={t('bridge.reaction_prompt') || 'How do you feel about this?'} style={{display:'flex',gap:'10px',justifyContent:'center'}}>
                       {[
-                        {emoji:'👍',label:'Got it!',color:'rgba(34,197,94,0.2)',border:'rgba(34,197,94,0.4)',text:'#86efac'},
-                        {emoji:'🤔',label:'Confused',color:'rgba(251,191,36,0.2)',border:'rgba(251,191,36,0.4)',text:'#fcd34d'},
-                        {emoji:'❓',label:'Question',color:'rgba(99,102,241,0.2)',border:'rgba(99,102,241,0.4)',text:'#a5b4fc'}
+                        {emoji:'👍',label:_alloW2T("bridge.ui.got_it", "Got it!"),color:'rgba(34,197,94,0.2)',border:'rgba(34,197,94,0.4)',text:'#86efac'},
+                        {emoji:'🤔',label:_alloW2T("bridge.ui.confused", "Confused"),color:'rgba(251,191,36,0.2)',border:'rgba(251,191,36,0.4)',text:'#fcd34d'},
+                        {emoji:'❓',label:_alloW2T("bridge.ui.question", "Question"),color:'rgba(99,102,241,0.2)',border:'rgba(99,102,241,0.4)',text:'#a5b4fc'}
                       ].map((r,ri) => {
                         const _sel = _myRxn === r.emoji;
                         return (

@@ -422,7 +422,7 @@ function SentenceFramesView(props) {
                   <div className="space-y-6" data-sentence-frames-view="true">
                       {scaffoldSrMsg ? <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{scaffoldSrMsg}</div> : null}
                       <div className="bg-rose-50 p-4 rounded-lg border border-rose-100 mb-6 flex flex-wrap justify-between items-center gap-4" data-help-key="scaffolds_goal_panel">
-                        {isTeacherMode && <p className="text-sm text-rose-800 flex-grow"><strong>{t('about.action_title')}</strong> {t('about.action_desc')}</p>}
+                        {isTeacherMode && <p className="text-sm text-rose-800 flex-grow"><strong>{label('about.udl_action_title', 'Action & Expression')}</strong> {label('about.udl_action_desc', 'Options for interacting with materials, expressing ideas, and planning and monitoring work.')}</p>}
                         {!isTeacherMode && !isSessionOpen && draftStats.total > 0 && (
                             <div data-scaffolds-progress className="flex flex-wrap items-center gap-2">
                                 <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${draftStats.filled === draftStats.total ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-white text-rose-900 border-rose-200'}`}>

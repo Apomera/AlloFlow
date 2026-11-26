@@ -1,3 +1,16 @@
+var _alloS2PropT = null;
+function _alloS2T(key, fallback, params) {
+  var fn = (typeof _alloS2PropT === 'function' ? _alloS2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 /**
  * AlloFlow — Teacher/Student History Panel Module
  *
@@ -355,7 +368,7 @@ const HISTORY_PANEL_THEME_CSS = `
     #tour-history-panel .rp-phase-chip { color: CanvasText !important; background-color: Canvas !important; border-color: CanvasText !important; }
   }
 `;
-function HistoryPanel(props) {
+function HistoryPanel(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   const noop = () => null;
   const AlertCircle = window.AlertCircle || noop;
   const ChevronDown = window.ChevronDown || noop;
@@ -516,7 +529,7 @@ function HistoryPanel(props) {
     const needsReview = profile.role === 'primary' && profile.form === 'adapted' && !profile.authorized;
     const unavailable = profile.form === 'same-text-supported' && !contract?.isSupportedOriginal?.(item);
     return {
-      label: formLabel + ' · ' + roleLabel + (needsReview ? ' — needs educator confirmation' : ''),
+      label: formLabel + ' · ' + roleLabel + (needsReview ? (" " + _alloS2T("history_panel.ui.needs_educator_confirmation", "— needs educator confirmation")) : ''),
       tone: needsReview || unavailable ? 'amber' : profile.role === 'primary' ? 'blue' : profile.role === 'supplemental' ? 'violet' : 'slate',
     };
   };
@@ -1057,13 +1070,13 @@ function HistoryPanel(props) {
                             </h3>
                         <div className="flex items-center gap-1.5 mt-1 pl-10 text-xs font-medium text-slate-500">
                             {isCanvas && canvasRecoverySaveStatus === 'inactive' ? (
-                                <span className="flex min-h-11 items-center gap-1 text-slate-500">Live-session device recovery is off</span>
+                                <span className="flex min-h-11 items-center gap-1 text-slate-500">{_alloS2T("history_panel.ui.live_session_device_recovery_is_off", "Live-session device recovery is off")}</span>
                             ) : isCanvas ? (
                                 <button type="button"
                                     onClick={onOpenDeviceRecovery}
                                     className={'flex min-h-11 items-center gap-1 rounded-lg px-2 text-left transition-colors hover:bg-slate-100 ' + (canvasRecoverySaveStatus === 'error' ? 'text-red-700' : canvasRecoverySaveStatus === 'locked' ? 'text-amber-700' : (canvasRecoverySaveStatus === 'saved' ? 'text-emerald-700' : 'text-slate-500'))}
-                                    title={canvasRecoverySaveStatus === 'locked' ? 'Protected recovery workspaces are locked in this tab. Open the manager to unlock.' : String(canvasRecoverySnapshotCount) + ' saved ' + (canvasRecoverySnapshotCount === 1 ? 'workspace' : 'workspaces') + ' on this device. Open saved work manager.'}
-                                    aria-label={(canvasRecoverySaveStatus === 'error' ? 'Device save needs attention' : canvasRecoverySaveStatus === 'locked' ? 'Protected recovery workspaces locked, ' + canvasRecoverySnapshotCount + ' workspaces' : canvasRecoverySaveStatus === 'idle' ? 'Current workspace is not saved yet' : (safeLastSaved ? 'Saved on this device at ' + safeLastSaved.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : 'On-device saved work')) + '. Open saved work manager.'}
+                                    title={canvasRecoverySaveStatus === 'locked' ? _alloS2T("history_panel.ui.protected_recovery_workspaces_are_locked_in", "Protected recovery workspaces are locked in this tab. Open the manager to unlock.") : String(canvasRecoverySnapshotCount) + ' saved ' + (canvasRecoverySnapshotCount === 1 ? 'workspace' : 'workspaces') + (" " + _alloS2T("history_panel.ui.on_this_device_open_saved_work", "on this device. Open saved work manager."))}
+                                    aria-label={(canvasRecoverySaveStatus === 'error' ? _alloS2T("history_panel.ui.device_save_needs_attention", "Device save needs attention") : canvasRecoverySaveStatus === 'locked' ? (_alloS2T("history_panel.ui.protected_recovery_workspaces_locked", "Protected recovery workspaces locked,") + " ") + canvasRecoverySnapshotCount + ' workspaces' : canvasRecoverySaveStatus === 'idle' ? _alloS2T("history_panel.ui.current_workspace_is_not_saved_yet", "Current workspace is not saved yet") : (safeLastSaved ? (_alloS2T("history_panel.ui.saved_on_this_device_at", "Saved on this device at") + " ") + safeLastSaved.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : _alloS2T("history_panel.ui.on_device_saved_work", "On-device saved work"))) + _alloS2T("history_panel.ui.open_saved_work_manager", ". Open saved work manager.")}
                                     data-help-key="history_device_storage">
                                     {(canvasRecoverySaveStatus === 'checking' || canvasRecoverySaveStatus === 'saving' || canvasRecoverySaveStatus === 'restoring') ? (
                                         <RefreshCw size={10} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
@@ -1076,20 +1089,20 @@ function HistoryPanel(props) {
                                     )}
                                     <span>
                                         {canvasRecoverySaveStatus === 'checking'
-                                            ? 'Checking saved work…'
+                                            ? _alloS2T("history_panel.ui.checking_saved_work", "Checking saved work…")
                                             : canvasRecoverySaveStatus === 'saving'
-                                                ? 'Saving on this device…'
+                                                ? _alloS2T("history_panel.ui.saving_on_this_device", "Saving on this device…")
                                                 : canvasRecoverySaveStatus === 'restoring'
-                                                    ? 'Restoring saved work…'
+                                                    ? _alloS2T("history_panel.ui.restoring_saved_work", "Restoring saved work…")
                                                     : canvasRecoverySaveStatus === 'error'
-                                                        ? 'Device save needs attention'
+                                                        ? _alloS2T("history_panel.ui.device_save_needs_attention", "Device save needs attention")
                                                         : canvasRecoverySaveStatus === 'locked'
-                                                            ? 'Protected recovery workspaces locked · ' + canvasRecoverySnapshotCount + (canvasRecoverySnapshotCount === 1 ? ' workspace' : ' workspaces')
+                                                            ? (_alloS2T("history_panel.ui.protected_recovery_workspaces_locked_2", "Protected recovery workspaces locked ·") + " ") + canvasRecoverySnapshotCount + (canvasRecoverySnapshotCount === 1 ? ' workspace' : ' workspaces')
                                                         : canvasRecoverySaveStatus === 'idle'
-                                                            ? (canvasRecoverySnapshotCount > 0 ? 'Current workspace not saved yet' : 'Not saved on this device yet')
+                                                            ? (canvasRecoverySnapshotCount > 0 ? _alloS2T("history_panel.ui.current_workspace_not_saved_yet", "Current workspace not saved yet") : _alloS2T("history_panel.ui.not_saved_on_this_device_yet", "Not saved on this device yet"))
                                                             : safeLastSaved
                                                             ? 'Saved on this device · ' + safeLastSaved.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
-                                                            : 'Saved on this device'}
+                                                            : _alloS2T("history_panel.ui.saved_on_this_device", "Saved on this device")}
                                     </span>
                                 </button>
                             ) : isStorageDisabled ? (
@@ -1198,7 +1211,7 @@ function HistoryPanel(props) {
                                                     data-help-key="history_device_storage"
                                                 >
                                                     <Settings size={15} aria-hidden="true" />
-                                                    <span>Manage local storage and recovery</span>
+                                                    <span>{_alloS2T("history_panel.ui.manage_local_storage_and_recovery", "Manage local storage and recovery")}</span>
                                                 </button>
                                             )}
                                             {/* Students load and save from the Save panel above the history; teachers have no Save panel. */}
@@ -1494,9 +1507,7 @@ function HistoryPanel(props) {
   return (
                         <div className="mb-3">
                             <div className="flex items-center justify-between mb-2">
-                                <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
-                                    📌 STEM Stations
-                                    <span className="rounded-full bg-emerald-50 px-1.5 py-0.5 text-xs text-emerald-700">{stations.length}</span>
+                                <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">{_alloS2T("history_panel.ui.stem_stations", "📌 STEM Stations")}<span className="rounded-full bg-emerald-50 px-1.5 py-0.5 text-xs text-emerald-700">{stations.length}</span>
                                 </h4>
                             </div>
                             <div className="space-y-1.5">
@@ -1544,9 +1555,9 @@ function HistoryPanel(props) {
                                                 }
                                             }}
                                             className={`min-h-11 min-w-11 px-2 inline-flex items-center justify-center rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${confirming ? 'bg-red-600 text-white hover:bg-red-700' : 'text-red-700 hover:bg-red-50'}`}
-                                            aria-label={confirming ? `Confirm delete station ${st.name}` : (t('history.delete_station_aria') || 'Delete station')}
+                                            aria-label={confirming ? _alloS2T("history_panel.ui.confirm_delete_station", "Confirm delete station {v1}", { v1: st.name }) : (t('history.delete_station_aria') || 'Delete station')}
                                         >
-                                            {confirming ? 'Delete?' : <X size={12} aria-hidden="true" />}
+                                            {confirming ? _alloS2T("history_panel.ui.delete", "Delete?") : <X size={12} aria-hidden="true" />}
                                         </button>
                                         )}
                                     </div>
@@ -1569,9 +1580,7 @@ function HistoryPanel(props) {
   return (
                         <div className="mb-3">
                             <div className="flex items-center justify-between mb-2">
-                                <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
-                                    📌 SEL Stations
-                                    <span className="rounded-full bg-pink-50 px-1.5 py-0.5 text-xs text-pink-700">{stations.length}</span>
+                                <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">{_alloS2T("history_panel.ui.sel_stations", "📌 SEL Stations")}<span className="rounded-full bg-pink-50 px-1.5 py-0.5 text-xs text-pink-700">{stations.length}</span>
                                 </h4>
                             </div>
                             <div className="space-y-1.5">
@@ -1598,7 +1607,7 @@ function HistoryPanel(props) {
                                             className="min-h-11 min-w-0 flex-grow rounded-lg text-left"
                                         >
                                             <span className="block text-sm font-bold text-slate-800 truncate">{st.name}</span>
-                                            <span className="block text-xs text-slate-600">{toolList.length} tool{toolList.length !== 1 ? 's' : ''}{questList.length > 0 ? ` · ${questList.length} quest${questList.length !== 1 ? 's' : ''}` : ''}</span>
+                                            <span className="block text-xs text-slate-600">{toolList.length} tool{toolList.length !== 1 ? 's' : ''}{questList.length > 0 ? (" " + _alloS2T("history_panel.ui.quest", "· {v1} quest{v2}", { v1: questList.length, v2: questList.length !== 1 ? 's' : '' })) : ''}</span>
                                         </button>
                                         {isTeacherMode && (
                                         <button type="button"
@@ -1623,9 +1632,9 @@ function HistoryPanel(props) {
                                                 }
                                             }}
                                             className={`min-h-11 min-w-11 px-2 inline-flex items-center justify-center rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${confirming ? 'bg-red-600 text-white hover:bg-red-700' : 'text-red-700 hover:bg-red-50'}`}
-                                            aria-label={confirming ? `Confirm delete SEL Station ${st.name}` : `Delete SEL Station ${st.name}`}
+                                            aria-label={confirming ? _alloS2T("history_panel.ui.confirm_delete_sel_station", "Confirm delete SEL Station {v1}", { v1: st.name }) : _alloS2T("history_panel.ui.delete_sel_station", "Delete SEL Station {v1}", { v1: st.name })}
                                         >
-                                            {confirming ? 'Delete?' : <X size={12} aria-hidden="true" />}
+                                            {confirming ? _alloS2T("history_panel.ui.delete", "Delete?") : <X size={12} aria-hidden="true" />}
                                         </button>
                                         )}
                                     </div>
@@ -1861,8 +1870,8 @@ function HistoryPanel(props) {
                                                             <span
                                                                 className="bg-violet-100 text-violet-700 border border-violet-300 px-1 rounded font-bold"
                                                                 title={itemDaItemIndex !== null
-                                                                    ? `Auto-generated by Dynamic Assessment for item ${itemDaItemIndex + 1}`
-                                                                    : 'Auto-generated by Dynamic Assessment'}
+                                                                    ? _alloS2T("history_panel.ui.auto_generated_by_dynamic_assessment_for", "Auto-generated by Dynamic Assessment for item {v1}", { v1: itemDaItemIndex + 1 })
+                                                                    : _alloS2T("history_panel.ui.auto_generated_by_dynamic_assessment", "Auto-generated by Dynamic Assessment")}
                                                             >
                                                                 <span aria-hidden="true">🔬</span>{' DA'}{itemDaItemIndex !== null ? ` · #${itemDaItemIndex + 1}` : ''}
                                                             </span>

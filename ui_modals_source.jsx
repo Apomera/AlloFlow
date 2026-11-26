@@ -1268,7 +1268,7 @@ const StudentQuizOverlay = React.memo(({ sessionData, generatedContent, user, ac
                                 aria-valuemin="0"
                                 aria-valuemax={bossMaxHp}
                                 aria-valuenow={bossCurHp}
-                                aria-valuetext={`${bossCurHp} of ${bossMaxHp} HP (${bossPct}%)`}
+                                aria-valuetext={fillLiveCopy(t('quiz.live_student.hp_valuetext', { cur: bossCurHp, max: bossMaxHp, pct: bossPct }) || '{cur} of {max} HP ({pct}%)', { cur: bossCurHp, max: bossMaxHp, pct: bossPct })}
                                 className="h-full bg-gradient-to-r from-red-600 to-red-500 transition-all duration-500 ease-out motion-reduce:transition-none"
                                 style={{ width: `${bossPct}%` }}
                              ></div>
@@ -1286,7 +1286,7 @@ const StudentQuizOverlay = React.memo(({ sessionData, generatedContent, user, ac
                                 aria-valuemin="0"
                                 aria-valuemax={classMaxHp}
                                 aria-valuenow={classCurHp}
-                                aria-valuetext={`${classCurHp} of ${classMaxHp} HP (${classPct}%)`}
+                                aria-valuetext={fillLiveCopy(t('quiz.live_student.hp_valuetext', { cur: classCurHp, max: classMaxHp, pct: classPct }) || '{cur} of {max} HP ({pct}%)', { cur: classCurHp, max: classMaxHp, pct: classPct })}
                                 className="h-full bg-gradient-to-r from-green-600 to-emerald-500 transition-all duration-500 ease-out motion-reduce:transition-none"
                                 style={{ width: `${classPct}%` }}
                              ></div>
@@ -1673,7 +1673,7 @@ const TeacherGate = React.memo(({ isOpen, onClose, onUnlock }) => {
     setError('');
     try {
       if (!accessCode || typeof accessCode.verify !== 'function') {
-        setError('The access-code checker is still loading. Please try again.');
+        setError(t('modals.teacher_gate.checker_loading') || 'The access-code checker is still loading. Please try again.');
         return;
       }
       const result = await accessCode.verify(submittedCode);
@@ -1687,15 +1687,15 @@ const TeacherGate = React.memo(({ isOpen, onClose, onUnlock }) => {
         const waitMs = Math.max(1000, Number(result.retryAfterMs) || 0);
         setClockNow(Date.now());
         setBlockedUntil(Date.now() + waitMs);
-        setError('Too many incorrect attempts. Please wait briefly before trying again.');
+        setError(t('modals.teacher_gate.too_many_attempts') || 'Too many incorrect attempts. Please wait briefly before trying again.');
       } else {
         setError(result?.reason === 'not-configured'
-          ? 'No educator access code is configured on this device.'
-          : 'That access code is not correct.');
+          ? (t('modals.teacher_gate.not_configured') || 'No educator access code is configured on this device.')
+          : (t('modals.teacher_gate.incorrect_code') || 'That access code is not correct.'));
       }
     } catch (_) {
       if (gateOpenRef.current && attemptId === attemptRef.current) {
-        setError('The access code could not be checked on this device.');
+        setError(t('modals.teacher_gate.check_failed') || 'The access code could not be checked on this device.');
       }
     } finally {
       if (gateOpenRef.current && attemptId === attemptRef.current) setBusy(false);
@@ -1760,7 +1760,11 @@ const TeacherGate = React.memo(({ isOpen, onClose, onUnlock }) => {
                 className="w-full min-h-11 bg-indigo-600 hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60 text-white font-bold py-3 rounded-xl shadow-lg transition-all motion-reduce:transition-none active:scale-95 flex items-center justify-center gap-2"
                 data-help-key="teacher_gate_unlock"
             >
-                {busy ? 'Checking…' : retrySeconds > 0 ? `Try again in ${retrySeconds}s` : (t('modals.teacher_gate.unlock') || 'Unlock')}
+                {busy
+                  ? (t('modals.teacher_gate.checking') || 'Checking…')
+                  : retrySeconds > 0
+                    ? (t('modals.teacher_gate.try_again_in', { seconds: retrySeconds }) || `Try again in ${retrySeconds}s`)
+                    : (t('modals.teacher_gate.unlock') || 'Unlock')}
             </button>
         </form>
         <button
@@ -2111,17 +2115,17 @@ const StudentEntryModal = React.memo(({ isOpen, onClose, onConfirm }) => {
         codenameReady: !!(studentEntryVoiceRef.current && studentEntryVoiceRef.current.codenameReady),
       }),
       getCommands: () => [
-        { id: 'student_entry_describe', risk: 'none', confirmation: 'never', label: 'Describe student setup' },
-        { id: 'student_entry_list_actions', risk: 'none', confirmation: 'never', label: 'List student setup actions' },
-        { id: 'student_entry_randomize_codename', risk: 'state-change', confirmation: 'never', label: 'Choose a different private codename' },
+        { id: 'student_entry_describe', risk: 'none', confirmation: 'never', label: t('modals.entry.cmd_describe') || 'Describe student setup' },
+        { id: 'student_entry_list_actions', risk: 'none', confirmation: 'never', label: t('modals.entry.cmd_list_actions') || 'List student setup actions' },
+        { id: 'student_entry_randomize_codename', risk: 'state-change', confirmation: 'never', label: t('modals.entry.cmd_randomize_codename') || 'Choose a different private codename' },
         {
           id: 'student_entry_start_new_work',
           risk: 'state-change',
           confirmation: 'always',
-          label: 'Start a new learner workspace',
-          confirmMessage: 'Start a new learner workspace using the private codename shown on this device?',
+          label: t('modals.entry.cmd_start_new_work') || 'Start a new learner workspace',
+          confirmMessage: t('modals.entry.cmd_start_new_work_confirm') || 'Start a new learner workspace using the private codename shown on this device?',
         },
-        { id: 'student_entry_cancel', risk: 'state-change', confirmation: 'never', label: 'Return to role selection' },
+        { id: 'student_entry_cancel', risk: 'state-change', confirmation: 'never', label: t('modals.entry.cmd_cancel') || 'Return to role selection' },
       ],
       parse: (value) => {
         const text = String(value || '').toLowerCase().replace(/[^a-z0-9\s'-]/g, ' ').replace(/\s+/g, ' ').trim();

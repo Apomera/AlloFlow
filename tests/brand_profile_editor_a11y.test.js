@@ -20,7 +20,7 @@ describe('Brand Settings editor accessibility', () => {
   });
 
   it('names editable fields and exposes validation state changes', () => {
-    expect(source).toContain("aria-label={f.label + ' hex value'} aria-invalid={!valid}");
+    expect(source).toContain('"hex value"))} aria-invalid={!valid}');
     expect(source).toContain("aria-label={t('brand.logo_alt', 'Logo alternative text')}");
     expect(source).toContain("aria-label={t('brand.header_text', 'Header text')}");
     expect(source).toContain("aria-label={t('brand.footer_text', 'Footer text')}");

@@ -679,7 +679,7 @@ function MathView(props) {
   generatedContent.data = _mathSafeShallowCopy(plainGeneratedMathData);
   var isProcessing = props.isProcessing === true;
   if (generatedContent.type !== 'math' || !hasGeneratedMathData) {
-    return <div role="status" aria-live="polite">{isProcessing ? 'Preparing math content...' : 'No math activity is ready. Generate one or select one from history.'}</div>;
+    return <div role="status" aria-live="polite">{isProcessing ? tr('math.preparing_content', 'Preparing math content...') : tr('math.no_activity_ready', 'No math activity is ready. Generate one or select one from history.')}</div>;
   }
   var mathTitle = _mathScalarText(generatedContent.data.title, 2000);
   var mathMeta = _mathScalarText(generatedContent.meta, 2000);
@@ -899,9 +899,9 @@ function MathView(props) {
     ensureAccessibleMathInput().then((mathInput) => {
       if (!mathInput || typeof mathInput.promptEquation !== 'function') throw new Error('Accessible math input did not initialize');
       return mathInput.promptEquation({
-        title: options.title || 'Enter math',
+        title: options.title || tr('math.enter_math', 'Enter math'),
         initialLatex: options.initialLatex || '',
-        insertLabel: options.insertLabel || 'Insert math',
+        insertLabel: options.insertLabel || tr('math.insert_math', 'Insert math'),
         onSpeak: playSpokenMath
       });
     }).then((result) => {
@@ -918,7 +918,7 @@ function MathView(props) {
       }
     });
   };
-  var mathKeyboardButton = (onClick, label = 'Open accessible math keyboard', disabled = false) => (
+  var mathKeyboardButton = (onClick, label = tr('math.keyboard_open_aria', 'Open accessible math keyboard'), disabled = false) => (
     <button
       type="button"
       data-math-input-launch="math-work"
@@ -928,7 +928,7 @@ function MathView(props) {
       onClick={disabled ? undefined : onClick}
       className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-300 disabled:cursor-not-allowed disabled:opacity-50"
     >
-      <span aria-hidden="true">⌨</span> Math keyboard
+      <span aria-hidden="true">⌨</span> {tr('math.keyboard_btn', 'Math keyboard')}
     </button>
   );
   var resourceCheckResults = _mathSafeShallowCopy(mathCheckResults[mathResourceId]);
@@ -1318,7 +1318,7 @@ function MathView(props) {
                                             })()}
                                             {problem.manipulativeSupport && (
                                                <button type="button" disabled={!canOpenStemLab} onClick={() => openMathManipulativeSupport(problem)} className="flex min-h-[44px] items-center gap-2 px-3 py-1.5 bg-blue-50 text-blue-700 font-bold rounded-lg border border-blue-600 hover:bg-blue-100 transition-all text-sm mb-2 disabled:cursor-not-allowed disabled:opacity-50">
-                                                   <span className="text-lg">📂</span> Open Visual Support ({problem.manipulativeSupport.tool})
+                                                   <span className="text-lg">📂</span> {tr('math.open_visual_support', 'Open Visual Support ({tool})', { tool: problem.manipulativeSupport.tool })}
                                                </button>
                                             )}
   </>);
@@ -1334,7 +1334,7 @@ function MathView(props) {
         className="bg-emerald-50 bg-opacity-50 p-4 rounded-xl border border-emerald-200"
       >
         <p className="text-sm text-emerald-800 font-bold mb-3 flex items-center gap-2">
-          🧩 Solve this problem using the {displayTool} manipulative instead of typing.
+          🧩 {tr('math.solve_with_manipulative', 'Solve this problem using the {tool} manipulative instead of typing.', { tool: displayTool })}
         </p>
         <div className="flex flex-wrap gap-2">
           <button
@@ -1343,7 +1343,7 @@ function MathView(props) {
             onClick={() => openMathManipulativeResponse(problem)}
             className="min-h-[44px] px-4 py-2 bg-white text-emerald-700 font-bold rounded-lg border border-emerald-300 hover:bg-emerald-100 transition-all text-sm shadow-sm flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Open {displayTool}
+            {tr('math.open_manipulative_tool', 'Open {tool}', { tool: displayTool })}
           </button>
           <button
             type="button"
@@ -1351,7 +1351,7 @@ function MathView(props) {
             onClick={() => checkMathManipulativeResponse(problem)}
             className="min-h-[44px] px-4 py-2 bg-emerald-700 text-white font-bold rounded-lg hover:bg-emerald-700 transition-all text-sm shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Check My Manipulative
+            {tr('math.check_my_manipulative', 'Check My Manipulative')}
           </button>
         </div>
         {typeof resourceStudentResponses[problem.__viewKey] === 'string' && resourceStudentResponses[problem.__viewKey] && (
@@ -1403,7 +1403,7 @@ function MathView(props) {
                                             aria-describedby={selfGradeHelpId}
                                             disabled={!canSubmitMathSelfGrade || !hasAllSelfGradeAnswers}
                                             className="flex min-h-[44px] items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-emerald-700 to-teal-700 text-white shadow-md hover:from-emerald-800 hover:to-teal-800 transition-all disabled:cursor-not-allowed disabled:opacity-50">
-                                            <span aria-hidden="true">📊</span> Submit Assessment
+                                            <span aria-hidden="true">📊</span> {tr('math.submit_assessment', 'Submit Assessment')}
                                         </button>
                                     )}
                                     <button
@@ -1427,7 +1427,7 @@ function MathView(props) {
                                 </div>
                             </div>
                             <h2 className="text-2xl md:text-3xl font-bold text-indigo-900 font-serif leading-tight">
-                                {mathTitle || 'Math Practice'}
+                                {mathTitle || tr('math.default_title', 'Math Practice')}
                             </h2>
                             {Number(generatedContent.data.preparation?.requested) > 0 && (() => {
                                 const requested = Number(generatedContent.data.preparation.requested);
@@ -1514,14 +1514,14 @@ function MathView(props) {
                                     className="w-full h-auto flex justify-center bg-slate-50 rounded-lg border border-slate-100 p-4 overflow-x-auto svg-container focus:outline-none focus:ring-2 focus:ring-indigo-300"
                                     role="img"
                                     tabIndex={0}
-                                    aria-label={mathGraphAlt || 'Visual diagram for this problem'}
+                                    aria-label={mathGraphAlt || tr('math.visual_diagram_alt', 'Visual diagram for this problem')}
                                     dangerouslySetInnerHTML={{ __html: graphHtml }}
                                     data-help-key="math_graph"
                                 />
                             </div>
                         )}
                         {mathProblems.map((problem, pIdx) => (
-                            <section id={`math-problem-${pIdx}`} key={problem.__viewKey} aria-label={`Problem ${pIdx + 1}`} className="space-y-4 border-b border-slate-100 pb-8 last:border-0 scroll-mt-4" data-help-key="math_problem">
+                            <section id={`math-problem-${pIdx}`} key={problem.__viewKey} aria-label={tr('math.problem_number', 'Problem {n}', { n: pIdx + 1 })} className="space-y-4 border-b border-slate-100 pb-8 last:border-0 scroll-mt-4" data-help-key="math_problem">
                                 <div className={`bg-white p-4 rounded-xl border shadow-sm flex flex-wrap sm:flex-nowrap gap-4 items-start ${isMathEditing(pIdx, problem.__viewKey, mathResourceId) ? 'border-amber-300 ring-2 ring-amber-100' : 'border-indigo-100'}`}>
                                     <div aria-hidden="true" className="bg-indigo-600 text-white font-bold w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-sm mt-0.5 shadow-sm">
                                         {pIdx + 1}
@@ -1556,7 +1556,7 @@ function MathView(props) {
                                                 placeholder={t('common.placeholder_enter_problem_question') || 'Enter problem question...'}
                                             />
                                             {mathKeyboardButton(() => openAccessibleMathInput({
-                                                title: `Add math to problem ${pIdx + 1}`,
+                                                title: tr('math.add_math_to_problem', 'Add math to problem {n}', { n: pIdx + 1 }),
                                                 contextKey: mathAccessibleContextKey('problem-question', problem.__viewKey),
                                                 onInsert: (result, currentValue) => handleMathProblemEdit(
                                                     pIdx,
@@ -1568,12 +1568,12 @@ function MathView(props) {
                                                 )
                                             }), tr('math.keyboard_problem_aria', 'Open accessible math keyboard for this problem'), !canHandleMathProblemEdit)}
                                             <p id={`math-edit-hint-${_mathStableHash(mathResourceId + '|' + problem.__viewKey)}`} className="mt-1 text-xs text-slate-600">
-                                                Press Ctrl+Enter or Command+Enter to finish editing.
+                                                {tr('math.edit_shortcut_hint', 'Press Ctrl+Enter or Command+Enter to finish editing.')}
                                             </p>
                                             </>
                                         ) : (
                                             <h3 className="text-lg font-medium text-slate-800 font-serif">
-                                                <span className="sr-only">{`Problem ${pIdx + 1}: `}</span>
+                                                <span className="sr-only">{tr('math.problem_number_colon', 'Problem {n}: ', { n: pIdx + 1 })}</span>
                                                 {formatInlineText(formatMathQuestion(problem), false)}
                                             </h3>
                                         )}
@@ -1614,11 +1614,11 @@ function MathView(props) {
                                         <button
                                             id={mathEditButtonId(problem.__viewKey)}
                                             type="button"
-                                            aria-label={isMathEditing(pIdx, problem.__viewKey, mathResourceId) ? "Save edits" : "Edit problem"}
+                                            aria-label={isMathEditing(pIdx, problem.__viewKey, mathResourceId) ? tr('math.save_edits', 'Save edits') : tr('math.edit_problem', 'Edit problem')}
                                             onClick={() => toggleMathEdit(pIdx, problem.__viewKey, mathResourceId)}
                                             disabled={!canToggleMathEdit}
                                             className={`min-h-[44px] min-w-[44px] shrink-0 p-1.5 rounded-lg transition-all disabled:cursor-not-allowed disabled:opacity-50 ${isMathEditing(pIdx, problem.__viewKey, mathResourceId) ? 'bg-green-100 text-green-700 hover:bg-green-200' : 'text-slate-600 hover:text-amber-600 hover:bg-amber-50'}`}
-                                            title={isMathEditing(pIdx, problem.__viewKey, mathResourceId) ? "Done editing" : "Edit this problem"}
+                                            title={isMathEditing(pIdx, problem.__viewKey, mathResourceId) ? tr('math.done_editing', 'Done editing') : tr('math.edit_this_problem', 'Edit this problem')}
                                         >
                                             {isMathEditing(pIdx, problem.__viewKey, mathResourceId) ? <CheckCircle2 aria-hidden="true" size={16} /> : <Pencil aria-hidden="true" size={14} />}
                                         </button>
@@ -1636,7 +1636,7 @@ function MathView(props) {
                                 {problem._verification?.reviewRequired && (!isTeacherMode || mathSelfGradeMode) ? null : mathSelfGradeMode ? (
                                     <div className="ml-0 sm:ml-12 mt-4 space-y-2">
                                         <label htmlFor={mathSelfAnswerInputId(problem.__viewKey)} className="block text-sm font-bold text-emerald-800">
-                                            {'Your answer for problem ' + (pIdx + 1)}
+                                            {tr('math.your_answer_for_problem', 'Your answer for problem {n}', { n: pIdx + 1 })}
                                         </label>
                                         <input
                                             id={mathSelfAnswerInputId(problem.__viewKey)}
@@ -1648,7 +1648,7 @@ function MathView(props) {
                                             autoComplete="off"
                                         />
                                         {mathKeyboardButton(() => openAccessibleMathInput({
-                                            title: `Enter answer for problem ${pIdx + 1}`,
+                                            title: tr('math.enter_answer_for_problem', 'Enter answer for problem {n}', { n: pIdx + 1 }),
                                             contextKey: mathAccessibleContextKey('self-answer', problem.__viewKey),
                                             onInsert: (result, currentValue, isContextCurrent) => setMathStudentAnswers(previous => (
                                                 isContextCurrent() ? {
@@ -1681,7 +1681,7 @@ function MathView(props) {
                                                         data-help-key="math_student_work"
                                                     />
                                                     {mathKeyboardButton(() => openAccessibleMathInput({
-                                                        title: `Add math to work for problem ${pIdx + 1}`,
+                                                        title: tr('math.add_math_to_work', 'Add math to work for problem {n}', { n: pIdx + 1 }),
                                                         contextKey: mathAccessibleContextKey('teacher-work', problem.__viewKey),
                                                         onInsert: (result, currentValue) => {
                                                             const responseInput = typeof document !== 'undefined'
@@ -1719,7 +1719,7 @@ function MathView(props) {
                                                                             placeholder={t('common.placeholder_step_explanation')}
                                                                         />
                                                                         {mathKeyboardButton(() => openAccessibleMathInput({
-                                                                            title: `Add math to explanation ${idx + 1} for problem ${pIdx + 1}`,
+                                                                            title: tr('math.add_math_to_explanation', 'Add math to explanation {step} for problem {n}', { step: idx + 1, n: pIdx + 1 }),
                                                                             contextKey: mathAccessibleContextKey('step-explanation-' + idx, problem.__viewKey),
                                                                             onInsert: (result, currentValue) => handleMathProblemEdit(pIdx, 'step_explanation', appendInlineMath(currentValue, result.latex), idx, problem.__viewKey, mathResourceId)
                                                                         }), tr('math.keyboard_explanation_aria', 'Open accessible math keyboard for explanation {n} of problem {p}', { n: idx + 1, p: pIdx + 1 }), !canHandleMathProblemEdit)}
@@ -1734,10 +1734,10 @@ function MathView(props) {
                                                                             placeholder={t('common.placeholder_latex_expression_optional')}
                                                                         />
                                                                         {mathKeyboardButton(() => openAccessibleMathInput({
-                                                                            title: `Edit expression ${idx + 1} for problem ${pIdx + 1}`,
+                                                                            title: tr('math.edit_expression_for_problem', 'Edit expression {step} for problem {n}', { step: idx + 1, n: pIdx + 1 }),
                                                                             contextKey: mathAccessibleContextKey('step-latex-' + idx, problem.__viewKey),
                                                                             initialLatex: step.latex || '',
-                                                                            insertLabel: 'Use as step expression',
+                                                                            insertLabel: tr('math.use_as_step_expression', 'Use as step expression'),
                                                                             onInsert: result => handleMathProblemEdit(pIdx, 'step_latex', result.latex, idx, problem.__viewKey, mathResourceId)
                                                                         }), tr('math.keyboard_expression_aria', 'Open accessible math keyboard for expression {n} of problem {p}', { n: idx + 1, p: pIdx + 1 }), !canHandleMathProblemEdit)}
                                                                         {step.latex && <div role="region" tabIndex={0} className="overflow-x-auto rounded border border-slate-200 bg-white p-2 text-center text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-300" aria-label={tr('math.expression_preview_aria', 'Expression {n} preview for problem {p}', { n: idx + 1, p: pIdx + 1 })}><MathSymbol text={step.latex} /></div>}
@@ -1779,10 +1779,10 @@ function MathView(props) {
                                                              placeholder={t('common.placeholder_enter_answer')}
                                                          />
                                                          {mathKeyboardButton(() => openAccessibleMathInput({
-                                                             title: `Edit answer for problem ${pIdx + 1}`,
+                                                             title: tr('math.edit_answer_for_problem', 'Edit answer for problem {n}', { n: pIdx + 1 }),
                                                              contextKey: mathAccessibleContextKey('teacher-answer', problem.__viewKey),
                                                              initialLatex: problem.answer || '',
-                                                             insertLabel: 'Use as answer key',
+                                                             insertLabel: tr('math.use_as_answer_key', 'Use as answer key'),
                                                              onInsert: result => handleMathProblemEdit(pIdx, 'answer', result.latex, null, problem.__viewKey, mathResourceId)
                                                          }), tr('math.keyboard_answer_key_aria', 'Open accessible math keyboard for answer key {p}', { p: pIdx + 1 }), !canHandleMathProblemEdit)}
                                                          {problem.answer && <div role="region" tabIndex={0} className="mt-2 overflow-x-auto rounded border border-green-200 bg-white p-2 text-lg text-green-900 focus:outline-none focus:ring-2 focus:ring-green-500" aria-label={tr('math.answer_key_preview_aria', 'Answer key {p} preview', { p: pIdx + 1 })}><MathSymbol text={problem.answer} /></div>}
@@ -1854,7 +1854,7 @@ function MathView(props) {
                                                 disabled={!canHandleStudentInput || isMathResponseLocked(problem.__viewKey)}
                                             />
                                             {mathKeyboardButton(() => openAccessibleMathInput({
-                                                title: `Add math to work for problem ${pIdx + 1}`,
+                                                title: tr('math.add_math_to_work', 'Add math to work for problem {n}', { n: pIdx + 1 }),
                                                 contextKey: mathAccessibleContextKey('student-work', problem.__viewKey),
                                                 onInsert: (result, currentValue) => {
                                                     const responseInput = typeof document !== 'undefined'
@@ -2123,7 +2123,7 @@ function MathView(props) {
                                         disabled={!canHandleMathEdit || !mathEditInput.trim() || isMathEditingChat || isProcessing}
                                         className="min-h-[44px] px-4 py-2 bg-gradient-to-r from-indigo-700 to-purple-700 text-white font-bold text-sm rounded-lg hover:from-indigo-800 hover:to-purple-800 disabled:opacity-40 transition-all flex items-center gap-2 shadow-md"
                                     >
-                                        {isMathEditingChat ? <><RefreshCw aria-hidden="true" size={14} className="animate-spin motion-reduce:animate-none" /> Editing...</> : "✏️ Apply"}
+                                        {isMathEditingChat ? <><RefreshCw aria-hidden="true" size={14} className="animate-spin motion-reduce:animate-none" /> {tr('math.editing_status', 'Editing...')}</> : tr('math.apply_edit_btn', '✏️ Apply')}
                                     </button>
                                 </div>
                                 <div className="flex flex-wrap gap-1 mt-2">

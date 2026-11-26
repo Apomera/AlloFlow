@@ -869,12 +869,30 @@
   //
   // One row per SUPPORT, because that is the unit a team fades against a goal.
   // There is no overall number to read instead.
+  function _provWrapT(rawT) {
+    return function (k, fb, params) {
+      var p = (fb && typeof fb === 'object') ? fb : params;
+      var fallback = typeof fb === 'string' ? fb : undefined;
+      if (typeof rawT === 'function') {
+        try {
+          var v = p !== undefined ? rawT(k, p) : rawT(k);
+          if (typeof v === 'string' && v.trim() && v !== k) return v;
+        } catch (_) {}
+      }
+      var out = fallback !== undefined ? fallback : k;
+      if (p && typeof p === 'object') {
+        Object.keys(p).forEach(function (name) { out = out.split('{' + name + '}').join(String(p[name])); });
+      }
+      return out;
+    };
+  }
+
   function SupportFadePanel(props) {
     var React = GLOBAL.React;
     if (!React || !React.createElement) return null;
     var h = React.createElement;
     var fadeTitleId = React.useId ? React.useId() : 'allo-fade-title';
-    var t = (props && props.t) || function (k, f) { return f || k; };
+    var t = _provWrapT(props && props.t);
     var model = props && props.model;
     if (!model) return null;
     if (model.ok === false) {
@@ -1203,7 +1221,7 @@
     var React = GLOBAL.React;
     if (!React || !React.createElement) return null;
     var h = React.createElement;
-    var t = (props && props.t) || function (k, f) { return f || k; };
+    var t = _provWrapT(props && props.t);
     var model = (props && props.model) || null;
     var workStoryTitleId = React.useId ? React.useId() : 'allo-work-story-title';
     var open = React.useState(false);
@@ -1254,7 +1272,7 @@
     var React = GLOBAL.React;
     if (!React || !React.createElement) return null;
     var h = React.createElement;
-    var t = (props && props.t) || function (k, f) { return f || k; };
+    var t = _provWrapT(props && props.t);
     var q = props && props.question;
     var qKey = q && (q.id || q.question || '');
     var cpTitleId = React.useId ? React.useId() : 'allo-cp-title';

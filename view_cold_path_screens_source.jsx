@@ -1,3 +1,16 @@
+var _alloS2PropT = null;
+function _alloS2T(key, fallback, params) {
+  var fn = (typeof _alloS2PropT === 'function' ? _alloS2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 // Auto-extracted cold-path view source (third wave, dev-tools/extract_third_wave_cdn_views.cjs).
 // Edit this file, then rebuild its CDN module: node _build_first_wave_view_modules.js ColdPathScreens
 
@@ -96,7 +109,7 @@ function _coldPathAiUsable(kind, fn) {
   return fn == null ? true : typeof fn === 'function';
 }
 
-function GeminiBridgeView(props) {
+function GeminiBridgeView(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   const { Copy, Terminal, copyToClipboard, generatedContent, t } = props;
   const [copiedKey, setCopiedKey] = React.useState('');
   const copyTimerRef = React.useRef(null);
@@ -119,7 +132,7 @@ function GeminiBridgeView(props) {
 <div className="space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pe-2 pb-10">
                         <div className="bg-slate-900 text-slate-100 p-6 rounded-xl border border-slate-700 shadow-lg font-mono relative">
                             <span data-bridge-step-copied="true" role="status" aria-live="polite" className="sr-only">
-                                {copiedKey === 'all' ? 'Copied all prompt steps.' : copiedKey ? `Copied step ${copiedKey}.` : ''}
+                                {copiedKey === 'all' ? _alloS2T("cold_path.ui.copied_all_prompt_steps", "Copied all prompt steps.") : copiedKey ? _alloS2T("cold_path.ui.copied_step", "Copied step {v1}.", { v1: copiedKey }) : ''}
                             </span>
                             <div className="flex flex-wrap justify-between items-center gap-3 mb-6 border-b border-slate-700 pb-4">
                                 <div className="flex items-center gap-2 text-green-300 font-bold">
@@ -178,7 +191,7 @@ function GeminiBridgeView(props) {
 }
 
 // Extracted from AlloFlowANTI.txt (saved-math-assessment-view).
-function SavedMathAssessmentView(props) {
+function SavedMathAssessmentView(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   const { formatInlineText, generatedContent, isTeacherMode, openMathCreate, setAssessmentBlocks, setGradeLevel, setLeveledTextLanguage, setMathSubject, setShowAssessmentBuilder, t } = props;
                     // Saved plans and submitted work share a historical resource type.
                     // Render their stored payload directly; opening must never generate or grade again.
@@ -258,7 +271,7 @@ function SavedMathAssessmentView(props) {
 }
 
 // Extracted from AlloFlowANTI.txt (adventure-cast-lobby).
-function AdventureCastLobbyView(props) {
+function AdventureCastLobbyView(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   const { CastLobby, adventureArtStyle, adventureCustomArtStyle, adventureState, callGeminiImageEdit, callImagen, generateAdventureImage, setAdventureState, t, universalImageStyle, warnLog } = props;
   const safeAdventureState = adventureState && typeof adventureState === 'object' ? adventureState : {};
   return (
@@ -440,7 +453,7 @@ function AdventureCastLobbyView(props) {
 }
 
 // Extracted from AlloFlowANTI.txt (stem-artwork-handoff).
-function StemArtworkHandoffView(props) {
+function StemArtworkHandoffView(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   const { _alloReadVisualSupportCollection, saveStemArtworkAsVisualSupport, setStemArtworkDestination, setStemArtworkHandoff, setStemArtworkLabel, stemArtworkDestination, stemArtworkHandoff, stemArtworkLabel } = props;
   const t = typeof props.t === 'function' ? props.t : (k) => k;
   const stemArtworkHandoffRef = React.useRef(null);
@@ -467,40 +480,38 @@ function StemArtworkHandoffView(props) {
             <div ref={stemArtworkHandoffRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="stem-artwork-handoff-title" aria-describedby="stem-artwork-handoff-desc" className="allo-docsuite bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5" onClick={event => event.stopPropagation()}>
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h2 id="stem-artwork-handoff-title" className="text-xl font-black text-slate-900">Save as a Visual Support</h2>
-                  <p id="stem-artwork-handoff-desc" className="text-sm text-slate-700 mt-1">Give this Art Studio image a short label so it can be shown and spoken from a board or schedule.</p>
+                  <h2 id="stem-artwork-handoff-title" className="text-xl font-black text-slate-900">{_alloS2T("cold_path.ui.save_as_a_visual_support", "Save as a Visual Support")}</h2>
+                  <p id="stem-artwork-handoff-desc" className="text-sm text-slate-700 mt-1">{_alloS2T("cold_path.ui.give_this_art_studio_image_a", "Give this Art Studio image a short label so it can be shown and spoken from a board or schedule.")}</p>
                 </div>
                 <button type="button" onClick={() => setStemArtworkHandoff(null)} className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-lg text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1" aria-label={t('common.close') || 'Close'}><span aria-hidden="true">×</span></button>
               </div>
               <div className="mt-4 grid gap-5 sm:grid-cols-[180px_1fr] items-start">
                 <div className="rounded-xl border border-slate-300 bg-slate-100 p-2">
-                  {safeImgSrc && <img src={safeImgSrc} alt={safeHandoff.altText || safeHandoff.title || 'Art Studio artwork preview'} className="w-full aspect-square object-contain rounded-lg bg-white" />}
-                  <p className="text-[11px] text-slate-700 mt-2">Created in Art Studio{safeHandoff.sourceTab ? ' · ' + safeHandoff.sourceTab : ''}</p>
+                  {safeImgSrc && <img src={safeImgSrc} alt={safeHandoff.altText || safeHandoff.title || _alloS2T("cold_path.ui.art_studio_artwork_preview", "Art Studio artwork preview")} className="w-full aspect-square object-contain rounded-lg bg-white" />}
+                  <p className="text-[11px] text-slate-700 mt-2">{_alloS2T("cold_path.ui.created_in_art_studio", "Created in Art Studio")}{safeHandoff.sourceTab ? ' · ' + safeHandoff.sourceTab : ''}</p>
                 </div>
                 <div className="space-y-4">
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <label htmlFor="stem-artwork-label" className="block text-sm font-bold text-slate-800">Short label</label>
+                      <label htmlFor="stem-artwork-label" className="block text-sm font-bold text-slate-800">{_alloS2T("cold_path.ui.short_label", "Short label")}</label>
                       <span data-stem-artwork-label-count="true" className="text-xs font-semibold tabular-nums text-slate-600">{safeLabel.length} / 80</span>
                     </div>
                     <input id="stem-artwork-label" type="text" value={safeLabel} maxLength={80} onChange={event => setStemArtworkLabel(event.target.value)} onKeyDown={(event) => { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return; if (event.key === 'Enter' && safeLabel.trim()) { event.preventDefault(); saveStemArtworkAsVisualSupport(); } }} className="mt-1 w-full min-h-11 rounded-lg border border-slate-400 px-3 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1" placeholder={t('visuals.artwork_label_placeholder') || 'For example, My spiral pattern'} data-autofocus="true" />
-                    <p className="text-[11px] text-slate-600 mt-1">This is the label students will see and hear.</p>
+                    <p className="text-[11px] text-slate-600 mt-1">{_alloS2T("cold_path.ui.this_is_the_label_students_will", "This is the label students will see and hear.")}</p>
                   </div>
                   <div>
-                    <label htmlFor="stem-artwork-destination" className="block text-sm font-bold text-slate-800">Save to</label>
+                    <label htmlFor="stem-artwork-destination" className="block text-sm font-bold text-slate-800">{_alloS2T("cold_path.ui.save_to", "Save to")}</label>
                     <select id="stem-artwork-destination" value={stemArtworkDestination} onChange={event => setStemArtworkDestination(event.target.value)} className="mt-1 w-full min-h-11 rounded-lg border border-slate-400 px-3 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1">
-                      <option value="board:new">New visual board — Art Studio supports</option>
-                      {boards.map((board, index) => <option key={'board-' + (board.id || index)} value={'board:' + (board.id || '')}>Board: {board.title || 'Untitled Board'}</option>)}
-                      <option value="schedule:new">New visual schedule — Art Studio supports</option>
-                      {schedules.map((schedule, index) => <option key={'schedule-' + (schedule.id || index)} value={'schedule:' + (schedule.id || '')}>Schedule: {schedule.title || 'Untitled Schedule'}</option>)}
+                      <option value="board:new">{_alloS2T("cold_path.ui.new_visual_board_art_studio_supports", "New visual board — Art Studio supports")}</option>
+                      {boards.map((board, index) => <option key={'board-' + (board.id || index)} value={'board:' + (board.id || '')}>{_alloS2T("cold_path.ui.board", "Board:")} {board.title || _alloS2T("cold_path.ui.untitled_board", "Untitled Board")}</option>)}
+                      <option value="schedule:new">{_alloS2T("cold_path.ui.new_visual_schedule_art_studio_supports", "New visual schedule — Art Studio supports")}</option>
+                      {schedules.map((schedule, index) => <option key={'schedule-' + (schedule.id || index)} value={'schedule:' + (schedule.id || '')}>{_alloS2T("cold_path.ui.schedule", "Schedule:")} {schedule.title || _alloS2T("cold_path.ui.untitled_schedule", "Untitled Schedule")}</option>)}
                     </select>
                   </div>
-                  <div className="rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-xs text-indigo-950 leading-relaxed">
-                    This saves a static image tile. The original interactive Art Studio tool remains available in the STEAM Lab.
-                  </div>
+                  <div className="rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-xs text-indigo-950 leading-relaxed">{_alloS2T("cold_path.ui.this_saves_a_static_image_tile", "This saves a static image tile. The original interactive Art Studio tool remains available in the STEAM Lab.")}</div>
                   <div className="flex justify-end gap-2">
-                    <button type="button" onClick={() => setStemArtworkHandoff(null)} className="min-h-11 px-4 rounded-lg border border-slate-400 text-sm font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1">Cancel</button>
-                    <button type="button" onClick={saveStemArtworkAsVisualSupport} disabled={!safeLabel.trim()} className="min-h-11 px-4 rounded-lg bg-indigo-700 text-white text-sm font-bold hover:bg-indigo-800 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1">Save visual support</button>
+                    <button type="button" onClick={() => setStemArtworkHandoff(null)} className="min-h-11 px-4 rounded-lg border border-slate-400 text-sm font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1">{_alloS2T("cold_path.ui.cancel", "Cancel")}</button>
+                    <button type="button" onClick={saveStemArtworkAsVisualSupport} disabled={!safeLabel.trim()} className="min-h-11 px-4 rounded-lg bg-indigo-700 text-white text-sm font-bold hover:bg-indigo-800 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1">{_alloS2T("cold_path.ui.save_visual_support", "Save visual support")}</button>
                   </div>
                 </div>
               </div>
@@ -510,7 +521,7 @@ function StemArtworkHandoffView(props) {
 }
 
 // Extracted from AlloFlowANTI.txt (session-start-options).
-function SessionStartOptionsView(props) {
+function SessionStartOptionsView(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   const { X, setMbPanelOpen, setShowLiveLessonPrep, setShowSessionStartOptions, startClassSession, t } = props;
   // The dialog owns its focus trap: it starts when this view mounts and ends when it leaves.
   const sessionStartOptionsRef = React.useRef(null);
@@ -551,7 +562,7 @@ function SessionStartOptionsView(props) {
 }
 
 // Extracted from AlloFlowANTI.txt (translate-modal).
-function TranslateModalView(props) {
+function TranslateModalView(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   const { Languages, X, _alloHostHandlersOptional, currentUiLanguage, generatedContent, handleSetIsTranslateModalOpenToFalse, handleTranslateAction, headerTranslationMode, isProcessing, resolveTranslationPolicy, selectedLanguages, setHeaderTranslationMode, setTargetTranslationLang, setTranslateScope, t, targetTranslationLang, translationMode, translationTargetChoices } = props;
   // The dialog owns its focus trap: it starts when this view mounts and ends when it leaves.
   const translateModalRef = React.useRef(null);

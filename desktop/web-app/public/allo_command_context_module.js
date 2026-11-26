@@ -6,6 +6,25 @@ var React = window.React;
 if (!React) { console.error('[AlloCommandContext] React not found on window'); return; }
 window.AlloModules = window.AlloModules || {};
 if (window.AlloModules.AlloCommandContext) return;
+var _alloS2PropT = null;
+function _alloS2T(key, fallback, params) {
+  var fn = (typeof _alloS2PropT === 'function' ? _alloS2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try {
+      val = params !== undefined ? fn(key, params) : fn(key);
+    } catch (_) {
+      val = null;
+    }
+  }
+  var out = typeof val === 'string' && val.trim() && val !== key ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) {
+      out = out.split('{' + name + '}').join(String(params[name]));
+    });
+  }
+  return out;
+}
 // Auto-extracted from AlloFlowANTI.txt (_alloCmdCtx, the AlloBot command context).
 // Edit this file, then rebuild its CDN module. The host shim passes every free
 // variable of the original body as `deps`; module-scope bindings that the boot
@@ -16,6 +35,7 @@ if (window.AlloModules.AlloCommandContext) return;
 const _alloCommandScopeOwners = new WeakMap();
 let _alloCommandScopeSequence = 0;
 function _alloCommandScopeToken(deps) {
+  if (deps && typeof deps.t === 'function') _alloS2PropT = deps.t;
   const owner = deps && deps._alloCmdCtxRef;
   if (!owner || typeof owner !== 'object') return '';
   const current = [deps.canvasRecoveryCurrentIdRef && deps.canvasRecoveryCurrentIdRef.current, deps.inputText, deps.generatedContent, deps.history, deps.activeView, deps.activeBlueprint, deps.fullPackRun, deps.isTeacherMode, deps.isStudentLinkMode, deps.isIndependentMode, deps.isParentMode, deps.isProcessing, deps.isGeneratingSource, deps.isGeneratingPersona, deps.isExtracting, deps.gradeLevel, deps.leveledTextLanguage, deps.dokLevel, deps.targetStandards, deps.studentInterests, deps.studentProjectSettings, deps.sourceTopic, deps.sourceTone, deps.sourceLength, deps.hasSourceOrAnalysis, deps.standardsInput, deps.standardInputValue, deps.studentAiPolicyForShare, deps.homeworkExpiryDays, deps.latestStudentPreviewShare, deps.latestLessonPlan];
@@ -33,6 +53,7 @@ let _alloCommandWorkspaceSequence = 0;
 let _alloBrainstormOpenGeneration = 0;
 let _alloBrainstormOpenTimer = null;
 function _alloCommandWorkspaceToken(deps) {
+  if (deps && typeof deps.t === 'function') _alloS2PropT = deps.t;
   const owner = deps && deps._alloCmdCtxRef;
   if (!owner || typeof owner !== 'object') return '';
   const current = [deps.canvasRecoveryCurrentIdRef && deps.canvasRecoveryCurrentIdRef.current, deps.inputText, deps.isTeacherMode, deps.isStudentLinkMode, deps.isParentMode, deps.isIndependentMode];
@@ -82,6 +103,7 @@ function _alloLessonRevisionResources(getter) {
   }
 }
 function buildAlloCommandContext(deps) {
+  if (deps && typeof deps.t === 'function') _alloS2PropT = deps.t;
   const {
     GUIDED_TOUR_MAP,
     LIVE_SIGNAL_OPTIONS,
@@ -571,7 +593,7 @@ function buildAlloCommandContext(deps) {
         canSkip: guidedStep < steps.length - 1 && !required,
         canFocus: !!(step.id && GUIDED_TOUR_MAP[step.id]),
         busy,
-        nextReason: required && !completed ? 'Complete this required Guided milestone before moving on. Say focus guided tool to return to it.' : 'Complete the current Guided step before moving on, or say skip guided step.'
+        nextReason: required && !completed ? _alloS2T("cmd_context.ui.complete_this_required_guided_milestone_befo", "Complete this required Guided milestone before moving on. Say focus guided tool to return to it.") : _alloS2T("cmd_context.ui.complete_the_current_guided_step_before", "Complete the current Guided step before moving on, or say skip guided step.")
       };
     }
     return {};
@@ -582,53 +604,53 @@ function buildAlloCommandContext(deps) {
     if (action === 'describe') {
       const position = state.stepTotal ? ' Step ' + (state.stepIndex + 1) + ' of ' + state.stepTotal + '.' : '';
       const text = String(state.stepText || '').replace(/\s+/g, ' ').trim();
-      return (state.kind === 'guided' ? 'Guided Mode.' : 'App tutorial.') + position + (state.stepTitle ? ' ' + state.stepTitle + '.' : '') + (text ? ' ' + text : '');
+      return (state.kind === 'guided' ? _alloS2T("cmd_context.ui.guided_mode", "Guided Mode.") : _alloS2T("cmd_context.ui.app_tutorial", "App tutorial.")) + position + (state.stepTitle ? ' ' + state.stepTitle + '.' : '') + (text ? ' ' + text : '');
     }
     if (action === 'next') {
       if (state.kind === 'guided') {
         if (!state.canNext) return state.nextReason || false;
         handleGuidedSkip(false);
-        return 'Moved to the next Guided step.';
+        return _alloS2T("cmd_context.ui.moved_to_the_next_guided_step", "Moved to the next Guided step.");
       }
       handleNextTourStep();
-      return state.stepIndex >= state.stepTotal - 1 ? 'Tutorial finished.' : 'Moved to the next tutorial step.';
+      return state.stepIndex >= state.stepTotal - 1 ? _alloS2T("cmd_context.ui.tutorial_finished", "Tutorial finished.") : _alloS2T("cmd_context.ui.moved_to_the_next_tutorial_step", "Moved to the next tutorial step.");
     }
     if (action === 'previous') {
       if (!state.canPrevious) return false;
       if (state.kind === 'guided') setGuidedStep(value => Math.max(0, value - 1));else handlePrevTourStep();
-      return 'Moved to the previous tutorial step.';
+      return _alloS2T("cmd_context.ui.moved_to_the_previous_tutorial_step", "Moved to the previous tutorial step.");
     }
     if (action === 'focus' && state.kind === 'guided') {
       if (!state.canFocus) return false;
       focusGuidedTarget();
-      return 'Focused the current Guided tool.';
+      return _alloS2T("cmd_context.ui.focused_the_current_guided_tool", "Focused the current Guided tool.");
     }
     if (action === 'skip' && state.kind === 'guided') {
       if (!state.canSkip) return false;
       handleGuidedSkip(true);
-      return 'Skipped the current Guided step. Your existing resources remain in History.';
+      return _alloS2T("cmd_context.ui.skipped_the_current_guided_step_your", "Skipped the current Guided step. Your existing resources remain in History.");
     }
     if (action === 'review_latest' && state.kind === 'guided') {
       const createdIds = Array.isArray(guidedCreatedHistoryIds) ? guidedCreatedHistoryIds : [];
       const latestId = createdIds.length ? createdIds[createdIds.length - 1] : '';
       const item = latestId && (Array.isArray(history) ? history : []).find(entry => entry && entry.id === latestId);
-      if (!item) return 'No resource created by this Guided run is available to review yet.';
+      if (!item) return _alloS2T("cmd_context.ui.no_resource_created_by_this_guided", "No resource created by this Guided run is available to review yet.");
       handleRestoreView(item, {
         suppressLiveFollow: true
       });
-      return 'Opening the latest Guided resource, ' + String(item.title || item.type || 'resource') + '.';
+      return _alloS2T("cmd_context.ui.opening_the_latest_guided_resource", "Opening the latest Guided resource,") + " " + String(item.title || item.type || 'resource') + '.';
     }
     if (action === 'exit') {
       if (state.kind === 'guided') {
         handleExitGuidedMode();
-        return 'Guided Mode closed. Progress remains saved on this device.';
+        return _alloS2T("cmd_context.ui.guided_mode_closed_progress_remains_saved", "Guided Mode closed. Progress remains saved on this device.");
       }
       if (spotlightMessage) {
         setRunTour(false);
         setIsSpotlightMode(false);
         setSpotlightMessage('');
       } else handleSetRunTourToFalse();
-      return 'Tutorial closed.';
+      return _alloS2T("cmd_context.ui.tutorial_closed", "Tutorial closed.");
     }
     return false;
   };
@@ -744,67 +766,67 @@ function buildAlloCommandContext(deps) {
   // @section VOICE_SEMANTIC_HOST
   // State-derived orientation: direct app state only, never simulated clicks.
   const describeCurrentScreen = () => {
-    if (showSaveModal) return saveType === 'student' ? 'Save My Work is open. Review or edit the file name, save, or cancel.' : 'Save Project is open. Review or edit the file name, save, or cancel.';
-    if (showSubmitModal) return 'Submit Work is open. Review the submission details, submit, or cancel.';
-    if (showStudentEntry && hasSelectedRole && !isTeacherMode) return 'Student Entry is open. Enter the learner name or nickname, continue, or close the dialog.';
-    if (runTour && tourRect) return invokeTutorialVoiceAction('describe') || 'The app tutorial is open.';
-    if (showAIBackendModal) return 'AI setup is open. Choose a provider and model, test the connection, or close the dialog.';
-    if (showTextSettings) return 'Text Settings is open. Change text size, spacing, font, reading theme, or color support.';
-    if (showVoiceSettings) return 'Voice & Audio Settings is open. Choose voice input, spoken output, speed, or volume.';
-    if (isTranslateModalOpen) return 'The Translation dialog is open. Choose a language, translate the current resource, or close the dialog.';
-    if (isGateOpen) return 'Protected educator access is open. Enter the access code or cancel. Voice commands will not speak or expose the code.';
-    if (isProjectSettingsOpen) return 'Project Settings is open for learner permissions, accessibility supports, and project options.';
-    if (showDirectionsComposer) return 'The Assignment Directions editor is open for directions, goals, and success criteria.';
-    if (showAssessmentBuilder) return 'Assessment Builder is open for designing an assessment and supporting activities.';
-    if (showUDLGuide) return 'The UDL Guide is open with accessibility supports and lesson guidance.';
-    if (showLivePollingPanel) return 'The Live Poll composer is open. Review the prompt and choices before broadcasting.';
-    if (showStudentSignals) return 'The Teacher Signal panel is open. Choose help, more time, or ready.';
-    if (showLiveDock) return 'The Live Dashboard is open with polls, understanding checks, groups, and classroom activities.';
-    if (showExportPreview) return 'Document Builder is open for reviewing, differentiating, and exporting the current resource.';
-    if (showExportMenu) return 'The Export Menu is open. Choose an available download or sharing format.';
-    if (showSessionModal) return 'The Class Session dialog is open for starting, joining, or managing a live class.';
-    if (showRecentQrShares) return 'Share and Collect is open with recent links, polls, surveys, and response results.';
-    if (isResearchSuiteOpen && !showClassAnalytics) return 'Research Suite is open with study design, consent provenance, instruments, fidelity logs, and research exports.';
-    if (showClassAnalytics) return 'Class Analytics is open with learner progress and classroom evidence.';
-    if (isAdminHubOpen) return 'Leadership Hub is open with administrative planning, coaching, and program tools.';
-    if (showNotebook) return 'The Notebook is open with saved notes and entries.';
-    if (!hasSelectedMode) return 'AlloFlow launch pad. Choose Full Platform, Guided Setup, Learning Tools, or Educator Tools. You can also enable Voice Access.';
-    if (!hasSelectedRole) return 'Role selection. Choose Student, Teacher, Parent, or Independent Learner. Protected roles may ask for an access code.';
-    if (showReadThisPage) return 'Read This Page is open. Read everything, move between items, pause or resume, stop, or close the reader.';
-    if (isTestPrepHubOpen) return 'Test Prep Hub is open. Choose a practice set, study resource, or hands-free practice session.';
-    if (isLinguaPracticeOpen) return 'Lingua Practice is open for language learning and practice.';
-    if (isTimelineStudioOpen) return 'Timeline Studio is open for exploring and creating timelines.';
-    if (isOpenGrooveOpen) return 'Open Groove Studio is open for music creation.';
-    if (showResearchHub) return 'Research Hub is open for finding and organizing sources.';
-    if (showLitLab) return 'Lit Lab is open for literature and reading activities.';
-    if (showLearningWebExplorer) return 'Learning Web: Explore is open for standards, concepts, lessons, evidence, and word connections.';
-    if (showMindMap) return 'Learning Web: Unit Path is open for connected lessons, standards, and evidence.';
-    if (showPoetTree) return 'Poet Tree is open for guided poetry writing.';
-    if (showStemLab) return stemLabTool ? 'STEAM Lab is open to ' + String(stemLabTool).replace(/[-_]/g, ' ') + '.' : 'STEAM Lab is open. Choose a tool to explore.';
-    if (showStoryForge) return 'StoryForge is open for creating and reviewing a story.';
-    if (isAlloHavenOpen) return 'AlloHaven is open.';
-    if (showBehaviorLens) return 'BehaviorLens is open for reviewing behavior evidence and supports.';
-    if (showReportWriter) return 'Report Writer is open for preparing an educator report.';
-    if (isSymbolStudioOpen) return 'Symbol Studio is open for creating visual and symbol supports.';
-    if (isVideoStudioOpen) return 'Video Studio is open for recording and reviewing instructional video.';
-    if (isAlloStudioOpen) return 'AlloStudio is open for creating media and learning materials.';
-    if (showCinematicStudio) return 'Cinematic Studio is open for building a narrated visual sequence.';
-    if (isAccessibilityLabOpen) return 'Accessibility Lab is open for checking and improving access supports.';
-    if (isCommunityCatalogOpen) return 'Community Catalog is open for browsing shared learning resources.';
-    if (isReadingLibraryOpen) return 'Reading Library is open for finding and reading accessible books and texts.';
-    if (isDynamicAssessmentOpen) return 'Dynamic Assessment is open for adaptive practice and review.';
-    if (showSelHub) return 'SEL Hub is open for social-emotional learning activities.';
-    if (showLearningHub) return 'Learning Hub is open. Browse learner tools and resources.';
-    if (showEducatorHub) return 'Educator Hub is open. Browse teaching, accessibility, and classroom tools.';
-    if (activeView === 'dashboard') return 'AlloFlow dashboard is open.';
-    if (activeView === 'input') return 'Source input is open.';
-    if (activeView === 'history' || activeSidebarTab === 'history' && !generatedContent) return 'History is open with saved and recent work.';
+    if (showSaveModal) return saveType === 'student' ? _alloS2T("cmd_context.ui.save_my_work_is_open_review", "Save My Work is open. Review or edit the file name, save, or cancel.") : _alloS2T("cmd_context.ui.save_project_is_open_review_or", "Save Project is open. Review or edit the file name, save, or cancel.");
+    if (showSubmitModal) return _alloS2T("cmd_context.ui.submit_work_is_open_review_the", "Submit Work is open. Review the submission details, submit, or cancel.");
+    if (showStudentEntry && hasSelectedRole && !isTeacherMode) return _alloS2T("cmd_context.ui.student_entry_is_open_enter_the", "Student Entry is open. Enter the learner name or nickname, continue, or close the dialog.");
+    if (runTour && tourRect) return invokeTutorialVoiceAction('describe') || _alloS2T("cmd_context.ui.the_app_tutorial_is_open", "The app tutorial is open.");
+    if (showAIBackendModal) return _alloS2T("cmd_context.ui.ai_setup_is_open_choose_a", "AI setup is open. Choose a provider and model, test the connection, or close the dialog.");
+    if (showTextSettings) return _alloS2T("cmd_context.ui.text_settings_is_open_change_text", "Text Settings is open. Change text size, spacing, font, reading theme, or color support.");
+    if (showVoiceSettings) return _alloS2T("cmd_context.ui.voice_audio_settings_is_open_choose", "Voice & Audio Settings is open. Choose voice input, spoken output, speed, or volume.");
+    if (isTranslateModalOpen) return _alloS2T("cmd_context.ui.the_translation_dialog_is_open_choose", "The Translation dialog is open. Choose a language, translate the current resource, or close the dialog.");
+    if (isGateOpen) return _alloS2T("cmd_context.ui.protected_educator_access_is_open_enter", "Protected educator access is open. Enter the access code or cancel. Voice commands will not speak or expose the code.");
+    if (isProjectSettingsOpen) return _alloS2T("cmd_context.ui.project_settings_is_open_for_learner", "Project Settings is open for learner permissions, accessibility supports, and project options.");
+    if (showDirectionsComposer) return _alloS2T("cmd_context.ui.the_assignment_directions_editor_is_open", "The Assignment Directions editor is open for directions, goals, and success criteria.");
+    if (showAssessmentBuilder) return _alloS2T("cmd_context.ui.assessment_builder_is_open_for_designing", "Assessment Builder is open for designing an assessment and supporting activities.");
+    if (showUDLGuide) return _alloS2T("cmd_context.ui.the_udl_guide_is_open_with", "The UDL Guide is open with accessibility supports and lesson guidance.");
+    if (showLivePollingPanel) return _alloS2T("cmd_context.ui.the_live_poll_composer_is_open", "The Live Poll composer is open. Review the prompt and choices before broadcasting.");
+    if (showStudentSignals) return _alloS2T("cmd_context.ui.the_teacher_signal_panel_is_open", "The Teacher Signal panel is open. Choose help, more time, or ready.");
+    if (showLiveDock) return _alloS2T("cmd_context.ui.the_live_dashboard_is_open_with", "The Live Dashboard is open with polls, understanding checks, groups, and classroom activities.");
+    if (showExportPreview) return _alloS2T("cmd_context.ui.document_builder_is_open_for_reviewing", "Document Builder is open for reviewing, differentiating, and exporting the current resource.");
+    if (showExportMenu) return _alloS2T("cmd_context.ui.the_export_menu_is_open_choose", "The Export Menu is open. Choose an available download or sharing format.");
+    if (showSessionModal) return _alloS2T("cmd_context.ui.the_class_session_dialog_is_open", "The Class Session dialog is open for starting, joining, or managing a live class.");
+    if (showRecentQrShares) return _alloS2T("cmd_context.ui.share_and_collect_is_open_with", "Share and Collect is open with recent links, polls, surveys, and response results.");
+    if (isResearchSuiteOpen && !showClassAnalytics) return _alloS2T("cmd_context.ui.research_suite_is_open_with_study", "Research Suite is open with study design, consent provenance, instruments, fidelity logs, and research exports.");
+    if (showClassAnalytics) return _alloS2T("cmd_context.ui.class_analytics_is_open_with_learner", "Class Analytics is open with learner progress and classroom evidence.");
+    if (isAdminHubOpen) return _alloS2T("cmd_context.ui.leadership_hub_is_open_with_administrative", "Leadership Hub is open with administrative planning, coaching, and program tools.");
+    if (showNotebook) return _alloS2T("cmd_context.ui.the_notebook_is_open_with_saved", "The Notebook is open with saved notes and entries.");
+    if (!hasSelectedMode) return _alloS2T("cmd_context.ui.alloflow_launch_pad_choose_full_platform", "AlloFlow launch pad. Choose Full Platform, Guided Setup, Learning Tools, or Educator Tools. You can also enable Voice Access.");
+    if (!hasSelectedRole) return _alloS2T("cmd_context.ui.role_selection_choose_student_teacher_parent", "Role selection. Choose Student, Teacher, Parent, or Independent Learner. Protected roles may ask for an access code.");
+    if (showReadThisPage) return _alloS2T("cmd_context.ui.read_this_page_is_open_read", "Read This Page is open. Read everything, move between items, pause or resume, stop, or close the reader.");
+    if (isTestPrepHubOpen) return _alloS2T("cmd_context.ui.test_prep_hub_is_open_choose", "Test Prep Hub is open. Choose a practice set, study resource, or hands-free practice session.");
+    if (isLinguaPracticeOpen) return _alloS2T("cmd_context.ui.lingua_practice_is_open_for_language", "Lingua Practice is open for language learning and practice.");
+    if (isTimelineStudioOpen) return _alloS2T("cmd_context.ui.timeline_studio_is_open_for_exploring", "Timeline Studio is open for exploring and creating timelines.");
+    if (isOpenGrooveOpen) return _alloS2T("cmd_context.ui.open_groove_studio_is_open_for", "Open Groove Studio is open for music creation.");
+    if (showResearchHub) return _alloS2T("cmd_context.ui.research_hub_is_open_for_finding", "Research Hub is open for finding and organizing sources.");
+    if (showLitLab) return _alloS2T("cmd_context.ui.lit_lab_is_open_for_literature", "Lit Lab is open for literature and reading activities.");
+    if (showLearningWebExplorer) return _alloS2T("cmd_context.ui.learning_web_explore_is_open_for", "Learning Web: Explore is open for standards, concepts, lessons, evidence, and word connections.");
+    if (showMindMap) return _alloS2T("cmd_context.ui.learning_web_unit_path_is_open", "Learning Web: Unit Path is open for connected lessons, standards, and evidence.");
+    if (showPoetTree) return _alloS2T("cmd_context.ui.poet_tree_is_open_for_guided", "Poet Tree is open for guided poetry writing.");
+    if (showStemLab) return stemLabTool ? _alloS2T("cmd_context.ui.steam_lab_is_open_to", "STEAM Lab is open to") + " " + String(stemLabTool).replace(/[-_]/g, ' ') + '.' : _alloS2T("cmd_context.ui.steam_lab_is_open_choose_a", "STEAM Lab is open. Choose a tool to explore.");
+    if (showStoryForge) return _alloS2T("cmd_context.ui.storyforge_is_open_for_creating_and", "StoryForge is open for creating and reviewing a story.");
+    if (isAlloHavenOpen) return _alloS2T("cmd_context.ui.allohaven_is_open", "AlloHaven is open.");
+    if (showBehaviorLens) return _alloS2T("cmd_context.ui.behaviorlens_is_open_for_reviewing_behavior", "BehaviorLens is open for reviewing behavior evidence and supports.");
+    if (showReportWriter) return _alloS2T("cmd_context.ui.report_writer_is_open_for_preparing", "Report Writer is open for preparing an educator report.");
+    if (isSymbolStudioOpen) return _alloS2T("cmd_context.ui.symbol_studio_is_open_for_creating", "Symbol Studio is open for creating visual and symbol supports.");
+    if (isVideoStudioOpen) return _alloS2T("cmd_context.ui.video_studio_is_open_for_recording", "Video Studio is open for recording and reviewing instructional video.");
+    if (isAlloStudioOpen) return _alloS2T("cmd_context.ui.allostudio_is_open_for_creating_media", "AlloStudio is open for creating media and learning materials.");
+    if (showCinematicStudio) return _alloS2T("cmd_context.ui.cinematic_studio_is_open_for_building", "Cinematic Studio is open for building a narrated visual sequence.");
+    if (isAccessibilityLabOpen) return _alloS2T("cmd_context.ui.accessibility_lab_is_open_for_checking", "Accessibility Lab is open for checking and improving access supports.");
+    if (isCommunityCatalogOpen) return _alloS2T("cmd_context.ui.community_catalog_is_open_for_browsing", "Community Catalog is open for browsing shared learning resources.");
+    if (isReadingLibraryOpen) return _alloS2T("cmd_context.ui.reading_library_is_open_for_finding", "Reading Library is open for finding and reading accessible books and texts.");
+    if (isDynamicAssessmentOpen) return _alloS2T("cmd_context.ui.dynamic_assessment_is_open_for_adaptive", "Dynamic Assessment is open for adaptive practice and review.");
+    if (showSelHub) return _alloS2T("cmd_context.ui.sel_hub_is_open_for_social", "SEL Hub is open for social-emotional learning activities.");
+    if (showLearningHub) return _alloS2T("cmd_context.ui.learning_hub_is_open_browse_learner", "Learning Hub is open. Browse learner tools and resources.");
+    if (showEducatorHub) return _alloS2T("cmd_context.ui.educator_hub_is_open_browse_teaching", "Educator Hub is open. Browse teaching, accessibility, and classroom tools.");
+    if (activeView === 'dashboard') return _alloS2T("cmd_context.ui.alloflow_dashboard_is_open", "AlloFlow dashboard is open.");
+    if (activeView === 'input') return _alloS2T("cmd_context.ui.source_input_is_open", "Source input is open.");
+    if (activeView === 'history' || activeSidebarTab === 'history' && !generatedContent) return _alloS2T("cmd_context.ui.history_is_open_with_saved_and", "History is open with saved and recent work.");
     if (generatedContent) {
       const title = String(generatedContent.title || generatedContent.name || '').trim();
       const type = String(generatedContent.type || 'resource').replace(/[-_]/g, ' ');
-      return (title ? title + '. ' : '') + 'A ' + type + ' resource is open.';
+      return (title ? title + '. ' : '') + 'A ' + type + (" " + _alloS2T("cmd_context.ui.resource_is_open", "resource is open."));
     }
-    return 'AlloFlow workspace is open.';
+    return _alloS2T("cmd_context.ui.alloflow_workspace_is_open", "AlloFlow workspace is open.");
   };
   const listCurrentActions = () => {
     // Production responses come from the same gated registry that will
@@ -891,33 +913,33 @@ function buildAlloCommandContext(deps) {
         if (labels.length) return labels;
       }
     } catch (_) {}
-    if (showAIBackendModal) return ['choose an AI provider', 'choose a model', 'test the connection', 'close the current surface'];
-    if (showTextSettings) return ['make text bigger', 'make text smaller', 'change line spacing', 'change the reading theme', 'close the current surface'];
-    if (showVoiceSettings) return ['choose voice input', 'choose spoken-output voice', 'change speed', 'change volume', 'close the current surface'];
-    if (isTranslateModalOpen) return ['choose a translation language', 'translate the current resource', 'close the current surface'];
-    if (isGateOpen) return ['enter the access code', 'cancel protected access', 'repeat the last response'];
-    if (isProjectSettingsOpen) return ['review learner permissions', 'change project options', 'close the current surface'];
-    if (showDirectionsComposer) return ['edit directions', 'edit goals', 'save assignment directions', 'close the current surface'];
-    if (showAssessmentBuilder) return ['add an assessment item', 'review the assessment', 'save the assessment', 'close the current surface'];
-    if (showLivePollingPanel) return ['review the poll', 'broadcast the poll', 'close the current surface'];
-    if (showStudentSignals) return ['send a help signal', 'ask for more time', 'send a ready signal', 'close the current surface'];
-    if (showReadThisPage) return ['read everything', 'next reading item', 'previous reading item', 'repeat this item', 'pause reading', 'resume reading', 'stop reading', 'close the current surface'];
-    if (!hasSelectedMode) return ['choose Full Platform', 'choose Guided Setup', 'choose Learning Tools', 'choose Educator Tools', 'enable Voice Access'];
-    if (!hasSelectedRole) return ['choose Student', 'choose Teacher', 'choose Parent', 'choose Independent Learner', 'enable Voice Access'];
-    if (isTestPrepHubOpen) return ['choose a practice set', 'start hands-free practice', 'open progress', 'describe the current screen', 'close the current surface'];
-    if (showLearningHub) return ['open Test Prep Hub', 'open Reading Library', 'open STEAM Lab', 'close the current surface'];
-    if (showEducatorHub) return ['open source input', 'open Assessment Builder', 'open Class Analytics', 'close the current surface'];
-    if (showNotebook) return ['review notebook entries', 'open a notebook entry', 'close the current surface'];
-    if (showLiveDock) return ['open a live poll', 'run a quick check', 'open group tools', 'close the current surface'];
-    if (showExportPreview) return ['review the document', 'change document options', 'export the document', 'close the current surface'];
-    if (showExportMenu) return ['list export choices', 'choose an export format', 'close the current surface'];
-    if (showSessionModal) return ['start a class session', 'join a class session', 'manage the active session', 'close the current surface'];
-    if (showRecentQrShares || showClassAnalytics || isResearchSuiteOpen || isAdminHubOpen || showUDLGuide) return ['describe the current screen', 'list available actions', 'close the current surface'];
+    if (showAIBackendModal) return [_alloS2T("cmd_context.ui.choose_an_ai_provider", "choose an AI provider"), _alloS2T("cmd_context.ui.choose_a_model", "choose a model"), _alloS2T("cmd_context.ui.test_the_connection", "test the connection"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
+    if (showTextSettings) return [_alloS2T("cmd_context.ui.make_text_bigger", "make text bigger"), _alloS2T("cmd_context.ui.make_text_smaller", "make text smaller"), _alloS2T("cmd_context.ui.change_line_spacing", "change line spacing"), _alloS2T("cmd_context.ui.change_the_reading_theme", "change the reading theme"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
+    if (showVoiceSettings) return [_alloS2T("cmd_context.ui.choose_voice_input", "choose voice input"), _alloS2T("cmd_context.ui.choose_spoken_output_voice", "choose spoken-output voice"), _alloS2T("cmd_context.ui.change_speed", "change speed"), _alloS2T("cmd_context.ui.change_volume", "change volume"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
+    if (isTranslateModalOpen) return [_alloS2T("cmd_context.ui.choose_a_translation_language", "choose a translation language"), _alloS2T("cmd_context.ui.translate_the_current_resource", "translate the current resource"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
+    if (isGateOpen) return [_alloS2T("cmd_context.ui.enter_the_access_code", "enter the access code"), _alloS2T("cmd_context.ui.cancel_protected_access", "cancel protected access"), _alloS2T("cmd_context.ui.repeat_the_last_response", "repeat the last response")];
+    if (isProjectSettingsOpen) return [_alloS2T("cmd_context.ui.review_learner_permissions", "review learner permissions"), _alloS2T("cmd_context.ui.change_project_options", "change project options"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
+    if (showDirectionsComposer) return [_alloS2T("cmd_context.ui.edit_directions", "edit directions"), _alloS2T("cmd_context.ui.edit_goals", "edit goals"), _alloS2T("cmd_context.ui.save_assignment_directions", "save assignment directions"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
+    if (showAssessmentBuilder) return [_alloS2T("cmd_context.ui.add_an_assessment_item", "add an assessment item"), _alloS2T("cmd_context.ui.review_the_assessment", "review the assessment"), _alloS2T("cmd_context.ui.save_the_assessment", "save the assessment"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
+    if (showLivePollingPanel) return [_alloS2T("cmd_context.ui.review_the_poll", "review the poll"), _alloS2T("cmd_context.ui.broadcast_the_poll", "broadcast the poll"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
+    if (showStudentSignals) return [_alloS2T("cmd_context.ui.send_a_help_signal", "send a help signal"), _alloS2T("cmd_context.ui.ask_for_more_time", "ask for more time"), _alloS2T("cmd_context.ui.send_a_ready_signal", "send a ready signal"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
+    if (showReadThisPage) return [_alloS2T("cmd_context.ui.read_everything", "read everything"), _alloS2T("cmd_context.ui.next_reading_item", "next reading item"), _alloS2T("cmd_context.ui.previous_reading_item", "previous reading item"), _alloS2T("cmd_context.ui.repeat_this_item", "repeat this item"), _alloS2T("cmd_context.ui.pause_reading", "pause reading"), _alloS2T("cmd_context.ui.resume_reading", "resume reading"), _alloS2T("cmd_context.ui.stop_reading", "stop reading"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
+    if (!hasSelectedMode) return [_alloS2T("cmd_context.ui.choose_full_platform", "choose Full Platform"), _alloS2T("cmd_context.ui.choose_guided_setup", "choose Guided Setup"), _alloS2T("cmd_context.ui.choose_learning_tools", "choose Learning Tools"), _alloS2T("cmd_context.ui.choose_educator_tools", "choose Educator Tools"), _alloS2T("cmd_context.ui.enable_voice_access", "enable Voice Access")];
+    if (!hasSelectedRole) return [_alloS2T("cmd_context.ui.choose_student", "choose Student"), _alloS2T("cmd_context.ui.choose_teacher", "choose Teacher"), _alloS2T("cmd_context.ui.choose_parent", "choose Parent"), _alloS2T("cmd_context.ui.choose_independent_learner", "choose Independent Learner"), _alloS2T("cmd_context.ui.enable_voice_access", "enable Voice Access")];
+    if (isTestPrepHubOpen) return [_alloS2T("cmd_context.ui.choose_a_practice_set", "choose a practice set"), _alloS2T("cmd_context.ui.start_hands_free_practice", "start hands-free practice"), _alloS2T("cmd_context.ui.open_progress", "open progress"), _alloS2T("cmd_context.ui.describe_the_current_screen", "describe the current screen"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
+    if (showLearningHub) return [_alloS2T("cmd_context.ui.open_test_prep_hub", "open Test Prep Hub"), _alloS2T("cmd_context.ui.open_reading_library", "open Reading Library"), _alloS2T("cmd_context.ui.open_steam_lab", "open STEAM Lab"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
+    if (showEducatorHub) return [_alloS2T("cmd_context.ui.open_source_input", "open source input"), _alloS2T("cmd_context.ui.open_assessment_builder", "open Assessment Builder"), _alloS2T("cmd_context.ui.open_class_analytics", "open Class Analytics"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
+    if (showNotebook) return [_alloS2T("cmd_context.ui.review_notebook_entries", "review notebook entries"), _alloS2T("cmd_context.ui.open_a_notebook_entry", "open a notebook entry"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
+    if (showLiveDock) return [_alloS2T("cmd_context.ui.open_a_live_poll", "open a live poll"), _alloS2T("cmd_context.ui.run_a_quick_check", "run a quick check"), _alloS2T("cmd_context.ui.open_group_tools", "open group tools"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
+    if (showExportPreview) return [_alloS2T("cmd_context.ui.review_the_document", "review the document"), _alloS2T("cmd_context.ui.change_document_options", "change document options"), _alloS2T("cmd_context.ui.export_the_document", "export the document"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
+    if (showExportMenu) return [_alloS2T("cmd_context.ui.list_export_choices", "list export choices"), _alloS2T("cmd_context.ui.choose_an_export_format", "choose an export format"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
+    if (showSessionModal) return [_alloS2T("cmd_context.ui.start_a_class_session", "start a class session"), _alloS2T("cmd_context.ui.join_a_class_session", "join a class session"), _alloS2T("cmd_context.ui.manage_the_active_session", "manage the active session"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
+    if (showRecentQrShares || showClassAnalytics || isResearchSuiteOpen || isAdminHubOpen || showUDLGuide) return [_alloS2T("cmd_context.ui.describe_the_current_screen", "describe the current screen"), _alloS2T("cmd_context.ui.list_available_actions", "list available actions"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
     if (isLinguaPracticeOpen || isTimelineStudioOpen || isOpenGrooveOpen || showResearchHub || showLitLab || showLearningWebExplorer || showMindMap || showPoetTree || showStemLab || showStoryForge || isAlloHavenOpen || showBehaviorLens || showReportWriter || isSymbolStudioOpen || isVideoStudioOpen || isAlloStudioOpen || showCinematicStudio || isAccessibilityLabOpen || isCommunityCatalogOpen || isReadingLibraryOpen || isDynamicAssessmentOpen || showSelHub) {
-      return ['describe the current screen', 'list available actions', 'close the current surface'];
+      return [_alloS2T("cmd_context.ui.describe_the_current_screen", "describe the current screen"), _alloS2T("cmd_context.ui.list_available_actions", "list available actions"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
     }
     if (generatedContent) {
-      const actions = ['read this page'];
+      const actions = [_alloS2T("cmd_context.ui.read_this_page", "read this page")];
       if (assignmentDirections) actions.push('check assignment progress', 'go to the next assignment step');
       if (commandAudience === 'student') {
         if (Array.isArray(history) && history.length > 0) actions.push('save my work');
@@ -928,8 +950,8 @@ function buildAlloCommandContext(deps) {
       actions.push('close the current surface');
       return actions;
     }
-    if (activeSidebarTab === 'history') return ['review recent work', 'open saved work', 'go back'];
-    if (activeView === 'input') return ['write source text', 'find a resource online', 'generate source from a topic', 'go back'];
+    if (activeSidebarTab === 'history') return [_alloS2T("cmd_context.ui.review_recent_work", "review recent work"), _alloS2T("cmd_context.ui.open_saved_work", "open saved work"), _alloS2T("cmd_context.ui.go_back", "go back")];
+    if (activeView === 'input') return [_alloS2T("cmd_context.ui.write_source_text", "write source text"), _alloS2T("cmd_context.ui.find_a_resource_online", "find a resource online"), _alloS2T("cmd_context.ui.generate_source_from_a_topic", "generate source from a topic"), _alloS2T("cmd_context.ui.go_back", "go back")];
     return commandAudience === 'student' ? ['open Learning Hub', 'open Test Prep Hub', 'open my notebook', 'describe the current screen'] : ['open Educator Hub', 'open Learning Hub', 'open source input', 'open history', 'describe the current screen'];
   };
   const closeCurrentSurface = () => {
@@ -1480,7 +1502,7 @@ function buildAlloCommandContext(deps) {
       ready: false,
       active: false,
       state: isTestPrepHubOpen ? 'loading' : 'closed',
-      message: isTestPrepHubOpen ? 'Test Prep voice controls are still loading. Try again in a moment.' : 'Open Test Prep Hub first.'
+      message: isTestPrepHubOpen ? _alloS2T("cmd_context.ui.test_prep_voice_controls_are_still", "Test Prep voice controls are still loading. Try again in a moment.") : _alloS2T("cmd_context.ui.open_test_prep_hub_first", "Open Test Prep Hub first.")
     };
   };
   const ctx = {
@@ -1944,7 +1966,7 @@ function buildAlloCommandContext(deps) {
         ['roster.' + user.uid + '.signalAt']: Date.now()
       })).catch(() => {
         try {
-          if (typeof addToast === 'function') addToast('Could not send signal to teacher. Please check your connection and try again.', 'error');
+          if (typeof addToast === 'function') addToast(_alloS2T("cmd_context.ui.could_not_send_signal_to_teacher", "Could not send signal to teacher. Please check your connection and try again."), 'error');
         } catch (_) {}
       });
       setShowStudentSignals(false);
@@ -1958,15 +1980,15 @@ function buildAlloCommandContext(deps) {
     getLessonRevisionResources: () => _alloLessonRevisionResources(getLessonRevisionResources),
     prepareLessonRevision: options => typeof prepareLessonRevision === 'function' ? prepareLessonRevision(options) : Promise.resolve({
       ok: false,
-      error: 'Lesson revision is unavailable. Reload the app.'
+      error: _alloS2T("cmd_context.ui.lesson_revision_is_unavailable_reload_the", "Lesson revision is unavailable. Reload the app.")
     }),
     applyLessonRevision: id => typeof applyLessonRevision === 'function' ? applyLessonRevision(id) : {
       ok: false,
-      error: 'Lesson revision is unavailable.'
+      error: _alloS2T("cmd_context.ui.lesson_revision_is_unavailable", "Lesson revision is unavailable.")
     },
     undoLessonRevision: id => typeof undoLessonRevision === 'function' ? undoLessonRevision(id) : {
       ok: false,
-      error: 'Undo is unavailable.'
+      error: _alloS2T("cmd_context.ui.undo_is_unavailable", "Undo is unavailable.")
     },
     discardLessonRevision: (id, options) => typeof discardLessonRevision === 'function' && discardLessonRevision(id, options),
     openLessonRevisionPreview: id => typeof openLessonRevisionPreview === 'function' && openLessonRevisionPreview(id),
@@ -2251,23 +2273,23 @@ function buildAlloCommandContext(deps) {
           setCustomTourSteps([{
             helpKey: 'read_this_page_toggle',
             title: t('header.read_this_page') || 'Read This Page',
-            text: 'Tap **Read This Page** anytime to hear the lesson read aloud with synchronized highlighting so you can follow along at your own pace.'
+            text: _alloS2T("cmd_context.ui.tap_read_this_page_anytime_to", "Tap **Read This Page** anytime to hear the lesson read aloud with synchronized highlighting so you can follow along at your own pace.")
           }, {
             helpKey: 'header_settings_text',
             title: t('header.text_settings') || 'Reading & Display Settings',
-            text: 'Adjust **font size**, **dyslexia-friendly fonts**, **line spacing**, **color themes**, and **reading voice speed** to make text comfortable for your eyes.'
+            text: _alloS2T("cmd_context.ui.adjust_font_size_dyslexia_friendly_fonts", "Adjust **font size**, **dyslexia-friendly fonts**, **line spacing**, **color themes**, and **reading voice speed** to make text comfortable for your eyes.")
           }, {
             helpKey: 'fab_toggle',
             title: t('fab.reading_tools') || 'Reading Tools',
-            text: 'Open the **Reading Tools** button for a Reading Ruler, Line Focus, distraction-free Focus Mode, Study Timer, and Dictation.'
+            text: _alloS2T("cmd_context.ui.open_the_reading_tools_button_for", "Open the **Reading Tools** button for a Reading Ruler, Line Focus, distraction-free Focus Mode, Study Timer, and Dictation.")
           }, {
             helpKey: 'socratic_toggle',
             title: t('socratic.title') || 'Study Helper',
-            text: 'Ask for hints and guiding questions without giving away the answer whenever you feel stuck.'
+            text: _alloS2T("cmd_context.ui.ask_for_hints_and_guiding_questions", "Ask for hints and guiding questions without giving away the answer whenever you feel stuck.")
           }, {
             helpKey: 'header_student_actions',
             title: t('header.save_work') || 'Save & Share Your Work',
-            text: 'Save your work file when you finish so you can reopen it later or turn it in to your teacher.'
+            text: _alloS2T("cmd_context.ui.save_your_work_file_when_you", "Save your work file when you finish so you can reopen it later or turn it in to your teacher.")
           }]);
         } else if (typeof setCustomTourSteps === 'function') {
           setCustomTourSteps(null);

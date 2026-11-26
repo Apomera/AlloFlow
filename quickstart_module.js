@@ -898,20 +898,20 @@ const QuickStartWizard = React.memo(({
   }, [isOpen, wizSourceReadAttempt]);
   const wizardStepHelp = {
     1: {
-      title: 'Step 1: Grade Level',
-      text: 'Select the grade level for your content. This determines vocabulary complexity, sentence structure, and concept depth. All generated materials will be calibrated to this level. You can always change it later in settings.'
+      title: wt('wizard.help_step1_title', 'Step 1: Grade Level'),
+      text: wt('wizard.help_step1_text', 'Select the grade level for your content. This determines vocabulary complexity, sentence structure, and concept depth. All generated materials will be calibrated to this level. You can always change it later in settings.')
     },
     2: {
-      title: 'Step 2: Source Material',
-      text: 'Choose how to provide your lesson content. You can paste or type text directly, fetch content from a URL, upload a file, or let the AI generate content from a topic. Each option creates a rich source document for all tools to work from.'
+      title: wt('wizard.help_step2_title', 'Step 2: Source Material'),
+      text: wt('wizard.help_step2_text', 'Choose how to provide your lesson content. You can paste or type text directly, fetch content from a URL, upload a file, or let the AI generate content from a topic. Each option creates a rich source document for all tools to work from.')
     },
     3: {
-      title: 'Step 3: Standards & Customization',
-      text: 'Align your content to academic standards (Common Core, NGSS, state-specific). You can search by AI or enter codes manually. Also set DOK level, output format, writing tone, languages, and student interests for personalized content.'
+      title: wt('wizard.help_step3_title', 'Step 3: Standards & Customization'),
+      text: wt('wizard.help_step3_text', 'Align your content to academic standards (Common Core, NGSS, state-specific). You can search by AI or enter codes manually. Also set DOK level, output format, writing tone, languages, and student interests for personalized content.')
     },
     4: {
-      title: 'Step 4: Review & Personalize',
-      text: 'Final review of your settings. Add vocabulary terms, a learning goal, citation preferences, and any custom instructions for the AI. Click Finish to generate your lesson with all configured options applied.'
+      title: wt('wizard.help_step4_title', 'Step 4: Review & Personalize'),
+      text: wt('wizard.help_step4_text', 'Final review of your settings. Add vocabulary terms, a learning goal, citation preferences, and any custom instructions for the AI. Click Finish to generate your lesson with all configured options applied.')
     }
   };
   // On open: deep-link straight to a source step when the host asked for one
@@ -2207,7 +2207,9 @@ const QuickStartWizard = React.memo(({
           ...prev,
           standards: [...prev.standards, val]
         }));
-        if (addToast) addToast(`Added ${std.code}`, "success");
+        if (addToast) addToast(wt('wizard.added_standard_toast', 'Added {code}', {
+          code: std.code
+        }), "success");
       } else if (localData.standards.length >= 3) {
         if (addToast) addToast(t('standards.toast_max_limit'), "error");
       }
@@ -2493,7 +2495,9 @@ const QuickStartWizard = React.memo(({
     }, pick(t('wizard.paste_word_count'), '{count} words').replace('{count}', String(words))), readMins > 0 && /*#__PURE__*/React.createElement("span", {
       "data-wizard-paste-readtime": "",
       className: "rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-800"
-    }, "~", readMins, " min read")), localData.pastedText && /*#__PURE__*/React.createElement("button", {
+    }, wt('wizard.paste_read_time', '~{mins} min read', {
+      mins: readMins
+    }))), localData.pastedText && /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-wizard-paste-clear": "",
       onClick: () => setLocalData(prev => ({
@@ -2718,7 +2722,7 @@ const QuickStartWizard = React.memo(({
       className: "block text-sm font-bold text-slate-600"
     }, t('wizard.interests_label_optional').replace(' (Optional)', ''), /*#__PURE__*/React.createElement("span", {
       className: "text-slate-600 font-normal"
-    }, " (Optional)")), /*#__PURE__*/React.createElement("span", {
+    }, " ", t('common.optional') || '(Optional)')), /*#__PURE__*/React.createElement("span", {
       "data-wizard-interest-count": "",
       className: "text-xs font-semibold text-slate-600 tabular-nums"
     }, localData.interests.length, "/5")), /*#__PURE__*/React.createElement("div", {

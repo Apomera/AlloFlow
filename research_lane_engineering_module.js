@@ -1,3 +1,22 @@
+var _alloE2PropT = null;
+function _alloE2T(key, fallback, params) {
+  var fn = (typeof _alloE2PropT === "function" ? _alloE2PropT : null) || (typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try {
+      val = params !== void 0 ? fn(key, params) : fn(key);
+    } catch (_) {
+      val = null;
+    }
+  }
+  var out = typeof val === "string" && val.trim() && val !== key ? val : fallback;
+  if (params && typeof params === "object" && typeof out === "string") {
+    Object.keys(params).forEach(function(name) {
+      out = out.split("{" + name + "}").join(String(params[name]));
+    });
+  }
+  return out;
+}
 (function initResearchLaneEngineering(retriesLeft) {
   "use strict";
   if (typeof window === "undefined") return;
@@ -68,49 +87,49 @@
   var STAGES = [
     {
       key: "define_problem",
-      label: "Define the Problem",
+      label: _alloE2T("engineering.ui.define_the_problem", "Define the Problem"),
       icon: "\u{1F3AF}",
-      shortLabel: "Define",
+      shortLabel: _alloE2T("engineering.ui.define", "Define"),
       color: "#b45309",
       loopBackTargets: []
     },
     {
       key: "develop_candidates",
-      label: "Develop Candidates",
+      label: _alloE2T("engineering.ui.develop_candidates", "Develop Candidates"),
       icon: "\u{1F4A1}",
-      shortLabel: "Develop",
+      shortLabel: _alloE2T("engineering.ui.develop", "Develop"),
       color: "#c2410c",
       loopBackTargets: ["define_problem"]
     },
     {
       key: "plan_test",
-      label: "Plan the Test",
+      label: _alloE2T("engineering.ui.plan_the_test", "Plan the Test"),
       icon: "\u{1F5FA}\uFE0F",
-      shortLabel: "Plan",
+      shortLabel: _alloE2T("engineering.ui.plan", "Plan"),
       color: "#92400e",
       loopBackTargets: ["define_problem", "develop_candidates"]
     },
     {
       key: "build_test",
-      label: "Build & Test",
+      label: _alloE2T("engineering.ui.build_test", "Build & Test"),
       icon: "\u{1F528}",
-      shortLabel: "Build",
+      shortLabel: _alloE2T("engineering.ui.build", "Build"),
       color: "#7c2d12",
       loopBackTargets: ["define_problem", "develop_candidates", "plan_test"]
     },
     {
       key: "optimize",
-      label: "Optimize (Iterate)",
+      label: _alloE2T("engineering.ui.optimize_iterate", "Optimize (Iterate)"),
       icon: "\u2699\uFE0F",
-      shortLabel: "Optimize",
+      shortLabel: _alloE2T("engineering.ui.optimize", "Optimize"),
       color: "#a16207",
       loopBackTargets: ["define_problem", "develop_candidates", "plan_test", "build_test"]
     },
     {
       key: "communicate",
-      label: "Communicate the Design",
+      label: _alloE2T("engineering.ui.communicate_the_design", "Communicate the Design"),
       icon: "\u{1F4E3}",
-      shortLabel: "Share",
+      shortLabel: _alloE2T("engineering.ui.share", "Share"),
       color: "#9a3412",
       loopBackTargets: ["define_problem", "develop_candidates", "plan_test", "build_test", "optimize"]
     }
@@ -123,14 +142,14 @@
     STAGE_BY_KEY[s.key] = s;
   });
   var LOOPBACK_CHIPS = [
-    { id: "constraint_missed", label: "I missed a constraint", icon: "\u{1F4CF}" },
-    { id: "stakeholder_voice_changed", label: "What I heard from my stakeholder changed", icon: "\u{1F4AC}" },
-    { id: "failure_insight", label: "A failure taught me something", icon: "\u{1F4A1}" },
-    { id: "criterion_shifted", label: "A criterion needs re-weighting", icon: "\u2696\uFE0F" },
-    { id: "candidate_reconsidered", label: "I want to re-look at a candidate I killed", icon: "\u{1F501}" },
-    { id: "stakeholder_reframe", label: "Take this back to my stakeholder", icon: "\u{1F465}" },
-    { id: "constraint_relaxation_post_test", label: "Relax a hard constraint after a test (justified)", icon: "\u{1F513}" },
-    { id: "other", label: "Other (I will explain)", icon: "\u{1F4AC}" }
+    { id: "constraint_missed", label: _alloE2T("engineering.ui.i_missed_a_constraint", "I missed a constraint"), icon: "\u{1F4CF}" },
+    { id: "stakeholder_voice_changed", label: _alloE2T("engineering.ui.what_i_heard_from_my_stakeholder", "What I heard from my stakeholder changed"), icon: "\u{1F4AC}" },
+    { id: "failure_insight", label: _alloE2T("engineering.ui.a_failure_taught_me_something", "A failure taught me something"), icon: "\u{1F4A1}" },
+    { id: "criterion_shifted", label: _alloE2T("engineering.ui.a_criterion_needs_re_weighting", "A criterion needs re-weighting"), icon: "\u2696\uFE0F" },
+    { id: "candidate_reconsidered", label: _alloE2T("engineering.ui.i_want_to_re_look_at", "I want to re-look at a candidate I killed"), icon: "\u{1F501}" },
+    { id: "stakeholder_reframe", label: _alloE2T("engineering.ui.take_this_back_to_my_stakeholder", "Take this back to my stakeholder"), icon: "\u{1F465}" },
+    { id: "constraint_relaxation_post_test", label: _alloE2T("engineering.ui.relax_a_hard_constraint_after_a", "Relax a hard constraint after a test (justified)"), icon: "\u{1F513}" },
+    { id: "other", label: _alloE2T("engineering.ui.other_i_will_explain", "Other (I will explain)"), icon: "\u{1F4AC}" }
   ];
   var STAKEHOLDER_DENYLIST = /* @__PURE__ */ new Set([
     "me",
@@ -175,8 +194,8 @@
     other: { max: null, note: "" }
   };
   var MATERIAL_TIERS = [
-    { key: "low_fidelity", label: "Low-fidelity (cardboard / tape / household)", tagline: "Default \u2014 fast iteration, real measurement." },
-    { key: "high_fidelity", label: "High-fidelity (kits / 3D print / lab tools)", tagline: "Opt-in \u2014 only when low-fi cannot test the criterion." }
+    { key: "low_fidelity", label: _alloE2T("engineering.ui.low_fidelity_cardboard_tape_household", "Low-fidelity (cardboard / tape / household)"), tagline: "Default \u2014 fast iteration, real measurement." },
+    { key: "high_fidelity", label: _alloE2T("engineering.ui.high_fidelity_kits_3d_print_lab", "High-fidelity (kits / 3D print / lab tools)"), tagline: "Opt-in \u2014 only when low-fi cannot test the criterion." }
   ];
   var EXEMPLAR_PAIRS = {
     define_problem: {
@@ -1051,7 +1070,7 @@
     constraint_excavator: {
       id: "constraint_excavator",
       stage: "define_problem",
-      label: "Surface constraints I may have missed",
+      label: _alloE2T("engineering.ui.surface_constraints_i_may_have_missed", "Surface constraints I may have missed"),
       gateCheck: constraintExcavatorGate,
       buildPrompt: constraintExcavatorPrompt,
       validate: constraintExcavatorValidate
@@ -1059,7 +1078,7 @@
     dominated_solution_finder: {
       id: "dominated_solution_finder",
       stage: "develop_candidates",
-      label: "Which of my candidates is dominated?",
+      label: _alloE2T("engineering.ui.which_of_my_candidates_is_dominated", "Which of my candidates is dominated?"),
       gateCheck: dominatedSolutionFinderGate,
       buildPrompt: dominatedSolutionFinderPrompt,
       validate: dominatedSolutionFinderValidate
@@ -1067,7 +1086,7 @@
     tradeoff_inverter: {
       id: "tradeoff_inverter",
       stage: "plan_test",
-      label: "Voice the stakeholder with inverted priorities",
+      label: _alloE2T("engineering.ui.voice_the_stakeholder_with_inverted_prioriti", "Voice the stakeholder with inverted priorities"),
       gateCheck: tradeoffInverterGate,
       buildPrompt: tradeoffInverterPrompt,
       validate: tradeoffInverterValidate
@@ -1075,7 +1094,7 @@
     failure_mode_critic: {
       id: "failure_mode_critic",
       stage: "optimize",
-      label: "What failure modes am I missing?",
+      label: _alloE2T("engineering.ui.what_failure_modes_am_i_missing", "What failure modes am I missing?"),
       gateCheck: failureModeCriticGate,
       buildPrompt: failureModeCriticPrompt,
       validate: failureModeCriticValidate
@@ -1083,7 +1102,7 @@
     stakeholder_translator: {
       id: "stakeholder_translator",
       stage: "communicate",
-      label: "Questions my stakeholder would ask",
+      label: _alloE2T("engineering.ui.questions_my_stakeholder_would_ask", "Questions my stakeholder would ask"),
       gateCheck: stakeholderTranslatorGate,
       buildPrompt: stakeholderTranslatorPrompt,
       validate: stakeholderTranslatorValidate
@@ -1133,7 +1152,7 @@
             onClick: function() {
               if (typeof onJump === "function") onJump(s.key);
             },
-            "aria-label": s.label + (isActive ? " (current stage)" : "") + (hasWork ? " (has work)" : ""),
+            "aria-label": s.label + (isActive ? " " + _alloE2T("engineering.ui.current_stage", "(current stage)") : "") + (hasWork ? " " + _alloE2T("engineering.ui.has_work", "(has work)") : ""),
             "aria-current": isActive ? "step" : void 0,
             style: {
               position: "absolute",
@@ -1239,7 +1258,7 @@
           /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, idx + 1 + ". "),
           /* @__PURE__ */ React.createElement("span", null, s.shortLabel),
           hasWork && /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2713"),
-          hasWork && /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " (has work)")
+          hasWork && /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " ", _alloE2T("engineering.ui.has_work", "(has work)"))
         );
       })
     ), /* @__PURE__ */ React.createElement(
@@ -1251,7 +1270,7 @@
         "aria-valuemin": 0,
         "aria-valuemax": STAGES.length,
         "aria-valuenow": startedCount,
-        "aria-valuetext": startedCount + " of " + STAGES.length + " stages started, currently on " + (activeObj ? activeObj.label : activeStage),
+        "aria-valuetext": startedCount + (" " + _alloE2T("engineering.ui.of", "of") + " ") + STAGES.length + (" " + _alloE2T("engineering.ui.stages_started_currently_on", "stages started, currently on") + " ") + (activeObj ? activeObj.label : activeStage),
         style: { height: "6px", width: "100%", borderRadius: "999px", background: "#e2e8f0", overflow: "hidden" }
       },
       /* @__PURE__ */ React.createElement("div", { style: {
@@ -1631,7 +1650,7 @@
       background: "#fff7ed",
       border: "1px solid #fdba74"
     } }, SuggestionBadge && /* @__PURE__ */ React.createElement("div", { style: { marginBottom: "6px" } }, /* @__PURE__ */ React.createElement(SuggestionBadge, { t })), renderQuestions(data.missing_dimension_questions, t("engineering.q_missing_dimension") || "Constraint dimensions you may have missed:"), renderQuestions(data.stakeholder_voice_questions, t("engineering.q_stakeholder_voice") || "Questions in your stakeholder voice:"), renderQuestions(data.measurability_probe_questions, t("engineering.q_measurability") || "Questions about measurability:"), renderQuestions(data.binding_threshold_questions, t("engineering.q_binding") || "Questions about whether thresholds are actually binding:"), renderQuestions(data.pareto_probe_questions, t("engineering.q_pareto") || "Pareto-dominance probes:"), data.dominated_candidate_id && /* @__PURE__ */ React.createElement("p", { style: { marginTop: "6px", fontSize: "12px", color: "#1e293b" } }, /* @__PURE__ */ React.createElement("strong", { style: { color: "#9a3412" } }, t("engineering.dominated_id") || "AI flags as possibly dominated:", " "), /* @__PURE__ */ React.createElement("code", null, aiScalarText(data.dominated_candidate_id))), renderQuestions(data.why_might_be_dominated_questions, t("engineering.q_why_dominated") || "Why might it be dominated?"), renderQuestions(data.tradeoff_axis_questions, t("engineering.q_tradeoff_axis") || "Trade-off axis probes:"), renderQuestions(data.theory_of_change_questions, t("engineering.q_theory_of_change") || "Theory-of-change probes (what does each candidate ASSUME about the stakeholder?):"), renderQuestions(data.convergence_risk_questions, t("engineering.q_convergence") || "Convergence-risk questions (where are concepts secretly the same?):"), renderQuestions(data.adjacent_failure_mode_questions, t("engineering.q_adjacent_modes") || "Adjacent failure modes to consider:"), renderQuestions(data.confound_questions, t("engineering.q_confounds") || "Confound questions:"), renderQuestions(data.retest_validity_questions, t("engineering.q_retest_validity") || "Retest-validity questions:"), renderQuestions(data.edge_case_questions, t("engineering.q_edge_cases") || "Edge-case questions:"), renderQuestions(data.stakeholder_realism_questions, t("engineering.q_realism") || "Stakeholder-realism questions:"), Array.isArray(data.per_claim) && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#9a3412" } }, t("engineering.per_claim") || "Questions about your design claim labels"), /* @__PURE__ */ React.createElement("ul", { style: { margin: "4px 0 0", paddingLeft: "18px", fontSize: "12px", lineHeight: 1.6 } }, data.per_claim.map(function(pc, i) {
-      return /* @__PURE__ */ React.createElement("li", { key: i }, /* @__PURE__ */ React.createElement("strong", null, "Claim ", pc.claim_index || i + 1), " [", pc.student_label, ", AI flag: ", pc.calibration_flag || "\u2014", "]", renderQuestions(pc.label_probe_questions, ""));
+      return /* @__PURE__ */ React.createElement("li", { key: i }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("engineering.ui.claim", "Claim"), " ", pc.claim_index || i + 1), " [", pc.student_label, _alloE2T("engineering.ui.ai_flag", ", AI flag:"), " ", pc.calibration_flag || "\u2014", "]", renderQuestions(pc.label_probe_questions, ""));
     }))), renderQuestions(data.stakeholder_followup_questions, t("engineering.q_stake_followup") || "Stakeholder follow-up questions:"), renderQuestions(data.unaddressed_constraint_questions, t("engineering.q_unaddressed") || "Unaddressed-constraint questions:"), renderQuestions(data.equity_probe_questions, t("engineering.q_equity") || "Equity probes (who else has this problem; would the solution work for them?):"), renderQuestions(data.structural_residue_questions, t("engineering.q_residue") || "Structural-residue questions (what about the stakeholder's situation is NOT solvable by a design artifact?):"));
   }
   function StakeholderCard(props) {
@@ -1806,10 +1825,10 @@
           background: "#fff"
         }
       },
-      /* @__PURE__ */ React.createElement("option", { value: "" }, "\u2014 pick \u2014"),
-      /* @__PURE__ */ React.createElement("option", { value: "direct" }, "Direct (I can talk to them)"),
-      /* @__PURE__ */ React.createElement("option", { value: "proxy" }, "Proxy (through someone else)"),
-      /* @__PURE__ */ React.createElement("option", { value: "imagined_with_research" }, "Imagined, backed by research")
+      /* @__PURE__ */ React.createElement("option", { value: "" }, _alloE2T("engineering.ui.pick", "\u2014 pick \u2014")),
+      /* @__PURE__ */ React.createElement("option", { value: "direct" }, _alloE2T("engineering.ui.direct_i_can_talk_to_them", "Direct (I can talk to them)")),
+      /* @__PURE__ */ React.createElement("option", { value: "proxy" }, _alloE2T("engineering.ui.proxy_through_someone_else", "Proxy (through someone else)")),
+      /* @__PURE__ */ React.createElement("option", { value: "imagined_with_research" }, _alloE2T("engineering.ui.imagined_backed_by_research", "Imagined, backed by research"))
     )), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "11px", fontWeight: 700, color: "#7c2d12" } }, t("engineering.stakeholder_epistemic") || "How do you know what they need?", " *", /* @__PURE__ */ React.createElement(
       "select",
       {
@@ -1829,12 +1848,12 @@
           background: "#fff"
         }
       },
-      /* @__PURE__ */ React.createElement("option", { value: "" }, "\u2014 pick \u2014"),
-      /* @__PURE__ */ React.createElement("option", { value: "invented" }, "Invented (I made them up)"),
-      /* @__PURE__ */ React.createElement("option", { value: "observed" }, "Observed (I watched them, didn't talk)"),
-      /* @__PURE__ */ React.createElement("option", { value: "interviewed" }, "Interviewed (I talked to them)"),
-      /* @__PURE__ */ React.createElement("option", { value: "curriculum_prompt" }, "Curriculum prompt (assigned)")
-    ))), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "11px", fontWeight: 700, color: "#7c2d12" } }, /* @__PURE__ */ React.createElement("span", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "8px" } }, /* @__PURE__ */ React.createElement("span", null, t("engineering.stakeholder_why") || "Why this stakeholder, why now?", " * (\u2265", floors.stakeholderJust, " chars)"), /* @__PURE__ */ React.createElement("span", { "data-stakeholder-just-count": "true", role: "status", "aria-live": "polite", style: { fontSize: "11px", fontWeight: 700, fontVariantNumeric: "tabular-nums", color: (draft.whyThisStakeholderJustification || "").trim().length >= floors.stakeholderJust ? "#166534" : "#7c2d12" } }, (draft.whyThisStakeholderJustification || "").trim().length, " / ", floors.stakeholderJust, "+")), /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("option", { value: "" }, _alloE2T("engineering.ui.pick", "\u2014 pick \u2014")),
+      /* @__PURE__ */ React.createElement("option", { value: "invented" }, _alloE2T("engineering.ui.invented_i_made_them_up", "Invented (I made them up)")),
+      /* @__PURE__ */ React.createElement("option", { value: "observed" }, _alloE2T("engineering.ui.observed_i_watched_them_didnt_talk", "Observed (I watched them, didn't talk)")),
+      /* @__PURE__ */ React.createElement("option", { value: "interviewed" }, _alloE2T("engineering.ui.interviewed_i_talked_to_them", "Interviewed (I talked to them)")),
+      /* @__PURE__ */ React.createElement("option", { value: "curriculum_prompt" }, _alloE2T("engineering.ui.curriculum_prompt_assigned", "Curriculum prompt (assigned)"))
+    ))), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "11px", fontWeight: 700, color: "#7c2d12" } }, /* @__PURE__ */ React.createElement("span", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "8px" } }, /* @__PURE__ */ React.createElement("span", null, t("engineering.stakeholder_why") || "Why this stakeholder, why now?", " * (\u2265", floors.stakeholderJust, " ", _alloE2T("engineering.ui.chars", "chars)")), /* @__PURE__ */ React.createElement("span", { "data-stakeholder-just-count": "true", role: "status", "aria-live": "polite", style: { fontSize: "11px", fontWeight: 700, fontVariantNumeric: "tabular-nums", color: (draft.whyThisStakeholderJustification || "").trim().length >= floors.stakeholderJust ? "#166534" : "#7c2d12" } }, (draft.whyThisStakeholderJustification || "").trim().length, " / ", floors.stakeholderJust, "+")), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: draft.whyThisStakeholderJustification || "",
@@ -1983,7 +2002,7 @@
         onChange: function(e) {
           setDraft(Object.assign({}, draft, { unit: e.target.value }));
         },
-        placeholder: "$ / g / kg / s / m / \xB0C / %",
+        placeholder: _alloE2T("engineering.ui.g_kg_s_m_c", "$ / g / kg / s / m / \xB0C / %"),
         style: {
           marginTop: "2px",
           width: "100%",
@@ -2017,14 +2036,14 @@
         }
       },
       /* @__PURE__ */ React.createElement("option", { value: "" }, "\u2014"),
-      /* @__PURE__ */ React.createElement("option", { value: "budget" }, "budget"),
-      /* @__PURE__ */ React.createElement("option", { value: "safety" }, "safety"),
-      /* @__PURE__ */ React.createElement("option", { value: "time" }, "time"),
-      /* @__PURE__ */ React.createElement("option", { value: "material" }, "material"),
-      /* @__PURE__ */ React.createElement("option", { value: "code" }, "code / regulation"),
-      /* @__PURE__ */ React.createElement("option", { value: "access" }, "access"),
-      /* @__PURE__ */ React.createElement("option", { value: "stakeholder" }, "stakeholder said so"),
-      /* @__PURE__ */ React.createElement("option", { value: "other" }, "other")
+      /* @__PURE__ */ React.createElement("option", { value: "budget" }, _alloE2T("engineering.ui.budget", "budget")),
+      /* @__PURE__ */ React.createElement("option", { value: "safety" }, _alloE2T("engineering.ui.safety", "safety")),
+      /* @__PURE__ */ React.createElement("option", { value: "time" }, _alloE2T("engineering.ui.time", "time")),
+      /* @__PURE__ */ React.createElement("option", { value: "material" }, _alloE2T("engineering.ui.material", "material")),
+      /* @__PURE__ */ React.createElement("option", { value: "code" }, _alloE2T("engineering.ui.code_regulation", "code / regulation")),
+      /* @__PURE__ */ React.createElement("option", { value: "access" }, _alloE2T("engineering.ui.access", "access")),
+      /* @__PURE__ */ React.createElement("option", { value: "stakeholder" }, _alloE2T("engineering.ui.stakeholder_said_so", "stakeholder said so")),
+      /* @__PURE__ */ React.createElement("option", { value: "other" }, _alloE2T("engineering.ui.other", "other"))
     )), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "11px", fontWeight: 700, color: "#334155" } }, t("engineering.constraint_tier") || "Tier", " *", /* @__PURE__ */ React.createElement(
       "select",
       {
@@ -2045,9 +2064,9 @@
           background: "#fff"
         }
       },
-      /* @__PURE__ */ React.createElement("option", { value: "hard" }, "hard (must hold)"),
-      /* @__PURE__ */ React.createElement("option", { value: "soft" }, "soft (should hold)"),
-      /* @__PURE__ */ React.createElement("option", { value: "preference" }, "preference (nice to have)")
+      /* @__PURE__ */ React.createElement("option", { value: "hard" }, _alloE2T("engineering.ui.hard_must_hold", "hard (must hold)")),
+      /* @__PURE__ */ React.createElement("option", { value: "soft" }, _alloE2T("engineering.ui.soft_should_hold", "soft (should hold)")),
+      /* @__PURE__ */ React.createElement("option", { value: "preference" }, _alloE2T("engineering.ui.preference_nice_to_have", "preference (nice to have)"))
     ), lockedTierDown && existing && existing.tier === "hard" && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "2px", fontSize: "9px", color: "#92400e" } }, t("engineering.tier_locked_post_test") || "Hard \u2192 softer is locked after Build \u2014 use a justified loop-back."))), needsSaneAck && /* @__PURE__ */ React.createElement("div", { style: {
       padding: "6px 10px",
       borderRadius: "8px",
@@ -2200,9 +2219,9 @@
           fontFamily: "inherit"
         }
       },
-      /* @__PURE__ */ React.createElement("option", { value: "maximize" }, "maximize"),
-      /* @__PURE__ */ React.createElement("option", { value: "minimize" }, "minimize"),
-      /* @__PURE__ */ React.createElement("option", { value: "meet" }, "hit target")
+      /* @__PURE__ */ React.createElement("option", { value: "maximize" }, _alloE2T("engineering.ui.maximize", "maximize")),
+      /* @__PURE__ */ React.createElement("option", { value: "minimize" }, _alloE2T("engineering.ui.minimize", "minimize")),
+      /* @__PURE__ */ React.createElement("option", { value: "meet" }, _alloE2T("engineering.ui.hit_target", "hit target"))
     )), /* @__PURE__ */ React.createElement("label", { style: { flex: "1 1 90px", fontSize: "10px", fontWeight: 700, color: "#475569" } }, t("engineering.criterion_weight") || "Weight 1-5", /* @__PURE__ */ React.createElement(
       "input",
       {
@@ -2466,7 +2485,7 @@
           onClick: function() {
             removeMaterial(m);
           },
-          "aria-label": "Remove material",
+          "aria-label": _alloE2T("engineering.ui.remove_material", "Remove material"),
           style: {
             background: "transparent",
             border: "none",
@@ -2516,7 +2535,7 @@
       {
         type: "button",
         onClick: addMaterial,
-        "aria-label": "Add material",
+        "aria-label": _alloE2T("engineering.ui.add_material", "Add material"),
         style: {
           minWidth: "44px",
           minHeight: "44px",
@@ -2556,7 +2575,7 @@
         },
         c.criterion
       );
-    }))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "11px", fontWeight: 700, color: puntsValid ? "#7c2d12" : "#dc2626" } }, t("engineering.candidate_punts") || "Constraints this concept PUNTS", " * (\u22651 \u2014 what does it give up?)"), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", flexWrap: "wrap", gap: "4px" } }, constraints.map(function(c) {
+    }))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "11px", fontWeight: 700, color: puntsValid ? "#7c2d12" : "#dc2626" } }, t("engineering.candidate_punts") || "Constraints this concept PUNTS", " ", _alloE2T("engineering.ui.1_what_does_it_give_up", "* (\u22651 \u2014 what does it give up?)")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", flexWrap: "wrap", gap: "4px" } }, constraints.map(function(c) {
       var on = (draft.constraintsPunted || []).indexOf(c.id) !== -1;
       return /* @__PURE__ */ React.createElement(
         "button",
@@ -2680,7 +2699,7 @@
       return /* @__PURE__ */ React.createElement("p", { style: { margin: "6px 0", fontSize: "11px", color: "#64748b", fontStyle: "italic" } }, t("engineering.matrix_need_both") || "Add at least one candidate AND one criterion to build the decision matrix.");
     }
     return /* @__PURE__ */ React.createElement("div", { style: { overflowX: "auto" } }, /* @__PURE__ */ React.createElement("table", { style: { width: "100%", borderCollapse: "collapse", fontSize: "11px" } }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { style: { textAlign: "left", padding: "6px", borderBottom: "1px solid #cbd5e1" } }, t("engineering.matrix_candidate") || "Candidate"), crits.map(function(c) {
-      return /* @__PURE__ */ React.createElement("th", { key: c.id, style: { textAlign: "left", padding: "6px", borderBottom: "1px solid #cbd5e1", minWidth: "160px" } }, c.name, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "9px", color: "#64748b", fontWeight: 400 } }, c.direction, " ", c.target, " ", c.unit, " \xB7 w", c.weight, " (", c.direction === "minimize" ? "1=best" : "5=best", ")"));
+      return /* @__PURE__ */ React.createElement("th", { key: c.id, style: { textAlign: "left", padding: "6px", borderBottom: "1px solid #cbd5e1", minWidth: "160px" } }, c.name, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "9px", color: "#64748b", fontWeight: 400 } }, c.direction, " ", c.target, " ", c.unit, " \xB7 w", c.weight, " (", c.direction === "minimize" ? _alloE2T("engineering.ui.1_best", "1=best") : _alloE2T("engineering.ui.5_best", "5=best"), ")"));
     }), /* @__PURE__ */ React.createElement("th", { style: { textAlign: "left", padding: "6px", borderBottom: "1px solid #cbd5e1" } }, t("engineering.matrix_score") || "\u03A3(score\xD7w)/\u03A3w"))), /* @__PURE__ */ React.createElement("tbody", null, concepts.map(function(cn) {
       var dominated = paretoDominated.indexOf(cn.id) !== -1;
       return /* @__PURE__ */ React.createElement("tr", { key: cn.id, style: { background: dominated ? "#f1f5f9" : "transparent" } }, /* @__PURE__ */ React.createElement("td", { style: { padding: "6px", borderBottom: "1px solid #e2e8f0", verticalAlign: "top" } }, /* @__PURE__ */ React.createElement("strong", null, cn.name), dominated && /* @__PURE__ */ React.createElement("div", { style: { fontSize: "9px", color: "#64748b", fontStyle: "italic" } }, t("engineering.matrix_dominated") || "(possibly dominated)")), crits.map(function(cr) {
@@ -2828,7 +2847,7 @@
         WebkitLineClamp: 3,
         WebkitBoxOrient: "vertical",
         overflow: "hidden"
-      } }, b.buildText || ""), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", gap: "6px", fontSize: "10px" } }, passes > 0 && /* @__PURE__ */ React.createElement("span", { style: { color: "#15803d", fontWeight: 700 } }, passes, " pass"), fails > 0 && /* @__PURE__ */ React.createElement("span", { style: { color: "#dc2626", fontWeight: 700 } }, fails, " fail"), linkedFail > 0 && /* @__PURE__ */ React.createElement("span", { style: { color: "#b45309", fontWeight: 700 } }, "\u{1F501} " + linkedFail)));
+      } }, b.buildText || ""), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", gap: "6px", fontSize: "10px" } }, passes > 0 && /* @__PURE__ */ React.createElement("span", { style: { color: "#15803d", fontWeight: 700 } }, passes, " ", _alloE2T("engineering.ui.pass", "pass")), fails > 0 && /* @__PURE__ */ React.createElement("span", { style: { color: "#dc2626", fontWeight: 700 } }, fails, " ", _alloE2T("engineering.ui.fail", "fail")), linkedFail > 0 && /* @__PURE__ */ React.createElement("span", { style: { color: "#b45309", fontWeight: 700 } }, "\u{1F501} " + linkedFail)));
     })));
   }
   function TradeOffSliderBlock(props) {
@@ -2887,7 +2906,7 @@
           fontFamily: "inherit"
         }
       },
-      /* @__PURE__ */ React.createElement("option", { value: "" }, "\u2014 pick a criterion / constraint \u2014"),
+      /* @__PURE__ */ React.createElement("option", { value: "" }, _alloE2T("engineering.ui.pick_a_criterion_constraint", "\u2014 pick a criterion / constraint \u2014")),
       pool.map(function(p) {
         return /* @__PURE__ */ React.createElement("option", { key: p.id, value: p.id }, p.name, " (", p.tier, ")");
       })
@@ -2909,27 +2928,27 @@
           fontFamily: "inherit"
         }
       },
-      /* @__PURE__ */ React.createElement("option", { value: "" }, "\u2014 pick a different axis \u2014"),
+      /* @__PURE__ */ React.createElement("option", { value: "" }, _alloE2T("engineering.ui.pick_a_different_axis", "\u2014 pick a different axis \u2014")),
       pool.filter(function(p) {
         return p.id !== gainedId;
       }).map(function(p) {
         return /* @__PURE__ */ React.createElement("option", { key: p.id, value: p.id }, p.name, " (", p.tier, ")");
       })
-    ))), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "11px", fontWeight: 700, color: "#475569" } }, t("engineering.tradeoff_rank") || "How strongly I chose this", " (1 = reluctantly accepted, 5 = strongly chose)", /* @__PURE__ */ React.createElement(
+    ))), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "11px", fontWeight: 700, color: "#475569" } }, t("engineering.tradeoff_rank") || "How strongly I chose this", " ", _alloE2T("engineering.ui.1_reluctantly_accepted_5_strongly_chose", "(1 = reluctantly accepted, 5 = strongly chose)"), /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "range",
         min: "1",
         max: "5",
         value: rank,
-        "aria-valuetext": rank + " of 5 (" + (rank <= 1 ? "reluctantly accepted" : rank >= 5 ? "strongly chose" : "moderate preference") + ")",
+        "aria-valuetext": rank + (" " + _alloE2T("engineering.ui.of_5", "of 5 (")) + (rank <= 1 ? _alloE2T("engineering.ui.reluctantly_accepted", "reluctantly accepted") : rank >= 5 ? _alloE2T("engineering.ui.strongly_chose", "strongly chose") : _alloE2T("engineering.ui.moderate_preference", "moderate preference")) + ")",
         onChange: function(e) {
           var v = parseInt(e.target.value, 10);
           if (Number.isFinite(v)) setRank(Math.max(1, Math.min(5, v)));
         },
         style: { width: "100%", marginTop: "4px" }
       }
-    ), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", color: "#475569", textAlign: "center", fontWeight: 700 } }, rank, " / 5")), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "11px", fontWeight: 700, color: "#7c2d12" } }, t("engineering.tradeoff_whose") || "Whose interest does this serve?", " * (\u226510 chars; not the same as the named stakeholder)", /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", color: "#475569", textAlign: "center", fontWeight: 700 } }, rank, " / 5")), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "11px", fontWeight: 700, color: "#7c2d12" } }, t("engineering.tradeoff_whose") || "Whose interest does this serve?", " ", _alloE2T("engineering.ui.10_chars_not_the_same_as", "* (\u226510 chars; not the same as the named stakeholder)"), /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "text",
@@ -3157,7 +3176,7 @@
           onClick: function() {
             removeCriterion(c.id);
           },
-          "aria-label": "Remove criterion",
+          "aria-label": _alloE2T("engineering.ui.remove_criterion", "Remove criterion"),
           style: { minWidth: "44px", minHeight: "44px", background: "transparent", border: "none", color: "#64748b", cursor: "pointer" }
         },
         "\u2715"
@@ -3215,7 +3234,7 @@
           onClick: function() {
             removeConstraint(c.id);
           },
-          "aria-label": "Remove constraint",
+          "aria-label": _alloE2T("engineering.ui.remove_constraint", "Remove constraint"),
           style: { minWidth: "44px", minHeight: "44px", background: "transparent", border: "none", color: "#64748b", cursor: "pointer" }
         },
         "\u2715"
@@ -3404,7 +3423,7 @@
           onClick: function() {
             removeCandidate(cn.id);
           },
-          "aria-label": "Remove candidate",
+          "aria-label": _alloE2T("engineering.ui.remove_candidate", "Remove candidate"),
           style: { minWidth: "44px", minHeight: "44px", display: "inline-flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", color: "#64748b", cursor: "pointer" }
         },
         "\u2715"
@@ -3629,10 +3648,10 @@
           fontFamily: "inherit"
         }
       },
-      /* @__PURE__ */ React.createElement("option", { value: "" }, "\u2014 pick one \u2014"),
+      /* @__PURE__ */ React.createElement("option", { value: "" }, _alloE2T("engineering.ui.pick_one", "\u2014 pick one \u2014")),
       concepts.map(function(c) {
         var dom = paretoDominated.indexOf(c.id) !== -1;
-        return /* @__PURE__ */ React.createElement("option", { key: c.id, value: c.id }, c.name, dom ? " (possibly dominated)" : "");
+        return /* @__PURE__ */ React.createElement("option", { key: c.id, value: c.id }, c.name, dom ? " " + _alloE2T("engineering.ui.possibly_dominated", "(possibly dominated)") : "");
       })
     ), pickedDominated && /* @__PURE__ */ React.createElement("div", { style: {
       marginTop: "8px",
@@ -3696,14 +3715,14 @@
         display: "flex",
         alignItems: "center",
         gap: "8px"
-      } }, /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement("strong", { style: { color: "#15803d" } }, "+ ", gainedName), " ", /* @__PURE__ */ React.createElement("span", { style: { color: "#64748b" } }, "vs"), " ", /* @__PURE__ */ React.createElement("strong", { style: { color: "#dc2626" } }, "\u2212 ", sacName), " ", /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#64748b" } }, "(rank ", e.acceptedPriorityRank, ", for ", e.whoseInterestThisServes, ")")), /* @__PURE__ */ React.createElement(
+      } }, /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement("strong", { style: { color: "#15803d" } }, "+ ", gainedName), " ", /* @__PURE__ */ React.createElement("span", { style: { color: "#64748b" } }, "vs"), " ", /* @__PURE__ */ React.createElement("strong", { style: { color: "#dc2626" } }, "\u2212 ", sacName), " ", /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#64748b" } }, _alloE2T("engineering.ui.rank", "(rank"), " ", e.acceptedPriorityRank, _alloE2T("engineering.ui.for", ", for"), " ", e.whoseInterestThisServes, ")")), /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
           onClick: function() {
             removeTradeoff(e.v);
           },
-          "aria-label": "Remove trade-off",
+          "aria-label": _alloE2T("engineering.ui.remove_trade_off", "Remove trade-off"),
           style: { minWidth: "44px", minHeight: "44px", display: "inline-flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", color: "#64748b", cursor: "pointer" }
         },
         "\u2715"
@@ -3755,7 +3774,7 @@
         display: "flex",
         flexDirection: "column",
         gap: "4px"
-      } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#1e293b" } }, crit ? crit.name : "(criterion deleted)", " ", /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#64748b", fontWeight: 400 } }, "pass = ", p.pass_threshold, " ", p.unit)), /* @__PURE__ */ React.createElement(
+      } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#1e293b" } }, crit ? crit.name : _alloE2T("engineering.ui.criterion_deleted", "(criterion deleted)"), " ", /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#64748b", fontWeight: 400 } }, _alloE2T("engineering.ui.pass_2", "pass ="), " ", p.pass_threshold, " ", p.unit)), /* @__PURE__ */ React.createElement(
         "textarea",
         {
           value: p.procedureText || "",
@@ -3850,12 +3869,12 @@
         marginBottom: "10px",
         paddingBottom: "8px",
         borderBottom: i < invResult.data.per_tradeoff.length - 1 ? "1px dashed #fca5a5" : "none"
-      } }, /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 6px", fontSize: "11px", color: "#1e293b", fontStyle: "italic" } }, "You wrote: ", /* @__PURE__ */ React.createElement("strong", null, '"', pt.quoted_phrase, '"')), Array.isArray(pt.inversion_questions) && pt.inversion_questions.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#991b1b" } }, "An inverse stakeholder would ask:"), /* @__PURE__ */ React.createElement("ul", { style: { margin: "4px 0 0", paddingLeft: "20px", fontSize: "12px", color: "#1e293b" } }, pt.inversion_questions.map(function(q, j) {
+      } }, /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 6px", fontSize: "11px", color: "#1e293b", fontStyle: "italic" } }, _alloE2T("engineering.ui.you_wrote", "You wrote:"), " ", /* @__PURE__ */ React.createElement("strong", null, '"', pt.quoted_phrase, '"')), Array.isArray(pt.inversion_questions) && pt.inversion_questions.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#991b1b" } }, _alloE2T("engineering.ui.an_inverse_stakeholder_would_ask", "An inverse stakeholder would ask:")), /* @__PURE__ */ React.createElement("ul", { style: { margin: "4px 0 0", paddingLeft: "20px", fontSize: "12px", color: "#1e293b" } }, pt.inversion_questions.map(function(q, j) {
         return /* @__PURE__ */ React.createElement("li", { key: j }, q);
-      }))), Array.isArray(pt.stakeholder_voice_questions) && pt.stakeholder_voice_questions.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#991b1b" } }, "In their voice:"), /* @__PURE__ */ React.createElement("ul", { style: { margin: "4px 0 0", paddingLeft: "20px", fontSize: "12px", color: "#1e293b" } }, pt.stakeholder_voice_questions.map(function(q, j) {
+      }))), Array.isArray(pt.stakeholder_voice_questions) && pt.stakeholder_voice_questions.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#991b1b" } }, _alloE2T("engineering.ui.in_their_voice", "In their voice:")), /* @__PURE__ */ React.createElement("ul", { style: { margin: "4px 0 0", paddingLeft: "20px", fontSize: "12px", color: "#1e293b" } }, pt.stakeholder_voice_questions.map(function(q, j) {
         return /* @__PURE__ */ React.createElement("li", { key: j }, q);
       }))));
-    }), Array.isArray(invResult.data.what_did_you_not_consider_questions) && invResult.data.what_did_you_not_consider_questions.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#991b1b" } }, "What did you not consider?"), /* @__PURE__ */ React.createElement("ul", { style: { margin: "4px 0 0", paddingLeft: "20px", fontSize: "12px", color: "#1e293b" } }, invResult.data.what_did_you_not_consider_questions.map(function(q, j) {
+    }), Array.isArray(invResult.data.what_did_you_not_consider_questions) && invResult.data.what_did_you_not_consider_questions.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#991b1b" } }, _alloE2T("engineering.ui.what_did_you_not_consider", "What did you not consider?")), /* @__PURE__ */ React.createElement("ul", { style: { margin: "4px 0 0", paddingLeft: "20px", fontSize: "12px", color: "#1e293b" } }, invResult.data.what_did_you_not_consider_questions.map(function(q, j) {
       return /* @__PURE__ */ React.createElement("li", { key: j }, q);
     })))), (journal.aiHistory || []).some(function(h) {
       return h.touchpoint === "tradeoff_inverter" && !h.blocked;
@@ -3880,7 +3899,7 @@
           fontFamily: "inherit"
         }
       }
-    )), tradeoffSyn && tradeoffSyn.length < 80 && /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0 0", fontSize: "10px", color: "#dc2626" } }, "\u226580 chars required (", tradeoffSyn.trim().length, " so far)."))), /* @__PURE__ */ React.createElement("p", { style: { margin: "6px 0 0", fontSize: "11px", color: "#64748b", fontStyle: "italic" } }, t("engineering.plan_one_ai_note") || "Only one AI helper on this stage by design \u2014 the antagonist inversion above. AI cannot design your test, pick your trade-off axes, or tell you whose interest matters. The discipline of named sacrifice IS engineering."));
+    )), tradeoffSyn && tradeoffSyn.length < 80 && /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0 0", fontSize: "10px", color: "#dc2626" } }, _alloE2T("engineering.ui.80_chars_required", "\u226580 chars required ("), tradeoffSyn.trim().length, " ", _alloE2T("engineering.ui.so_far", "so far).")))), /* @__PURE__ */ React.createElement("p", { style: { margin: "6px 0 0", fontSize: "11px", color: "#64748b", fontStyle: "italic" } }, t("engineering.plan_one_ai_note") || "Only one AI helper on this stage by design \u2014 the antagonist inversion above. AI cannot design your test, pick your trade-off axes, or tell you whose interest matters. The discipline of named sacrifice IS engineering."));
   }
   function BuildTestStage(props) {
     var t = props.t, ctx = props.ctx;
@@ -4089,7 +4108,7 @@
           onChange: function(e) {
             setRunDraft(Object.assign({}, runDraft, { [c.id]: Object.assign({}, d, { measured: e.target.value }) }));
           },
-          placeholder: "measured",
+          placeholder: _alloE2T("engineering.ui.measured", "measured"),
           style: {
             width: "80px",
             padding: "4px 8px",
@@ -4108,7 +4127,7 @@
           onChange: function(e) {
             setRunDraft(Object.assign({}, runDraft, { [c.id]: Object.assign({}, d, { observationText: e.target.value }) }));
           },
-          placeholder: "observation (optional)",
+          placeholder: _alloE2T("engineering.ui.observation_optional", "observation (optional)"),
           style: {
             flex: 1,
             minWidth: "120px",
@@ -4327,7 +4346,7 @@
             marginLeft: "4px"
           }
         },
-        /* @__PURE__ */ React.createElement("option", { value: "" }, "\u2014 pick a new testRun \u2014"),
+        /* @__PURE__ */ React.createElement("option", { value: "" }, _alloE2T("engineering.ui.pick_a_new_testrun", "\u2014 pick a new testRun \u2014")),
         runs.filter(function(r) {
           return r.criterionId === (sourceTest && sourceTest.criterionId) && r.id !== f.fromTestRunId;
         }).map(function(r) {
@@ -4383,12 +4402,12 @@
           fontFamily: "inherit"
         }
       },
-      /* @__PURE__ */ React.createElement("option", { value: "" }, "\u2014 pick a failed run \u2014"),
+      /* @__PURE__ */ React.createElement("option", { value: "" }, _alloE2T("engineering.ui.pick_a_failed_run", "\u2014 pick a failed run \u2014")),
       failedRuns.map(function(r) {
         var crit = (journal.criteria || []).filter(function(c) {
           return c.id === r.criterionId;
         })[0];
-        return /* @__PURE__ */ React.createElement("option", { key: r.id, value: r.id }, "v", r.v, " (", crit ? crit.name : "?", ") \u2014 ", r.measured, " ", r.unit, " (fail)");
+        return /* @__PURE__ */ React.createElement("option", { key: r.id, value: r.id }, "v", r.v, " (", crit ? crit.name : "?", ") \u2014 ", r.measured, " ", r.unit, " ", _alloE2T("engineering.ui.fail_2", "(fail)"));
       })
     )), /* @__PURE__ */ React.createElement(
       TextareaCard,
@@ -4423,7 +4442,7 @@
         onChange: function(e) {
           setDraft(Object.assign({}, draft, { cvName: e.target.value }));
         },
-        placeholder: "e.g. cork thickness",
+        placeholder: _alloE2T("engineering.ui.e_g_cork_thickness", "e.g. cork thickness"),
         style: {
           marginTop: "2px",
           width: "100%",
@@ -4444,7 +4463,7 @@
         onChange: function(e) {
           setDraft(Object.assign({}, draft, { cvFrom: e.target.value }));
         },
-        placeholder: "e.g. 0mm",
+        placeholder: _alloE2T("engineering.ui.e_g_0mm", "e.g. 0mm"),
         style: {
           marginTop: "2px",
           width: "100%",
@@ -4465,7 +4484,7 @@
         onChange: function(e) {
           setDraft(Object.assign({}, draft, { cvTo: e.target.value }));
         },
-        placeholder: "e.g. 4mm",
+        placeholder: _alloE2T("engineering.ui.e_g_4mm", "e.g. 4mm"),
         style: {
           marginTop: "2px",
           width: "100%",
@@ -5080,7 +5099,7 @@
     ));
   }
   window.ResearchHub.registerLane("engineering", {
-    label: "Engineering Design",
+    label: _alloE2T("engineering.ui.engineering_design", "Engineering Design"),
     tagline: "Design Studio",
     icon: "\u{1F6E0}\uFE0F",
     gradFrom: "from-amber-50",

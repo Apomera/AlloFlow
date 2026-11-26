@@ -1,7 +1,20 @@
+var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 // Auto-extracted cold-path view source. Edit this file, then rebuild its CDN module.
 
 // Extracted from AlloFlowANTI.txt (live-session-dock).
-function LiveSessionDockView(props) {
+function LiveSessionDockView(props) { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
   const { ALLOHAVEN_CLASSROOM_REWARD_REASONS, ALLOHAVEN_RECOGNITION_CAPS, CLASS_GOAL_TEMPLATES, LIVE_SIGNAL_FRESH_MS, TEACHER_ONLY_TYPES, _alloMbBridgeActive, _alloStudentSafeResources, activeSessionAppId, activeSessionCode, activeSignals, activeUnitId, activeView, addToast, adventureState, broadcastInteractiveOrganizer, checklistMarks, classGoalDraft, classifyLiveRosterPresence, clearSignal, dockCardStyle, dockGroupLabel, dockNow, evaluateClassGoalProgress, formatTime, generatedContent, getAlloHavenSessionRecognitionTokens, getDefaultTitle, getFilteredHistory, getIconForType, getWordSoundsPortableAudioCoverage, handleAwardClassGoal, handleAwardIndependentGoal, handleRecognizeStudent, handleRecognizeStudents, handleReleaseStudentResources, handleRestoreView, handleSetGroupResource, handleSetIsZenModeToTrue, handleSetShowGroupModalToTrue, handleSetShowStudyTimerModalToTrue, handleSetStudentResource, handleSetStudentsResource, handleUpdateHavenRecognitionConfig, havenConfigBusy, havenRecognitionConfig, havenRewardAmount, havenRewardBusy, havenRewardDraftsRef, havenRewardReasonId, havenRewardReceipt, history, interactiveOrganizerRetrying, interactiveOrganizerSync, isStudyTimerRunning, launchPreparedLiveInteraction, liveActivitySnapshots, liveAudioStatusNow, liveDockPanelRef, liveOrganizer, liveOrganizerSummary, livePresenterCuesByResourceId, liveSessionQaEnabled, normalizeClassGoal, normalizeClassGoals, normalizeLiveOrganizerProgress, openChecklistGoalId, openLiveActivityDashboard, recentHavenRecognition, resolveClassGoalTeamUids, resolveLiveStudentResourceTarget, resolveWordSoundsAudioDeliveryState, retryInteractiveOrganizerStudents, retryableLiveOrganizerUids, retryMailboxImagesForStudent, mailboxImageVersion, rosterEntries, rosterKey, sessionData, setActiveView, setChecklistMarks, setClassGoalDraft, setHavenRewardAmount, setHavenRewardReasonId, setIsWordSoundsMode, setLivePollPreset, setLiveSessionQaEnabled, setOpenChecklistGoalId, setPictionaryInitialMode, setPictionaryPreparedInteraction, setRosterKey, setShowHavenRewardAudit, setShowLiveDock, setShowLivePollingPanel, setShowPictionaryHost, setShowSessionModal, setWordSoundsAutoReview, showHavenRewardAudit, signalMeta, studyTimeLeft, t, toggleSessionMode, units, updateLivePresenterCue, requestEndLiveSession } = props;
   const [showOrganizerReview, setShowOrganizerReview] = React.useState(false);
   const [confirmStopOrganizer, setConfirmStopOrganizer] = React.useState(false);
@@ -202,7 +215,7 @@ function LiveSessionDockView(props) {
                 })()}
                 {props.organizerReflectionRequest && <section className="my-3">
                   <button type="button" aria-expanded={showOrganizerReview} onClick={() => setShowOrganizerReview(value => !value)} className="min-h-11 rounded-lg border border-indigo-600 bg-white px-4 font-bold text-indigo-800">{reviewLabel}</button>
-                  {showOrganizerReview && (reviewApi?.OrganizerReviewPanel ? React.createElement(reviewApi.OrganizerReviewPanel, { key: activeSessionCode, request: props.organizerReflectionRequest, sessionCode: activeSessionCode, t }) : <p role="status">{reviewApi?.organizerReviewText?.(t, 'loading', 'Loading reflections…') || 'Loading reflections…'}</p>)}
+                  {showOrganizerReview && (reviewApi?.OrganizerReviewPanel ? React.createElement(reviewApi.OrganizerReviewPanel, { key: activeSessionCode, request: props.organizerReflectionRequest, sessionCode: activeSessionCode, t }) : <p role="status">{reviewApi?.organizerReviewText?.(t, 'loading', 'Loading reflections…') || _alloW2T("live_dock.ui.loading_reflections", "Loading reflections…")}</p>)}
                 </section>}
                 {liveOrganizer && (() => {
                   const organizerResource = [generatedContent]
@@ -228,8 +241,8 @@ function LiveSessionDockView(props) {
                             <div style={{fontSize:'0.8rem',fontWeight:900}}>{(liveOrganizer.structureType || (t('live_dock.visual_organizer') || 'Visual organizer')) + ' ' + (t('live_dock.is_live') || 'is live')}</div>
                             <div style={{fontSize:'0.65rem',marginTop:2,color:'#4f46e5'}}>
                               {liveOrganizerSummary.total
-                                ? `${liveOrganizerSummary.total} student${liveOrganizerSummary.total === 1 ? '' : 's'} in session`
-                                : 'Waiting for students to join'}
+                                ? _alloW2T("live_dock.ui.student_in_session", "{v1} student{v2} in session", { v1: liveOrganizerSummary.total, v2: liveOrganizerSummary.total === 1 ? '' : 's' })
+                                : _alloW2T("live_dock.ui.waiting_for_students_to_join", "Waiting for students to join")}
                             </div>
                           </div>
                           <div style={{display:'flex',gap:5,flexWrap:'wrap',justifyContent:'flex-end'}}>
@@ -242,7 +255,7 @@ function LiveSessionDockView(props) {
                             </button>
                             {retryableLiveOrganizerUids.length > 0 && (
                               <button type="button" disabled={interactiveOrganizerRetrying} onClick={() => retryInteractiveOrganizerStudents(retryableLiveOrganizerUids)} style={{border:'1px solid #f59e0b',borderRadius:7,background:'#fffbeb',color:'#92400e',padding:'0.3rem 0.5rem',fontSize:'0.68rem',fontWeight:900,cursor:interactiveOrganizerRetrying?'wait':'pointer',opacity:interactiveOrganizerRetrying?0.65:1}}>
-                                {interactiveOrganizerRetrying ? 'Retrying…' : `Retry waiting/failed (${retryableLiveOrganizerUids.length})`}
+                                {interactiveOrganizerRetrying ? _alloW2T("live_dock.ui.retrying", "Retrying…") : _alloW2T("live_dock.ui.retry_waiting_failed", "Retry waiting/failed ({v1})", { v1: retryableLiveOrganizerUids.length })}
                               </button>
                             )}
                             <button
@@ -269,7 +282,7 @@ function LiveSessionDockView(props) {
                             ))}
                           </div>
                         )}
-                        {interactiveOrganizerSync.error && <p style={{margin:'0.4rem 0 0',fontSize:'0.64rem',color:'#991b1b'}}>The previous activity change failed; this activity remains live.</p>}
+                        {interactiveOrganizerSync.error && <p style={{margin:'0.4rem 0 0',fontSize:'0.64rem',color:'#991b1b'}}>{_alloW2T("live_dock.ui.the_previous_activity_change_failed_this", "The previous activity change failed; this activity remains live.")}</p>}
                       </section>
                     </>
                   );
@@ -429,7 +442,7 @@ function LiveSessionDockView(props) {
                         {ALLOHAVEN_RECOGNITION_CAPS.map(cap => <option key={cap} value={cap}>{cap}</option>)}
                       </select>
                     </label>
-                    <p style={{gridColumn:'1 / -1',margin:0,fontSize:'0.61rem',lineHeight:1.35,color:'#4d7c0f'}}>{havenRecognitionConfig.enabled ? ('Each student can receive up to ' + havenRecognitionConfig.perStudentTokenCap + ' tokens in this session.') : 'Opt in to use recognition in this session. It remains off by default.'}</p>
+                    <p style={{gridColumn:'1 / -1',margin:0,fontSize:'0.61rem',lineHeight:1.35,color:'#4d7c0f'}}>{havenRecognitionConfig.enabled ? ((_alloW2T("live_dock.ui.each_student_can_receive_up_to", "Each student can receive up to") + " ") + havenRecognitionConfig.perStudentTokenCap + (" " + _alloW2T("live_dock.ui.tokens_in_this_session", "tokens in this session."))) : _alloW2T("live_dock.ui.opt_in_to_use_recognition_in", "Opt in to use recognition in this session. It remains off by default.")}</p>
                   </div>
                   <label style={{display:'flex',flexDirection:'column',gap:3,fontSize:'0.68rem',fontWeight:800,color:'#166534'}}>
                     {t('allohaven.positive_progress') || 'Positive progress'}
@@ -458,15 +471,13 @@ function LiveSessionDockView(props) {
                       <option value={2}>+2</option>
                     </select>
                   </label>
-                  <p style={{gridColumn:'1 / -1',margin:0,fontSize:'0.64rem',lineHeight:1.35,color:'#3f6212'}}>
-                    Choose a reason, then use the leaf button beside a student. Awards are private; no behavior notes are synced.
-                  </p>
+                  <p style={{gridColumn:'1 / -1',margin:0,fontSize:'0.64rem',lineHeight:1.35,color:'#3f6212'}}>{_alloW2T("live_dock.ui.choose_a_reason_then_use_the", "Choose a reason, then use the leaf button beside a student. Awards are private; no behavior notes are synced.")}</p>
                   <div style={{gridColumn:'1 / -1',display:'flex',flexWrap:'wrap',gap:5}}>
                     <button
                       type="button"
                       disabled={!havenRecognitionConfig.enabled || havenConfigBusy || havenRewardBusy || Object.keys(rosterEntries).length === 0}
                       onClick={() => handleRecognizeStudents(Object.keys(rosterEntries), 'students')}
-                      aria-label={'Recognize all connected students with ' + havenRewardAmount + ' AlloHaven token' + (havenRewardAmount === 1 ? '' : 's') + ' each'}
+                      aria-label={(_alloW2T("live_dock.ui.recognize_all_connected_students_with", "Recognize all connected students with") + " ") + havenRewardAmount + (" " + _alloW2T("live_dock.ui.allohaven_token", "AlloHaven token")) + (havenRewardAmount === 1 ? '' : 's') + (" " + _alloW2T("live_dock.ui.each", "each"))}
                       style={{border:'1px solid #15803d',borderRadius:7,background:'#166534',color:'white',padding:'0.3rem 0.48rem',fontSize:'0.68rem',fontWeight:800,cursor:havenRewardBusy?'wait':'pointer',opacity:havenRewardBusy?0.65:1}}
                     >
                       {havenRewardBusy ? (t('common.sending') || 'Sending…') : ('🌿 ' + (t('allohaven.recognize_class') || 'Recognize class'))}
@@ -481,7 +492,7 @@ function LiveSessionDockView(props) {
                           type="button"
                           disabled={!havenRecognitionConfig.enabled || havenConfigBusy || havenRewardBusy}
                           onClick={() => handleRecognizeStudents(groupUids, 'students in ' + groupLabel)}
-                          aria-label={'Recognize ' + groupLabel + ' group, ' + groupUids.length + ' students, with ' + havenRewardAmount + ' AlloHaven token' + (havenRewardAmount === 1 ? '' : 's') + ' each'}
+                          aria-label={(_alloW2T("live_dock.ui.recognize", "Recognize") + " ") + groupLabel + (" " + _alloW2T("live_dock.ui.group", "group,") + " ") + groupUids.length + (" " + _alloW2T("live_dock.ui.students_with", "students, with") + " ") + havenRewardAmount + (" " + _alloW2T("live_dock.ui.allohaven_token", "AlloHaven token")) + (havenRewardAmount === 1 ? '' : 's') + (" " + _alloW2T("live_dock.ui.each", "each"))}
                           style={{border:'1px solid #86efac',borderRadius:7,background:'white',color:'#166534',padding:'0.3rem 0.48rem',fontSize:'0.68rem',fontWeight:800,cursor:havenRewardBusy?'wait':'pointer',opacity:havenRewardBusy?0.65:1}}
                         >
                           {groupLabel + ' (' + groupUids.length + ')'}
@@ -491,10 +502,10 @@ function LiveSessionDockView(props) {
                   </div>
                   {havenRewardReceipt ? (
                     <div role="status" aria-live="polite" aria-atomic="true" style={{gridColumn:'1 / -1',padding:'0.38rem 0.45rem',borderRadius:7,background:havenRewardReceipt.partial?'#fffbeb':'#dcfce7',border:'1px solid '+(havenRewardReceipt.partial?'#fde68a':'#86efac'),fontSize:'0.66rem',lineHeight:1.4,color:havenRewardReceipt.partial?'#92400e':'#14532d'}}>
-                      <strong>{havenRewardReceipt.partial ? 'Partial delivery' : 'Last delivery confirmed'}</strong>
+                      <strong>{havenRewardReceipt.partial ? _alloW2T("live_dock.ui.partial_delivery", "Partial delivery") : _alloW2T("live_dock.ui.last_delivery_confirmed", "Last delivery confirmed")}</strong>
                       {' · ' + havenRewardReceipt.count + ' ' + havenRewardReceipt.scopeLabel}
-                      {' · +' + havenRewardReceipt.amount + ' each · ' + havenRewardReceipt.reasonLabel}
-                      {havenRewardReceipt.skippedCount ? ' · ' + havenRewardReceipt.skippedCount + ' skipped at session cap' : ''}
+                      {' · +' + havenRewardReceipt.amount + (" " + _alloW2T("live_dock.ui.each_2", "each ·") + " ") + havenRewardReceipt.reasonLabel}
+                      {havenRewardReceipt.skippedCount ? ' · ' + havenRewardReceipt.skippedCount + (" " + _alloW2T("live_dock.ui.skipped_at_session_cap", "skipped at session cap")) : ''}
                       {(() => { const _rd = Number.isFinite(Number(havenRewardReceipt.at)) ? new Date(Number(havenRewardReceipt.at)) : null; return _rd && !Number.isNaN(_rd.getTime()) ? (' · ' + _rd.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})) : ''; })()}
                     </div>
                   ) : null}
@@ -507,7 +518,7 @@ function LiveSessionDockView(props) {
                         aria-controls="allohaven-recognition-delivery-audit"
                         style={{width:'100%',display:'flex',justifyContent:'space-between',alignItems:'center',border:'none',background:'transparent',padding:'0.15rem 0',fontSize:'0.66rem',fontWeight:800,color:'#166534',cursor:'pointer'}}
                       >
-                        <span>Recent private deliveries ({recentHavenRecognition.length})</span>
+                        <span>{_alloW2T("live_dock.ui.recent_private_deliveries", "Recent private deliveries (")}{recentHavenRecognition.length})</span>
                         <span aria-hidden="true">{showHavenRewardAudit ? '▴' : '▾'}</span>
                       </button>
                       {showHavenRewardAudit ? (
@@ -526,7 +537,7 @@ function LiveSessionDockView(props) {
                           })}
                         </ol>
                       ) : null}
-                      <p style={{margin:'0.3rem 0 0',fontSize:'0.6rem',lineHeight:1.35,color:'#4d7c0f'}}>Teacher-only delivery audit. No balances, rankings, or behavior notes.</p>
+                      <p style={{margin:'0.3rem 0 0',fontSize:'0.6rem',lineHeight:1.35,color:'#4d7c0f'}}>{_alloW2T("live_dock.ui.teacher_only_delivery_audit_no_balances", "Teacher-only delivery audit. No balances, rankings, or behavior notes.")}</p>
                     </div>
                   ) : null}
                 </div>
@@ -545,9 +556,7 @@ function LiveSessionDockView(props) {
                   const goalBtnDisabled = !havenRecognitionConfig.enabled || havenConfigBusy || havenRewardBusy || Object.keys(rosterEntries).length === 0;
                   return (
                     <div style={{display:'flex',flexDirection:'column',gap:6,padding:'0.45rem',background:'#f0f9ff',border:'1px solid #bae6fd',borderRadius:9}}>
-                      <p style={{margin:0,fontSize:'0.61rem',lineHeight:1.35,color:'#0c4a6e'}}>
-                        Whole-class goals, earn-only. Goal names stay on this device; students privately receive “Class goal achieved.”
-                        {!havenRecognitionConfig.enabled ? ' Enable recognition above to award.' : ''}
+                      <p style={{margin:0,fontSize:'0.61rem',lineHeight:1.35,color:'#0c4a6e'}}>{_alloW2T("live_dock.ui.whole_class_goals_earn_only_goal", "Whole-class goals, earn-only. Goal names stay on this device; students privately receive “Class goal achieved.”")}{!havenRecognitionConfig.enabled ? (" " + _alloW2T("live_dock.ui.enable_recognition_above_to_award", "Enable recognition above to award.")) : ''}
                       </p>
                       {activeGoals.map(goal => {
                         const teamUids = resolveClassGoalTeamUids(goal, rosterEntries, rosterKey);
@@ -568,13 +577,13 @@ function LiveSessionDockView(props) {
                                 {goal.label}
                                 <span style={{fontWeight:600,color:'#0369a1'}}>
                                   {(teamLabel ? ' · ' + teamLabel : '')
-                                    + (independent ? ' · each student' : '')
-                                    + (goal.allowance && !independent ? ' · ok with up to ' + goal.allowance + ' exception' + (goal.allowance === 1 ? '' : 's') : '')
-                                    + (goal.metCount ? ' · met ×' + goal.metCount : '')}
+                                    + (independent ? (" " + _alloW2T("live_dock.ui.each_student", "· each student")) : '')
+                                    + (goal.allowance && !independent ? (" " + _alloW2T("live_dock.ui.ok_with_up_to", "· ok with up to") + " ") + goal.allowance + ' exception' + (goal.allowance === 1 ? '' : 's') : '')
+                                    + (goal.metCount ? (" " + _alloW2T("live_dock.ui.met", "· met ×")) + goal.metCount : '')}
                                 </span>
                                 {progress ? (
                                   <span style={{display:'block',fontWeight:700,color:progress.met ? '#0369a1' : '#64748b'}}>
-                                    {progress.label + (progress.met ? ' · criterion met — your call' : '')}
+                                    {progress.label + (progress.met ? (" " + _alloW2T("live_dock.ui.criterion_met_your_call", "· criterion met — your call")) : '')}
                                   </span>
                                 ) : null}
                               </span>
@@ -589,19 +598,18 @@ function LiveSessionDockView(props) {
                                     setOpenChecklistGoalId(goal.id);
                                   }}
                                   aria-expanded={checklistOpen}
-                                  aria-label={'Open per-student checklist for goal ' + goal.label}
+                                  aria-label={(_alloW2T("live_dock.ui.open_per_student_checklist_for_goal", "Open per-student checklist for goal") + " ") + goal.label}
                                   style={{border:'1px solid #0369a1',borderRadius:7,background:checklistOpen?'#e0f2fe':'#0369a1',color:checklistOpen?'#0369a1':'white',padding:'0.28rem 0.45rem',fontSize:'0.66rem',fontWeight:800,cursor:'pointer'}}
-                                >☑ Checklist</button>
+                                >{_alloW2T("live_dock.ui.checklist", "☑ Checklist")}</button>
                               ) : (
                                 <button
                                   type="button"
                                   disabled={awardDisabled}
                                   onClick={() => handleAwardClassGoal(goal.id)}
-                                  title={havenRecognitionConfig.enabled ? 'Criterion met — privately award +' + goal.tokens + ' AlloHaven token' + (goal.tokens === 1 ? '' : 's') + ' to each student on this team.' : 'Enable recognition above first.'}
-                                  aria-label={'Goal met: ' + goal.label + ' — award ' + goal.tokens + ' token' + (goal.tokens === 1 ? '' : 's') + ' to each of ' + teamUids.length + ' students'}
+                                  title={havenRecognitionConfig.enabled ? _alloW2T("live_dock.ui.criterion_met_privately_award", "Criterion met — privately award +") + goal.tokens + (" " + _alloW2T("live_dock.ui.allohaven_token", "AlloHaven token")) + (goal.tokens === 1 ? '' : 's') + (" " + _alloW2T("live_dock.ui.to_each_student_on_this_team", "to each student on this team.")) : _alloW2T("live_dock.ui.enable_recognition_above_first", "Enable recognition above first.")}
+                                  aria-label={(_alloW2T("live_dock.ui.goal_met", "Goal met:") + " ") + goal.label + (" " + _alloW2T("live_dock.ui.award", "— award") + " ") + goal.tokens + (" " + _alloW2T("live_dock.ui.token", "token")) + (goal.tokens === 1 ? '' : 's') + (" " + _alloW2T("live_dock.ui.to_each_of", "to each of") + " ") + teamUids.length + (" " + _alloW2T("live_dock.ui.students", "students"))}
                                   style={{border:'1px solid #0369a1',borderRadius:7,background:'#0369a1',color:'white',padding:'0.28rem 0.45rem',fontSize:'0.66rem',fontWeight:800,cursor:awardDisabled?'not-allowed':'pointer',opacity:awardDisabled?0.55:1}}
-                                >
-                                  🎯 Met · +{goal.tokens}
+                                >{_alloW2T("live_dock.ui.met_2", "🎯 Met · +")}{goal.tokens}
                                 </button>
                               )}
                               <button
@@ -613,14 +621,14 @@ function LiveSessionDockView(props) {
                                   if (openChecklistGoalId === goal.id) setOpenChecklistGoalId(null);
                                 }}
                                 onBlur={() => { if (confirmRemoveGoalId === goal.id) setConfirmRemoveGoalId(''); }}
-                                aria-label={confirmRemoveGoalId === goal.id ? ('Confirm remove goal ' + goal.label) : ('Remove goal ' + goal.label)}
+                                aria-label={confirmRemoveGoalId === goal.id ? ((_alloW2T("live_dock.ui.confirm_remove_goal", "Confirm remove goal") + " ") + goal.label) : ((_alloW2T("live_dock.ui.remove_goal", "Remove goal") + " ") + goal.label)}
                                 style={{border:confirmRemoveGoalId === goal.id ? '1px solid #dc2626' : 'none',borderRadius:6,background:confirmRemoveGoalId === goal.id ? '#fee2e2' : 'transparent',color:confirmRemoveGoalId === goal.id ? '#b91c1c' : '#64748b',fontSize:confirmRemoveGoalId === goal.id ? '0.62rem' : '0.72rem',fontWeight:900,cursor:'pointer',padding:confirmRemoveGoalId === goal.id ? '0.18rem 0.35rem' : '0.1rem 0.2rem'}}
-                              >{confirmRemoveGoalId === goal.id ? 'Remove?' : '✕'}</button>
+                              >{confirmRemoveGoalId === goal.id ? _alloW2T("live_dock.ui.remove", "Remove?") : '✕'}</button>
                             </div>
                             {checklistOpen ? (
                               <div style={{display:'flex',flexDirection:'column',gap:4,paddingTop:2,borderTop:'1px dashed #bae6fd'}}>
                                 <p style={{margin:0,fontSize:'0.6rem',color:'#0369a1'}}>
-                                  {progress ? 'Pre-checked from live progress — adjust before awarding.' : 'Mark each student who met this goal.'}
+                                  {progress ? _alloW2T("live_dock.ui.pre_checked_from_live_progress_adjust", "Pre-checked from live progress — adjust before awarding.") : _alloW2T("live_dock.ui.mark_each_student_who_met_this", "Mark each student who met this goal.")}
                                 </p>
                                 <div style={{display:'flex',flexWrap:'wrap',gap:4}}>
                                   {teamUids.map(uid => {
@@ -632,34 +640,32 @@ function LiveSessionDockView(props) {
                                         type="button"
                                         role="checkbox"
                                         aria-checked={marked}
-                                        aria-label={sName + (marked ? ' — marked as met' : ' — not marked')}
+                                        aria-label={sName + (marked ? (" " + _alloW2T("live_dock.ui.marked_as_met", "— marked as met")) : (" " + _alloW2T("live_dock.ui.not_marked", "— not marked")))}
                                         onClick={() => setChecklistMarks(prev => ({ ...prev, [uid]: !prev[uid] }))}
                                         style={{border:'1px solid ' + (marked ? '#0369a1' : '#cbd5e1'),borderRadius:999,background:marked?'#e0f2fe':'white',color:marked?'#0c4a6e':'#64748b',padding:'0.2rem 0.45rem',fontSize:'0.63rem',fontWeight:800,cursor:'pointer'}}
                                       >{(marked ? '☑ ' : '☐ ') + sName}</button>
                                     );
                                   })}
-                                  {teamUids.length === 0 ? <span style={{fontSize:'0.62rem',color:'#64748b',fontStyle:'italic'}}>No connected students on this team.</span> : null}
+                                  {teamUids.length === 0 ? <span style={{fontSize:'0.62rem',color:'#64748b',fontStyle:'italic'}}>{_alloW2T("live_dock.ui.no_connected_students_on_this_team", "No connected students on this team.")}</span> : null}
                                 </div>
                                 <button
                                   type="button"
                                   disabled={goalBtnDisabled || markedUids.length === 0}
                                   onClick={() => { handleAwardIndependentGoal(goal.id, markedUids); setOpenChecklistGoalId(null); }}
-                                  aria-label={'Award ' + goal.tokens + ' token' + (goal.tokens === 1 ? '' : 's') + ' to each of ' + markedUids.length + ' marked students'}
+                                  aria-label={(_alloW2T("live_dock.ui.award_2", "Award") + " ") + goal.tokens + (" " + _alloW2T("live_dock.ui.token", "token")) + (goal.tokens === 1 ? '' : 's') + (" " + _alloW2T("live_dock.ui.to_each_of", "to each of") + " ") + markedUids.length + (" " + _alloW2T("live_dock.ui.marked_students", "marked students"))}
                                   style={{alignSelf:'flex-end',border:'1px solid #0369a1',borderRadius:7,background:'#0369a1',color:'white',padding:'0.26rem 0.5rem',fontSize:'0.66rem',fontWeight:800,cursor:(goalBtnDisabled || markedUids.length === 0)?'not-allowed':'pointer',opacity:(goalBtnDisabled || markedUids.length === 0)?0.55:1}}
-                                >🎯 Award {markedUids.length} · +{goal.tokens} each</button>
+                                >{_alloW2T("live_dock.ui.award_3", "🎯 Award")} {markedUids.length} · +{goal.tokens} {_alloW2T("live_dock.ui.each", "each")}</button>
                               </div>
                             ) : null}
                           </div>
                         );
                       })}
                       {activeGoals.length === 0 && !draft ? (
-                        <p style={{margin:0,fontSize:'0.62rem',color:'#64748b',fontStyle:'italic'}}>No class goals yet — add one to recognize whole-class accomplishments.</p>
+                        <p style={{margin:0,fontSize:'0.62rem',color:'#64748b',fontStyle:'italic'}}>{_alloW2T("live_dock.ui.no_class_goals_yet_add_one", "No class goals yet — add one to recognize whole-class accomplishments.")}</p>
                       ) : null}
                       {draft ? (
                         <div style={{display:'flex',flexDirection:'column',gap:4,padding:'0.4rem',borderRadius:7,background:'white',border:'1px solid #bae6fd'}}>
-                          <label style={{display:'flex',flexDirection:'column',gap:2,fontSize:'0.64rem',fontWeight:800,color:'#0c4a6e'}}>
-                            Starting point
-                            <select
+                          <label style={{display:'flex',flexDirection:'column',gap:2,fontSize:'0.64rem',fontWeight:800,color:'#0c4a6e'}}>{_alloW2T("live_dock.ui.starting_point", "Starting point")}<select
                               value={draft.templateId}
                               onChange={(event) => {
                                 const template = CLASS_GOAL_TEMPLATES.find(item => item.id === event.target.value) || CLASS_GOAL_TEMPLATES[0];
@@ -671,9 +677,7 @@ function LiveSessionDockView(props) {
                               {CLASS_GOAL_TEMPLATES.map(template => <option key={template.id} value={template.id}>{template.label}</option>)}
                             </select>
                           </label>
-                          <label style={{display:'flex',flexDirection:'column',gap:2,fontSize:'0.64rem',fontWeight:800,color:'#0c4a6e'}}>
-                            Goal name (stays on this device)
-                            <input
+                          <label style={{display:'flex',flexDirection:'column',gap:2,fontSize:'0.64rem',fontWeight:800,color:'#0c4a6e'}}>{_alloW2T("live_dock.ui.goal_name_stays_on_this_device", "Goal name (stays on this device)")}<input
                               type="text"
                               value={draft.label}
                               maxLength={80}
@@ -684,24 +688,20 @@ function LiveSessionDockView(props) {
                             />
                           </label>
                           <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
-                            <label style={{flex:'1 1 110px',minWidth:0,display:'flex',flexDirection:'column',gap:2,fontSize:'0.64rem',fontWeight:800,color:'#0c4a6e'}}>
-                              How it's earned
-                              <select value={draft.mode} onChange={(event) => setClassGoalDraft({ ...draft, mode: event.target.value === 'independent' ? 'independent' : 'interdependent' })} aria-label={t('class_goals.mode_aria') || 'Whole team together, or each student individually'} style={{width:'100%',minWidth:0,border:'1px solid #bae6fd',borderRadius:6,background:'white',color:'#0c4a6e',padding:'0.25rem',fontSize:'0.68rem'}}>
-                                <option value="interdependent">Team together</option>
-                                <option value="independent">Each student</option>
+                            <label style={{flex:'1 1 110px',minWidth:0,display:'flex',flexDirection:'column',gap:2,fontSize:'0.64rem',fontWeight:800,color:'#0c4a6e'}}>{_alloW2T("live_dock.ui.how_its_earned", "How it's earned")}<select value={draft.mode} onChange={(event) => setClassGoalDraft({ ...draft, mode: event.target.value === 'independent' ? 'independent' : 'interdependent' })} aria-label={t('class_goals.mode_aria') || 'Whole team together, or each student individually'} style={{width:'100%',minWidth:0,border:'1px solid #bae6fd',borderRadius:6,background:'white',color:'#0c4a6e',padding:'0.25rem',fontSize:'0.68rem'}}>
+                                <option value="interdependent">{_alloW2T("live_dock.ui.team_together", "Team together")}</option>
+                                <option value="independent">{_alloW2T("live_dock.ui.each_student_2", "Each student")}</option>
                               </select>
                             </label>
-                            <label style={{flex:'1 1 110px',minWidth:0,display:'flex',flexDirection:'column',gap:2,fontSize:'0.64rem',fontWeight:800,color:'#0c4a6e'}}>
-                              Team
-                              <select
+                            <label style={{flex:'1 1 110px',minWidth:0,display:'flex',flexDirection:'column',gap:2,fontSize:'0.64rem',fontWeight:800,color:'#0c4a6e'}}>{_alloW2T("live_dock.ui.team", "Team")}<select
                                 value={draft.team}
                                 onChange={(event) => setClassGoalDraft({ ...draft, team: event.target.value })}
                                 aria-label={t('class_goals.scope_aria') || 'Which students this goal covers'}
                                 style={{width:'100%',minWidth:0,border:'1px solid #bae6fd',borderRadius:6,background:'white',color:'#0c4a6e',padding:'0.25rem',fontSize:'0.68rem'}}
                               >
-                                <option value="class">Whole class</option>
+                                <option value="class">{_alloW2T("live_dock.ui.whole_class", "Whole class")}</option>
                                 {Object.keys((rosterKey && rosterKey.groups) || {}).map(gid => (
-                                  <option key={'goal-team-' + gid} value={'group:' + gid}>{(rosterKey.groups[gid] && rosterKey.groups[gid].name) || 'Group'}</option>
+                                  <option key={'goal-team-' + gid} value={'group:' + gid}>{(rosterKey.groups[gid] && rosterKey.groups[gid].name) || _alloW2T("live_dock.ui.group_2", "Group")}</option>
                                 ))}
                                 {(() => {
                                   const SC = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.SeatingChart;
@@ -722,27 +722,21 @@ function LiveSessionDockView(props) {
                                 seatingTimerRef.current = setTimeout(() => setClassGoalDraft(current => current ? { ...current } : current), 900);
                               }}
                               style={{alignSelf:'flex-start',border:'1px dashed #7dd3fc',borderRadius:6,background:'white',color:'#0369a1',padding:'0.2rem 0.4rem',fontSize:'0.6rem',fontWeight:800,cursor:'pointer'}}
-                            >Load seating pods as teams…</button>
+                            >{_alloW2T("live_dock.ui.load_seating_pods_as_teams", "Load seating pods as teams…")}</button>
                           ) : null}
                           <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
-                            <label style={{flex:'1 1 90px',minWidth:0,display:'flex',flexDirection:'column',gap:2,fontSize:'0.64rem',fontWeight:800,color:'#0c4a6e'}}>
-                              Tokens
-                              <select value={draft.tokens} onChange={(event) => setClassGoalDraft({ ...draft, tokens: Number(event.target.value) === 2 ? 2 : 1 })} aria-label={t('class_goals.tokens_aria') || 'Tokens awarded per student when this goal is met'} style={{width:'100%',minWidth:0,border:'1px solid #bae6fd',borderRadius:6,background:'white',color:'#0c4a6e',padding:'0.25rem',fontSize:'0.68rem'}}>
+                            <label style={{flex:'1 1 90px',minWidth:0,display:'flex',flexDirection:'column',gap:2,fontSize:'0.64rem',fontWeight:800,color:'#0c4a6e'}}>{_alloW2T("live_dock.ui.tokens", "Tokens")}<select value={draft.tokens} onChange={(event) => setClassGoalDraft({ ...draft, tokens: Number(event.target.value) === 2 ? 2 : 1 })} aria-label={t('class_goals.tokens_aria') || 'Tokens awarded per student when this goal is met'} style={{width:'100%',minWidth:0,border:'1px solid #bae6fd',borderRadius:6,background:'white',color:'#0c4a6e',padding:'0.25rem',fontSize:'0.68rem'}}>
                                 <option value={1}>+1</option>
                                 <option value={2}>+2</option>
                               </select>
                             </label>
-                            <label style={{flex:'1 1 90px',minWidth:0,display:'flex',flexDirection:'column',gap:2,fontSize:'0.64rem',fontWeight:800,color:'#0c4a6e'}} title={t('class_goals.allowance_help') || 'Good Behavior Game-style allowance: the goal still counts as met with up to this many exceptions. No student is ever named as the exception.'}>
-                              Allowance
-                              <select value={draft.allowance} onChange={(event) => setClassGoalDraft({ ...draft, allowance: Math.max(0, Math.min(5, Number(event.target.value) || 0)) })} aria-label={t('class_goals.allowance_aria') || 'Exceptions allowed while still meeting the goal'} style={{width:'100%',minWidth:0,border:'1px solid #bae6fd',borderRadius:6,background:'white',color:'#0c4a6e',padding:'0.25rem',fontSize:'0.68rem'}}>
-                                {[0,1,2,3,4,5].map(n => <option key={n} value={n}>{n === 0 ? 'None' : 'Up to ' + n}</option>)}
+                            <label style={{flex:'1 1 90px',minWidth:0,display:'flex',flexDirection:'column',gap:2,fontSize:'0.64rem',fontWeight:800,color:'#0c4a6e'}} title={t('class_goals.allowance_help') || 'Good Behavior Game-style allowance: the goal still counts as met with up to this many exceptions. No student is ever named as the exception.'}>{_alloW2T("live_dock.ui.allowance", "Allowance")}<select value={draft.allowance} onChange={(event) => setClassGoalDraft({ ...draft, allowance: Math.max(0, Math.min(5, Number(event.target.value) || 0)) })} aria-label={t('class_goals.allowance_aria') || 'Exceptions allowed while still meeting the goal'} style={{width:'100%',minWidth:0,border:'1px solid #bae6fd',borderRadius:6,background:'white',color:'#0c4a6e',padding:'0.25rem',fontSize:'0.68rem'}}>
+                                {[0,1,2,3,4,5].map(n => <option key={n} value={n}>{n === 0 ? _alloW2T("live_dock.ui.none", "None") : (_alloW2T("live_dock.ui.up_to", "Up to") + " ") + n}</option>)}
                               </select>
                             </label>
                           </div>
                           <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
-                            <label style={{flex:'1.4 1 120px',minWidth:0,display:'flex',flexDirection:'column',gap:2,fontSize:'0.64rem',fontWeight:800,color:'#0c4a6e'}} title={t('class_goals.criteria_help') || 'App-tracked criteria show live progress and prompt you when met. Awarding is always your tap, never automatic.'}>
-                              Progress signal
-                              <select
+                            <label style={{flex:'1.4 1 120px',minWidth:0,display:'flex',flexDirection:'column',gap:2,fontSize:'0.64rem',fontWeight:800,color:'#0c4a6e'}} title={t('class_goals.criteria_help') || 'App-tracked criteria show live progress and prompt you when met. Awarding is always your tap, never automatic.'}>{_alloW2T("live_dock.ui.progress_signal", "Progress signal")}<select
                                 value={draft.trackedMetric}
                                 onChange={(event) => {
                                   const metric = event.target.value;
@@ -751,28 +745,28 @@ function LiveSessionDockView(props) {
                                 aria-label={t('class_goals.criteria_aria') || 'Optional app-tracked progress signal for this goal'}
                                 style={{border:'1px solid #bae6fd',borderRadius:6,background:'white',color:'#0c4a6e',padding:'0.25rem',fontSize:'0.68rem'}}
                               >
-                                <option value="none">Teacher observed (none)</option>
-                                <option value="xp_total">Team session XP reaches…</option>
-                                <option value="responded_each">Everyone responds ≥…</option>
+                                <option value="none">{_alloW2T("live_dock.ui.teacher_observed_none", "Teacher observed (none)")}</option>
+                                <option value="xp_total">{_alloW2T("live_dock.ui.team_session_xp_reaches", "Team session XP reaches…")}</option>
+                                <option value="responded_each">{_alloW2T("live_dock.ui.everyone_responds", "Everyone responds ≥…")}</option>
                               </select>
                             </label>
                             {draft.trackedMetric !== 'none' ? (
                               <label style={{flex:0.6,display:'flex',flexDirection:'column',gap:2,fontSize:'0.64rem',fontWeight:800,color:'#0c4a6e'}}>
-                                {draft.trackedMetric === 'xp_total' ? 'XP' : 'Responses'}
+                                {draft.trackedMetric === 'xp_total' ? 'XP' : _alloW2T("live_dock.ui.responses", "Responses")}
                                 <input
                                   type="number"
                                   min={1}
                                   max={1000000}
                                   value={draft.trackedThreshold}
                                   onChange={(event) => setClassGoalDraft({ ...draft, trackedThreshold: Math.max(1, Math.min(1000000, Math.floor(Number(event.target.value) || 1))) })}
-                                  aria-label={draft.trackedMetric === 'xp_total' ? 'XP threshold for this goal' : 'Responses required per student'}
+                                  aria-label={draft.trackedMetric === 'xp_total' ? _alloW2T("live_dock.ui.xp_threshold_for_this_goal", "XP threshold for this goal") : _alloW2T("live_dock.ui.responses_required_per_student", "Responses required per student")}
                                   style={{border:'1px solid #bae6fd',borderRadius:6,padding:'0.25rem',fontSize:'0.68rem',color:'#0c4a6e'}}
                                 />
                               </label>
                             ) : null}
                           </div>
                           <div style={{display:'flex',gap:6,justifyContent:'flex-end'}}>
-                            <button type="button" onClick={() => setClassGoalDraft(null)} style={{border:'1px solid #cbd5e1',borderRadius:7,background:'white',color:'#475569',padding:'0.26rem 0.5rem',fontSize:'0.66rem',fontWeight:800,cursor:'pointer'}}>Cancel</button>
+                            <button type="button" onClick={() => setClassGoalDraft(null)} style={{border:'1px solid #cbd5e1',borderRadius:7,background:'white',color:'#475569',padding:'0.26rem 0.5rem',fontSize:'0.66rem',fontWeight:800,cursor:'pointer'}}>{_alloW2T("live_dock.ui.cancel", "Cancel")}</button>
                             <button
                               type="button"
                               disabled={!draft.label.trim()}
@@ -801,15 +795,15 @@ function LiveSessionDockView(props) {
                                 setClassGoalDraft(null);
                               }}
                               style={{border:'1px solid #0369a1',borderRadius:7,background:'#0369a1',color:'white',padding:'0.26rem 0.5rem',fontSize:'0.66rem',fontWeight:800,cursor:'pointer',opacity:!draft.label.trim()?0.5:1}}
-                            >Add goal</button>
+                            >{_alloW2T("live_dock.ui.add_goal", "Add goal")}</button>
                           </div>
                         </div>
                       ) : (
                         <button
                           type="button"
-                          onClick={() => setClassGoalDraft({ templateId: 'transition_smooth', label: 'Smooth transition', tokens: 1, allowance: 1, mode: 'interdependent', team: 'class', trackedMetric: 'none', trackedThreshold: 1 })}
+                          onClick={() => setClassGoalDraft({ templateId: 'transition_smooth', label: _alloW2T("live_dock.ui.smooth_transition", "Smooth transition"), tokens: 1, allowance: 1, mode: 'interdependent', team: 'class', trackedMetric: 'none', trackedThreshold: 1 })}
                           style={{alignSelf:'flex-start',border:'1px dashed #7dd3fc',borderRadius:7,background:'white',color:'#0369a1',padding:'0.28rem 0.5rem',fontSize:'0.66rem',fontWeight:800,cursor:'pointer'}}
-                        >＋ Add class goal</button>
+                        >{_alloW2T("live_dock.ui.add_class_goal", "＋ Add class goal")}</button>
                       )}
                     </div>
                   );
@@ -944,9 +938,9 @@ function LiveSessionDockView(props) {
                           const statusDot = !targetId
                             ? { glyph: '.', color: '#94a3b8', label: t('live_dock.status_free') || 'no target' }
                             : deliveryStatus === 'failed'
-                              ? { glyph: '!', color: '#dc2626', label: 'resource load failed' }
+                              ? { glyph: '!', color: '#dc2626', label: _alloW2T("live_dock.ui.resource_load_failed", "resource load failed") }
                               : deliveryStatus === 'loading'
-                                ? { glyph: '~', color: '#0891b2', label: 'resource loading' }
+                                ? { glyph: '~', color: '#0891b2', label: _alloW2T("live_dock.ui.resource_loading", "resource loading") }
                                 : assigned && onTarget
                               ? { glyph: 'O', color: '#16a34a', label: t('live_dock.status_opened') || 'opened' }
                               : assigned && viewing
@@ -998,7 +992,7 @@ function LiveSessionDockView(props) {
                             <div key={uid} style={{display:'flex',flexWrap:'wrap',alignItems:'center',gap:6,padding:'0.3rem 0.45rem',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:8,fontSize:'0.75rem'}}>
                               <span role="img" aria-label={presence.label} title={presence.label} style={{width:8,height:8,borderRadius:'50%',background:presence.color,flexShrink:0,display:'inline-block'}}></span>
                               <span aria-hidden="true" style={{color:statusDot.color,fontWeight:900}}>{statusDot.glyph}</span>
-                              <span style={{fontWeight:700,color:'#0f172a',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:86}}>{entry.name || 'Student'}</span>
+                              <span style={{fontWeight:700,color:'#0f172a',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:86}}>{entry.name || _alloW2T("live_dock.ui.student", "Student")}</span>
                               <span style={{color:'#64748b',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',flex:1}}>
                                 {statusDot.label}{viewingTitle ? ' · ' + viewingTitle : ''}
                               </span>
@@ -1010,7 +1004,7 @@ function LiveSessionDockView(props) {
                               ) : null}
                               {organizerProgressLabel ? (
                                 <span
-                                  title={`Live ${activeOrganizer.structureType || 'visual organizer'} activity`}
+                                  title={_alloW2T("live_dock.ui.live_activity", "Live {v1} activity", { v1: activeOrganizer.structureType || 'visual organizer' })}
                                   style={{whiteSpace:'nowrap',fontWeight:800,fontSize:'0.68rem',color:organizerProgress.status === 'complete'?'#15803d':organizerProgress.status === 'attempted'?'#9a3412':organizerProgress.status === 'failed'?'#b91c1c':organizerProgress.status === 'loading'?'#475569':'#3730a3',background:organizerProgress.status === 'complete'?'#dcfce7':organizerProgress.status === 'attempted'?'#ffedd5':organizerProgress.status === 'failed'?'#fee2e2':organizerProgress.status === 'loading'?'#f1f5f9':'#e0e7ff',border:'1px solid '+(organizerProgress.status === 'complete'?'#86efac':organizerProgress.status === 'attempted'?'#fdba74':organizerProgress.status === 'failed'?'#fca5a5':organizerProgress.status === 'loading'?'#cbd5e1':'#a5b4fc'),borderRadius:6,padding:'0.05rem 0.3rem'}}
                                 >{organizerProgressLabel}</span>
                               ) : null}
@@ -1094,7 +1088,7 @@ function LiveSessionDockView(props) {
                                 <button
                                   type="button"
                                   onClick={() => handleSetStudentResource(uid, null)}
-                                  aria-label={(t('live_dock.clear_student_resource_aria') || 'Clear individual resource for') + ' ' + (entry.name || 'student')}
+                                  aria-label={(t('live_dock.clear_student_resource_aria') || 'Clear individual resource for') + ' ' + (entry.name || _alloW2T("live_dock.ui.student_2", "student"))}
                                   title={t('live_dock.clear_student_resource') || 'Clear individual resource'}
                                   style={{background:'white',border:'1px solid #fca5a5',borderRadius:6,padding:'0.05rem 0.35rem',cursor:'pointer',fontSize:'0.68rem',fontWeight:700,color:'#b91c1c'}}
                                 >✕</button>
@@ -1103,8 +1097,8 @@ function LiveSessionDockView(props) {
                                 type="button"
                                 onClick={() => handleRecognizeStudent(uid)}
                                 disabled={!canRecognizeStudent}
-                                aria-label={'Recognize ' + (entry.name || 'student') + ' with ' + havenRewardAmount + ' AlloHaven token' + (havenRewardAmount === 1 ? '' : 's')}
-                                title={canRecognizeStudent ? (rewardTokensRemaining + ' session recognition tokens remaining') : 'Session recognition is off or the selected amount would exceed this student’s cap'}
+                                aria-label={(_alloW2T("live_dock.ui.recognize", "Recognize") + " ") + (entry.name || _alloW2T("live_dock.ui.student_2", "student")) + (" " + _alloW2T("live_dock.ui.with", "with") + " ") + havenRewardAmount + (" " + _alloW2T("live_dock.ui.allohaven_token", "AlloHaven token")) + (havenRewardAmount === 1 ? '' : 's')}
+                                title={canRecognizeStudent ? (rewardTokensRemaining + (" " + _alloW2T("live_dock.ui.session_recognition_tokens_remaining", "session recognition tokens remaining"))) : _alloW2T("live_dock.ui.session_recognition_is_off_or_the", "Session recognition is off or the selected amount would exceed this student’s cap")}
                                 style={{background:canRecognizeStudent?'#166534':'#cbd5e1',color:canRecognizeStudent?'white':'#64748b',border:'none',borderRadius:6,padding:'0.05rem 0.38rem',cursor:canRecognizeStudent?'pointer':'not-allowed',fontSize:'0.72rem',fontWeight:800}}
                               >
                                 <span aria-hidden="true">🌿</span>+{havenRewardAmount}
@@ -1113,7 +1107,7 @@ function LiveSessionDockView(props) {
                                 type="button"
                                 onClick={() => canPushCurrent && handleSetStudentResource(uid, generatedContent.id)}
                                 disabled={!canPushCurrent}
-                                aria-label={(t('live_dock.push_student_resource_aria') || 'Send the current resource to') + ' ' + (entry.name || 'student')}
+                                aria-label={(t('live_dock.push_student_resource_aria') || 'Send the current resource to') + ' ' + (entry.name || _alloW2T("live_dock.ui.student_2", "student"))}
                                 title={canPushCurrent ? (t('live_dock.push_student_resource') || 'Send current resource to this student') : (t('live_dock.push_student_resource_none') || 'Open a student-facing resource first')}
                                 style={{background: canPushCurrent ? '#1e3a8a' : '#e2e8f0', color: canPushCurrent ? 'white' : '#94a3b8', border:'none', borderRadius:6, padding:'0.05rem 0.45rem', cursor: canPushCurrent ? 'pointer' : 'default', fontSize:'0.7rem', fontWeight:800}}
                               >→</button>
@@ -1134,9 +1128,9 @@ function LiveSessionDockView(props) {
                       return (
                         <div key={uid} style={{display:'flex',alignItems:'center',gap:6,padding:'0.35rem 0.5rem',background:'#fffbeb',border:'1px solid #fde68a',borderRadius:8,fontSize:'0.78rem'}}>
                           <span aria-hidden="true">{meta.emoji}</span>
-                          <span style={{fontWeight:700,color:'#0f172a'}}>{entry.name || 'Student'}</span>
+                          <span style={{fontWeight:700,color:'#0f172a'}}>{entry.name || _alloW2T("live_dock.ui.student", "Student")}</span>
                           <span style={{color:'#475569'}}>{t('live_signals.' + entry.signal) || meta.label}</span>
-                          <button type="button" onClick={() => clearSignal(uid)} aria-label={(t('live_dock.clear_signal_aria') || 'Clear signal from') + ' ' + (entry.name || 'student')} style={{marginLeft:'auto',background:'white',border:'1px solid #e2e8f0',borderRadius:6,padding:'0.05rem 0.4rem',cursor:'pointer',fontSize:'0.7rem',fontWeight:700,color:'#475569'}}>✓</button>
+                          <button type="button" onClick={() => clearSignal(uid)} aria-label={(t('live_dock.clear_signal_aria') || 'Clear signal from') + ' ' + (entry.name || _alloW2T("live_dock.ui.student_2", "student"))} style={{marginLeft:'auto',background:'white',border:'1px solid #e2e8f0',borderRadius:6,padding:'0.05rem 0.4rem',cursor:'pointer',fontSize:'0.7rem',fontWeight:700,color:'#475569'}}>✓</button>
                         </div>
                       );
                     })}

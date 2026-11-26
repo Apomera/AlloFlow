@@ -1,3 +1,16 @@
+var _alloS2PropT = null;
+function _alloS2T(key, fallback, params) {
+  var fn = (typeof _alloS2PropT === 'function' ? _alloS2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 /**
  * AlloFlow — Learning Hub Modal Module
  *
@@ -21,7 +34,7 @@ function _ensureLearningHubA11yCss() {
   document.head.appendChild(st);
 }
 
-function LearningHubModal(props) {
+function LearningHubModal(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   const {
     setIsAlloHavenOpen, setIsLinguaPracticeOpen, setIsOpenGrooveOpen, setIsTestPrepHubOpen, setIsTimelineStudioOpen, setSelHubTab, setShowLearningHub = (() => {}), setShowLitLab,
     setShowLearningWebExplorer, setShowPoetTree, setShowResearchHub, setShowSelHub, setShowStemLab, setShowStoryForge,
@@ -260,7 +273,12 @@ function LearningHubModal(props) {
     const grid = hubGridRef.current;
     if (!grid) return undefined;
     const shells = Array.from(grid.querySelectorAll('[data-hub-id]')).filter((shell) => !(hubAiHidden && shell.dataset.hubAiOnly === 'true'));
-    setHubCards(shells.map((shell) => ({ id: shell.dataset.hubId, label: shell.dataset.hubLabel, section: shell.dataset.hubSection })));
+    setHubCards(shells.map((shell) => {
+      const launch = shell.querySelector('[data-hub-launch]');
+      const titleEl = launch && launch.querySelector('.font-bold');
+      const liveTitle = titleEl && typeof titleEl.textContent === 'string' ? titleEl.textContent.trim() : '';
+      return { id: shell.dataset.hubId, label: liveTitle || shell.dataset.hubLabel, section: shell.dataset.hubSection };
+    }));
     const remember = (event) => {
       const launch = event.target && event.target.closest ? event.target.closest('[data-hub-launch]') : null;
       const shell = launch && launch.closest('[data-hub-id]');
@@ -284,7 +302,7 @@ function LearningHubModal(props) {
     };
     grid.addEventListener('click', remember, true);
     return () => grid.removeEventListener('click', remember, true);
-  }, [hubAiHidden]);
+  }, [hubAiHidden, t]);
   React.useEffect(() => {
     const grid = hubGridRef.current;
     if (!grid) return;
@@ -335,7 +353,7 @@ function LearningHubModal(props) {
   const hubRolePreference = hubRoleOverride || userRole || (isTeacherMode ? 'teacher' : 'student');
   const hubRoleRaw = String(hubRolePreference).toLowerCase();
   const hubRoleKey = hubRoleRaw.includes('family') ? 'family' : (hubRoleRaw.includes('teacher') || hubRoleRaw.includes('educator')) ? 'teacher' : 'student';
-  const hubRoleLabel = ({ teacher: tr('hub.role_teacher_lower', 'teachers'), student: tr('hub.role_student_lower', 'students'), family: tr('hub.role_family_lower', 'families') }[hubRoleKey] || tr('hub.role_learners_lower', 'learners'));
+  const hubRoleLabel = ({ teacher: tr('hub.role_teacher_lower', tr('hub.role_teacher', 'Teachers')), student: tr('hub.role_student_lower', tr('hub.role_student', 'Students')), family: tr('hub.role_family_lower', tr('hub.role_family', 'Families')) }[hubRoleKey] || tr('hub.role_learners_lower', tr('hub.role_student', 'Students')));
   const hubRoleRecommendations = { teacher: ['learning-web-explorer', 'timeline-studio', 'research-hub', 'stem-lab', 'reading-library'], student: ['learning-web-explorer', 'lumen-study', 'reading-library', 'stem-lab', 'text-inquiry'], family: ['reading-library', 'lingua-practice', 'sel-hub', 'allohaven', 'storyforge'] };
   const hubUsageRankedIds = Object.entries(hubUsageCounts).sort((a, b) => Number(b[1]) - Number(a[1])).map(([id]) => id);
   const hubRecommendedIds = Array.from(new Set([...(hubRoleRecommendations[hubRoleKey] || hubRoleRecommendations.student), ...hubUsageRankedIds])).slice(0, 5);
@@ -525,7 +543,7 @@ function LearningHubModal(props) {
                   </div>
                 </button>
 
-                <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('lumen-study')} aria-label={hubFavoriteIds.includes('lumen-study') ? tr('hub.remove_favorite', 'Remove from favorites') + ': Lumen Study' : tr('hub.add_favorite', 'Add to favorites') + ': Lumen Study'} title={hubFavoriteIds.includes('lumen-study') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('lumen-study'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-700 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('lumen-study') ? '★' : '☆'}</button>
+                <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('lumen-study')} aria-label={hubFavoriteIds.includes('lumen-study') ? tr('hub.remove_favorite', 'Remove from favorites') + _alloS2T("learning_hub.ui.lumen_study", ": Lumen Study") : tr('hub.add_favorite', 'Add to favorites') + _alloS2T("learning_hub.ui.lumen_study", ": Lumen Study")} title={hubFavoriteIds.includes('lumen-study') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('lumen-study'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-700 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('lumen-study') ? '★' : '☆'}</button>
                 </div>
               )}
               {typeof setIsReadingLibraryOpen === 'function' && (
@@ -538,7 +556,7 @@ function LearningHubModal(props) {
                   </div>
                 </button>
 
-                <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('reading-library')} aria-label={hubFavoriteIds.includes('reading-library') ? tr('hub.remove_favorite', 'Remove from favorites') + ': Reading Library' : tr('hub.add_favorite', 'Add to favorites') + ': Reading Library'} title={hubFavoriteIds.includes('reading-library') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('reading-library'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-700 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('reading-library') ? '★' : '☆'}</button>
+                <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('reading-library')} aria-label={hubFavoriteIds.includes('reading-library') ? tr('hub.remove_favorite', 'Remove from favorites') + _alloS2T("learning_hub.ui.reading_library", ": Reading Library") : tr('hub.add_favorite', 'Add to favorites') + _alloS2T("learning_hub.ui.reading_library", ": Reading Library")} title={hubFavoriteIds.includes('reading-library') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('reading-library'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-700 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('reading-library') ? '★' : '☆'}</button>
                 </div>
               )}
               <div className="relative group" data-hub-id="stem-lab" data-hub-label="STEAM Lab" data-hub-section="core">
@@ -550,7 +568,7 @@ function LearningHubModal(props) {
                 </div>
               </button>
 
-                <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('stem-lab')} aria-label={hubFavoriteIds.includes('stem-lab') ? tr('hub.remove_favorite', 'Remove from favorites') + ': STEAM Lab' : tr('hub.add_favorite', 'Add to favorites') + ': STEAM Lab'} title={hubFavoriteIds.includes('stem-lab') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('stem-lab'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-700 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('stem-lab') ? '★' : '☆'}</button>
+                <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('stem-lab')} aria-label={hubFavoriteIds.includes('stem-lab') ? tr('hub.remove_favorite', 'Remove from favorites') + _alloS2T("learning_hub.ui.steam_lab", ": STEAM Lab") : tr('hub.add_favorite', 'Add to favorites') + _alloS2T("learning_hub.ui.steam_lab", ": STEAM Lab")} title={hubFavoriteIds.includes('stem-lab') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('stem-lab'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-700 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('stem-lab') ? '★' : '☆'}</button>
               </div>
               <div className="relative group" data-hub-ai-only="true" data-hub-id="text-inquiry" data-hub-label="Text Inquiry Studio" data-hub-section="core">
                 <button type="button" data-hub-launch="true" data-help-key="learning_hub_text_inquiry_card" onClick={openTextInquiryStudio} className="flex flex-col items-center gap-3 p-5 bg-gradient-to-br from-fuchsia-50 to-cyan-50 border border-fuchsia-700 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-center" aria-describedby={textInquiryLaunchError ? 'text-inquiry-launch-error' : undefined}>
@@ -583,7 +601,7 @@ function LearningHubModal(props) {
                   </div>
                 </button>
 
-                <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('lingua-practice')} aria-label={hubFavoriteIds.includes('lingua-practice') ? tr('hub.remove_favorite', 'Remove from favorites') + ': Lingua Practice' : tr('hub.add_favorite', 'Add to favorites') + ': Lingua Practice'} title={hubFavoriteIds.includes('lingua-practice') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('lingua-practice'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-700 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('lingua-practice') ? '★' : '☆'}</button>
+                <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('lingua-practice')} aria-label={hubFavoriteIds.includes('lingua-practice') ? tr('hub.remove_favorite', 'Remove from favorites') + _alloS2T("learning_hub.ui.lingua_practice", ": Lingua Practice") : tr('hub.add_favorite', 'Add to favorites') + _alloS2T("learning_hub.ui.lingua_practice", ": Lingua Practice")} title={hubFavoriteIds.includes('lingua-practice') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('lingua-practice'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-700 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('lingua-practice') ? '★' : '☆'}</button>
                 </div>
               )}
               {typeof setIsTestPrepHubOpen === 'function' && (
@@ -596,7 +614,7 @@ function LearningHubModal(props) {
                   </div>
                 </button>
 
-                <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('test-prep')} aria-label={hubFavoriteIds.includes('test-prep') ? tr('hub.remove_favorite', 'Remove from favorites') + ': Test Prep Hub' : tr('hub.add_favorite', 'Add to favorites') + ': Test Prep Hub'} title={hubFavoriteIds.includes('test-prep') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('test-prep'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-700 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('test-prep') ? '★' : '☆'}</button>
+                <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('test-prep')} aria-label={hubFavoriteIds.includes('test-prep') ? tr('hub.remove_favorite', 'Remove from favorites') + _alloS2T("learning_hub.ui.test_prep_hub", ": Test Prep Hub") : tr('hub.add_favorite', 'Add to favorites') + _alloS2T("learning_hub.ui.test_prep_hub", ": Test Prep Hub")} title={hubFavoriteIds.includes('test-prep') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('test-prep'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-700 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('test-prep') ? '★' : '☆'}</button>
                 </div>
               )}
               <div className="relative group" data-hub-id="sel-hub" data-hub-label="SEL Hub" data-hub-section="practice">
@@ -608,7 +626,7 @@ function LearningHubModal(props) {
                 </div>
               </button>
 
-                <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('sel-hub')} aria-label={hubFavoriteIds.includes('sel-hub') ? tr('hub.remove_favorite', 'Remove from favorites') + ': SEL Hub' : tr('hub.add_favorite', 'Add to favorites') + ': SEL Hub'} title={hubFavoriteIds.includes('sel-hub') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('sel-hub'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-700 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('sel-hub') ? '★' : '☆'}</button>
+                <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('sel-hub')} aria-label={hubFavoriteIds.includes('sel-hub') ? tr('hub.remove_favorite', 'Remove from favorites') + _alloS2T("learning_hub.ui.sel_hub", ": SEL Hub") : tr('hub.add_favorite', 'Add to favorites') + _alloS2T("learning_hub.ui.sel_hub", ": SEL Hub")} title={hubFavoriteIds.includes('sel-hub') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('sel-hub'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-700 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('sel-hub') ? '★' : '☆'}</button>
               </div>
               {/* Screen Coach. Opens the standalone page, always in the LEARNER
                   posture: this is the learner surface, so the card cannot be the
@@ -623,7 +641,7 @@ function LearningHubModal(props) {
                 </div>
               </button>
 
-                <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('screen-coach')} aria-label={hubFavoriteIds.includes('screen-coach') ? tr('hub.remove_favorite', 'Remove from favorites') + ': Screen Coach' : tr('hub.add_favorite', 'Add to favorites') + ': Screen Coach'} title={hubFavoriteIds.includes('screen-coach') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('screen-coach'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-700 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('screen-coach') ? '★' : '☆'}</button>
+                <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('screen-coach')} aria-label={hubFavoriteIds.includes('screen-coach') ? tr('hub.remove_favorite', 'Remove from favorites') + _alloS2T("learning_hub.ui.screen_coach", ": Screen Coach") : tr('hub.add_favorite', 'Add to favorites') + _alloS2T("learning_hub.ui.screen_coach", ": Screen Coach")} title={hubFavoriteIds.includes('screen-coach') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('screen-coach'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-700 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('screen-coach') ? '★' : '☆'}</button>
               </div>
                             <div className="col-span-full mt-1 mb-[-0.25rem]" data-hub-section-heading="explore">
                 <div className="flex items-start justify-between gap-3">
@@ -643,7 +661,7 @@ function LearningHubModal(props) {
                 </div>
               </button>
 
-                <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('research-hub')} aria-label={hubFavoriteIds.includes('research-hub') ? tr('hub.remove_favorite', 'Remove from favorites') + ': Research Hub' : tr('hub.add_favorite', 'Add to favorites') + ': Research Hub'} title={hubFavoriteIds.includes('research-hub') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('research-hub'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-700 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('research-hub') ? '★' : '☆'}</button>
+                <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('research-hub')} aria-label={hubFavoriteIds.includes('research-hub') ? tr('hub.remove_favorite', 'Remove from favorites') + _alloS2T("learning_hub.ui.research_hub", ": Research Hub") : tr('hub.add_favorite', 'Add to favorites') + _alloS2T("learning_hub.ui.research_hub", ": Research Hub")} title={hubFavoriteIds.includes('research-hub') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('research-hub'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-700 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('research-hub') ? '★' : '☆'}</button>
               </div>
               {typeof setShowLearningWebExplorer === 'function' && (
                 <div className="relative group" data-hub-ai-only="true" data-hub-id="learning-web-explorer" data-hub-label="Learning Web: Explore" data-hub-section="explore">
@@ -654,7 +672,7 @@ function LearningHubModal(props) {
                       <span className="block text-xs text-violet-700 mt-1">{tr('learning_hub.learning_web_explorer_desc', 'Explore standards, concepts, lessons, evidence, and word connections in one accessible map.')}</span>
                     </div>
                   </button>
-                  <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('learning-web-explorer')} aria-label={hubFavoriteIds.includes('learning-web-explorer') ? tr('hub.remove_favorite', 'Remove from favorites') + ': Learning Web: Explore' : tr('hub.add_favorite', 'Add to favorites') + ': Learning Web: Explore'} title={hubFavoriteIds.includes('learning-web-explorer') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('learning-web-explorer'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-violet-700 text-lg leading-none shadow-sm hover:bg-violet-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('learning-web-explorer') ? '★' : '☆'}</button>
+                  <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('learning-web-explorer')} aria-label={hubFavoriteIds.includes('learning-web-explorer') ? tr('hub.remove_favorite', 'Remove from favorites') + _alloS2T("learning_hub.ui.learning_web_explore", ": Learning Web: Explore") : tr('hub.add_favorite', 'Add to favorites') + _alloS2T("learning_hub.ui.learning_web_explore", ": Learning Web: Explore")} title={hubFavoriteIds.includes('learning-web-explorer') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('learning-web-explorer'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-violet-700 text-lg leading-none shadow-sm hover:bg-violet-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('learning-web-explorer') ? '★' : '☆'}</button>
                 </div>
               )}
               {typeof setIsTimelineStudioOpen === 'function' && (
@@ -667,7 +685,7 @@ function LearningHubModal(props) {
                   </div>
                 </button>
 
-                <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('timeline-studio')} aria-label={hubFavoriteIds.includes('timeline-studio') ? tr('hub.remove_favorite', 'Remove from favorites') + ': Timeline Studio' : tr('hub.add_favorite', 'Add to favorites') + ': Timeline Studio'} title={hubFavoriteIds.includes('timeline-studio') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('timeline-studio'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-700 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('timeline-studio') ? '★' : '☆'}</button>
+                <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('timeline-studio')} aria-label={hubFavoriteIds.includes('timeline-studio') ? tr('hub.remove_favorite', 'Remove from favorites') + _alloS2T("learning_hub.ui.timeline_studio", ": Timeline Studio") : tr('hub.add_favorite', 'Add to favorites') + _alloS2T("learning_hub.ui.timeline_studio", ": Timeline Studio")} title={hubFavoriteIds.includes('timeline-studio') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('timeline-studio'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-700 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('timeline-studio') ? '★' : '☆'}</button>
                 </div>
               )}
                             <div className="col-span-full mt-1 mb-[-0.25rem]" data-hub-section-heading="create">
@@ -699,7 +717,7 @@ function LearningHubModal(props) {
                 </div>
               </button>
 
-                <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('litlab')} aria-label={hubFavoriteIds.includes('litlab') ? tr('hub.remove_favorite', 'Remove from favorites') + ': LitLab' : tr('hub.add_favorite', 'Add to favorites') + ': LitLab'} title={hubFavoriteIds.includes('litlab') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('litlab'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-700 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('litlab') ? '★' : '☆'}</button>
+                <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('litlab')} aria-label={hubFavoriteIds.includes('litlab') ? tr('hub.remove_favorite', 'Remove from favorites') + _alloS2T("learning_hub.ui.litlab", ": LitLab") : tr('hub.add_favorite', 'Add to favorites') + _alloS2T("learning_hub.ui.litlab", ": LitLab")} title={hubFavoriteIds.includes('litlab') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('litlab'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-700 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('litlab') ? '★' : '☆'}</button>
               </div>
               <div className="relative group" data-hub-id="poettree" data-hub-label="PoetTree" data-hub-section="create">
                 <button type="button" data-hub-launch="true" onClick={() => { setShowLearningHub(false); setShowPoetTree(true); }} className="flex flex-col items-center gap-3 p-5 bg-gradient-to-br from-teal-50 to-cyan-50 border border-teal-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-center">
@@ -710,7 +728,7 @@ function LearningHubModal(props) {
                 </div>
               </button>
 
-                <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('poettree')} aria-label={hubFavoriteIds.includes('poettree') ? tr('hub.remove_favorite', 'Remove from favorites') + ': PoetTree' : tr('hub.add_favorite', 'Add to favorites') + ': PoetTree'} title={hubFavoriteIds.includes('poettree') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('poettree'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-700 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('poettree') ? '★' : '☆'}</button>
+                <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('poettree')} aria-label={hubFavoriteIds.includes('poettree') ? tr('hub.remove_favorite', 'Remove from favorites') + _alloS2T("learning_hub.ui.poettree", ": PoetTree") : tr('hub.add_favorite', 'Add to favorites') + _alloS2T("learning_hub.ui.poettree", ": PoetTree")} title={hubFavoriteIds.includes('poettree') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('poettree'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-700 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('poettree') ? '★' : '☆'}</button>
               </div>
               {typeof setIsOpenGrooveOpen === 'function' && (
                 <div className="relative group" data-hub-id="open-groove" data-hub-label="Open Groove Studio" data-hub-section="create">
@@ -722,7 +740,7 @@ function LearningHubModal(props) {
                   </div>
                 </button>
 
-                <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('open-groove')} aria-label={hubFavoriteIds.includes('open-groove') ? tr('hub.remove_favorite', 'Remove from favorites') + ': Open Groove Studio' : tr('hub.add_favorite', 'Add to favorites') + ': Open Groove Studio'} title={hubFavoriteIds.includes('open-groove') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('open-groove'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-700 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('open-groove') ? '★' : '☆'}</button>
+                <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes('open-groove')} aria-label={hubFavoriteIds.includes('open-groove') ? tr('hub.remove_favorite', 'Remove from favorites') + _alloS2T("learning_hub.ui.open_groove_studio", ": Open Groove Studio") : tr('hub.add_favorite', 'Add to favorites') + _alloS2T("learning_hub.ui.open_groove_studio", ": Open Groove Studio")} title={hubFavoriteIds.includes('open-groove') ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')} onClick={(event) => { event.stopPropagation(); toggleHubFavorite('open-groove'); }} className="absolute top-2 right-2 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-white/90 border border-slate-300 text-amber-700 text-lg leading-none shadow-sm hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">{hubFavoriteIds.includes('open-groove') ? '★' : '☆'}</button>
                 </div>
               )}
               <div className="relative group" data-hub-id="allohaven" data-hub-label="AlloHaven" data-hub-section="create">

@@ -1437,7 +1437,9 @@ function FabStack(props) {
           {dictationIsActive && (
             <span className="flex items-center gap-1 rounded-full bg-white/20 px-2 py-1 text-xs font-black uppercase tracking-wide">
               <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
-              {dictationPhase === 'transcribing' ? 'Working' : 'Listening'}
+              {dictationPhase === 'transcribing'
+                ? toolLabel('student_tools.dictation_working', 'Working')
+                : toolLabel('student_tools.dictation_listening', 'Listening')}
             </span>
           )}
         </button>

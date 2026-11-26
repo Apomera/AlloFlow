@@ -14,9 +14,9 @@ describe('PDF audit text-entry dialogs', () => {
   });
 
   it('labels and bounds signature, template, and image-edit inputs', () => {
-    expect(source).toContain("title: 'Sign audit trail'");
-    expect(source).toContain("title: 'Save accessible template'");
-    expect(source).toContain("title: 'Edit selected image'");
+    expect(source).toContain('Sign audit trail');
+    expect(source).toContain('Save accessible template');
+    expect(source).toContain('Edit selected image');
     expect(source).toContain('multiline: true, maxLength: 1000');
     expect(source).toContain('if (promptedSigner === null) return;');
   });

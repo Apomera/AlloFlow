@@ -28,7 +28,26 @@
   var Lock = _lazyIcon('Lock');
   var CircleHelp = _lazyIcon('CircleHelp');
 
-  var _PS_CRISIS_RE = /\b(?:kill\s+myself|end\s+my\s+life|commit\s+suicide|suicid(?:e|al)|want\s+to\s+die|hurt\s+myself|self[\s-]?harm|cut\s+myself|overdose\s+on)\b/i;
+  var _alloS2PropT = null;
+function _alloS2T(key, fallback, params) {
+  var fn = (typeof _alloS2PropT === 'function' ? _alloS2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try {
+      val = params !== undefined ? fn(key, params) : fn(key);
+    } catch (_) {
+      val = null;
+    }
+  }
+  var out = typeof val === 'string' && val.trim() && val !== key ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) {
+      out = out.split('{' + name + '}').join(String(params[name]));
+    });
+  }
+  return out;
+}
+var _PS_CRISIS_RE = /\b(?:kill\s+myself|end\s+my\s+life|commit\s+suicide|suicid(?:e|al)|want\s+to\s+die|hurt\s+myself|self[\s-]?harm|cut\s+myself|overdose\s+on)\b/i;
 function _psSafePortalUrl(raw) {
   var value = String(raw || '').trim();
   if (!value || /[\u0000-\u001F\u007F]/.test(value)) return '';
@@ -77,6 +96,7 @@ function _psScreenCrisis(text) {
   return _PS_CRISIS_RE.test(sample);
 }
 function EvaluationPortalQr(props) {
+  if (props && typeof props.t === 'function') _alloS2PropT = props.t;
   var url = _psSafePortalUrl(props && props.url);
   // Routed through the same translator the rest of this file uses. Keys are not
   // in ui_strings.js yet, and the host t() returns undefined on a miss, so the
@@ -128,7 +148,7 @@ function EvaluationPortalQr(props) {
           setState({
             status: 'error',
             svg: '',
-            error: 'The QR code could not be generated safely.'
+            error: _alloS2T("project_settings.ui.the_qr_code_could_not_be", "The QR code could not be generated safely.")
           });
         } else {
           setState({
@@ -220,13 +240,13 @@ function EvaluationPortalQr(props) {
     "aria-live": "polite",
     "aria-atomic": "true",
     className: "px-3 text-center text-xs font-bold text-violet-800"
-  }, state.status === 'error' ? 'QR unavailable' : 'Preparing QR code…')), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
+  }, state.status === 'error' ? _alloS2T("project_settings.ui.qr_unavailable", "QR unavailable") : _alloS2T("project_settings.ui.preparing_qr_code", "Preparing QR code…"))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
     className: "text-xs font-black uppercase tracking-wider text-violet-700"
   }, t('project_settings.portal_qr_label') || "Portal QR code"), /*#__PURE__*/React.createElement("h5", {
     className: "mt-1 text-sm font-black text-slate-900"
   }, t('project_settings.portal_qr_title') || "Open the district evaluation portal on another device"), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-xs leading-relaxed text-slate-600"
-  }, "Scanning opens the same authenticated district portal. Google sign-in and server-side assignments still control access; the QR code does not grant permission by itself."), state.error && /*#__PURE__*/React.createElement("p", {
+  }, _alloS2T("project_settings.ui.scanning_opens_the_same_authenticated_distri", "Scanning opens the same authenticated district portal. Google sign-in and server-side assignments still control access; the QR code does not grant permission by itself.")), state.error && /*#__PURE__*/React.createElement("p", {
     role: "alert",
     className: "mt-2 text-xs font-bold text-rose-700"
   }, state.error), /*#__PURE__*/React.createElement("div", {
@@ -235,7 +255,7 @@ function EvaluationPortalQr(props) {
     type: "button",
     onClick: copyPortalLink,
     className: "min-h-11 rounded-xl border border-violet-300 bg-white px-3 py-2 text-xs font-black text-violet-800 hover:bg-violet-100 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-violet-700 focus-visible:outline-offset-2 focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2"
-  }, "Copy portal link"), /*#__PURE__*/React.createElement("span", {
+  }, _alloS2T("project_settings.ui.copy_portal_link", "Copy portal link")), /*#__PURE__*/React.createElement("span", {
     role: "status",
     "aria-live": "polite",
     "aria-atomic": "true",
@@ -243,6 +263,7 @@ function EvaluationPortalQr(props) {
   }, copyMsg))));
 }
 function ProjectSettingsDisclosure(props) {
+  if (props && typeof props.t === 'function') _alloS2PropT = props.t;
   var pair = React.useState(Boolean(props.defaultOpen));
   var open = pair[0];
   var setOpen = pair[1];
@@ -255,6 +276,7 @@ function ProjectSettingsDisclosure(props) {
   }, props.children);
 }
 function ProjectSettingsDialogFocusManager(props) {
+  if (props && typeof props.t === 'function') _alloS2PropT = props.t;
   var onCloseRef = React.useRef(props.onClose);
   onCloseRef.current = props.onClose;
   React.useEffect(function () {
@@ -386,6 +408,7 @@ function ProjectSettingsDialogFocusManager(props) {
   return null;
 }
 function PortalUrlConnectionForm(props) {
+  if (props && typeof props.t === 'function') _alloS2PropT = props.t;
   var savedUrl = String(props.savedUrl || '');
   var isConnected = props.isConnected === true;
   var _draftState = React.useState(savedUrl);
@@ -466,16 +489,16 @@ function PortalUrlConnectionForm(props) {
   }), /*#__PURE__*/React.createElement("button", {
     type: "submit",
     className: `min-h-11 rounded-xl border bg-white px-4 py-2 text-sm font-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${accent.submitBtn}`
-  }, isConnected ? 'Update connection' : 'Connect portal'), isConnected && !confirmingDisconnect && /*#__PURE__*/React.createElement("button", {
+  }, isConnected ? _alloS2T("project_settings.ui.update_connection", "Update connection") : _alloS2T("project_settings.ui.connect_portal", "Connect portal")), isConnected && !confirmingDisconnect && /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: function () {
       setConfirmingDisconnect(true);
     },
     className: `min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${accent.neutralFocus}`
-  }, "Disconnect"), isConnected && confirmingDisconnect && /*#__PURE__*/React.createElement("div", {
+  }, _alloS2T("project_settings.ui.disconnect", "Disconnect")), isConnected && confirmingDisconnect && /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-2",
     role: "group",
-    "aria-label": "Confirm portal disconnect"
+    "aria-label": _alloS2T("project_settings.ui.confirm_portal_disconnect", "Confirm portal disconnect")
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: function () {
@@ -484,18 +507,19 @@ function PortalUrlConnectionForm(props) {
       submitUrl('');
     },
     className: "min-h-11 rounded-xl border border-rose-700 bg-rose-700 px-3 py-2 text-sm font-black text-white hover:bg-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-700 focus-visible:ring-offset-2"
-  }, "Confirm disconnect"), /*#__PURE__*/React.createElement("button", {
+  }, _alloS2T("project_settings.ui.confirm_disconnect", "Confirm disconnect")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: function () {
       setConfirmingDisconnect(false);
     },
     className: `min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${accent.neutralFocus}`
-  }, "Cancel"))), /*#__PURE__*/React.createElement("p", {
+  }, _alloS2T("project_settings.ui.cancel", "Cancel")))), /*#__PURE__*/React.createElement("p", {
     id: props.helpId,
     className: "mt-2 text-xs leading-relaxed text-slate-600"
   }, props.helpText)), props.children);
 }
 function ProjectSettingsView(props) {
+  if (props && typeof props.t === 'function') _alloS2PropT = props.t;
   var t = typeof props.t === 'function' ? props.t : function (key) {
     return key;
   };
@@ -551,7 +575,7 @@ function ProjectSettingsView(props) {
       notifyWarning('Use the HTTPS Apps Script deployment URL ending in /macros/s/{deployment}/exec.');
       return {
         ok: false,
-        error: 'Invalid Apps Script deployment URL.'
+        error: _alloS2T("project_settings.ui.invalid_apps_script_deployment_url", "Invalid Apps Script deployment URL.")
       };
     }
     try {
@@ -559,7 +583,7 @@ function ProjectSettingsView(props) {
     } catch (_) {
       return {
         ok: false,
-        error: 'This browser could not save the launcher URL.'
+        error: _alloS2T("project_settings.ui.this_browser_could_not_save_the", "This browser could not save the launcher URL.")
       };
     }
     return {
@@ -896,9 +920,9 @@ function ProjectSettingsView(props) {
     className: "min-h-11 flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600"
   }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("span", {
     className: "block text-sm font-black text-slate-900"
-  }, "Work Story & adult BYOK AI options"), /*#__PURE__*/React.createElement("span", {
+  }, _alloS2T("project_settings.ui.work_story_adult_byok_ai_options", "Work Story & adult BYOK AI options")), /*#__PURE__*/React.createElement("span", {
     className: "mt-0.5 block text-xs text-slate-600"
-  }, "Optional submission process record and adult-education (18+) personal AI key access.")), /*#__PURE__*/React.createElement("span", {
+  }, _alloS2T("project_settings.ui.optional_submission_process_record_and_adult", "Optional submission process record and adult-education (18+) personal AI key access."))), /*#__PURE__*/React.createElement("span", {
     className: "text-lg font-bold text-indigo-600 transition-transform motion-reduce:transition-none group-open:rotate-45",
     "aria-hidden": "true"
   }, "+")), /*#__PURE__*/React.createElement("div", {
@@ -961,7 +985,7 @@ function ProjectSettingsView(props) {
   }), _psScreenCrisis(studentProjectSettings.socraticCustomInstructions) && /*#__PURE__*/React.createElement("div", {
     role: "alert",
     className: "mt-2 rounded-xl border-2 border-rose-300 bg-rose-50 p-3 text-xs leading-relaxed text-rose-900"
-  }, /*#__PURE__*/React.createElement("strong", null, "Safety support notice:"), " Sensitive self-harm language was detected. If you or someone you know needs immediate support, call or text ", /*#__PURE__*/React.createElement("strong", null, "988"), " (Suicide & Crisis Lifeline), text ", /*#__PURE__*/React.createElement("strong", null, "HOME to 741741"), " (Crisis Text Line), or call ", /*#__PURE__*/React.createElement("strong", null, "911"), "."), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("strong", null, _alloS2T("project_settings.ui.safety_support_notice", "Safety support notice:")), " ", _alloS2T("project_settings.ui.sensitive_self_harm_language_was_detected", "Sensitive self-harm language was detected. If you or someone you know needs immediate support, call or text"), " ", /*#__PURE__*/React.createElement("strong", null, "988"), " ", _alloS2T("project_settings.ui.suicide_crisis_lifeline_text", "(Suicide & Crisis Lifeline), text"), " ", /*#__PURE__*/React.createElement("strong", null, _alloS2T("project_settings.ui.home_to_741741", "HOME to 741741")), " ", _alloS2T("project_settings.ui.crisis_text_line_or_call", "(Crisis Text Line), or call"), " ", /*#__PURE__*/React.createElement("strong", null, "911"), "."), /*#__PURE__*/React.createElement("div", {
     className: "mt-1 text-right text-xs font-medium text-slate-600"
   }, (studentProjectSettings.socraticCustomInstructions || '').length, "/600")), /*#__PURE__*/React.createElement("section", {
     "aria-labelledby": "project-settings-progression-heading"
@@ -1067,16 +1091,16 @@ function ProjectSettingsView(props) {
     className: "flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
     className: `text-xs font-black uppercase tracking-wider ${isRewardsPortalConnected ? 'text-emerald-700' : 'text-amber-800'}`
-  }, isRewardsPortalConnected ? 'School rewards connected' : 'Google Education setup required'), /*#__PURE__*/React.createElement("h4", {
+  }, isRewardsPortalConnected ? _alloS2T("project_settings.ui.school_rewards_connected", "School rewards connected") : _alloS2T("project_settings.ui.google_education_setup_required", "Google Education setup required")), /*#__PURE__*/React.createElement("h4", {
     id: "school-rewards-title",
     className: "mt-1 text-base font-black text-slate-900"
-  }, "School Rewards & Store"), /*#__PURE__*/React.createElement("p", {
+  }, _alloS2T("project_settings.ui.school_rewards_store", "School Rewards & Store")), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 max-w-2xl text-sm leading-relaxed text-slate-600"
   }, "A school-owned rewards ledger for staff recognition, private balance emails to managed student addresses, prize previews, and locked trimester checkout. The pilot stays separate from AlloHaven XP and can later point to a district-owned deployment without changing this launcher.")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: onOpenSchoolRewards,
     className: `min-h-11 shrink-0 rounded-xl px-4 py-2.5 text-sm font-black shadow-sm transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${isRewardsPortalConnected ? 'bg-emerald-700 text-white hover:bg-emerald-800 focus-visible:ring-emerald-600' : 'border border-amber-500 bg-white text-amber-800 hover:bg-amber-50 focus-visible:ring-amber-600'}`
-  }, isRewardsPortalConnected ? 'Open School Rewards' : 'Connect School Rewards')), typeof onSaveRewardsPortalUrl === 'function' && /*#__PURE__*/React.createElement(PortalUrlConnectionForm, {
+  }, isRewardsPortalConnected ? _alloS2T("project_settings.ui.open_school_rewards", "Open School Rewards") : _alloS2T("project_settings.ui.connect_school_rewards", "Connect School Rewards"))), typeof onSaveRewardsPortalUrl === 'function' && /*#__PURE__*/React.createElement(PortalUrlConnectionForm, {
     accent: "emerald",
     savedUrl: rewardsPortalUrl,
     isConnected: isRewardsPortalConnected,
@@ -1093,27 +1117,27 @@ function ProjectSettingsView(props) {
     className: "flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
     className: `text-xs font-black uppercase tracking-wider ${isEvaluationPortalConnected ? 'text-indigo-700' : 'text-amber-800'}`
-  }, isEvaluationPortalConnected ? 'District portal connected' : 'On-device workspace · portal not connected'), /*#__PURE__*/React.createElement("h4", {
+  }, isEvaluationPortalConnected ? _alloS2T("project_settings.ui.district_portal_connected", "District portal connected") : _alloS2T("project_settings.ui.on_device_workspace_portal_not_connected", "On-device workspace · portal not connected")), /*#__PURE__*/React.createElement("h4", {
     id: "principal-evaluation-title",
     className: "mt-1 text-base font-black text-slate-900"
-  }, "Principal Evaluation"), /*#__PURE__*/React.createElement("p", {
+  }, _alloS2T("project_settings.ui.principal_evaluation", "Principal Evaluation")), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 max-w-2xl text-sm leading-relaxed text-slate-600"
-  }, isEvaluationPortalConnected ? 'Opens the Google-authenticated district portal for walkthroughs, formal observations, SPM and SLO workflow, feedback, and trends. Sign-in and server-side assignments decide what each person sees.' : 'Opens the evaluator setup center for three paths: private on-device work, a principal-managed Drive share helper, or the district portal. The private path is per-device (anyone using this device can open it) and is not the official personnel record; connect your district portal for shared, authenticated records. Nothing is uploaded until you deliberately use a district-approved sharing path.')), /*#__PURE__*/React.createElement("button", {
+  }, isEvaluationPortalConnected ? _alloS2T("project_settings.ui.opens_the_google_authenticated_district_port", "Opens the Google-authenticated district portal for walkthroughs, formal observations, SPM and SLO workflow, feedback, and trends. Sign-in and server-side assignments decide what each person sees.") : 'Opens the evaluator setup center for three paths: private on-device work, a principal-managed Drive share helper, or the district portal. The private path is per-device (anyone using this device can open it) and is not the official personnel record; connect your district portal for shared, authenticated records. Nothing is uploaded until you deliberately use a district-approved sharing path.')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: onOpenPrincipalEvaluation,
     className: `min-h-11 shrink-0 rounded-xl px-4 py-2.5 text-sm font-black shadow-sm transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${isEvaluationPortalConnected ? 'bg-indigo-700 text-white hover:bg-indigo-800 focus-visible:ring-indigo-600' : 'border border-amber-500 bg-white text-amber-800 hover:bg-amber-50 focus-visible:ring-amber-600'}`
-  }, isEvaluationPortalConnected ? 'Open district portal' : 'Open Educator Evaluation')), /*#__PURE__*/React.createElement("p", {
+  }, isEvaluationPortalConnected ? _alloS2T("project_settings.ui.open_district_portal", "Open district portal") : _alloS2T("project_settings.ui.open_educator_evaluation", "Open Educator Evaluation"))), /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-xs font-semibold"
   }, /*#__PURE__*/React.createElement("a", {
     href: "https://alloflow-cdn.pages.dev/educator-evaluation-manual",
     target: "_blank",
     rel: "noopener noreferrer",
     className: "min-h-11 inline-flex items-center rounded text-indigo-700 underline hover:text-indigo-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-  }, "Read the user manual"), /*#__PURE__*/React.createElement("span", {
+  }, _alloS2T("project_settings.ui.read_the_user_manual", "Read the user manual")), /*#__PURE__*/React.createElement("span", {
     className: "ml-1 font-normal text-slate-600"
-  }, "covers the private, principal-managed Drive, and district portal paths, plus the evaluation cycle and privacy.")), !isEvaluationPortalConnected && /*#__PURE__*/React.createElement("p", {
+  }, _alloS2T("project_settings.ui.covers_the_private_principal_managed_drive", "covers the private, principal-managed Drive, and district portal paths, plus the evaluation cycle and privacy."))), !isEvaluationPortalConnected && /*#__PURE__*/React.createElement("p", {
     className: "mt-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs leading-relaxed text-blue-900"
-  }, /*#__PURE__*/React.createElement("strong", null, "Need the middle path?"), " Open Educator Evaluation, choose ", /*#__PURE__*/React.createElement("strong", null, "Setup"), ", then select ", /*#__PURE__*/React.createElement("strong", null, "Principal-managed Drive"), ". A resumable seven-step checklist provides script.new, three source-copy buttons, private-deployment warnings, a helper-link field, and the deployment check."), typeof onSaveEvaluationPortalUrl === 'function' && /*#__PURE__*/React.createElement(PortalUrlConnectionForm, {
+  }, /*#__PURE__*/React.createElement("strong", null, _alloS2T("project_settings.ui.need_the_middle_path", "Need the middle path?")), " ", _alloS2T("project_settings.ui.open_educator_evaluation_choose", "Open Educator Evaluation, choose"), " ", /*#__PURE__*/React.createElement("strong", null, _alloS2T("project_settings.ui.setup", "Setup")), _alloS2T("project_settings.ui.then_select", ", then select"), " ", /*#__PURE__*/React.createElement("strong", null, _alloS2T("project_settings.ui.principal_managed_drive", "Principal-managed Drive")), _alloS2T("project_settings.ui.a_resumable_seven_step_checklist_provides", ". A resumable seven-step checklist provides script.new, three source-copy buttons, private-deployment warnings, a helper-link field, and the deployment check.")), typeof onSaveEvaluationPortalUrl === 'function' && /*#__PURE__*/React.createElement(PortalUrlConnectionForm, {
     accent: "indigo",
     savedUrl: evaluationPortalUrl,
     isConnected: isEvaluationPortalConnected,
@@ -1127,13 +1151,13 @@ function ProjectSettingsView(props) {
     className: "mt-4 rounded-xl border border-slate-200 bg-white/70 p-3"
   }, /*#__PURE__*/React.createElement("summary", {
     className: "min-h-11 flex items-center cursor-pointer rounded-lg text-xs font-black text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-  }, "Where does this URL come from?"), /*#__PURE__*/React.createElement("div", {
+  }, _alloS2T("project_settings.ui.where_does_this_url_come_from", "Where does this URL come from?")), /*#__PURE__*/React.createElement("div", {
     className: "mt-2 space-y-2 text-xs leading-relaxed text-slate-600"
-  }, /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("strong", null, "This is not a self-serve setup."), " The portal is a Google Apps Script web app that a district-controlled Workspace account deploys and owns. It holds personnel records, so your district has to review and approve it first."), /*#__PURE__*/React.createElement("ol", {
+  }, /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("strong", null, _alloS2T("project_settings.ui.this_is_not_a_self_serve", "This is not a self-serve setup.")), " ", _alloS2T("project_settings.ui.the_portal_is_a_google_apps", "The portal is a Google Apps Script web app that a district-controlled Workspace account deploys and owns. It holds personnel records, so your district has to review and approve it first.")), /*#__PURE__*/React.createElement("ol", {
     className: "ml-4 list-decimal space-y-1"
-  }, /*#__PURE__*/React.createElement("li", null, "Your district creates an Apps Script project from the AlloFlow Educator Evaluation package and reviews the source and its permissions."), /*#__PURE__*/React.createElement("li", null, "They deploy it as a Web app with ", /*#__PURE__*/React.createElement("strong", null, "Execute as: the district owner"), " and ", /*#__PURE__*/React.createElement("strong", null, "Who has access: users in your domain"), ". Never \"Anyone\"."), /*#__PURE__*/React.createElement("li", null, "They run the one-time setup with your school's staff list, evaluator assignments, and roles."), /*#__PURE__*/React.createElement("li", null, "They give you the deployment URL ending in ", /*#__PURE__*/React.createElement("code", null, "/exec"), ". Paste it above.")), /*#__PURE__*/React.createElement("p", null, "AlloFlow stores only that launcher address, on this device. It never holds the records. Access is decided by Google sign-in and the assignments your district configured, so sharing the link or the QR code does not give anyone access they do not already have."), /*#__PURE__*/React.createElement("p", null, "The full setup and compliance checklist ships with the package, at ", /*#__PURE__*/React.createElement("code", {
+  }, /*#__PURE__*/React.createElement("li", null, _alloS2T("project_settings.ui.your_district_creates_an_apps_script", "Your district creates an Apps Script project from the AlloFlow Educator Evaluation package and reviews the source and its permissions.")), /*#__PURE__*/React.createElement("li", null, _alloS2T("project_settings.ui.they_deploy_it_as_a_web", "They deploy it as a Web app with"), " ", /*#__PURE__*/React.createElement("strong", null, _alloS2T("project_settings.ui.execute_as_the_district_owner", "Execute as: the district owner")), " and ", /*#__PURE__*/React.createElement("strong", null, _alloS2T("project_settings.ui.who_has_access_users_in_your", "Who has access: users in your domain")), _alloS2T("project_settings.ui.never_anyone", ". Never \"Anyone\".")), /*#__PURE__*/React.createElement("li", null, _alloS2T("project_settings.ui.they_run_the_one_time_setup", "They run the one-time setup with your school's staff list, evaluator assignments, and roles.")), /*#__PURE__*/React.createElement("li", null, _alloS2T("project_settings.ui.they_give_you_the_deployment_url", "They give you the deployment URL ending in"), " ", /*#__PURE__*/React.createElement("code", null, "/exec"), _alloS2T("project_settings.ui.paste_it_above", ". Paste it above."))), /*#__PURE__*/React.createElement("p", null, _alloS2T("project_settings.ui.alloflow_stores_only_that_launcher_address", "AlloFlow stores only that launcher address, on this device. It never holds the records. Access is decided by Google sign-in and the assignments your district configured, so sharing the link or the QR code does not give anyone access they do not already have.")), /*#__PURE__*/React.createElement("p", null, _alloS2T("project_settings.ui.the_full_setup_and_compliance_checklist", "The full setup and compliance checklist ships with the package, at"), " ", /*#__PURE__*/React.createElement("code", {
     className: "break-all"
-  }, "apps_script/educator_evaluation/README.md"), "."))), /*#__PURE__*/React.createElement(EvaluationPortalQr, {
+  }, _alloS2T("project_settings.ui.apps_script_educator_evaluation_readme_md", "apps_script/educator_evaluation/README.md")), "."))), /*#__PURE__*/React.createElement(EvaluationPortalQr, {
     t: t,
     url: isEvaluationPortalConnected ? evaluationPortalUrl : ''
   }))))), /*#__PURE__*/React.createElement("button", {
@@ -1145,7 +1169,7 @@ function ProjectSettingsView(props) {
         // restrictions by opening the public fallback form directly.
         if (Object.prototype.hasOwnProperty.call(window, 'ALLOFLOW_SUPPORT_REPORTING_POLICY') && (!reporter || typeof reporter.getSupportReportingPolicy !== 'function')) {
           try {
-            window.alert('The support reporter is unavailable for this managed configuration. Reload the app or use your organization\'s approved support channel.');
+            window.alert(_alloS2T("project_settings.ui.the_support_reporter_is_unavailable_for", "The support reporter is unavailable for this managed configuration. Reload the app or use your organization's approved support channel."));
           } catch (_) {}
           return;
         }
@@ -1154,7 +1178,7 @@ function ProjectSettingsView(props) {
           handleSetIsProjectSettingsOpenToFalse();
         } else if (qrStudentModeActive || window.__alloOfflineOnly === true) {
           try {
-            window.alert('External feedback links are disabled in this classroom or offline configuration.');
+            window.alert(_alloS2T("project_settings.ui.external_feedback_links_are_disabled_in", "External feedback links are disabled in this classroom or offline configuration."));
           } catch (_) {}
         } else {
           window.open('https://docs.google.com/forms/d/e/1FAIpQLSd9dJexeOjd6fvFio9V0Jd45FDpuL7cSQNnm-BLmqyTwrPrhg/viewform', '_blank', 'noopener,noreferrer');
@@ -1171,7 +1195,7 @@ function ProjectSettingsView(props) {
     className: "flex flex-none items-center justify-between gap-4 border-t border-slate-200 bg-slate-50 px-5 py-3 sm:px-6"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-slate-600"
-  }, tx('project_settings.saved_with_project', 'Changes apply immediately and are saved with student projects.'), !isParentMode && !isIndependentMode ? ' School connections stay on this device.' : ''), /*#__PURE__*/React.createElement("button", {
+  }, tx('project_settings.saved_with_project', 'Changes apply immediately and are saved with student projects.'), !isParentMode && !isIndependentMode ? " " + _alloS2T("project_settings.ui.school_connections_stay_on_this_device", "School connections stay on this device.") : ''), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-help-key": "settings_close_btn",
     onClick: handleSetIsProjectSettingsOpenToFalse,

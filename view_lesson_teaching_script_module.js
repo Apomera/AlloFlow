@@ -455,7 +455,7 @@ function LessonSpokenDirections({
     className: "text-sm text-slate-700"
   }, tr('spoken_hint', 'Only wording addressed to students is shown. Playback stops after each spoken block. Review older scripts for delivery notes before playing.')), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-2 text-sm text-slate-700"
-  }, /*#__PURE__*/React.createElement("span", null, tr('voice_summary', 'Voice:'), " ", audioVoice || tr('voice_default', 'App default'), " · ", tr('language', 'Script language:'), " ", audioLanguage || 'English', " · ", audioSpeed || 1, "×"), typeof onOpenVoiceSettings === 'function' && /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("span", null, tr('voice_summary', 'Voice:'), " ", audioVoice || tr('voice_default', 'App default'), " · ", tr('language', 'Script language:'), " ", audioLanguage || tr('default_language_english', 'English'), " · ", audioSpeed || 1, "×"), typeof onOpenVoiceSettings === 'function' && /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: button,
     onClick: () => {
@@ -545,7 +545,11 @@ function LessonSpokenDirections({
       "aria-valuemin": 1,
       "aria-valuemax": safeSteps.length,
       "aria-valuenow": stepIndex + 1,
-      "aria-valuetext": `Step ${stepIndex + 1} of ${safeSteps.length} (${pct}%)`,
+      "aria-valuetext": tr('spoken_step_valuetext', 'Step {current} of {total} ({pct}%)', {
+        current: stepIndex + 1,
+        total: safeSteps.length,
+        pct
+      }),
       className: "h-2 w-full rounded-full bg-indigo-100 overflow-hidden"
     }, /*#__PURE__*/React.createElement("div", {
       className: "h-full rounded-full bg-indigo-600 transition-all motion-reduce:transition-none",
@@ -2019,7 +2023,7 @@ function LessonTeachingScriptPanel(props) {
     className: "mt-1 text-xs text-slate-600"
   }, tr('standard_hint', 'Your standard provides context for the script. Retrieved research is matched to the subject and grade, not verified against this standard.'))), /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-slate-700"
-  }, tr('language', 'Script language:'), " ", _ltsText(defaultSettings.language) || 'English'), /*#__PURE__*/React.createElement("fieldset", {
+  }, tr('language', 'Script language:'), " ", _ltsText(defaultSettings.language) || tr('default_language_english', 'English')), /*#__PURE__*/React.createElement("fieldset", {
     className: "space-y-2 rounded-lg border border-slate-300 p-3",
     disabled: busy || saving
   }, /*#__PURE__*/React.createElement("legend", {
@@ -2301,7 +2305,11 @@ function LessonTeachingScriptPanel(props) {
     "aria-valuemin": 0,
     "aria-valuemax": steps.length,
     "aria-valuenow": doneStepCount,
-    "aria-valuetext": `${doneStepCount} of ${steps.length} steps delivered (${remainingMinutes} min remaining)`,
+    "aria-valuetext": tr('delivered_steps_valuetext', '{done} of {total} steps delivered ({minutes} min remaining)', {
+      done: doneStepCount,
+      total: steps.length,
+      minutes: remainingMinutes
+    }),
     className: "h-1.5 w-full rounded-full bg-indigo-200 overflow-hidden"
   }, /*#__PURE__*/React.createElement("div", {
     className: "h-full rounded-full bg-emerald-600 transition-all motion-reduce:transition-none",

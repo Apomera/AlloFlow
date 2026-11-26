@@ -25,6 +25,19 @@
 (function () {
   'use strict';
 
+var _alloE2PropT = null;
+function _alloE2T(key, fallback, params) {
+  var fn = (typeof _alloE2PropT === 'function' ? _alloE2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
   if (typeof window === 'undefined') return;
   // WCAG 2.2 AA: Scoped accessibility CSS for Community Catalog & PD dialogs
   if (typeof document !== 'undefined' && document.head && typeof document.createElement === 'function' && typeof document.getElementById === 'function' && !document.getElementById('allo-catalog-a11y-css')) {
@@ -177,11 +190,11 @@
   ];
 
   var ALLOWED_LICENSES = [
-    { value: 'CC-BY-SA-4.0', label: 'CC-BY-SA-4.0 (recommended; remix and share alike)' },
-    { value: 'CC-BY-4.0',    label: 'CC-BY-4.0 (remix freely with attribution)' },
-    { value: 'CC-BY-NC-SA-4.0', label: 'CC-BY-NC-SA-4.0 (non-commercial; share alike)' },
-    { value: 'CC-BY-NC-4.0', label: 'CC-BY-NC-4.0 (non-commercial; with attribution)' },
-    { value: 'CC0',          label: 'CC0 (public domain dedication)' },
+    { value: 'CC-BY-SA-4.0', get label() { return _alloE2T("catalog.ui.cc_by_sa_4_0_recommended", "CC-BY-SA-4.0 (recommended; remix and share alike)"); } },
+    { value: 'CC-BY-4.0',    get label() { return _alloE2T("catalog.ui.cc_by_4_0_remix_freely", "CC-BY-4.0 (remix freely with attribution)"); } },
+    { value: 'CC-BY-NC-SA-4.0', get label() { return _alloE2T("catalog.ui.cc_by_nc_sa_4_0", "CC-BY-NC-SA-4.0 (non-commercial; share alike)"); } },
+    { value: 'CC-BY-NC-4.0', get label() { return _alloE2T("catalog.ui.cc_by_nc_4_0_non", "CC-BY-NC-4.0 (non-commercial; with attribution)"); } },
+    { value: 'CC0',          get label() { return _alloE2T("catalog.ui.cc0_public_domain_dedication", "CC0 (public domain dedication)"); } },
   ];
 
   var PII_PATTERNS = [
@@ -445,16 +458,16 @@
         id: 'my-pd-module-' + Date.now().toString(36),
         version: '1.0.0',
         language: 'en-US',
-        title: 'My PD module',
+        title: _alloE2T("catalog.ui.my_pd_module", "My PD module"),
         topic: 'General',
-        summary: 'Describe what this module teaches and who it is for.',
+        summary: _alloE2T("catalog.ui.describe_what_this_module_teaches_and", "Describe what this module teaches and who it is for."),
         estMinutes: 15,
         audience: 'educator',
         license: 'CC-BY-SA-4.0',
       },
       sections: [
-        { title: 'Learn', activities: [
-          { id: 'read-1', type: 'read', title: 'Introduction', content: { body: 'Write the core content here.' }, gate: { kind: 'none' } },
+        { title: _alloE2T("catalog.ui.learn", "Learn"), activities: [
+          { id: 'read-1', type: 'read', title: _alloE2T("catalog.ui.introduction", "Introduction"), content: { body: 'Write the core content here.' }, gate: { kind: 'none' } },
         ] },
       ],
     };
@@ -901,7 +914,7 @@
     return { promise: promise, cancel: cancel };
   }
 
-  function LessonLinkButton(props) {
+  function LessonLinkButton(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
     var linkState = useState(''), manualLink = linkState[0], setManualLink = linkState[1];
     async function copy() {
       try {
@@ -955,7 +968,7 @@
 
   // ----- Browse tab -----------------------------------------------------------
 
-  function BrowseTab(props) {
+  function BrowseTab(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
     var addToast = props.addToast;
     var loadProjectFromJson = props.loadProjectFromJson;
     var s = useState({ status: 'loading', entries: [], error: null });
@@ -1066,11 +1079,11 @@
           if (result === false || (result && (result.success === false || result.ok === false))) throw new Error('AlloFlow could not open this lesson.');
           // Only explicit importer confirmation completes the handoff. Older
           // hosts may return undefined; keep their preview open in that case.
-          if (mountedRef.current && (result === true || (result && (result.success === true || result.ok === true)))) addToast && addToast('Loaded "' + entry.title + '" into AlloFlow.', 'success');
+          if (mountedRef.current && (result === true || (result && (result.success === true || result.ok === true)))) addToast && addToast(_alloE2T("catalog.ui.loaded", "Loaded \"") + entry.title + _alloE2T("catalog.ui.into_alloflow", "\" into AlloFlow."), 'success');
           if (mountedRef.current && (result === true || (result && (result.success === true || result.ok === true))) && typeof props.onLessonImported === 'function') props.onLessonImported();
         } else {
           downloadJsonFile(lesson, entry.slug);
-          addToast && addToast('Downloaded "' + entry.title + '". Use Load Project to open it in AlloFlow.', 'info');
+          addToast && addToast(_alloE2T("catalog.ui.downloaded", "Downloaded \"") + entry.title + _alloE2T("catalog.ui.use_load_project_to_open_it", "\". Use Load Project to open it in AlloFlow."), 'info');
         }
       } catch (err) {
         if (!controller.signal.aborted && mountedRef.current) {
@@ -1125,12 +1138,12 @@
           preview.lesson && (printOptions.history.length > 0 || printOptions.teachers.length > 0) && e('div', { className: 'flex flex-col gap-2 p-3 rounded border border-slate-200 bg-slate-50' },
             e('label', { className: 'text-sm font-semibold text-slate-700', htmlFor: 'catalog-print-selection' }, 'Print selection'),
             e('select', { id: 'catalog-print-selection', value: preview.selection || 'all', disabled: !!activeAction || isPrinting, className: 'w-full min-h-11 px-3 py-2 border rounded bg-white text-slate-900', onChange: function (event) { changePrintSelection(event.target.value); } },
-              printOptions.history.length > 0 && e('optgroup', { label: 'Lesson packets' },
+              printOptions.history.length > 0 && e('optgroup', { label: _alloE2T("catalog.ui.lesson_packets", "Lesson packets") },
                 printOptions.core.length > 0 && e('option', { value: 'core' }, 'Core lesson (' + printOptions.core.length + ' resources)'),
                 e('option', { value: 'all' }, 'All student resources (' + printOptions.history.length + ')')
               ),
-              printOptions.history.length > 0 && e('optgroup', { label: 'Individual resources' }, printOptions.history.map(function (item) { return e('option', { key: item.id, value: 'resource:' + item.id }, item.title); })),
-              printOptions.teachers.length > 0 && e('optgroup', { label: 'Educator materials' }, e('option', { value: 'teacher' }, printOptions.teachers.length === 1 ? 'Teacher guide' : 'Teacher guides (' + printOptions.teachers.length + ')'))
+              printOptions.history.length > 0 && e('optgroup', { label: _alloE2T("catalog.ui.individual_resources", "Individual resources") }, printOptions.history.map(function (item) { return e('option', { key: item.id, value: 'resource:' + item.id }, item.title); })),
+              printOptions.teachers.length > 0 && e('optgroup', { label: _alloE2T("catalog.ui.educator_materials", "Educator materials") }, e('option', { value: 'teacher' }, printOptions.teachers.length === 1 ? 'Teacher guide' : 'Teacher guides (' + printOptions.teachers.length + ')'))
             ),
             e('p', { className: 'text-sm text-slate-600', role: 'status' }, preview.selection === 'teacher'
               ? 'Previewing and printing ' + (printOptions.teachers.length === 1 ? 'the teacher guide.' : 'all ' + printOptions.teachers.length + ' teacher guides.')
@@ -1151,7 +1164,7 @@
           preview.lesson && loadProjectFromJson && e('p', { className: 'text-sm text-slate-600' }, 'Loading this lesson replaces the current workspace. Save your current project first if you want to keep it.'),
           (preview.status === 'loading' || preview.status === 'rendering') && e('p', { role: 'status' }, preview.status === 'loading' ? 'Loading the published lesson…' : 'Preparing the lesson preview…'),
           preview.status === 'error' && e('div', { role: 'alert', className: 'p-3 rounded border border-red-300 text-red-800' }, e('p', null, preview.error), e('button', { type: 'button', className: 'min-h-11 px-3 py-2 border rounded', onClick: function () { setPreviewRetry(function (v) { return v + 1; }); } }, 'Retry lesson preview')),
-          preview.status === 'ready' && e('iframe', { title: (preview.selection === 'teacher' ? 'Teacher guide: ' : 'Completed lesson: ') + preview.entry.title, srcDoc: preview.html, sandbox: '', referrerPolicy: 'no-referrer', tabIndex: 0, className: 'w-full border border-slate-300 rounded-lg bg-white', style: { height: '65vh', minHeight: '360px' } })
+          preview.status === 'ready' && e('iframe', { title: (preview.selection === 'teacher' ? (_alloE2T("catalog.ui.teacher_guide", "Teacher guide:") + " ") : (_alloE2T("catalog.ui.completed_lesson", "Completed lesson:") + " ")) + preview.entry.title, srcDoc: preview.html, sandbox: '', referrerPolicy: 'no-referrer', tabIndex: 0, className: 'w-full border border-slate-300 rounded-lg bg-white', style: { height: '65vh', minHeight: '360px' } })
         ),
         actionError && e('p', { role: 'alert', className: 'text-red-800' }, actionError)
       );
@@ -1247,7 +1260,7 @@
 
   // ----- Submit tab -----------------------------------------------------------
 
-  function SubmitTab(props) {
+  function SubmitTab(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
     var addToast = props.addToast;
     var initialJson = props.initialJson || '';
     var initialTitle = props.initialTitle || '';
@@ -1520,7 +1533,7 @@
 
   // Generate + validate a pd_module from a topic via the shared AI layer, with ONE
   // auto-repair retry on schema failure. deps {callAI, getCore} are injectable for tests.
-  function generatePdModule(opts, deps) {
+  function generatePdModule(opts, deps) { if (deps && typeof deps.t === 'function') _alloE2PropT = deps.t; 
     deps = deps || {};
     var callAI = deps.callAI || (typeof window !== 'undefined' ? window.callGemini : null);
     var getCore = deps.getCore || function () { return window.AlloModules && window.AlloModules.PdCore; };
@@ -1980,12 +1993,12 @@
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return _catalogReadJsonBounded(r, 5 * 1024 * 1024, 'PD module'); })
         .then(function (parsed) {
           var v = Core.validatePdModule(parsed);
-          if (!v.ok) { addToast && addToast('This PD module is invalid: ' + v.error, 'error'); return; }
+          if (!v.ok) { addToast && addToast((_alloE2T("catalog.ui.this_pd_module_is_invalid", "This PD module is invalid:") + " ") + v.error, 'error'); return; }
           var binding = verifyPdManifestEntryDigest(Core, entry, v.module);
           if (!binding.ok) { addToast && addToast(binding.error, 'error'); return; }
           openOrDownloadHtml(buildPdFacilitationGuideHtml(v.module, new Date().toISOString()), (entry.slug || pdModuleId(v.module)) + '-facilitation-guide', addToast);
         });
-    }).catch(function (err) { addToast && addToast('Could not build the guide: ' + err.message, 'error'); });
+    }).catch(function (err) { addToast && addToast((_alloE2T("catalog.ui.could_not_build_the_guide", "Could not build the guide:") + " ") + err.message, 'error'); });
   }
 
   // ----- Professional Development: printable certificate ----------------------
@@ -2158,7 +2171,7 @@
   // All scoring/gating/record logic lives in window.AlloModules.PdCore — these
   // views only collect the raw shapes PdCore.normalizeResult expects.
 
-  function ReadActivity(props) {
+  function ReadActivity(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
     var c = (props.activity && props.activity.content) || {};
     var acked = !!(props.raw && props.raw.acknowledged);
     return e('div', { className: 'flex flex-col gap-3' },
@@ -2179,7 +2192,7 @@
     );
   }
 
-  function QuizActivity(props) {
+  function QuizActivity(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
     var act = props.activity;
     var qs = (act.content && act.content.questions) || [];
     var answers = (props.raw && props.raw.answers) || [];
@@ -2244,7 +2257,7 @@
   // module-authored decision tree to an ending; the raw result records the
   // exact path, and pd_core verifies it is a REAL path (no shortcutting).
   // Digest-bound, offline, no AI. Never gates.
-  function BranchingActivity(props) {
+  function BranchingActivity(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
     var act = props.activity;
     var c = (act && act.content) || {};
     var nodes = (c.nodes && typeof c.nodes === 'object') ? c.nodes : {};
@@ -2362,7 +2375,7 @@
     ].join('\n');
   }
 
-  function PersonaActivity(props) {
+  function PersonaActivity(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
     var act = props.activity;
     var c = (act && act.content) || {};
     var raw = props.raw || {};
@@ -2492,7 +2505,7 @@
   // generator. Concept sort is interactive practice (keyboard-first: a select
   // per card, no drag requirement); timeline and glossary complete on
   // acknowledgement like read. resource never gates.
-  function ResourceActivity(props) {
+  function ResourceActivity(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
     var act = props.activity;
     var c = (act && act.content) || {};
     var data = c.data || {};
@@ -2617,7 +2630,7 @@
     return 'Pasting is restricted for this activity. ' + alternative + ' Paste attempts are recorded without clipboard contents and never automatically fail you.';
   }
 
-  function ReflectActivity(props) {
+  function ReflectActivity(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
     var c = (props.activity && props.activity.content) || {};
     var text = (props.raw && props.raw.text) || '';
     var fid = ((props.activity && props.activity.id) || 'reflect') + '-reflect';
@@ -2637,7 +2650,7 @@
     );
   }
 
-  function VideoActivity(props) {
+  function VideoActivity(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
     var c = (props.activity && props.activity.content) || {};
     var watched = !!(props.raw && props.raw.watched);
     var videoHref = safeExternalHref(c.url);
@@ -2673,7 +2686,7 @@
     );
   }
 
-  function ChecklistActivity(props) {
+  function ChecklistActivity(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
     var items = (props.activity && props.activity.content && props.activity.content.items) || [];
     var checked = (props.raw && props.raw.checked) || [];
     function toggle(i, val) { var next = items.map(function (_x, j) { return j === i ? val : !!checked[j]; }); props.onRaw({ checked: next }); }
@@ -2719,7 +2732,7 @@
     return patch;
   }
 
-  function QualitativeAnalysisView(props) {
+  function QualitativeAnalysisView(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
     var analysis = props && props.analysis;
     if (!analysis) return null;
     var strengths = Array.isArray(analysis.strengths) ? analysis.strengths : [];
@@ -2762,7 +2775,7 @@
     );
   }
 
-  function SimActivity(props) {
+  function SimActivity(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
     var act = props.activity;
     var c = (act && act.content) || {};
     var raw = props.raw || {};
@@ -2847,7 +2860,7 @@
     return Core.evaluateGate(activity, Core.normalizeResult(activity, raw));
   }
 
-  function PdRunner(props) {
+  function PdRunner(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
     var addToast = props.addToast;
     var mod = props.module;
     var moduleLanguage = String((mod.metadata && mod.metadata.language) || 'en').trim() || 'en';
@@ -2985,7 +2998,7 @@
               requestPdCredential(rec).then(function (res) {
                 if (res.ok) { downloadJsonFile(res.credential, pdModuleId(mod) + '-credential'); addToast && addToast(tr('catalog_issuer_signed_attestation_downloaded', 'Issuer-signed attestation downloaded.'), 'success'); }
                 else if (res.disabled) { addToast && addToast(tr('catalog_issuer_signing_isn_t_enabled_on_this_instanc', 'Issuer signing isn’t enabled on this instance — your self-paced record still works.'), 'info'); }
-                else { addToast && addToast('Could not sign an attestation: ' + res.error, 'error'); }
+                else { addToast && addToast((_alloE2T("catalog.ui.could_not_sign_an_attestation", "Could not sign an attestation:") + " ") + res.error, 'error'); }
               });
             },
             className: 'px-4 py-2 text-sm font-semibold border border-indigo-600 text-indigo-700 rounded-md hover:bg-indigo-50',
@@ -3059,7 +3072,7 @@
                 includeTranscripts: reviewIncludeTranscripts
               }, preparedAt);
               if (!built.ok) {
-                addToast && addToast('Could not prepare review evidence: ' + built.error, 'error');
+                addToast && addToast((_alloE2T("catalog.ui.could_not_prepare_review_evidence", "Could not prepare review evidence:") + " ") + built.error, 'error');
                 return;
               }
               setReviewPreview(built.package);
@@ -3214,7 +3227,7 @@
 
   // ----- Professional Development: submit a module ----------------------------
 
-  function PdSubmit(props) {
+  function PdSubmit(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
     var addToast = props.addToast;
     var jsonText$ = useState(props.initialJson || ''); var jsonText = jsonText$[0], setJsonText = jsonText$[1];
     var credit$ = useState(''); var credit = credit$[0], setCredit = credit$[1];
@@ -3304,7 +3317,7 @@
           id: 'pd-json',
           rows: 8,
           className: inputClass + ' font-mono text-xs',
-          placeholder: '{\n  "schema_version": "pd-1.0",\n  "kind": "pd_module",\n  "metadata": { "title": "..." },\n  "sections": [ ... ]\n}',
+          placeholder: _alloE2T("catalog.ui.schema_version_pd_1_0_kind", "{\n  \"schema_version\": \"pd-1.0\",\n  \"kind\": \"pd_module\",\n  \"metadata\": { \"title\": \"...\" },\n  \"sections\": [ ... ]\n}"),
           value: jsonText,
           onChange: function (ev) { setJsonText(ev.target.value); setScan({ ran: false, findings: [] }); },
         }),
@@ -3393,7 +3406,7 @@
   // JSON. Single source of truth is the module object in state; the validator
   // + accessibility preflight run live and the draft AUTOSAVES to the My
   // modules shelf (closing the modal can never eat an edit).
-  function PdEditor(props) {
+  function PdEditor(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
     var addToast = props.addToast;
     var mod$ = useState(function () { return JSON.parse(JSON.stringify(props.draft.module)); });
     var mod = mod$[0], setMod = mod$[1];
@@ -3473,14 +3486,14 @@
         start: 'n1',
         nodes: {
           n1: { text: 'A student puts their head down mid-lesson.', choices: [
-            { label: 'Quietly check in at their desk', to: 'n2', feedback: 'Low-key connection first: it preserves dignity.' },
-            { label: 'Redirect them in front of the class', to: 'n3' },
+            { label: _alloE2T("catalog.ui.quietly_check_in_at_their_desk", "Quietly check in at their desk"), to: 'n2', feedback: 'Low-key connection first: it preserves dignity.' },
+            { label: _alloE2T("catalog.ui.redirect_them_in_front_of_the", "Redirect them in front of the class"), to: 'n3' },
           ] },
           n2: { text: 'They whisper that they did not sleep last night.', choices: [
-            { label: 'Offer a short reset and a modified task', to: 'end_good' },
+            { label: _alloE2T("catalog.ui.offer_a_short_reset_and_a", "Offer a short reset and a modified task"), to: 'end_good' },
           ] },
           n3: { text: 'They shut down further and the class is watching.', choices: [
-            { label: 'Step back and try a private check-in', to: 'n2', feedback: 'Repair is always available.' },
+            { label: _alloE2T("catalog.ui.step_back_and_try_a_private", "Step back and try a private check-in"), to: 'n2', feedback: 'Repair is always available.' },
           ] },
           end_good: { text: 'The student re-engages on their own terms.', ending: true },
         },
@@ -3825,7 +3838,7 @@
           )
         );
       }),
-      e('button', { type: 'button', className: smallBtn + ' self-start', onClick: function () { upd(function (m) { m.sections.push({ title: 'New section', activities: [{ id: pdNextActivityId(m, 'read'), type: 'read', title: 'Read', content: { body: 'Write this section\'s content here.' }, gate: { kind: 'none' } }] }); }); } }, '+ Add section'),
+      e('button', { type: 'button', className: smallBtn + ' self-start', onClick: function () { upd(function (m) { m.sections.push({ title: _alloE2T("catalog.ui.new_section", "New section"), activities: [{ id: pdNextActivityId(m, 'read'), type: 'read', title: _alloE2T("catalog.ui.read", "Read"), content: { body: 'Write this section\'s content here.' }, gate: { kind: 'none' } }] }); }); } }, '+ Add section'),
 
       // Live validation + accessibility preflight
       e('div', { className: 'border rounded-lg p-3 flex flex-col gap-2 ' + (validation.ok && ready ? 'border-emerald-300 bg-emerald-50' : 'border-amber-300 bg-amber-50') },
@@ -3862,7 +3875,7 @@
     );
   }
 
-  function PdGenerate(props) {
+  function PdGenerate(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
     var addToast = props.addToast;
     var topic$ = useState(''); var topic = topic$[0], setTopic = topic$[1];
     var audience$ = useState('K-12 educators'); var audience = audience$[0], setAudience = audience$[1];
@@ -3896,7 +3909,7 @@
             var saved = upsertPdMyModule(draft);
             if (saved.ok) { setDraftRec(draft); addToast && addToast(tr('catalog_draft_saved_to_my_modules', 'Draft saved to My modules.'), 'info'); }
             else { setDraftRec(null); addToast && addToast(saved.error, 'error'); }
-          } else { setError(res.error || 'Could not generate a module.'); setStatus('error'); }
+          } else { setError(res.error || _alloE2T("catalog.ui.could_not_generate_a_module", "Could not generate a module.")); setStatus('error'); }
         })
         .catch(function (err) { setError(err.message); setStatus('error'); });
     }
@@ -3982,7 +3995,7 @@
 
   // ----- Professional Development: home (browse + start runner + submit) -------
 
-  function PdHome(props) {
+  function PdHome(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
     var addToast = props.addToast;
     var s = useState({ status: 'loading', entries: [], paths: [], error: null });
     var state = s[0], setState = s[1];
@@ -4039,14 +4052,14 @@
           .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return _catalogReadJsonBounded(r, 5 * 1024 * 1024, 'PD module'); })
           .then(function (parsed) {
             var v = Core.validatePdModule(parsed);
-            if (!v.ok) { addToast && addToast('This PD module is invalid: ' + v.error, 'error'); return; }
+            if (!v.ok) { addToast && addToast((_alloE2T("catalog.ui.this_pd_module_is_invalid", "This PD module is invalid:") + " ") + v.error, 'error'); return; }
             var binding = verifyPdManifestEntryDigest(Core, entry, v.module);
             if (!binding.ok) { addToast && addToast(binding.error, 'error'); return; }
             var readiness = typeof Core.auditAccessibilityReadiness === 'function' ? Core.auditAccessibilityReadiness(v.module) : null;
             if (!readiness || readiness.status !== 'ready-for-render-audit') { addToast && addToast(tr('catalog_this_module_needs_accessibility_authoring_fi', 'This module needs accessibility-authoring fixes before it can run.'), 'error'); return; }
             setRun({ entry: entry, module: v.module });
           });
-      }).catch(function (err) { addToast && addToast('Could not start module: ' + err.message, 'error'); });
+      }).catch(function (err) { addToast && addToast((_alloE2T("catalog.ui.could_not_start_module", "Could not start module:") + " ") + err.message, 'error'); });
     }
 
     // Remix: fetch + validate + digest-verify the catalog module (same trust
@@ -4059,7 +4072,7 @@
           .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return _catalogReadJsonBounded(r, 5 * 1024 * 1024, 'PD module'); })
           .then(function (parsed) {
             var v = Core.validatePdModule(parsed);
-            if (!v.ok) { addToast && addToast('This PD module is invalid: ' + v.error, 'error'); return; }
+            if (!v.ok) { addToast && addToast((_alloE2T("catalog.ui.this_pd_module_is_invalid", "This PD module is invalid:") + " ") + v.error, 'error'); return; }
             var binding = verifyPdManifestEntryDigest(Core, entry, v.module);
             if (!binding.ok) { addToast && addToast(binding.error, 'error'); return; }
             var draft = newPdDraftFromModule(remixPdModule(v.module), 'remix');
@@ -4069,14 +4082,14 @@
             setEditingDraft(draft); setView('edit');
             addToast && addToast(tr('catalog_remix_saved_to_my_modules', 'Remix saved to My modules — it is yours to edit.'), 'success');
           });
-      }).catch(function (err) { addToast && addToast('Could not remix: ' + err.message, 'error'); });
+      }).catch(function (err) { addToast && addToast((_alloE2T("catalog.ui.could_not_remix", "Could not remix:") + " ") + err.message, 'error'); });
     }
 
     function runDraft(d) {
       var Core = window.AlloModules && window.AlloModules.PdCore;
       if (!Core) { addToast && addToast(tr('catalog_pd_engine_still_loading', 'PD engine still loading…'), 'info'); return; }
       var v = Core.validatePdModule(d.module);
-      if (!v.ok) { addToast && addToast('This draft is invalid: ' + v.error, 'error'); return; }
+      if (!v.ok) { addToast && addToast((_alloE2T("catalog.ui.this_draft_is_invalid", "This draft is invalid:") + " ") + v.error, 'error'); return; }
       var check = pdDraftRunReadiness(v.module);
       if (!check.ok) { addToast && addToast(check.message, 'error'); return; }
       setRun({ module: v.module });
@@ -4114,10 +4127,10 @@
     if (view === 'mine') {
       var Core = window.AlloModules && window.AlloModules.PdCore;
       var ORIGIN_BADGES = {
-        ai: { label: 'AI-assisted draft', cls: 'bg-amber-100 text-amber-800' },
-        remix: { label: 'Remix', cls: 'bg-sky-100 text-sky-800' },
-        import: { label: 'Imported', cls: 'bg-violet-100 text-violet-800' },
-        hand: { label: 'Hand-authored', cls: 'bg-slate-100 text-slate-700' },
+        ai: { label: _alloE2T("catalog.ui.ai_assisted_draft", "AI-assisted draft"), cls: 'bg-amber-100 text-amber-800' },
+        remix: { label: _alloE2T("catalog.ui.remix", "Remix"), cls: 'bg-sky-100 text-sky-800' },
+        import: { label: _alloE2T("catalog.ui.imported", "Imported"), cls: 'bg-violet-100 text-violet-800' },
+        hand: { label: _alloE2T("catalog.ui.hand_authored", "Hand-authored"), cls: 'bg-slate-100 text-slate-700' },
       };
       return e('div', { className: 'flex flex-col gap-3' },
         e('div', { className: 'flex items-center justify-between gap-3 flex-wrap' },
@@ -4147,7 +4160,7 @@
                   var CoreNow = window.AlloModules && window.AlloModules.PdCore;
                   if (!CoreNow) { addToast && addToast(tr('catalog_pd_engine_still_loading', 'PD engine still loading…'), 'info'); return; }
                   var v = CoreNow.validatePdModule(String(reader.result || ''));
-                  if (!v.ok) { addToast && addToast('Not a valid PD module: ' + v.error, 'error'); return; }
+                  if (!v.ok) { addToast && addToast((_alloE2T("catalog.ui.not_a_valid_pd_module", "Not a valid PD module:") + " ") + v.error, 'error'); return; }
                   var saved = upsertPdMyModule(newPdDraftFromModule(v.module, 'import'));
                   if (!saved.ok) { addToast && addToast(saved.error, 'error'); return; }
                   setMyTick(function (n) { return n + 1; });
@@ -4171,15 +4184,15 @@
                 var m = d.module || {}; var md = m.metadata || {};
                 var badge = (typeof d.origin === 'string' && Object.prototype.hasOwnProperty.call(ORIGIN_BADGES, d.origin)) ? ORIGIN_BADGES[d.origin] : ORIGIN_BADGES.hand;
                 var chip = null;
-                if (!Core) chip = { label: 'Engine loading…', cls: 'bg-slate-100 text-slate-600' };
+                if (!Core) chip = { label: _alloE2T("catalog.ui.engine_loading", "Engine loading…"), cls: 'bg-slate-100 text-slate-600' };
                 else {
                   var v = Core.validatePdModule(m);
-                  if (!v.ok) chip = { label: 'Needs fixes', cls: 'bg-amber-100 text-amber-800' };
+                  if (!v.ok) chip = { label: _alloE2T("catalog.ui.needs_fixes", "Needs fixes"), cls: 'bg-amber-100 text-amber-800' };
                   else {
                     var rr = typeof Core.auditAccessibilityReadiness === 'function' ? Core.auditAccessibilityReadiness(v.module) : null;
                     chip = (rr && rr.status === 'ready-for-render-audit')
-                      ? { label: 'Ready', cls: 'bg-emerald-100 text-emerald-800' }
-                      : { label: 'Accessibility fixes needed', cls: 'bg-amber-100 text-amber-800' };
+                      ? { label: _alloE2T("catalog.ui.ready", "Ready"), cls: 'bg-emerald-100 text-emerald-800' }
+                      : { label: _alloE2T("catalog.ui.accessibility_fixes_needed", "Accessibility fixes needed"), cls: 'bg-amber-100 text-amber-800' };
                   }
                 }
                 return e('div', { key: d.draftId, className: 'bg-white border border-slate-200 rounded-lg p-3 flex flex-col gap-2' },
@@ -4218,7 +4231,7 @@
                         };
                         var confirmApi = typeof window !== 'undefined' && window.AlloFlowUX && typeof window.AlloFlowUX.confirm === 'function' ? window.AlloFlowUX.confirm : null;
                         if (confirmApi) {
-                          confirmApi(msg, { title: 'Delete draft?', confirmText: 'Delete draft', cancelText: 'Keep draft', tone: 'warning' })
+                          confirmApi(msg, { title: _alloE2T("catalog.ui.delete_draft", "Delete draft?"), confirmText: 'Delete draft', cancelText: 'Keep draft', tone: 'warning' })
                             .then(function (ok) { if (ok) doDelete(); })
                             .catch(function () {});
                           return;
@@ -4283,8 +4296,8 @@
                 var reader = new FileReader();
                 reader.onload = function () {
                   var res; try { res = importPdHistory(_catSafeJsonParse(String(reader.result || ''))); } catch (e) { res = { ok: false, error: tr('catalog_could_not_read_that_file', 'Could not read that file.') }; }
-                  if (res.ok) { setHistTick(function (n) { return n + 1; }); addToast && addToast('Imported — ' + res.count + ' module' + (res.count !== 1 ? 's' : '') + ' in your history.', 'success'); }
-                  else { addToast && addToast(res.error || 'Import failed.', 'error'); }
+                  if (res.ok) { setHistTick(function (n) { return n + 1; }); addToast && addToast((_alloE2T("catalog.ui.imported_2", "Imported —") + " ") + res.count + (" " + _alloE2T("catalog.ui.module", "module")) + (res.count !== 1 ? 's' : '') + (" " + _alloE2T("catalog.ui.in_your_history", "in your history.")), 'success'); }
+                  else { addToast && addToast(res.error || _alloE2T("catalog.ui.import_failed", "Import failed."), 'error'); }
                 };
                 reader.onerror = function () { addToast && addToast(tr('catalog_could_not_read_that_file', 'Could not read that file.'), 'error'); };
                 reader.onabort = function () { addToast && addToast(tr('catalog_could_not_read_that_file', 'Could not read that file.'), 'error'); };
@@ -4308,11 +4321,11 @@
                       var s = (cred.payload && cred.payload.credentialSubject) || {};
                       var assurance = res.assurance || {};
                       if (assurance.institutional === true) {
-                        if (res.accessibilityCurrent === true) addToast && addToast('✓ Reviewed achievement valid — "' + (s.moduleTitle || s.moduleId || 'module') + '" has an institutionally verified decision, evidence binding, and current accessibility verification (' + (res.method || '') + ' check).', 'success');
-                        else addToast && addToast('✓ Reviewed achievement valid — "' + (s.moduleTitle || s.moduleId || 'module') + '" remains a valid signed completion, but its accessibility verification window has expired. Check the credential status reference and reverify before claiming current WCAG 2.2 AA assurance.', 'info');
+                        if (res.accessibilityCurrent === true) addToast && addToast(_alloE2T("catalog.ui.reviewed_achievement_valid", "✓ Reviewed achievement valid — \"") + (s.moduleTitle || s.moduleId || _alloE2T("catalog.ui.module", "module")) + _alloE2T("catalog.ui.has_an_institutionally_verified_decision_evi", "\" has an institutionally verified decision, evidence binding, and current accessibility verification (") + (res.method || '') + (" " + _alloE2T("catalog.ui.check", "check).")), 'success');
+                        else addToast && addToast(_alloE2T("catalog.ui.reviewed_achievement_valid", "✓ Reviewed achievement valid — \"") + (s.moduleTitle || s.moduleId || _alloE2T("catalog.ui.module", "module")) + _alloE2T("catalog.ui.remains_a_valid_signed_completion_but", "\" remains a valid signed completion, but its accessibility verification window has expired. Check the credential status reference and reverify before claiming current WCAG 2.2 AA assurance."), 'info');
                       }
-                      else addToast && addToast('✓ Self-paced attestation signature valid — "' + (s.moduleTitle || s.moduleId || 'module') + '" is unaltered (' + (res.method || '') + ' check). It is explicitly NOT institutionally reviewed, accredited, or contact-hour-bearing.', 'info');
-                    } else { addToast && addToast(res.error ? ('Could not verify: ' + res.error) : '✗ Signature did not verify — this credential may be altered or from a different issuer.', 'error'); }
+                      else addToast && addToast(_alloE2T("catalog.ui.self_paced_attestation_signature_valid", "✓ Self-paced attestation signature valid — \"") + (s.moduleTitle || s.moduleId || _alloE2T("catalog.ui.module", "module")) + _alloE2T("catalog.ui.is_unaltered", "\" is unaltered (") + (res.method || '') + (" " + _alloE2T("catalog.ui.check_it_is_explicitly_not_institutionally", "check). It is explicitly NOT institutionally reviewed, accredited, or contact-hour-bearing.")), 'info');
+                    } else { addToast && addToast(res.error ? ((_alloE2T("catalog.ui.could_not_verify", "Could not verify:") + " ") + res.error) : _alloE2T("catalog.ui.signature_did_not_verify_this_credential", "✗ Signature did not verify — this credential may be altered or from a different issuer."), 'error'); }
                   });
                 };
                 reader.onerror = function () { addToast && addToast(tr('catalog_could_not_read_that_file', 'Could not read that file.'), 'error'); };
@@ -4342,7 +4355,7 @@
         hist.length > 0 && e('div', { className: 'flex flex-wrap gap-2', role: 'list', 'aria-label': tr('catalog_learning_summary', 'Learning summary') },
           [
             { label: hist.length + ' module' + (hist.length !== 1 ? 's' : '') + ' completed' },
-            histMinutes > 0 && { label: '~' + histMinutes + ' min of learning' },
+            histMinutes > 0 && { label: '~' + histMinutes + (" " + _alloE2T("catalog.ui.min_of_learning", "min of learning")) },
             histTopicCount > 0 && { label: histTopicCount + ' topic' + (histTopicCount !== 1 ? 's' : '') },
             pathsComplete > 0 && { label: pathsComplete + ' path' + (pathsComplete !== 1 ? 's' : '') + ' complete' },
           ].filter(Boolean).map(function (chip, i) {
@@ -4643,7 +4656,7 @@
 
   // ----- Top-level component --------------------------------------------------
 
-  function CommunityCatalog(props) {
+  function CommunityCatalog(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
     // Read prefilled submission staged by the Share button on history items
     var prefill$ = useState(function () {
       if (!props.isOpen) return null;

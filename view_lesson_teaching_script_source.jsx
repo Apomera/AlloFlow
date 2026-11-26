@@ -256,7 +256,7 @@ function LessonSpokenDirections({ planId, version, draft, onBack, createAudio, t
     <h3 className="break-words text-xl font-black">{_ltsText(version.title)}</h3>
     <p className="text-sm text-slate-700">{tr('spoken_hint', 'Only wording addressed to students is shown. Playback stops after each spoken block. Review older scripts for delivery notes before playing.')}</p>
     <div className="flex flex-wrap items-center gap-2 text-sm text-slate-700">
-      <span>{tr('voice_summary', 'Voice:')} {audioVoice || tr('voice_default', 'App default')} · {tr('language', 'Script language:')} {audioLanguage || 'English'} · {audioSpeed || 1}×</span>
+      <span>{tr('voice_summary', 'Voice:')} {audioVoice || tr('voice_default', 'App default')} · {tr('language', 'Script language:')} {audioLanguage || tr('default_language_english', 'English')} · {audioSpeed || 1}×</span>
       {typeof onOpenVoiceSettings === 'function' && <button type="button" className={button} onClick={() => { stop(); onBack(); onOpenVoiceSettings(); }}>{tr('voice_settings', 'Voice settings')}</button>}
     </div>
     <details className="space-y-2">
@@ -295,7 +295,7 @@ function LessonSpokenDirections({ planId, version, draft, onBack, createAudio, t
           aria-valuemin={1}
           aria-valuemax={safeSteps.length}
           aria-valuenow={stepIndex + 1}
-          aria-valuetext={`Step ${stepIndex + 1} of ${safeSteps.length} (${pct}%)`}
+          aria-valuetext={tr('spoken_step_valuetext', 'Step {current} of {total} ({pct}%)', { current: stepIndex + 1, total: safeSteps.length, pct })}
           className="h-2 w-full rounded-full bg-indigo-100 overflow-hidden"
         >
           <div className="h-full rounded-full bg-indigo-600 transition-all motion-reduce:transition-none" style={{ width: pct + '%' }} />
@@ -1256,7 +1256,7 @@ function LessonTeachingScriptPanel(props) {
             <input id={id + '-standard'} maxLength={1000} className={fieldClass} value={standard} disabled={busy || saving} onChange={event => setStandard(event.target.value)} />
             <p className="mt-1 text-xs text-slate-600">{tr('standard_hint', 'Your standard provides context for the script. Retrieved research is matched to the subject and grade, not verified against this standard.')}</p>
           </div>
-          <p className="text-sm text-slate-700">{tr('language', 'Script language:')} {_ltsText(defaultSettings.language) || 'English'}</p>
+          <p className="text-sm text-slate-700">{tr('language', 'Script language:')} {_ltsText(defaultSettings.language) || tr('default_language_english', 'English')}</p>
           <fieldset className="space-y-2 rounded-lg border border-slate-300 p-3" disabled={busy || saving}>
             <legend className="px-1 text-sm font-bold text-slate-900">{tr('materials', 'Use lesson resources')}</legend>
             {materials.length ? materials.map((material, index) => <label key={String(material.id) + ':' + index} className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg px-2 py-2 hover:bg-indigo-50">
@@ -1370,7 +1370,7 @@ function LessonTeachingScriptPanel(props) {
                 aria-valuemin={0}
                 aria-valuemax={steps.length}
                 aria-valuenow={doneStepCount}
-                aria-valuetext={`${doneStepCount} of ${steps.length} steps delivered (${remainingMinutes} min remaining)`}
+                aria-valuetext={tr('delivered_steps_valuetext', '{done} of {total} steps delivered ({minutes} min remaining)', { done: doneStepCount, total: steps.length, minutes: remainingMinutes })}
                 className="h-1.5 w-full rounded-full bg-indigo-200 overflow-hidden"
               >
                 <div className="h-full rounded-full bg-emerald-600 transition-all motion-reduce:transition-none" style={{ width: Math.round((doneStepCount / steps.length) * 100) + '%' }} />

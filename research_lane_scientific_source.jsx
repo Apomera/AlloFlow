@@ -1,3 +1,16 @@
+var _alloE2PropT = null;
+function _alloE2T(key, fallback, params) {
+  var fn = (typeof _alloE2PropT === 'function' ? _alloE2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 /**
  * AlloFlow — Research Hub Tier 2: Scientific Inquiry Lane (Phenomenon Workbench)
  *
@@ -165,18 +178,18 @@
   // loop back to any S_1..S_{n-1}. The cycle wheel renders these as edges.
   // ───────────────────────────────────────────────────────────────────────
   var STAGES = [
-    { key: 'notice_wonder',  label: 'Notice & Wonder',  icon: '\u{1F440}',
-      shortLabel: 'Notice', color: '#2563eb', loopBackTargets: [] },
-    { key: 'model_it',       label: 'Model-It',         icon: '\u{1F9E0}',
-      shortLabel: 'Model',  color: '#7c3aed', loopBackTargets: ['notice_wonder'] },
-    { key: 'plan',           label: 'Plan an Approach', icon: '\u{1F5FA}\u{FE0F}',
-      shortLabel: 'Plan',   color: '#0f766e', loopBackTargets: ['notice_wonder','model_it'] },
-    { key: 'gather',         label: 'Gather Evidence',  icon: '\u{1F50E}',
-      shortLabel: 'Gather', color: '#b45309', loopBackTargets: ['notice_wonder','model_it','plan'] },
-    { key: 'interpret_argue',label: 'Interpret & Argue',icon: '\u{2696}\u{FE0F}',
-      shortLabel: 'Interpret', color: '#15803d', loopBackTargets: ['notice_wonder','model_it','plan','gather'] },
-    { key: 'revise_share',   label: 'Revise & Share',   icon: '\u{1F501}',
-      shortLabel: 'Revise', color: '#4338ca', loopBackTargets: ['notice_wonder','model_it','plan','gather','interpret_argue'] },
+    { key: 'notice_wonder',  label: _alloE2T("scientific.ui.notice_wonder", "Notice & Wonder"),  icon: '\u{1F440}',
+      shortLabel: _alloE2T("scientific.ui.notice", "Notice"), color: '#2563eb', loopBackTargets: [] },
+    { key: 'model_it',       label: _alloE2T("scientific.ui.model_it", "Model-It"),         icon: '\u{1F9E0}',
+      shortLabel: _alloE2T("scientific.ui.model", "Model"),  color: '#7c3aed', loopBackTargets: ['notice_wonder'] },
+    { key: 'plan',           label: _alloE2T("scientific.ui.plan_an_approach", "Plan an Approach"), icon: '\u{1F5FA}\u{FE0F}',
+      shortLabel: _alloE2T("scientific.ui.plan", "Plan"),   color: '#0f766e', loopBackTargets: ['notice_wonder','model_it'] },
+    { key: 'gather',         label: _alloE2T("scientific.ui.gather_evidence", "Gather Evidence"),  icon: '\u{1F50E}',
+      shortLabel: _alloE2T("scientific.ui.gather", "Gather"), color: '#b45309', loopBackTargets: ['notice_wonder','model_it','plan'] },
+    { key: 'interpret_argue',label: _alloE2T("scientific.ui.interpret_argue", "Interpret & Argue"),icon: '\u{2696}\u{FE0F}',
+      shortLabel: _alloE2T("scientific.ui.interpret", "Interpret"), color: '#15803d', loopBackTargets: ['notice_wonder','model_it','plan','gather'] },
+    { key: 'revise_share',   label: _alloE2T("scientific.ui.revise_share", "Revise & Share"),   icon: '\u{1F501}',
+      shortLabel: _alloE2T("scientific.ui.revise", "Revise"), color: '#4338ca', loopBackTargets: ['notice_wonder','model_it','plan','gather','interpret_argue'] },
   ];
   var STAGE_KEYS = STAGES.map(function (s) { return s.key; });
   var STAGE_BY_KEY = Object.create(null);
@@ -213,39 +226,39 @@
   // Loop-back chip picker reasons. 1-tap satisfies the why field.
   // ───────────────────────────────────────────────────────────────────────
   var LOOPBACK_CHIPS = [
-    { id: 'new_evidence',         label: 'New evidence changed my mind',          icon: '\u{1F4DD}' },
-    { id: 'assumption_surfaced',  label: 'I noticed my model assumed something',  icon: '\u{1F50D}' },
-    { id: 'plan_mismatch',        label: "My plan can't actually answer my Q",    icon: '\u{1F914}' },
-    { id: 'evidence_anomaly',     label: 'Something surprised me in the data',    icon: '\u{1F4A1}' },
-    { id: 'other',                label: 'Other (I will explain)',                icon: '\u{1F4AC}' },
+    { id: 'new_evidence',         label: _alloE2T("scientific.ui.new_evidence_changed_my_mind", "New evidence changed my mind"),          icon: '\u{1F4DD}' },
+    { id: 'assumption_surfaced',  label: _alloE2T("scientific.ui.i_noticed_my_model_assumed_something", "I noticed my model assumed something"),  icon: '\u{1F50D}' },
+    { id: 'plan_mismatch',        label: _alloE2T("scientific.ui.my_plan_cant_actually_answer_my", "My plan can't actually answer my Q"),    icon: '\u{1F914}' },
+    { id: 'evidence_anomaly',     label: _alloE2T("scientific.ui.something_surprised_me_in_the_data", "Something surprised me in the data"),    icon: '\u{1F4A1}' },
+    { id: 'other',                label: _alloE2T("scientific.ui.other_i_will_explain", "Other (I will explain)"),                icon: '\u{1F4AC}' },
   ];
 
   // ───────────────────────────────────────────────────────────────────────
   // Method menu. Non-hierarchical. Replicate is first-class.
   // ───────────────────────────────────────────────────────────────────────
   var METHOD_MENU = [
-    { key: 'controlled',        label: 'Controlled experiment',
+    { key: 'controlled',        label: _alloE2T("scientific.ui.controlled_experiment", "Controlled experiment"),
       fits: "You can isolate one variable, manipulate it, hold others constant, and measure an outcome.",
       doesntFit: "The thing you care about can't be ethically or practically manipulated." },
-    { key: 'observational',     label: 'Structured observation',
+    { key: 'observational',     label: _alloE2T("scientific.ui.structured_observation", "Structured observation"),
       fits: 'The phenomenon happens on its own and you want to record what occurs, when, and with what.',
       doesntFit: 'You need to know WHY with high confidence — observation shows patterns, not isolated causes.' },
-    { key: 'simulation',        label: 'Simulation / model run',
+    { key: 'simulation',        label: _alloE2T("scientific.ui.simulation_model_run", "Simulation / model run"),
       fits: 'You can build or use a model (digital, physical, mathematical) to explore system behavior.',
       doesntFit: "The real system has dynamics your simulation doesn't represent — conclusions hold only if the model is faithful." },
-    { key: 'secondary_data',    label: 'Secondary-data analysis',
+    { key: 'secondary_data',    label: _alloE2T("scientific.ui.secondary_data_analysis", "Secondary-data analysis"),
       fits: 'Someone has already collected good data on this and your question is about patterns in it.',
       doesntFit: "The data wasn't collected for YOUR question — your variables may not be in there." },
-    { key: 'comparative',       label: 'Comparative case study',
+    { key: 'comparative',       label: _alloE2T("scientific.ui.comparative_case_study", "Comparative case study"),
       fits: 'You want to compare 2-4 cases that differ on the thing you care about.',
       doesntFit: 'You only have one case — comparison needs at least two and ideally varied.' },
-    { key: 'replicate',         label: 'Replicate a published finding',
+    { key: 'replicate',         label: _alloE2T("scientific.ui.replicate_a_published_finding", "Replicate a published finding"),
       fits: "Someone reported a result and you want to see if it holds when YOU run it. This is real science — not 'just copying'.",
       doesntFit: "You don't have access to the original method in enough detail to follow it faithfully." },
-    { key: 'measurement_design',label: 'Measurement design',
+    { key: 'measurement_design',label: _alloE2T("scientific.ui.measurement_design", "Measurement design"),
       fits: 'Before any of the above, you need to figure out HOW to measure the thing.',
       doesntFit: 'You already have a trusted measurement — going meta would waste your time.' },
-    { key: 'mixed',             label: 'Mixed approach',
+    { key: 'mixed',             label: _alloE2T("scientific.ui.mixed_approach", "Mixed approach"),
       fits: 'Your question genuinely needs two methods together. Name BOTH and why.',
       doesntFit: "You're picking 'mixed' because you can't decide — pick one as primary first." },
   ];
@@ -762,19 +775,19 @@
 
   var TOUCHPOINTS = {
     wonder_sorter: {
-      id: 'wonder_sorter', stage: 'notice_wonder', label: 'Sort my wonderings',
+      id: 'wonder_sorter', stage: 'notice_wonder', label: _alloE2T("scientific.ui.sort_my_wonderings", "Sort my wonderings"),
       gateCheck: wonderSorterGate, buildPrompt: wonderSorterPrompt, validate: wonderSorterValidate,
     },
     model_surfacer: {
-      id: 'model_surfacer', stage: 'model_it', label: 'Surface my model',
+      id: 'model_surfacer', stage: 'model_it', label: _alloE2T("scientific.ui.surface_my_model", "Surface my model"),
       gateCheck: modelSurfacerGate, buildPrompt: modelSurfacerPrompt, validate: modelSurfacerValidate,
     },
     steelman_second_pass: {
-      id: 'steelman_second_pass', stage: 'interpret_argue', label: 'Show me another reading',
+      id: 'steelman_second_pass', stage: 'interpret_argue', label: _alloE2T("scientific.ui.show_me_another_reading", "Show me another reading"),
       gateCheck: steelmanSecondPassGate, buildPrompt: steelmanSecondPassPrompt, validate: steelmanValidate,
     },
     honest_uncertainty: {
-      id: 'honest_uncertainty', stage: 'revise_share', label: 'Question my labels',
+      id: 'honest_uncertainty', stage: 'revise_share', label: _alloE2T("scientific.ui.question_my_labels", "Question my labels"),
       gateCheck: honestUncertaintyGate, buildPrompt: honestUncertaintyPrompt, validate: honestUncertaintyValidate,
     },
   };
@@ -824,7 +837,7 @@
               type="button"
               data-help-key={'workbench_cycle_' + s.key}
               onClick={function () { if (typeof onJump === 'function') onJump(s.key); }}
-              aria-label={s.label + (isActive ? ' (current stage)' : '') + (hasWork ? ' (has work)' : '')}
+              aria-label={s.label + (isActive ? (" " + _alloE2T("scientific.ui.current_stage", "(current stage)")) : '') + (hasWork ? (" " + _alloE2T("scientific.ui.has_work", "(has work)")) : '')}
               aria-current={isActive ? 'step' : undefined}
               style={{
                 position: 'absolute', left: x + 'px', top: y + 'px',
@@ -876,7 +889,7 @@
     return (
       <div
         role="tablist"
-        aria-label="Stage navigation"
+        aria-label={_alloE2T("scientific.ui.stage_navigation", "Stage navigation")}
         style={{
           display: 'flex', flexWrap: 'wrap', gap: '6px',
           padding: '6px 0', borderTop: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0',
@@ -1116,8 +1129,7 @@
                 <div style={{ fontSize: '10px', color: '#475569', marginTop: '2px' }}>
                   {new Date(s.ts || 0).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   {' · '}
-                  {s.confidence || '?'} conf.
-                </div>
+                  {s.confidence || '?'} {_alloE2T("scientific.ui.conf", "conf.")}</div>
                 <div style={{
                   marginTop: '4px', fontSize: '11px', color: '#1e293b',
                   lineHeight: 1.4,
@@ -1135,7 +1147,7 @@
             background: '#f8fafc', border: '1px solid #cbd5e1',
             fontSize: '12px', color: '#1e293b',
           }}>
-            <strong>v{snaps[expandedIdx].v} ({snaps[expandedIdx].confidence || '?'} confidence)</strong>
+            <strong>v{snaps[expandedIdx].v} ({snaps[expandedIdx].confidence || '?'} {_alloE2T("scientific.ui.confidence", "confidence)")}</strong>
             <p style={{ margin: '4px 0', lineHeight: 1.6 }}>{snaps[expandedIdx].text}</p>
             {snaps[expandedIdx].knownUnknowns && (
               <p style={{ margin: '4px 0', fontSize: '11px', color: '#475569' }}>
@@ -1367,7 +1379,7 @@
             <strong style={{ fontSize: '11px', color: '#5b21b6' }}>{t('scientific.another_reading_label') || 'AI offers another reading (additional, not the alternative)'}</strong>
             {Array.isArray(another.cited_evidence) && (
               <div style={{ fontSize: '11px', color: '#475569' }}>
-                <strong>Cites: </strong>
+                <strong>{_alloE2T("scientific.ui.cites", "Cites:")} </strong>
                 {another.cited_evidence.filter(Boolean).map(function (ce, i) {
                   return <div key={i}>· #{aiScalarText(ce.card_id)} — "{aiScalarText(ce.quoted_snippet)}"</div>;
                 })}
@@ -1390,7 +1402,7 @@
               {perClaim.map(function (pc, i) {
                 return (
                   <li key={i}>
-                    <strong>Claim {aiScalarText(pc.claim_index || (i + 1))}</strong> [{aiScalarText(pc.student_label)}, AI flag: {aiScalarText(pc.calibration_flag)}]
+                    <strong>{_alloE2T("scientific.ui.claim", "Claim")} {aiScalarText(pc.claim_index || (i + 1))}</strong> [{aiScalarText(pc.student_label)}{_alloE2T("scientific.ui.ai_flag", ", AI flag:")} {aiScalarText(pc.calibration_flag)}]
                     {renderQuestions(pc.label_probe_questions, '')}
                   </li>
                 );
@@ -1506,11 +1518,11 @@
                   background: '#f8fafc', fontSize: '12px', color: '#1e293b',
                 }}>
                   <span aria-hidden="true">{'\u{2022}'}</span>
-                  <span style={{ flex: 1 }}>{w.text || ('[voice ' + (w.durationS || '?') + 's]')}</span>
+                  <span style={{ flex: 1 }}>{w.text || ((_alloE2T("scientific.ui.voice", "[voice") + " ") + (w.durationS || '?') + 's]')}</span>
                   <button
                     type="button"
                     onClick={function () { removeWondering(w.id); }}
-                    aria-label="Remove this wondering"
+                    aria-label={_alloE2T("scientific.ui.remove_this_wondering", "Remove this wondering")}
                     style={{
                       minWidth: '44px', minHeight: '44px',
                       display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
@@ -1555,7 +1567,7 @@
           type="button"
           disabled={busy || !aiAllowed}
           onClick={askSort}
-          title={!aiAllowed ? 'AI helper is currently unavailable.' : undefined}
+          title={!aiAllowed ? _alloE2T("scientific.ui.ai_helper_is_currently_unavailable", "AI helper is currently unavailable.") : undefined}
           style={{
             alignSelf: 'flex-start', minHeight: '44px',
             display: 'inline-flex', alignItems: 'center', gap: '4px',
@@ -1566,7 +1578,7 @@
           }}
         >
           <span aria-hidden="true">{'\u{1F916} '}</span>
-          {!aiAllowed ? 'AI helper unavailable' : (busy ? (t('scientific.sorting') || 'Sorting…') : (t('scientific.sort_button') || 'Sort my wonderings'))}
+          {!aiAllowed ? _alloE2T("scientific.ui.ai_helper_unavailable", "AI helper unavailable") : (busy ? (t('scientific.sorting') || 'Sorting…') : (t('scientific.sort_button') || 'Sort my wonderings'))}
         </button>
         {aiResult && aiResult.blocked && (
           <BlockedNote t={t} reason={aiResult.detail || aiResult.blockedReason} />
@@ -1734,7 +1746,7 @@
               type="button"
               disabled={busy || !aiAllowed}
               onClick={askSurface}
-              title={!aiAllowed ? 'AI helper is currently unavailable.' : undefined}
+              title={!aiAllowed ? _alloE2T("scientific.ui.ai_helper_is_currently_unavailable", "AI helper is currently unavailable.") : undefined}
               style={{
                 minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
                 display: 'inline-flex', alignItems: 'center', gap: '4px',
@@ -1744,7 +1756,7 @@
               }}
             >
               <span aria-hidden="true">{'\u{1F916} '}</span>
-              {!aiAllowed ? 'AI helper unavailable' : (busy ? (t('scientific.surfacing') || 'Surfacing…') : (t('scientific.surface_button') || 'Surface my model'))}
+              {!aiAllowed ? _alloE2T("scientific.ui.ai_helper_unavailable", "AI helper unavailable") : (busy ? (t('scientific.surfacing') || 'Surfacing…') : (t('scientific.surface_button') || 'Surface my model'))}
             </button>
           </div>
         </div>
@@ -1806,8 +1818,8 @@
                   }}
                 >
                   <strong style={{ fontSize: '12px', color: '#1e293b' }}>{m.label}</strong>
-                  <span style={{ fontSize: '10px', color: '#475569', lineHeight: 1.4 }}><em>Fits when:</em> {m.fits}</span>
-                  <span style={{ fontSize: '10px', color: '#b91c1c', lineHeight: 1.4 }}><em>Doesn't fit when:</em> {m.doesntFit}</span>
+                  <span style={{ fontSize: '10px', color: '#475569', lineHeight: 1.4 }}><em>{_alloE2T("scientific.ui.fits_when", "Fits when:")}</em> {m.fits}</span>
+                  <span style={{ fontSize: '10px', color: '#b91c1c', lineHeight: 1.4 }}><em>{_alloE2T("scientific.ui.doesnt_fit_when", "Doesn't fit when:")}</em> {m.doesntFit}</span>
                 </button>
               );
             })}
@@ -1978,7 +1990,7 @@
                   <button
                     type="button"
                     onClick={function () { props.onRemove(c.id); }}
-                    aria-label="Remove evidence card"
+                    aria-label={_alloE2T("scientific.ui.remove_evidence_card", "Remove evidence card")}
                     style={{ minWidth: '44px', minHeight: '44px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', border: 'none', color: '#475569', cursor: 'pointer' }}
                   >{'\u{2715}'}</button>
                 </li>
@@ -2086,7 +2098,7 @@
           type="button"
           disabled={busy || !canAsk || !aiAllowed}
           onClick={askAnother}
-          title={!aiAllowed ? 'AI helper is currently unavailable.' : undefined}
+          title={!aiAllowed ? _alloE2T("scientific.ui.ai_helper_is_currently_unavailable", "AI helper is currently unavailable.") : undefined}
           style={{
             alignSelf: 'flex-start', minHeight: '44px',
             display: 'inline-flex', alignItems: 'center', gap: '4px',
@@ -2097,7 +2109,7 @@
           }}
         >
           <span aria-hidden="true">{'\u{1F916} '}</span>
-          {!aiAllowed ? 'AI helper unavailable' : (busy ? (t('scientific.asking') || 'Asking…') : (t('scientific.ask_another_button') || 'Show me another reading'))}
+          {!aiAllowed ? _alloE2T("scientific.ui.ai_helper_unavailable", "AI helper unavailable") : (busy ? (t('scientific.asking') || 'Asking…') : (t('scientific.ask_another_button') || 'Show me another reading'))}
         </button>
         {aiResult && aiResult.blocked && (<BlockedNote t={t} reason={aiResult.detail || aiResult.blockedReason} />)}
         {aiResult && !aiResult.blocked && aiResult.data && (
@@ -2271,7 +2283,7 @@
               border: '1px solid #cbd5e1', fontSize: '13px', fontFamily: 'inherit', resize: 'vertical' }} />
           <div style={{ marginTop: '6px', display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
             <fieldset style={{ padding: 0, margin: 0, border: 'none', display: 'inline-flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-              <legend style={{ fontSize: '11px', color: '#475569', fontWeight: 700, float: 'left', marginRight: '6px', lineHeight: '44px' }}>Confidence:</legend>
+              <legend style={{ fontSize: '11px', color: '#475569', fontWeight: 700, float: 'left', marginRight: '6px', lineHeight: '44px' }}>{_alloE2T("scientific.ui.confidence_2", "Confidence:")}</legend>
               {['low','medium','high'].map(function (c) {
                 return (
                   <label key={c} style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', minHeight: '44px', padding: '0 4px', fontSize: '11px', color: '#475569', cursor: 'pointer' }}>
@@ -2333,13 +2345,13 @@
                 }}>
                   <div style={{ fontSize: '12px', color: '#1e293b', marginBottom: '6px' }}>
                     <strong>{idx + 1}.</strong> {c.text}
-                    {c.staleLabel && (<span style={{ marginLeft: '6px', fontSize: '10px', color: '#92400e', fontWeight: 700 }}>label is stale — your model changed</span>)}
+                    {c.staleLabel && (<span style={{ marginLeft: '6px', fontSize: '10px', color: '#92400e', fontWeight: 700 }}>{_alloE2T("scientific.ui.label_is_stale_your_model_changed", "label is stale — your model changed")}</span>)}
                   </div>
                   <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                     {[
-                      { k: 'supported', label: 'Supported', color: '#15803d' },
-                      { k: 'overreach', label: 'Overreach', color: '#b45309' },
-                      { k: 'still_unknown', label: 'Still unknown', color: '#4f46e5' },
+                      { k: 'supported', label: _alloE2T("scientific.ui.supported", "Supported"), color: '#15803d' },
+                      { k: 'overreach', label: _alloE2T("scientific.ui.overreach", "Overreach"), color: '#b45309' },
+                      { k: 'still_unknown', label: _alloE2T("scientific.ui.still_unknown", "Still unknown"), color: '#4f46e5' },
                     ].map(function (opt) {
                       var selected = c.label === opt.k;
                       return (
@@ -2357,7 +2369,7 @@
                       );
                     })}
                     <button type="button" onClick={function () { removeClaim(c.id); }}
-                      aria-label="Remove claim"
+                      aria-label={_alloE2T("scientific.ui.remove_claim", "Remove claim")}
                       style={{ marginLeft: 'auto', minWidth: '44px', minHeight: '44px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', border: 'none', color: '#475569', cursor: 'pointer', fontSize: '12px' }}>
                       {'\u{2715}'}
                     </button>
@@ -2369,7 +2381,7 @@
         </div>
 
         <button type="button" disabled={busy || !canAsk || !aiAllowed} onClick={askQuestion}
-          title={!aiAllowed ? 'AI helper is currently unavailable.' : undefined}
+          title={!aiAllowed ? _alloE2T("scientific.ui.ai_helper_is_currently_unavailable", "AI helper is currently unavailable.") : undefined}
           style={{ alignSelf: 'flex-start', minHeight: '44px',
             display: 'inline-flex', alignItems: 'center', gap: '4px',
             padding: '10px 18px', borderRadius: '999px',
@@ -2378,7 +2390,7 @@
             fontWeight: 800, fontSize: '12px',
             cursor: (busy || !canAsk || !aiAllowed) ? 'not-allowed' : 'pointer' }}>
           <span aria-hidden="true">{'\u{1F916} '}</span>
-          {!aiAllowed ? 'AI helper unavailable' : (busy ? (t('scientific.questioning') || 'Questioning…') : (t('scientific.question_my_labels') || 'Question my labels'))}
+          {!aiAllowed ? _alloE2T("scientific.ui.ai_helper_unavailable", "AI helper unavailable") : (busy ? (t('scientific.questioning') || 'Questioning…') : (t('scientific.question_my_labels') || 'Question my labels'))}
         </button>
         {aiResult && aiResult.blocked && (<BlockedNote t={t} reason={aiResult.detail || aiResult.blockedReason} />)}
         {aiResult && !aiResult.blocked && aiResult.data && (
@@ -2652,7 +2664,7 @@
   // Registration
   // ───────────────────────────────────────────────────────────────────────
   window.ResearchHub.registerLane('scientific', {
-    label: 'Scientific Inquiry',
+    label: _alloE2T("scientific.ui.scientific_inquiry", "Scientific Inquiry"),
     tagline: 'Phenomenon Workbench',
     icon: '\u{1F52C}',
     blurb: 'Notice a phenomenon, draft a model, pick from observational, experimental, modeling, or comparative methods, then loop back as evidence accumulates. AI here surfaces assumptions and asks questions — it never writes your model.',

@@ -72661,7 +72661,8 @@
       "window_bound_invalid": "Each window bound must be a number. The last valid value was kept.",
       "window_order": "Window minimums must be less than their matching maximums.",
       "quick_presets": "QUICK EXAMPLES",
-      "legend_empty": "No curves plotted yet — type an expression or pick a Quick Example"
+      "legend_empty": "No curves plotted yet — type an expression or pick a Quick Example",
+      "ai_crisis_support": "Let’s pause the math right here — your safety matters most. If you or someone you know is in crisis or thinking about self-harm, please call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 for immediate danger, and reach out to a trusted adult."
     },
     "inequality": {
       "graph_views": "Inequality graph views",

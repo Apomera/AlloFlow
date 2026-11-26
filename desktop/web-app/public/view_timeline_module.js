@@ -501,7 +501,9 @@ function TimelineView(props) {
     "aria-hidden": "true"
   }), /*#__PURE__*/React.createElement("input", {
     "aria-label": t('common.range_slider') || 'Image size',
-    "aria-valuetext": `${timelineImageSize} pixels`,
+    "aria-valuetext": (t('timeline.image_size_pixels', {
+      px: timelineImageSize
+    }) || '{px} pixels').replace('{px}', String(timelineImageSize)),
     type: "range",
     min: "64",
     max: "300",

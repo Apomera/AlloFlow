@@ -1,3 +1,16 @@
+var _alloE2PropT = null;
+function _alloE2T(key, fallback, params) {
+  var fn = (typeof _alloE2PropT === 'function' ? _alloE2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 // Speech setup: one place to choose how speech becomes text, download the on-device
 // model, and test the microphone. Opened by 'alloflow:open-speech-setup' or
 // 'alloflow:speech-setup-needed'; the host owns the open state and focus trap.
@@ -152,7 +165,7 @@ var SPEECH_SETUP_CSS = [
 
 var EMPTY_LANG_CONTEXT = typeof React !== 'undefined' && typeof React.createContext === 'function' ? React.createContext(null) : null;
 
-function SpeechSetupPanel(props) {
+function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
   props = props && typeof props === 'object' ? props : {};
   var t = props.t || function() { return ''; };
   var onClose = props.onClose || function() {};
@@ -607,7 +620,7 @@ function SpeechSetupPanel(props) {
               : say(t('speech_setup.tier_line'), '{name} ({size} MB)', { name: tierLabels[tier], size: tierSize })}
           </span>
         )}
-        {freeMb != null && <span className="allo-ss-pill" data-tone={lowStorage ? 'warn' : 'neutral'}>{freeMb} MB free</span>}
+        {freeMb != null && <span className="allo-ss-pill" data-tone={lowStorage ? 'warn' : 'neutral'}>{freeMb} {_alloE2T("speech_setup.ui.mb_free", "MB free")}</span>}
       </div>
       {props.automatic && <p className="allo-ss-note">{say(t('speech_setup.opened_from_mic'), 'The microphone button needs this setup first. After the download, press it again.')}</p>}
       {kind === 'needs-model' && canUseOnDevice && profile.supported && !downloading && <div style={{ marginTop: '10px' }}>
@@ -700,7 +713,7 @@ function SpeechSetupPanel(props) {
                 <span data-testid="speech-setup-transcript">{report.transcript || say(t('speech_setup.result_no_words'), 'No words came through. Try again.')}</span>
               </div>
               {report.transcript && <button type="button" className="allo-ss-button" data-quiet="true" data-testid="speech-setup-copy-transcript" onClick={function() { copyTestTranscript(report.transcript); }}>
-                {copiedTranscript ? '✓ Copied' : 'Copy'}
+                {copiedTranscript ? _alloE2T("speech_setup.ui.copied", "✓ Copied") : _alloE2T("speech_setup.ui.copy", "Copy")}
               </button>}
             </div>
           </div>}
@@ -734,7 +747,7 @@ function SpeechSetupPanel(props) {
 // Inline embeddable readiness card used by Dictation Studio (QuickStart & SourceView).
 // Defaults to Local Whisper with an explicit first-time download warning, live progress,
 // and an inline microphone test — keeping the full SpeechSetupPanel modal unchanged.
-function SpeechReadinessCard(props) {
+function SpeechReadinessCard(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
   var t = props.t || function() { return ''; };
   var dsay = function(key, fallback, params) {
     var v = '';
@@ -1337,7 +1350,7 @@ function alignSegmentsToSentences(text, segments) {
 // Defaults to Local Whisper (private, offline after one-time download) with clear download
 // warning, strengths comparison, opt-in text-only AI cleanup, and explicit opt-in Gemini
 // audio cross-triangulation with 5-second local audio slice replay.
-function DictationSourceStudio(props) {
+function DictationSourceStudio(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
   var t = props.t || function() { return ''; };
   var dsay = function(key, fallback, params) {
     var v = '';
@@ -1908,32 +1921,32 @@ function DictationSourceStudio(props) {
                   {item.reason && <span className="text-slate-600">{item.reason}</span>}
                 </div>
                 <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                  <div className="rounded border border-slate-200 bg-slate-50 p-2"><strong className="block text-slate-700">Local Whisper:</strong> {item.whisperText || '—'}</div>
-                  <div className="rounded border border-indigo-200 bg-indigo-50/50 p-2"><strong className="block text-indigo-900">Gemini Audio:</strong> {item.geminiText || '—'}</div>
+                  <div className="rounded border border-slate-200 bg-slate-50 p-2"><strong className="block text-slate-700">{_alloE2T("speech_setup.ui.local_whisper", "Local Whisper:")}</strong> {item.whisperText || '—'}</div>
+                  <div className="rounded border border-indigo-200 bg-indigo-50/50 p-2"><strong className="block text-indigo-900">{_alloE2T("speech_setup.ui.gemini_audio", "Gemini Audio:")}</strong> {item.geminiText || '—'}</div>
                 </div>
                 {editingId === item.id ? (
                   <div className="flex flex-wrap gap-2">
-                    <input type="text" value={editDraft} onChange={function(e) { setEditDraft(e.target.value); }} aria-label="Edited phrase" className="min-h-11 flex-1 rounded-lg border border-slate-300 px-2.5 text-xs" />
-                    <button type="button" onClick={function() { resolveDiscrepancy(item.id, 'edit', editDraft); }} className="min-h-11 rounded-lg bg-emerald-700 px-3 font-bold text-white">Save edit</button>
-                    <button type="button" onClick={function() { setEditingId(null); setEditDraft(''); }} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-bold text-slate-700">Cancel</button>
+                    <input type="text" value={editDraft} onChange={function(e) { setEditDraft(e.target.value); }} aria-label={_alloE2T("speech_setup.ui.edited_phrase", "Edited phrase")} className="min-h-11 flex-1 rounded-lg border border-slate-300 px-2.5 text-xs" />
+                    <button type="button" onClick={function() { resolveDiscrepancy(item.id, 'edit', editDraft); }} className="min-h-11 rounded-lg bg-emerald-700 px-3 font-bold text-white">{_alloE2T("speech_setup.ui.save_edit", "Save edit")}</button>
+                    <button type="button" onClick={function() { setEditingId(null); setEditDraft(''); }} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-bold text-slate-700">{_alloE2T("speech_setup.ui.cancel", "Cancel")}</button>
                   </div>
                 ) : (
                   <div className="flex flex-wrap gap-1.5">
                     {audioSegCount > 0 && (
                       <button type="button" data-testid="dictation-play-slice" onClick={function() { playDiscrepancySlice(item); }} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-bold text-slate-800 hover:bg-slate-100">
-                        {playingId === item.id ? 'Stop clip' : 'Play 5s clip'}
+                        {playingId === item.id ? _alloE2T("speech_setup.ui.stop_clip", "Stop clip") : _alloE2T("speech_setup.ui.play_5s_clip", "Play 5s clip")}
                       </button>
                     )}
                     {!resolved && item.geminiText && (
-                      <button type="button" data-testid={'dictation-accept-' + item.id} onClick={function() { resolveDiscrepancy(item.id, 'accept'); }} className="min-h-11 rounded-lg bg-indigo-700 px-3 font-bold text-white hover:bg-indigo-800">Accept Gemini</button>
+                      <button type="button" data-testid={'dictation-accept-' + item.id} onClick={function() { resolveDiscrepancy(item.id, 'accept'); }} className="min-h-11 rounded-lg bg-indigo-700 px-3 font-bold text-white hover:bg-indigo-800">{_alloE2T("speech_setup.ui.accept_gemini", "Accept Gemini")}</button>
                     )}
                     {!resolved && (
-                      <button type="button" data-testid={'dictation-keep-' + item.id} onClick={function() { resolveDiscrepancy(item.id, 'keep'); }} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-bold text-slate-700 hover:bg-slate-100">Keep Whisper</button>
+                      <button type="button" data-testid={'dictation-keep-' + item.id} onClick={function() { resolveDiscrepancy(item.id, 'keep'); }} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-bold text-slate-700 hover:bg-slate-100">{_alloE2T("speech_setup.ui.keep_whisper", "Keep Whisper")}</button>
                     )}
                     {!resolved && (
-                      <button type="button" onClick={function() { setEditingId(item.id); setEditDraft(item.geminiText || item.whisperText); }} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-bold text-slate-700 hover:bg-slate-100">Edit</button>
+                      <button type="button" onClick={function() { setEditingId(item.id); setEditDraft(item.geminiText || item.whisperText); }} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-bold text-slate-700 hover:bg-slate-100">{_alloE2T("speech_setup.ui.edit", "Edit")}</button>
                     )}
-                    {resolved && <span className="inline-flex items-center font-semibold text-emerald-800">{item.status === 'accept' ? '✓ Accepted Gemini' : item.status === 'edit' ? '✓ Edited' : '✓ Kept Whisper'}</span>}
+                    {resolved && <span className="inline-flex items-center font-semibold text-emerald-800">{item.status === 'accept' ? _alloE2T("speech_setup.ui.accepted_gemini", "✓ Accepted Gemini") : item.status === 'edit' ? _alloE2T("speech_setup.ui.edited", "✓ Edited") : _alloE2T("speech_setup.ui.kept_whisper", "✓ Kept Whisper")}</span>}
                   </div>
                 )}
               </div>;
@@ -1953,7 +1966,7 @@ function DictationSourceStudio(props) {
                 onChange={function(e) { setIncludeVoiceClips(!!e.target.checked); }}
                 className="h-4 w-4 rounded border-slate-400 accent-indigo-700 focus-visible:ring-2 focus-visible:ring-indigo-600"
               />
-              <span>{'Include my recorded voice clips (' + audioSegCount + ')'}</span>
+              <span>{_alloE2T("speech_setup.ui.include_my_recorded_voice_clips", "Include my recorded voice clips (") + audioSegCount + ')'}</span>
             </label>
           )}
           {sendToReadAlongFn && value.trim() && (

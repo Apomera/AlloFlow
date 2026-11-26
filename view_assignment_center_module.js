@@ -599,7 +599,9 @@ function AssignmentCenterModal({
     className: `min-h-11 rounded-md border border-sky-300 bg-white px-3 py-2 text-xs font-black text-sky-800 hover:bg-sky-50 ${focusBtn}`
   }, tx('share_collect.add_question', '+ Add question')), /*#__PURE__*/React.createElement("span", {
     className: "text-xs font-semibold text-slate-600"
-  }, safeSurveyItems.length, "/12 questions")), !surveyHasNamedQuestion && /*#__PURE__*/React.createElement("p", {
+  }, tx('share_collect.survey_question_count', '{count}/12 questions', {
+    count: safeSurveyItems.length
+  }))), !surveyHasNamedQuestion && /*#__PURE__*/React.createElement("p", {
     role: "status",
     "aria-live": "polite",
     className: "mt-2 text-xs font-bold text-amber-800"
@@ -755,7 +757,10 @@ function AssignmentCenterModal({
     role: "status",
     "aria-live": "polite",
     className: "mt-1.5 text-xs font-semibold text-indigo-900"
-  }, "Showing ", displayedRows.length, " of ", safeVisibleRows.length, " assignments")), copiedRowKey && /*#__PURE__*/React.createElement("p", {
+  }, tx('share_collect.showing_assignments_count', 'Showing {shown} of {total} assignments', {
+    shown: displayedRows.length,
+    total: safeVisibleRows.length
+  }))), copiedRowKey && /*#__PURE__*/React.createElement("p", {
     role: "status",
     "aria-live": "polite",
     "aria-atomic": "true",

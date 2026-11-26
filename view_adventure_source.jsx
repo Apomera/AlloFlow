@@ -782,7 +782,7 @@ function AdventureFluencyPractice(props) {
       var passageMetadata = typeof fluency.createFluencyPassageMetadata === 'function'
         ? fluency.createFluencyPassageMetadata(captured.text, {
             passageId: 'adventure-' + String(captured.sceneId || captured.turnCount || Date.now()),
-            title: 'Adventure scene ' + String(captured.turnCount || ''),
+            title: (t('adventure.scene_title', { turn: String(captured.turnCount || '') }) || 'Adventure scene {turn}').replace('{turn}', String(captured.turnCount || '')).trim(),
             grade: props.gradeLevel,
             language: captured.language,
             calibrated: false
@@ -1730,7 +1730,7 @@ function AdventureView(props) {
                                 >
                                     <span className="flex items-center gap-1.5 text-[var(--av-ink)]"><Zap size={13} aria-hidden="true" className="shrink-0" />{adventureInputMode === 'system' ? adventureSettingsText(t, 'header_stability', 'Stability') : adventureSettingsText(t, 'header_energy', 'Energy')}</span>
                                     <span className="ml-auto tabular-nums text-[var(--av-ink)]"><AnimatedNumber value={energyValue} /></span>
-                                    <div className="w-full h-2 bg-[var(--av-wash)] border border-[var(--av-line)] rounded-full overflow-hidden relative" role="progressbar" aria-label={adventureInputMode === 'system' ? (t('adventure.tooltips.stability', { value: energyValue }) || `Stability: ${energyValue}%`) : (t('adventure.tooltips.energy', { value: energyValue }) || `Energy: ${energyValue}%`)} aria-valuemin={0} aria-valuemax={100} aria-valuenow={energyValue} aria-valuetext={`${adventureInputMode === 'system' ? 'Stability' : 'Energy'}: ${energyValue} of 100 (${energyValue < 20 ? 'Low' : energyValue < 50 ? 'Moderate' : 'Strong'})`}>
+                                    <div className="w-full h-2 bg-[var(--av-wash)] border border-[var(--av-line)] rounded-full overflow-hidden relative" role="progressbar" aria-label={adventureInputMode === 'system' ? (t('adventure.tooltips.stability', { value: energyValue }) || `Stability: ${energyValue}%`) : (t('adventure.tooltips.energy', { value: energyValue }) || `Energy: ${energyValue}%`)} aria-valuemin={0} aria-valuemax={100} aria-valuenow={energyValue} aria-valuetext={(t('adventure.meter_valuetext', { meter: adventureInputMode === 'system' ? (t('adventure.stability') || 'Stability') : (t('adventure.energy') || 'Energy'), value: energyValue, level: energyValue < 20 ? (t('adventure.level_low') || 'Low') : energyValue < 50 ? (t('adventure.level_moderate') || 'Moderate') : (t('adventure.level_strong') || 'Strong') }) || '{meter}: {value} of 100 ({level})').replace('{meter}', adventureInputMode === 'system' ? (t('adventure.stability') || 'Stability') : (t('adventure.energy') || 'Energy')).replace('{value}', String(energyValue)).replace('{level}', energyValue < 20 ? (t('adventure.level_low') || 'Low') : energyValue < 50 ? (t('adventure.level_moderate') || 'Moderate') : (t('adventure.level_strong') || 'Strong'))}>
                                         <div
                                             aria-hidden="true" className={`h-full transition-all duration-500 motion-reduce:transition-none ${
                                                 adventureInputMode === 'system'
@@ -2051,7 +2051,7 @@ function AdventureView(props) {
                                                     />
                                                     {!adventureState.sceneImage && adventureState.sceneImagePreview && (
                                                         <div role="status" aria-live="polite" className="absolute left-3 bottom-3 bg-slate-950/80 text-white text-xs font-bold px-3 py-2 rounded-full shadow-lg backdrop-blur-sm">
-                                                            {adventureState.imagePolishStage === 'matching' ? 'Matching your cast…' : 'Polishing scene details…'}
+                                                            {adventureState.imagePolishStage === 'matching' ? (t('adventure.matching_cast') || 'Matching your cast…') : (t('adventure.polishing_scene') || 'Polishing scene details…')}
                                                         </div>
                                                     )}
                                                     <div aria-hidden="true" className="absolute top-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded-full opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity motion-reduce:transition-none backdrop-blur-sm">
@@ -2185,7 +2185,7 @@ function AdventureView(props) {
                                 )}
                                 {!adventureState.sceneImage && adventureState.sceneImagePreview && (
                                     <div role="status" aria-live="polite" className="absolute left-1/2 top-5 -translate-x-1/2 z-20 bg-black/75 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg backdrop-blur-sm">
-                                        {adventureState.imagePolishStage === 'matching' ? 'Matching your cast…' : 'Polishing scene details…'}
+                                        {adventureState.imagePolishStage === 'matching' ? (t('adventure.matching_cast') || 'Matching your cast…') : (t('adventure.polishing_scene') || 'Polishing scene details…')}
                                     </div>
                                 )}
                                 {theme !== 'contrast' && (
@@ -2207,7 +2207,7 @@ function AdventureView(props) {
                                             <div className={`p-1 rounded-full ${adventureInputMode === 'system' ? 'bg-amber-500/20' : 'bg-yellow-500/20'}`}>
                                                 <Zap size={12} aria-hidden="true" className={`fill-current ${adventureInputMode === 'system' ? 'text-amber-400' : 'text-yellow-400'}`} />
                                             </div>
-                                            <div className="w-12 sm:w-24 min-w-0 h-2 bg-black/50 rounded-full overflow-hidden border border-white/10" role="progressbar" aria-label={adventureInputMode === 'system' ? (t('adventure.tooltips.stability', { value: energyValue }) || `Stability: ${energyValue}%`) : (t('adventure.tooltips.energy', { value: energyValue }) || `Energy: ${energyValue}%`)} aria-valuemin={0} aria-valuemax={100} aria-valuenow={energyValue} aria-valuetext={`${adventureInputMode === 'system' ? 'Stability' : 'Energy'}: ${energyValue} of 100 (${energyValue < 20 ? 'Low' : energyValue < 50 ? 'Moderate' : 'Strong'})`}>
+                                            <div className="w-12 sm:w-24 min-w-0 h-2 bg-black/50 rounded-full overflow-hidden border border-white/10" role="progressbar" aria-label={adventureInputMode === 'system' ? (t('adventure.tooltips.stability', { value: energyValue }) || `Stability: ${energyValue}%`) : (t('adventure.tooltips.energy', { value: energyValue }) || `Energy: ${energyValue}%`)} aria-valuemin={0} aria-valuemax={100} aria-valuenow={energyValue} aria-valuetext={(t('adventure.meter_valuetext', { meter: adventureInputMode === 'system' ? (t('adventure.stability') || 'Stability') : (t('adventure.energy') || 'Energy'), value: energyValue, level: energyValue < 20 ? (t('adventure.level_low') || 'Low') : energyValue < 50 ? (t('adventure.level_moderate') || 'Moderate') : (t('adventure.level_strong') || 'Strong') }) || '{meter}: {value} of 100 ({level})').replace('{meter}', adventureInputMode === 'system' ? (t('adventure.stability') || 'Stability') : (t('adventure.energy') || 'Energy')).replace('{value}', String(energyValue)).replace('{level}', energyValue < 20 ? (t('adventure.level_low') || 'Low') : energyValue < 50 ? (t('adventure.level_moderate') || 'Moderate') : (t('adventure.level_strong') || 'Strong'))}>
                                                 <div
                                                     aria-hidden="true" className={`h-full transition-all duration-500 motion-reduce:transition-none ${adventureInputMode === 'system' ? 'bg-gradient-to-r from-amber-400 to-amber-600' : 'bg-gradient-to-r from-yellow-400 to-orange-500'}`}
                                                     style={{ width: energyValue + '%' }}

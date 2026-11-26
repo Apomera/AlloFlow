@@ -1,3 +1,16 @@
+var _alloE2PropT = null;
+function _alloE2T(key, fallback, params) {
+  var fn = (typeof _alloE2PropT === 'function' ? _alloE2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 /**
  * AlloFlow — Research & Inquiry Hub (Shared Inquiry Portfolio + Method Packs)
  *
@@ -561,9 +574,9 @@
     });
     var families = [
       { label: 'sources', records: Array.isArray(journal.sources) ? journal.sources : [], provenance: function (record) { return !!(record && (record.citation || record.sourceUrl || record.humanitiesContext)); }, review: function (record) { return !!(record && record.sift && ['failed_SIFT', 'unvetted'].indexOf(record.sift.tier) !== -1); } },
-      { label: 'tool artifacts', records: Array.isArray(journal.capturedArtifacts) ? journal.capturedArtifacts : [], provenance: function (record) { return !!(record && (record.provenance || record.integrationContract)); }, review: function (record) { return !!(record && (!record.reproducibilityReceipt || record.reproducibilityReceipt.status !== 'complete')); } },
-      { label: 'inquiry episodes', records: Array.isArray(journal.inquiryEpisodes) ? journal.inquiryEpisodes : [], provenance: function (record) { return !!(record && (record.methodPackId || record.laneId)); }, review: function () { return false; } },
-      { label: 'evidence relationships', records: relationshipWindow.rows, provenance: function (record) { return !!(record && (record.warrant || record.methodPackId || record.inquiryEpisodeId)); }, review: function (record) { return !(record && String(record.warrant || '').trim()); } }
+      { label: _alloE2T("research_hub.ui.tool_artifacts", "tool artifacts"), records: Array.isArray(journal.capturedArtifacts) ? journal.capturedArtifacts : [], provenance: function (record) { return !!(record && (record.provenance || record.integrationContract)); }, review: function (record) { return !!(record && (!record.reproducibilityReceipt || record.reproducibilityReceipt.status !== 'complete')); } },
+      { label: _alloE2T("research_hub.ui.inquiry_episodes", "inquiry episodes"), records: Array.isArray(journal.inquiryEpisodes) ? journal.inquiryEpisodes : [], provenance: function (record) { return !!(record && (record.methodPackId || record.laneId)); }, review: function () { return false; } },
+      { label: _alloE2T("research_hub.ui.evidence_relationships", "evidence relationships"), records: relationshipWindow.rows, provenance: function (record) { return !!(record && (record.warrant || record.methodPackId || record.inquiryEpisodeId)); }, review: function (record) { return !(record && String(record.warrant || '').trim()); } }
     ];
     var provenanceRows = [];
     families.forEach(function (family, index) {
@@ -588,16 +601,16 @@
       privacy_status: 'reduced-data copy; learner text, files, citations, notes, and stable identifiers excluded'
     };
     var tableSpecs = [
-      { key: 'overview', id: 'research-overview', title: 'Research Hub overview', columns: [
+      { key: 'overview', id: 'research-overview', title: _alloE2T("research_hub.ui.research_hub_overview", "Research Hub overview"), columns: [
         ['date_range', 'Date range', 'category'], ['inquiry_status', 'Inquiry status', 'category'], ['active_lane', 'Active lane', 'category'], ['active_method_pack', 'Active method pack', 'category'], ['question_present', 'Question present', 'boolean'], ['claim_count', 'Claim count', 'number'], ['evidence_count', 'Evidence count', 'number'], ['relationship_count', 'Relationship count', 'number'], ['source_count', 'Source count', 'number'], ['captured_artifact_count', 'Captured artifact count', 'number'], ['graph_status', 'Graph status', 'category'], ['graph_diagnostic_count', 'Graph diagnostic count', 'number'], ['audit_status', 'Audit status', 'category'], ['audit_action_count', 'Audit action count', 'number'], ['audit_review_count', 'Audit review count', 'number'], ['integration_healthy_count', 'Integration healthy count', 'number'], ['integration_review_count', 'Integration review count', 'number'], ['integration_action_count', 'Integration action count', 'number'], ['privacy_status', 'Privacy status', 'text']
       ], rows: [{ id: 'research-overview-1', values: overviewValues }] },
-      { key: 'claims', id: 'research-claim-summary', title: 'Research Hub claim relationship summary', columns: [
+      { key: 'claims', id: 'research-claim-summary', title: _alloE2T("research_hub.ui.research_hub_claim_relationship_summary", "Research Hub claim relationship summary"), columns: [
         ['claim_code', 'Claim code', 'category'], ['claim_type', 'Claim type', 'category'], ['created_month', 'Created month', 'category'], ['statement_present', 'Statement present', 'boolean'], ['evidence_link_count', 'Evidence link count', 'number'], ['relationship_count', 'Relationship count', 'number'], ['support_link_count', 'Support links', 'number'], ['complicate_link_count', 'Complicate links', 'number'], ['contradict_link_count', 'Contradict links', 'number'], ['warrant_present', 'Warrant present', 'boolean'], ['method_pack', 'Method pack', 'category'], ['inquiry_episode_present', 'Inquiry episode present', 'boolean'], ['privacy_status', 'Privacy status', 'text']
       ], rows: claimRows, sourceRowCount: claims.length },
-      { key: 'evidence', id: 'research-evidence-summary', title: 'Research Hub evidence metadata summary', columns: [
+      { key: 'evidence', id: 'research-evidence-summary', title: _alloE2T("research_hub.ui.research_hub_evidence_metadata_summary", "Research Hub evidence metadata summary"), columns: [
         ['evidence_code', 'Evidence code', 'category'], ['evidence_type', 'Evidence type', 'category'], ['created_month', 'Created month', 'category'], ['linked_claim_count', 'Linked claim count', 'number'], ['relationship_types', 'Relationship types', 'text'], ['tag_present', 'Tag present', 'boolean'], ['citation_present', 'Citation present', 'boolean'], ['approved_summary_present', 'Approved summary present', 'boolean'], ['reproducibility_status', 'Reproducibility status', 'category'], ['integration_status', 'Integration status', 'category'], ['privacy_review_status', 'Privacy review status', 'category'], ['privacy_status', 'Privacy status', 'text']
       ], rows: evidenceRows, sourceRowCount: evidence.length },
-      { key: 'provenance', id: 'research-provenance-summary', title: 'Research Hub provenance and receipt summary', columns: [
+      { key: 'provenance', id: 'research-provenance-summary', title: _alloE2T("research_hub.ui.research_hub_provenance_and_receipt_summary", "Research Hub provenance and receipt summary"), columns: [
         ['record_family', 'Record family', 'category'], ['record_count', 'Record count', 'number'], ['provenance_present_count', 'Provenance present count', 'number'], ['provenance_missing_count', 'Provenance missing count', 'number'], ['needs_review_count', 'Needs review count', 'number'], ['privacy_status', 'Privacy status', 'text']
       ], rows: provenanceRows }
     ];
@@ -606,7 +619,7 @@
     });
     var excludedUndated = claimWindow.excludedUndated + evidenceWindow.excludedUndated + relationshipWindow.excludedUndated;
     return {
-      kind: 'alloflow.tabular.v1', version: 1, source: { tool: 'research-hub', label: 'Research Hub', version: '1' }, title: 'Research Hub evidence metadata summary', createdAt: createdAt,
+      kind: 'alloflow.tabular.v1', version: 1, source: { tool: 'research-hub', label: _alloE2T("research_hub.ui.research_hub", "Research Hub"), version: '1' }, title: _alloE2T("research_hub.ui.research_hub_evidence_metadata_summary", "Research Hub evidence metadata summary"), createdAt: createdAt,
       classification: { level: 'sensitive-education-data', studentIdentifierIncluded: false, freeTextNotesIncluded: false },
       privacy: { scope: 'educator-selected', identifierIncluded: false, reducedData: true, notesIncluded: false, transferEnablesAI: false },
       tables: tables, provenance: { dateRange: dateRange, selectedDatasets: tableSpecs.filter(function (spec) { return selected[spec.key] !== false; }).map(function (spec) { return spec.key; }), excludedUndatedCount: excludedUndated, privacyStatus: 'reduced-data copy', exclusions: ['claim text', 'evidence text', 'citations', 'files', 'notes', 'stable record identifiers', 'learner interpretation', 'credentials'] },
@@ -638,36 +651,34 @@
       setDrafts(function (prev) { var next = Object.assign({}, prev); delete next[claim.id]; return next; });
     }
     return <details data-research-evidence-graph="true" style={{ marginTop: '12px', borderRadius: '12px', border: '1px solid ' + (graph.status === 'ready' && hasClaims ? '#86efac' : graph.status === 'action_needed' ? '#fca5a5' : '#fcd34d'), background: '#fff' }}>
-      <summary style={{ cursor: 'pointer', padding: '12px 14px', fontSize: '14px', lineHeight: 1.4, fontWeight: 900, color: '#1e293b', background: 'linear-gradient(90deg,#f8fafc,#f0fdfa)' }}>
-        Evidence workbench: {(graph.claimViews || []).length} claim{(graph.claimViews || []).length === 1 ? '' : 's'} · {(graph.edges || []).filter(function (edge) { return ['supports','complicates','contradicts','contextualizes'].indexOf(edge.type) !== -1; }).length} reasoning link(s)
-      </summary>
+      <summary style={{ cursor: 'pointer', padding: '12px 14px', fontSize: '14px', lineHeight: 1.4, fontWeight: 900, color: '#1e293b', background: 'linear-gradient(90deg,#f8fafc,#f0fdfa)' }}>{_alloE2T("research_hub.ui.evidence_workbench", "Evidence workbench:")} {(graph.claimViews || []).length} {_alloE2T("research_hub.ui.claim", "claim")}{(graph.claimViews || []).length === 1 ? '' : 's'} · {(graph.edges || []).filter(function (edge) { return ['supports','complicates','contradicts','contextualizes'].indexOf(edge.type) !== -1; }).length} {_alloE2T("research_hub.ui.reasoning_link_s", "reasoning link(s)")}</summary>
       <div style={{ padding: '0 14px 14px' }}>
-        <p style={{ margin: '12px 0', fontSize: '13px', lineHeight: 1.55, color: '#475569' }}>Connect evidence, explain the warrant, and represent support, complication, contradiction, or context. The workbench never infers agreement or grades the argument.</p>
-        {hasClaims ? <div role="list" aria-label="Claims and their evidence relationships" style={{ display: 'grid', gap: '12px' }}>
+        <p style={{ margin: '12px 0', fontSize: '13px', lineHeight: 1.55, color: '#475569' }}>{_alloE2T("research_hub.ui.connect_evidence_explain_the_warrant_and", "Connect evidence, explain the warrant, and represent support, complication, contradiction, or context. The workbench never infers agreement or grades the argument.")}</p>
+        {hasClaims ? <div role="list" aria-label={_alloE2T("research_hub.ui.claims_and_their_evidence_relationships", "Claims and their evidence relationships")} style={{ display: 'grid', gap: '12px' }}>
           {graph.claimViews.map(function (view) {
             var draft = drafts[view.claim.id] || { relationship: 'supports', evidenceId: '', warrant: '' };
             return <article key={view.claim.id} id={'evidence-claim-' + String(view.claim.id || '').replace(/[^a-z0-9_-]/gi, '-')} role="listitem" data-evidence-claim-node={view.claim.type} style={{ borderRadius: '10px', border: '1px solid #cbd5e1', padding: '12px', background: '#f8fafc' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', alignItems: 'flex-start' }}><strong style={{ fontSize: '14px', lineHeight: 1.45, color: '#0f172a' }}>{view.claim.label}</strong><span style={{ flex: '0 0 auto', borderRadius: '999px', padding: '3px 8px', background: '#e0e7ff', color: '#4338ca', fontSize: '11px', fontWeight: 900 }}>{view.claim.discipline}</span></div>
-              {view.relationships.length ? <ul style={{ margin: '10px 0 0', padding: 0, listStyle: 'none', display: 'grid', gap: '8px' }}>{view.relationships.map(function (row) { var relColor = Object.prototype.hasOwnProperty.call(relationshipColors, row.edge.type) ? relationshipColors[row.edge.type] : null; return <li key={row.edge.id} data-evidence-relationship={row.edge.type} style={{ borderLeft: '4px solid ' + (relColor || '#64748b'), padding: '9px 10px', background: '#fff', fontSize: '13px', lineHeight: 1.5, color: '#334155' }}><strong style={{ color: relColor || '#475569' }}>{row.edge.type}</strong>{' ← ' + row.evidence.label}{row.edge.warrant ? <div style={{ marginTop: '4px', color: '#475569' }}><strong>Warrant:</strong> {row.edge.warrant}</div> : <div style={{ marginTop: '4px', color: '#b91c1c', fontWeight: 800 }}>{warrantPrompt}</div>}<div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '8px' }}><button type="button" onClick={function () { updateDraft(view.claim.id, { evidenceId: row.evidence.id, originalEvidenceId: row.evidence.id, originalEdge: row.edge, relationship: row.edge.type, warrant: row.edge.warrant || '', edgeId: row.edge.id }); }} style={{ minHeight: '44px', padding: '7px 11px', borderRadius: '8px', border: '1px solid #64748b', background: '#fff', color: '#334155', fontSize: '12px', fontWeight: 800 }}>Revise link</button><button type="button" onClick={function () { props.onRemoveRelationship({ claimNode: view.claim, evidenceNode: row.evidence, edge: row.edge }); }} style={{ minHeight: '44px', padding: '7px 11px', borderRadius: '8px', border: '1px solid #fca5a5', background: '#fff', color: '#b91c1c', fontSize: '12px', fontWeight: 800 }}>Remove link</button></div></li>; })}</ul> : <div style={{ marginTop: '9px', padding: '10px', borderRadius: '7px', background: '#fef2f2', color: '#991b1b', fontSize: '13px', lineHeight: 1.5, fontWeight: 800 }}>No explicit supporting evidence is connected yet.</div>}
+              {view.relationships.length ? <ul style={{ margin: '10px 0 0', padding: 0, listStyle: 'none', display: 'grid', gap: '8px' }}>{view.relationships.map(function (row) { var relColor = Object.prototype.hasOwnProperty.call(relationshipColors, row.edge.type) ? relationshipColors[row.edge.type] : null; return <li key={row.edge.id} data-evidence-relationship={row.edge.type} style={{ borderLeft: '4px solid ' + (relColor || '#64748b'), padding: '9px 10px', background: '#fff', fontSize: '13px', lineHeight: 1.5, color: '#334155' }}><strong style={{ color: relColor || '#475569' }}>{row.edge.type}</strong>{' ← ' + row.evidence.label}{row.edge.warrant ? <div style={{ marginTop: '4px', color: '#475569' }}><strong>{_alloE2T("research_hub.ui.warrant", "Warrant:")}</strong> {row.edge.warrant}</div> : <div style={{ marginTop: '4px', color: '#b91c1c', fontWeight: 800 }}>{warrantPrompt}</div>}<div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '8px' }}><button type="button" onClick={function () { updateDraft(view.claim.id, { evidenceId: row.evidence.id, originalEvidenceId: row.evidence.id, originalEdge: row.edge, relationship: row.edge.type, warrant: row.edge.warrant || '', edgeId: row.edge.id }); }} style={{ minHeight: '44px', padding: '7px 11px', borderRadius: '8px', border: '1px solid #64748b', background: '#fff', color: '#334155', fontSize: '12px', fontWeight: 800 }}>{_alloE2T("research_hub.ui.revise_link", "Revise link")}</button><button type="button" onClick={function () { props.onRemoveRelationship({ claimNode: view.claim, evidenceNode: row.evidence, edge: row.edge }); }} style={{ minHeight: '44px', padding: '7px 11px', borderRadius: '8px', border: '1px solid #fca5a5', background: '#fff', color: '#b91c1c', fontSize: '12px', fontWeight: 800 }}>{_alloE2T("research_hub.ui.remove_link", "Remove link")}</button></div></li>; })}</ul> : <div style={{ marginTop: '9px', padding: '10px', borderRadius: '7px', background: '#fef2f2', color: '#991b1b', fontSize: '13px', lineHeight: 1.5, fontWeight: 800 }}>{_alloE2T("research_hub.ui.no_explicit_supporting_evidence_is_connected", "No explicit supporting evidence is connected yet.")}</div>}
               <details data-evidence-repair-form="true" open={!!draft.edgeId} style={{ marginTop: '10px', border: '1px solid #bfdbfe', borderRadius: '9px', background: '#eff6ff' }}>
-                <summary style={{ cursor: 'pointer', padding: '10px', minHeight: '44px', boxSizing: 'border-box', fontSize: '13px', fontWeight: 900, color: '#1d4ed8' }}>{draft.edgeId ? 'Revise this relationship' : 'Connect evidence'}</summary>
+                <summary style={{ cursor: 'pointer', padding: '10px', minHeight: '44px', boxSizing: 'border-box', fontSize: '13px', fontWeight: 900, color: '#1d4ed8' }}>{draft.edgeId ? _alloE2T("research_hub.ui.revise_this_relationship", "Revise this relationship") : _alloE2T("research_hub.ui.connect_evidence", "Connect evidence")}</summary>
                 <div style={{ padding: '0 10px 10px', display: 'grid', gap: '9px' }}>
-                  <label style={{ fontSize: '12px', fontWeight: 800, color: '#334155' }}>Evidence record<select aria-label={'Evidence for ' + view.claim.label} value={draft.evidenceId} onChange={function (event) { updateDraft(view.claim.id, { evidenceId: event.target.value }); }} style={{ display: 'block', width: '100%', minHeight: '44px', marginTop: '4px', borderRadius: '8px', border: '1px solid #94a3b8', padding: '7px', fontSize: '13px' }}><option value="">Choose evidence…</option>{evidenceNodes.map(function (node) { return <option key={node.id} value={node.id}>{String(node.type || '').replace('_',' ') + ': ' + node.label}</option>; })}</select></label>
-                  <label style={{ fontSize: '12px', fontWeight: 800, color: '#334155' }}>Relationship<select aria-label={'Relationship for ' + view.claim.label} value={draft.relationship} onChange={function (event) { updateDraft(view.claim.id, { relationship: event.target.value }); }} style={{ display: 'block', width: '100%', minHeight: '44px', marginTop: '4px', borderRadius: '8px', border: '1px solid #94a3b8', padding: '7px', fontSize: '13px' }}><option value="supports">Supports</option><option value="complicates">Complicates</option><option value="contradicts">Contradicts</option><option value="contextualizes">Contextualizes</option></select></label>
-                  <label style={{ fontSize: '12px', fontWeight: 800, color: '#334155' }}>{warrantPrompt}<textarea aria-label={'Warrant for ' + view.claim.label} value={draft.warrant} onChange={function (event) { updateDraft(view.claim.id, { warrant: event.target.value.slice(0, 900) }); }} rows={3} maxLength={900} style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: '4px', borderRadius: '8px', border: '1px solid #94a3b8', padding: '8px', fontSize: '13px', lineHeight: 1.5 }} /></label>
-                  <button type="button" disabled={!draft.evidenceId || String(draft.warrant || '').trim().length < 4} onClick={function () { submitRelationship(view.claim, draft); }} style={{ minHeight: '44px', border: 0, borderRadius: '8px', background: draft.evidenceId && String(draft.warrant || '').trim().length >= 4 ? '#1d4ed8' : '#94a3b8', color: '#fff', fontSize: '13px', fontWeight: 900 }}>{draft.edgeId ? 'Save revised relationship' : 'Add relationship'}</button>
+                  <label style={{ fontSize: '12px', fontWeight: 800, color: '#334155' }}>{_alloE2T("research_hub.ui.evidence_record", "Evidence record")}<select aria-label={(_alloE2T("research_hub.ui.evidence_for", "Evidence for") + " ") + view.claim.label} value={draft.evidenceId} onChange={function (event) { updateDraft(view.claim.id, { evidenceId: event.target.value }); }} style={{ display: 'block', width: '100%', minHeight: '44px', marginTop: '4px', borderRadius: '8px', border: '1px solid #94a3b8', padding: '7px', fontSize: '13px' }}><option value="">{_alloE2T("research_hub.ui.choose_evidence", "Choose evidence…")}</option>{evidenceNodes.map(function (node) { return <option key={node.id} value={node.id}>{String(node.type || '').replace('_',' ') + ': ' + node.label}</option>; })}</select></label>
+                  <label style={{ fontSize: '12px', fontWeight: 800, color: '#334155' }}>{_alloE2T("research_hub.ui.relationship", "Relationship")}<select aria-label={(_alloE2T("research_hub.ui.relationship_for", "Relationship for") + " ") + view.claim.label} value={draft.relationship} onChange={function (event) { updateDraft(view.claim.id, { relationship: event.target.value }); }} style={{ display: 'block', width: '100%', minHeight: '44px', marginTop: '4px', borderRadius: '8px', border: '1px solid #94a3b8', padding: '7px', fontSize: '13px' }}><option value="supports">{_alloE2T("research_hub.ui.supports", "Supports")}</option><option value="complicates">{_alloE2T("research_hub.ui.complicates", "Complicates")}</option><option value="contradicts">{_alloE2T("research_hub.ui.contradicts", "Contradicts")}</option><option value="contextualizes">{_alloE2T("research_hub.ui.contextualizes", "Contextualizes")}</option></select></label>
+                  <label style={{ fontSize: '12px', fontWeight: 800, color: '#334155' }}>{warrantPrompt}<textarea aria-label={(_alloE2T("research_hub.ui.warrant_for", "Warrant for") + " ") + view.claim.label} value={draft.warrant} onChange={function (event) { updateDraft(view.claim.id, { warrant: event.target.value.slice(0, 900) }); }} rows={3} maxLength={900} style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: '4px', borderRadius: '8px', border: '1px solid #94a3b8', padding: '8px', fontSize: '13px', lineHeight: 1.5 }} /></label>
+                  <button type="button" disabled={!draft.evidenceId || String(draft.warrant || '').trim().length < 4} onClick={function () { submitRelationship(view.claim, draft); }} style={{ minHeight: '44px', border: 0, borderRadius: '8px', background: draft.evidenceId && String(draft.warrant || '').trim().length >= 4 ? '#1d4ed8' : '#94a3b8', color: '#fff', fontSize: '13px', fontWeight: 900 }}>{draft.edgeId ? _alloE2T("research_hub.ui.save_revised_relationship", "Save revised relationship") : _alloE2T("research_hub.ui.add_relationship", "Add relationship")}</button>
                 </div>
               </details>
             </article>;
           })}
-        </div> : <div role="status" style={{ padding: '10px', borderRadius: '8px', background: '#f8fafc', color: '#475569', fontSize: '13px', lineHeight: 1.5 }}>Create a claim, design claim, or humanities position to begin the evidence workbench. No rigor status is assigned until a claim exists.</div>}
-        {(actionCount || reviewCount) ? <div role="status" style={{ marginTop: '11px', padding: '10px', borderRadius: '8px', background: actionCount ? '#fef2f2' : '#fffbeb', color: actionCount ? '#991b1b' : '#92400e', fontSize: '13px', lineHeight: 1.5 }}><strong>{actionCount} action · {reviewCount} review</strong>{unlinkedCount ? ' · ' + unlinkedCount + ' recorded evidence item(s) are not connected to an argument.' : ''}<ul style={{ margin: '6px 0 0', paddingLeft: '20px' }}>{(graph.diagnostics || []).filter(function (item) { return ['dangling_graph_reference','ambiguous_graph_reference','duplicate_graph_id','cyclic_graph_provenance'].indexOf(item.code) !== -1; }).map(function (item, index) { return <li key={item.code + index}>{item.message}</li>; })}</ul></div> : hasClaims ? <div role="status" style={{ marginTop: '11px', color: '#166534', fontSize: '13px', lineHeight: 1.5, fontWeight: 800 }}>Every current claim has explicit support, warrants are present, and counterevidence is represented.</div> : null}
-        <div role="group" aria-label="Portable inquiry exports" style={{ marginTop: '12px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-          <button type="button" onClick={props.onDownloadGraph} style={{ minHeight: '44px', padding: '8px 11px', borderRadius: '8px', border: '1px solid #475569', background: '#fff', color: '#334155', fontSize: '12px', fontWeight: 900 }}>Evidence graph JSON</button>
-          <button type="button" onClick={props.onDownloadAnnotations} disabled={!graph.counts.annotation} style={{ minHeight: '44px', padding: '8px 11px', borderRadius: '8px', border: '1px solid #7c3aed', background: '#fff', color: '#6d28d9', fontSize: '12px', fontWeight: 900, opacity: graph.counts.annotation ? 1 : .5 }}>W3C annotations</button>
-          <button type="button" onClick={props.onDownloadCitations} style={{ minHeight: '44px', padding: '8px 11px', borderRadius: '8px', border: '1px solid #0369a1', background: '#fff', color: '#0369a1', fontSize: '12px', fontWeight: 900 }}>CSL citations</button>
-          <button type="button" onClick={props.onDownloadRoCrate} style={{ minHeight: '44px', padding: '8px 11px', borderRadius: '8px', border: '1px solid #0f766e', background: '#fff', color: '#0f766e', fontSize: '12px', fontWeight: 900 }}>RO-Crate 1.3 metadata</button>
-          <button type="button" onClick={props.onDownloadBundle} style={{ minHeight: '44px', padding: '8px 11px', borderRadius: '8px', border: 0, background: '#312e81', color: '#fff', fontSize: '12px', fontWeight: 900 }}>Complete interoperability bundle</button>
+        </div> : <div role="status" style={{ padding: '10px', borderRadius: '8px', background: '#f8fafc', color: '#475569', fontSize: '13px', lineHeight: 1.5 }}>{_alloE2T("research_hub.ui.create_a_claim_design_claim_or", "Create a claim, design claim, or humanities position to begin the evidence workbench. No rigor status is assigned until a claim exists.")}</div>}
+        {(actionCount || reviewCount) ? <div role="status" style={{ marginTop: '11px', padding: '10px', borderRadius: '8px', background: actionCount ? '#fef2f2' : '#fffbeb', color: actionCount ? '#991b1b' : '#92400e', fontSize: '13px', lineHeight: 1.5 }}><strong>{actionCount} {_alloE2T("research_hub.ui.action", "action ·")} {reviewCount} {_alloE2T("research_hub.ui.review", "review")}</strong>{unlinkedCount ? ' · ' + unlinkedCount + (" " + _alloE2T("research_hub.ui.recorded_evidence_item_s_are_not", "recorded evidence item(s) are not connected to an argument.")) : ''}<ul style={{ margin: '6px 0 0', paddingLeft: '20px' }}>{(graph.diagnostics || []).filter(function (item) { return ['dangling_graph_reference','ambiguous_graph_reference','duplicate_graph_id','cyclic_graph_provenance'].indexOf(item.code) !== -1; }).map(function (item, index) { return <li key={item.code + index}>{item.message}</li>; })}</ul></div> : hasClaims ? <div role="status" style={{ marginTop: '11px', color: '#166534', fontSize: '13px', lineHeight: 1.5, fontWeight: 800 }}>{_alloE2T("research_hub.ui.every_current_claim_has_explicit_support", "Every current claim has explicit support, warrants are present, and counterevidence is represented.")}</div> : null}
+        <div role="group" aria-label={_alloE2T("research_hub.ui.portable_inquiry_exports", "Portable inquiry exports")} style={{ marginTop: '12px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+          <button type="button" onClick={props.onDownloadGraph} style={{ minHeight: '44px', padding: '8px 11px', borderRadius: '8px', border: '1px solid #475569', background: '#fff', color: '#334155', fontSize: '12px', fontWeight: 900 }}>{_alloE2T("research_hub.ui.evidence_graph_json", "Evidence graph JSON")}</button>
+          <button type="button" onClick={props.onDownloadAnnotations} disabled={!graph.counts.annotation} style={{ minHeight: '44px', padding: '8px 11px', borderRadius: '8px', border: '1px solid #7c3aed', background: '#fff', color: '#6d28d9', fontSize: '12px', fontWeight: 900, opacity: graph.counts.annotation ? 1 : .5 }}>{_alloE2T("research_hub.ui.w3c_annotations", "W3C annotations")}</button>
+          <button type="button" onClick={props.onDownloadCitations} style={{ minHeight: '44px', padding: '8px 11px', borderRadius: '8px', border: '1px solid #0369a1', background: '#fff', color: '#0369a1', fontSize: '12px', fontWeight: 900 }}>{_alloE2T("research_hub.ui.csl_citations", "CSL citations")}</button>
+          <button type="button" onClick={props.onDownloadRoCrate} style={{ minHeight: '44px', padding: '8px 11px', borderRadius: '8px', border: '1px solid #0f766e', background: '#fff', color: '#0f766e', fontSize: '12px', fontWeight: 900 }}>{_alloE2T("research_hub.ui.ro_crate_1_3_metadata", "RO-Crate 1.3 metadata")}</button>
+          <button type="button" onClick={props.onDownloadBundle} style={{ minHeight: '44px', padding: '8px 11px', borderRadius: '8px', border: 0, background: '#312e81', color: '#fff', fontSize: '12px', fontWeight: 900 }}>{_alloE2T("research_hub.ui.complete_interoperability_bundle", "Complete interoperability bundle")}</button>
         </div>
       </div>
     </details>;
@@ -798,7 +809,7 @@
     { key: '3_5', label: '3–5',         long: 'Upper elementary (3–5)' },
     { key: '6_8', label: '6–8',         long: 'Middle school (6–8)' },
     { key: '9_12', label: '9–12',       long: 'High school (9–12)' },
-    { key: 'ap',  label: 'AP / honors', long: 'AP / honors / dual-enrollment' },
+    { key: 'ap',  label: _alloE2T("research_hub.ui.ap_honors", "AP / honors"), long: 'AP / honors / dual-enrollment' },
   ];
 
   // Map the host's grade string ('Kindergarten', '3rd Grade', '12th Grade',
@@ -1469,7 +1480,7 @@
   var PLACEHOLDER_LANES = [
     {
       id: 'scientific',
-      label: 'Scientific Inquiry',
+      label: _alloE2T("research_hub.ui.scientific_inquiry", "Scientific Inquiry"),
       tagline: 'Phenomenon Workbench',
       icon: '\u{1F52C}',
       gradFrom: 'from-cyan-50',
@@ -1483,7 +1494,7 @@
     },
     {
       id: 'engineering',
-      label: 'Engineering Design',
+      label: _alloE2T("research_hub.ui.engineering_design", "Engineering Design"),
       tagline: 'Design Studio',
       icon: '\u{1F6E0}\u{FE0F}',
       gradFrom: 'from-amber-50',
@@ -1497,7 +1508,7 @@
     },
     {
       id: 'humanities',
-      label: 'Humanities & Social Research',
+      label: _alloE2T("research_hub.ui.humanities_social_research", "Humanities & Social Research"),
       tagline: 'Inquiry Studio',
       icon: '\u{1F4DA}',
       gradFrom: 'from-rose-50',
@@ -1517,7 +1528,7 @@
   var METHOD_PACKS = [
     {
       id: 'scientific_investigation', laneId: 'scientific',
-      label: 'Scientific Investigation', family: 'Empirical inquiry',
+      label: _alloE2T("research_hub.ui.scientific_investigation", "Scientific Investigation"), family: 'Empirical inquiry',
       icon: '🔬', color: '#0e7490', border: '#67e8f9',
       background: 'linear-gradient(145deg,#ecfeff,#ffffff)',
       blurb: 'Observe a phenomenon, compare explanations, choose a method, and revise a model as measurable evidence accumulates.',
@@ -1526,7 +1537,7 @@
     },
     {
       id: 'engineering_design', laneId: 'engineering',
-      label: 'Engineering Design', family: 'Design inquiry',
+      label: _alloE2T("research_hub.ui.engineering_design", "Engineering Design"), family: 'Design inquiry',
       icon: '🛠️', color: '#b45309', border: '#fcd34d',
       background: 'linear-gradient(145deg,#fffbeb,#ffffff)',
       blurb: 'Define a need with stakeholders, criteria, and constraints; prototype; test; and document trade-offs and iteration.',
@@ -1535,7 +1546,7 @@
     },
     {
       id: 'humanistic_interpretation', laneId: 'humanities',
-      label: 'Humanistic Interpretation', family: 'Interpretive inquiry',
+      label: _alloE2T("research_hub.ui.humanistic_interpretation", "Humanistic Interpretation"), family: 'Interpretive inquiry',
       icon: '📚', color: '#be123c', border: '#fda4af',
       background: 'linear-gradient(145deg,#fff1f2,#ffffff)',
       blurb: 'Interpret texts, images, events, or cultural artifacts through competing framings while attending to context and positionality.',
@@ -1544,7 +1555,7 @@
     },
     {
       id: 'community_qualitative', laneId: 'humanities',
-      label: 'Community & Qualitative Inquiry', family: 'Situated inquiry',
+      label: _alloE2T("research_hub.ui.community_qualitative_inquiry", "Community & Qualitative Inquiry"), family: 'Situated inquiry',
       icon: '🗣️', color: '#9d174d', border: '#f9a8d4',
       background: 'linear-gradient(145deg,#fdf2f8,#ffffff)',
       blurb: 'Study lived experience and community perspectives through ethical, contextualized accounts without treating one voice as universal.',
@@ -1553,7 +1564,7 @@
     },
     {
       id: 'civic_policy', laneId: 'humanities',
-      label: 'Civic & Policy Inquiry', family: 'Public inquiry',
+      label: _alloE2T("research_hub.ui.civic_policy_inquiry", "Civic & Policy Inquiry"), family: 'Public inquiry',
       icon: '🏛️', color: '#6d28d9', border: '#c4b5fd',
       background: 'linear-gradient(145deg,#f5f3ff,#ffffff)',
       blurb: 'Examine a public problem, competing interests, institutional choices, evidence, consequences, and feasible alternatives.',
@@ -1562,7 +1573,7 @@
     },
     {
       id: 'creative_cultural', laneId: 'humanities',
-      label: 'Creative & Cultural Inquiry', family: 'Artifact inquiry',
+      label: _alloE2T("research_hub.ui.creative_cultural_inquiry", "Creative & Cultural Inquiry"), family: 'Artifact inquiry',
       icon: '🎨', color: '#c2410c', border: '#fdba74',
       background: 'linear-gradient(145deg,#fff7ed,#ffffff)',
       blurb: 'Investigate how form, medium, audience, context, and cultural position shape what an artifact makes visible or possible.',
@@ -1946,11 +1957,11 @@
         </div>
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           <button type="button" onClick={function () { setChoice('A'); }} aria-pressed={choice === 'A'} style={pickStyle('A')}>
-            <strong style={{ display: 'block', marginBottom: '4px', fontSize: '11px', color: '#7c3aed' }}>Example A</strong>
+            <strong style={{ display: 'block', marginBottom: '4px', fontSize: '11px', color: '#7c3aed' }}>{_alloE2T("research_hub.ui.example_a", "Example A")}</strong>
             {bt(strongExample)}
           </button>
           <button type="button" onClick={function () { setChoice('B'); }} aria-pressed={choice === 'B'} style={pickStyle('B')}>
-            <strong style={{ display: 'block', marginBottom: '4px', fontSize: '11px', color: '#7c3aed' }}>Example B</strong>
+            <strong style={{ display: 'block', marginBottom: '4px', fontSize: '11px', color: '#7c3aed' }}>{_alloE2T("research_hub.ui.example_b", "Example B")}</strong>
             {bt(weakExample)}
           </button>
         </div>
@@ -2184,7 +2195,7 @@
           <span role="timer" style={{ fontSize: '10px', color: '#64748b' }}>
             {isRecording
               ? ((isPaused ? (t('research_hub.voice_note_paused') || 'Paused') : (t('research_hub.voice_note_recording') || 'Recording')) + ' ' + elapsed + 's / ' + VOICE_NOTE_MAX_SECONDS + 's')
-              : (durationS > 0 ? (durationS + 's saved') : (t('research_hub.voice_note_idle') || 'Up to 60s — local only'))}
+              : (durationS > 0 ? (durationS + _alloE2T("research_hub.ui.s_saved", "s saved")) : (t('research_hub.voice_note_idle') || 'Up to 60s — local only'))}
           </span>
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -2235,7 +2246,7 @@
           {audioBase64 && !isRecording && (
             <React.Fragment>
               {safeResearchAudioDataUrl(audioBase64) && (
-                <audio controls src={safeResearchAudioDataUrl(audioBase64)} aria-label={label + ' playback'} style={{ height: '32px' }} />
+                <audio controls src={safeResearchAudioDataUrl(audioBase64)} aria-label={label + (" " + _alloE2T("research_hub.ui.playback", "playback"))} style={{ height: '32px' }} />
               )}
               <button
                 type="button"
@@ -2796,16 +2807,16 @@
     return <div role="presentation" onClick={function (event) { if (event.target === event.currentTarget && typeof props.onClose === 'function') props.onClose(); }} style={{ position: 'fixed', inset: 0, zIndex: 90, background: 'rgba(15,23,42,0.68)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
       <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="research-allosheet-title" aria-describedby="research-allosheet-description" onClick={function (event) { event.stopPropagation(); }} style={{ width: '100%', maxWidth: '680px', maxHeight: '90vh', overflowY: 'auto', background: '#fff', borderRadius: '16px', boxShadow: '0 25px 70px rgba(0,0,0,.4)', padding: '20px' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
-          <div><h2 id="research-allosheet-title" style={{ margin: 0, fontSize: '18px', color: '#1e1b4b' }}>Review Research Hub summaries in AlloSheet</h2><p id="research-allosheet-description" style={{ margin: '6px 0 0', fontSize: '12px', lineHeight: 1.5, color: '#475569' }}>Choose a time window and bounded metadata tables. Claim text, evidence text, citations, files, notes, stable IDs, and learner interpretation stay in Research Hub.</p></div>
-          <button type="button" onClick={props.onClose} aria-label="Close Research Hub AlloSheet review" style={{ minWidth: '44px', minHeight: '44px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', color: '#334155', fontSize: '18px', fontWeight: 800 }}>×</button>
+          <div><h2 id="research-allosheet-title" style={{ margin: 0, fontSize: '18px', color: '#1e1b4b' }}>{_alloE2T("research_hub.ui.review_research_hub_summaries_in_allosheet", "Review Research Hub summaries in AlloSheet")}</h2><p id="research-allosheet-description" style={{ margin: '6px 0 0', fontSize: '12px', lineHeight: 1.5, color: '#475569' }}>{_alloE2T("research_hub.ui.choose_a_time_window_and_bounded", "Choose a time window and bounded metadata tables. Claim text, evidence text, citations, files, notes, stable IDs, and learner interpretation stay in Research Hub.")}</p></div>
+          <button type="button" onClick={props.onClose} aria-label={_alloE2T("research_hub.ui.close_research_hub_allosheet_review", "Close Research Hub AlloSheet review")} style={{ minWidth: '44px', minHeight: '44px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', color: '#334155', fontSize: '18px', fontWeight: 800 }}>×</button>
         </div>
         <div style={{ marginTop: '14px', display: 'grid', gap: '12px' }}>
-          <label style={{ fontSize: '12px', fontWeight: 800, color: '#334155' }}>Date window<select aria-label="Research Hub AlloSheet date window" value={props.dateRange} onChange={function (event) { props.onChangeDateRange(event.target.value); }} style={{ display: 'block', width: '100%', minHeight: '44px', marginTop: '4px', border: '1px solid #94a3b8', borderRadius: '8px', padding: '8px', background: '#fff', color: '#0f172a' }}><option value="30d">Last 30 days</option><option value="90d">Last 90 days</option><option value="all">All saved inquiry records</option></select></label>
-          <fieldset style={{ border: '1px solid #cbd5e1', borderRadius: '10px', padding: '10px 12px' }}><legend style={{ padding: '0 4px', fontSize: '12px', fontWeight: 900, color: '#334155' }}>Tables to include</legend><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: '8px' }}>{Object.keys(datasetLabels).map(function (key) { return <label key={key} style={{ display: 'flex', alignItems: 'center', gap: '8px', minHeight: '44px', fontSize: '12px', color: '#334155' }}><input type="checkbox" checked={selected[key] !== false} onChange={function (event) { props.onChangeDataset(key, event.target.checked); }} />{datasetLabels[key]}</label>; })}</div></fieldset>
-          <div role="group" aria-label="Research Hub AlloSheet transfer preview" style={{ display: 'grid', gap: '8px' }}>{selectedTables.length ? selectedTables.map(function (table) { return <div key={table.id} style={{ border: '1px solid #cbd5e1', borderRadius: '9px', padding: '9px 10px', background: '#f8fafc' }}><strong style={{ display: 'block', fontSize: '12px', color: '#1e293b' }}>{table.title}</strong><span style={{ display: 'block', marginTop: '3px', fontSize: '11px', color: '#475569' }}>{(table.rows || []).length + ' rows · ' + (table.columns || []).length + ' bounded fields'}</span></div>; }) : <div role="status" style={{ padding: '10px', borderRadius: '8px', background: '#fff7ed', color: '#9a3412', fontSize: '12px' }}>Select at least one table to continue.</div>}</div>
-          <div role="note" style={{ padding: '9px 10px', borderRadius: '9px', background: '#eef2ff', border: '1px solid #c7d2fe', color: '#3730a3', fontSize: '11px', lineHeight: 1.5 }}><strong>Reduced-data copy:</strong> {artifact.metadata && artifact.metadata.excludedUndatedCount ? artifact.metadata.excludedUndatedCount + ' undated record(s) are outside this bounded window. ' : ''}AlloSheet receives status, counts, relationship shape, method tags, and receipt health only. AI and writeback remain disabled.</div>
+          <label style={{ fontSize: '12px', fontWeight: 800, color: '#334155' }}>{_alloE2T("research_hub.ui.date_window", "Date window")}<select aria-label={_alloE2T("research_hub.ui.research_hub_allosheet_date_window", "Research Hub AlloSheet date window")} value={props.dateRange} onChange={function (event) { props.onChangeDateRange(event.target.value); }} style={{ display: 'block', width: '100%', minHeight: '44px', marginTop: '4px', border: '1px solid #94a3b8', borderRadius: '8px', padding: '8px', background: '#fff', color: '#0f172a' }}><option value="30d">{_alloE2T("research_hub.ui.last_30_days", "Last 30 days")}</option><option value="90d">{_alloE2T("research_hub.ui.last_90_days", "Last 90 days")}</option><option value="all">{_alloE2T("research_hub.ui.all_saved_inquiry_records", "All saved inquiry records")}</option></select></label>
+          <fieldset style={{ border: '1px solid #cbd5e1', borderRadius: '10px', padding: '10px 12px' }}><legend style={{ padding: '0 4px', fontSize: '12px', fontWeight: 900, color: '#334155' }}>{_alloE2T("research_hub.ui.tables_to_include", "Tables to include")}</legend><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: '8px' }}>{Object.keys(datasetLabels).map(function (key) { return <label key={key} style={{ display: 'flex', alignItems: 'center', gap: '8px', minHeight: '44px', fontSize: '12px', color: '#334155' }}><input type="checkbox" checked={selected[key] !== false} onChange={function (event) { props.onChangeDataset(key, event.target.checked); }} />{datasetLabels[key]}</label>; })}</div></fieldset>
+          <div role="group" aria-label={_alloE2T("research_hub.ui.research_hub_allosheet_transfer_preview", "Research Hub AlloSheet transfer preview")} style={{ display: 'grid', gap: '8px' }}>{selectedTables.length ? selectedTables.map(function (table) { return <div key={table.id} style={{ border: '1px solid #cbd5e1', borderRadius: '9px', padding: '9px 10px', background: '#f8fafc' }}><strong style={{ display: 'block', fontSize: '12px', color: '#1e293b' }}>{table.title}</strong><span style={{ display: 'block', marginTop: '3px', fontSize: '11px', color: '#475569' }}>{(table.rows || []).length + (" " + _alloE2T("research_hub.ui.rows", "rows ·") + " ") + (table.columns || []).length + (" " + _alloE2T("research_hub.ui.bounded_fields", "bounded fields"))}</span></div>; }) : <div role="status" style={{ padding: '10px', borderRadius: '8px', background: '#fff7ed', color: '#9a3412', fontSize: '12px' }}>{_alloE2T("research_hub.ui.select_at_least_one_table_to", "Select at least one table to continue.")}</div>}</div>
+          <div role="note" style={{ padding: '9px 10px', borderRadius: '9px', background: '#eef2ff', border: '1px solid #c7d2fe', color: '#3730a3', fontSize: '11px', lineHeight: 1.5 }}><strong>{_alloE2T("research_hub.ui.reduced_data_copy", "Reduced-data copy:")}</strong> {artifact.metadata && artifact.metadata.excludedUndatedCount ? artifact.metadata.excludedUndatedCount + (" " + _alloE2T("research_hub.ui.undated_record_s_are_outside_this", "undated record(s) are outside this bounded window.") + " ") : ''}{_alloE2T("research_hub.ui.allosheet_receives_status_counts_relationshi", "AlloSheet receives status, counts, relationship shape, method tags, and receipt health only. AI and writeback remain disabled.")}</div>
         </div>
-        <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'flex-end', gap: '8px', flexWrap: 'wrap' }}><button type="button" onClick={props.onClose} style={{ minHeight: '44px', padding: '8px 14px', borderRadius: '8px', border: '1px solid #94a3b8', background: '#fff', color: '#334155', fontWeight: 800 }}>Cancel</button><button type="button" disabled={!selectedTables.length} onClick={function () { var result = typeof props.onTransfer === 'function' ? props.onTransfer(selectedTables) : null; if (result && typeof result.then === 'function') result.then(function () { if (typeof props.onClose === 'function') props.onClose(); }).catch(function () {}); else if (typeof props.onClose === 'function') props.onClose(); }} style={{ minHeight: '44px', padding: '8px 14px', borderRadius: '8px', border: 0, background: selectedTables.length ? '#4338ca' : '#94a3b8', color: '#fff', fontWeight: 900 }}>Open selected tables</button></div>
+        <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'flex-end', gap: '8px', flexWrap: 'wrap' }}><button type="button" onClick={props.onClose} style={{ minHeight: '44px', padding: '8px 14px', borderRadius: '8px', border: '1px solid #94a3b8', background: '#fff', color: '#334155', fontWeight: 800 }}>{_alloE2T("research_hub.ui.cancel", "Cancel")}</button><button type="button" disabled={!selectedTables.length} onClick={function () { var result = typeof props.onTransfer === 'function' ? props.onTransfer(selectedTables) : null; if (result && typeof result.then === 'function') result.then(function () { if (typeof props.onClose === 'function') props.onClose(); }).catch(function () {}); else if (typeof props.onClose === 'function') props.onClose(); }} style={{ minHeight: '44px', padding: '8px 14px', borderRadius: '8px', border: 0, background: selectedTables.length ? '#4338ca' : '#94a3b8', color: '#fff', fontWeight: 900 }}>{_alloE2T("research_hub.ui.open_selected_tables", "Open selected tables")}</button></div>
       </div>
     </div>;
   }
@@ -3018,11 +3029,11 @@
     var educatorView = window.ResearchHub && window.ResearchHub.getEducatorView
       ? window.ResearchHub.getEducatorView() : null;
     var researchMilestones = [
-      { label: 'Frame a question', complete: !!(journal.questionTitle || '').trim() },
-      { label: 'Gather evidence', complete: (journal.evidenceCards || []).length > 0 || (journal.sources || []).length > 0 || (journal.capturedArtifacts || []).length > 0 },
-      { label: 'Develop ideas', complete: (journal.modelSnapshots || []).length > 0 || (journal.candidateConcepts || []).length > 0 || (journal.framings || []).length > 0 },
-      { label: 'Build a position', complete: (journal.claims || []).length > 0 || (journal.designClaims || []).length > 0 || (journal.compositions || []).length > 0 },
-      { label: 'Revise and loop', complete: (journal.loopBacks || []).length > 0 },
+      { label: _alloE2T("research_hub.ui.frame_a_question", "Frame a question"), complete: !!(journal.questionTitle || '').trim() },
+      { label: _alloE2T("research_hub.ui.gather_evidence", "Gather evidence"), complete: (journal.evidenceCards || []).length > 0 || (journal.sources || []).length > 0 || (journal.capturedArtifacts || []).length > 0 },
+      { label: _alloE2T("research_hub.ui.develop_ideas", "Develop ideas"), complete: (journal.modelSnapshots || []).length > 0 || (journal.candidateConcepts || []).length > 0 || (journal.framings || []).length > 0 },
+      { label: _alloE2T("research_hub.ui.build_a_position", "Build a position"), complete: (journal.claims || []).length > 0 || (journal.designClaims || []).length > 0 || (journal.compositions || []).length > 0 },
+      { label: _alloE2T("research_hub.ui.revise_and_loop", "Revise and loop"), complete: (journal.loopBacks || []).length > 0 },
     ];
     var researchProgress = Math.round(researchMilestones.filter(function (step) { return step.complete; }).length / researchMilestones.length * 100);
     var evidenceGraph = useMemo(function () { return buildEvidenceGraph(journal); }, [journal]);
@@ -3053,10 +3064,10 @@
     var researchQuestionText = (journal.questionTitle || '').trim();
     var researchQuestionWords = researchQuestionText ? researchQuestionText.split(/\s+/).filter(Boolean).length : 0;
     var researchQuestionSignals = [
-      { label: 'In your own words', met: researchQuestionWords >= 4 },
-      { label: 'Open to investigation', met: /^(how|why|what|which|when|where|to what extent|in what ways|whose)\b/i.test(researchQuestionText) },
-      { label: 'Focused enough to explore', met: researchQuestionWords >= 7 && researchQuestionWords <= 28 },
-      { label: 'Written as a question', met: /\?$/.test(researchQuestionText) },
+      { label: _alloE2T("research_hub.ui.in_your_own_words", "In your own words"), met: researchQuestionWords >= 4 },
+      { label: _alloE2T("research_hub.ui.open_to_investigation", "Open to investigation"), met: /^(how|why|what|which|when|where|to what extent|in what ways|whose)\b/i.test(researchQuestionText) },
+      { label: _alloE2T("research_hub.ui.focused_enough_to_explore", "Focused enough to explore"), met: researchQuestionWords >= 7 && researchQuestionWords <= 28 },
+      { label: _alloE2T("research_hub.ui.written_as_a_question", "Written as a question"), met: /\?$/.test(researchQuestionText) },
     ];
     var researchQuestionReady = researchQuestionSignals.filter(function (signal) { return signal.met; }).length;
     var researchMethodMatch = matchMethodPackForQuestion(researchQuestionText);
@@ -3100,7 +3111,7 @@
     var saveEvidenceRelationship = useCallback(function (payload) {
       var claimId = graphRecordId(payload && payload.claimNode);
       var evidenceId = graphRecordId(payload && payload.evidenceNode);
-      if (!claimId || !evidenceId) { addToast('This relationship cannot be saved until both records have stable IDs.', 'error'); return; }
+      if (!claimId || !evidenceId) { addToast(_alloE2T("research_hub.ui.this_relationship_cannot_be_saved_until", "This relationship cannot be saved until both records have stable IDs."), 'error'); return; }
       setJournal(function (previous) {
         var next = previous;
         if (payload && payload.originalEvidenceNode && graphRecordId(payload.originalEvidenceNode) !== evidenceId) {
@@ -3114,11 +3125,11 @@
         }]);
         return next;
       });
-      addToast('Evidence relationship saved with its warrant.', 'success');
+      addToast(_alloE2T("research_hub.ui.evidence_relationship_saved_with_its_warrant", "Evidence relationship saved with its warrant."), 'success');
     }, []);
     var removeEvidenceRelationship = useCallback(function (payload) {
       setJournal(function (previous) { return removeGraphRelationshipFromJournal(previous, payload || {}); });
-      addToast('Evidence relationship removed. The underlying records were kept.', 'success');
+      addToast(_alloE2T("research_hub.ui.evidence_relationship_removed_the_underlying", "Evidence relationship removed. The underlying records were kept."), 'success');
     }, []);
 
     var handlePortfolioFile = useCallback(function (event) {
@@ -3139,14 +3150,14 @@
       if (!result.ok) { setImportPreview(Object.assign({}, importPreview, { ok: false, errors: result.errors })); return; }
       setJournal(result.journal);
       setImportPreview(null);
-      addToast(mode === 'replace' ? 'Portfolio replaced. The previous version is available as a recovery snapshot.' : 'Portfolio merged. The previous version is available as a recovery snapshot.', 'success');
+      addToast(mode === 'replace' ? _alloE2T("research_hub.ui.portfolio_replaced_the_previous_version_is", "Portfolio replaced. The previous version is available as a recovery snapshot.") : _alloE2T("research_hub.ui.portfolio_merged_the_previous_version_is", "Portfolio merged. The previous version is available as a recovery snapshot."), 'success');
     }, [importPreview, journal]);
     var restoreRecoveryPortfolio = useCallback(function () {
       var recovery = readRecoverySnapshot();
       if (!recovery.ok) { addToast(recovery.errors.join(' '), 'error'); return; }
       writeRecoverySnapshot(journal, 'before_recovery_restore');
       setJournal(recovery.journal);
-      addToast('Recovery snapshot restored.', 'success');
+      addToast(_alloE2T("research_hub.ui.recovery_snapshot_restored", "Recovery snapshot restored."), 'success');
     }, [journal]);
     var setActiveLane = useCallback(function (laneId) {
       setJournal(function (prev) {
@@ -3228,7 +3239,7 @@
         next.updatedAt = now;
         return next;
       });
-      addToast('Saved ' + accepted.title + ' to the Inquiry Portfolio for learner review.', 'success');
+      addToast((_alloE2T("research_hub.ui.saved", "Saved") + " ") + accepted.title + (" " + _alloE2T("research_hub.ui.to_the_inquiry_portfolio_for_learner", "to the Inquiry Portfolio for learner review.")), 'success');
       advanceCaptureQueue(accepted.id);
     };
     var downloadInquiryPortfolio = function () {
@@ -3245,46 +3256,46 @@
         interoperability: { webAnnotation: 'W3C Web Annotation Data Model', citations: 'CSL-JSON', researchPackage: 'RO-Crate 1.3' },
         journal: journal,
       };
-      if (!downloadJsonFile('alloflow-inquiry-portfolio.json', payload)) addToast('Portfolio download is unavailable in this browser.', 'error');
+      if (!downloadJsonFile('alloflow-inquiry-portfolio.json', payload)) addToast(_alloE2T("research_hub.ui.portfolio_download_is_unavailable_in_this", "Portfolio download is unavailable in this browser."), 'error');
     };
 
     var downloadEvidenceGraph = function () {
       var validation = validateEvidenceGraph(evidenceGraph);
-      if (!validation.ok) { addToast('Evidence graph export blocked: ' + validation.errors[0], 'error'); return; }
-      if (!downloadJsonFile('alloflow-evidence-graph.json', evidenceGraph)) addToast('Evidence graph download is unavailable in this browser.', 'error');
-      else addToast('Evidence graph downloaded with explicit claims, evidence, warrants, and counterevidence relationships.', 'success');
+      if (!validation.ok) { addToast((_alloE2T("research_hub.ui.evidence_graph_export_blocked", "Evidence graph export blocked:") + " ") + validation.errors[0], 'error'); return; }
+      if (!downloadJsonFile('alloflow-evidence-graph.json', evidenceGraph)) addToast(_alloE2T("research_hub.ui.evidence_graph_download_is_unavailable_in", "Evidence graph download is unavailable in this browser."), 'error');
+      else addToast(_alloE2T("research_hub.ui.evidence_graph_downloaded_with_explicit_clai", "Evidence graph downloaded with explicit claims, evidence, warrants, and counterevidence relationships."), 'success');
     };
     var downloadWebAnnotations = function () {
       var annotations = buildW3CWebAnnotations(journal, evidenceGraph);
-      if (!downloadJsonFile('alloflow-web-annotations.jsonld', annotations)) addToast('Web Annotation download is unavailable in this browser.', 'error');
-      else addToast('W3C Web Annotation JSON-LD downloaded.', 'success');
+      if (!downloadJsonFile('alloflow-web-annotations.jsonld', annotations)) addToast(_alloE2T("research_hub.ui.web_annotation_download_is_unavailable_in", "Web Annotation download is unavailable in this browser."), 'error');
+      else addToast(_alloE2T("research_hub.ui.w3c_web_annotation_json_ld_downloaded", "W3C Web Annotation JSON-LD downloaded."), 'success');
     };
     var downloadCslCitations = function () {
       var citations = buildCslJson(journal);
-      if (!downloadJsonFile('alloflow-citations.json', citations)) addToast('Citation download is unavailable in this browser.', 'error');
-      else addToast('CSL-compatible citation records downloaded.', 'success');
+      if (!downloadJsonFile('alloflow-citations.json', citations)) addToast(_alloE2T("research_hub.ui.citation_download_is_unavailable_in_this", "Citation download is unavailable in this browser."), 'error');
+      else addToast(_alloE2T("research_hub.ui.csl_compatible_citation_records_downloaded", "CSL-compatible citation records downloaded."), 'success');
     };
     var downloadRoCrate = function () {
       var crate = buildRoCrate(journal, evidenceGraph);
-      if (!downloadJsonFile('ro-crate-metadata.json', crate)) addToast('RO-Crate metadata download is unavailable in this browser.', 'error');
-      else addToast('RO-Crate 1.3 metadata downloaded. Keep it with the portfolio files it describes.', 'success');
+      if (!downloadJsonFile('ro-crate-metadata.json', crate)) addToast(_alloE2T("research_hub.ui.ro_crate_metadata_download_is_unavailable", "RO-Crate metadata download is unavailable in this browser."), 'error');
+      else addToast(_alloE2T("research_hub.ui.ro_crate_1_3_metadata_downloaded", "RO-Crate 1.3 metadata downloaded. Keep it with the portfolio files it describes."), 'success');
     };
     var downloadInteroperabilityBundle = function () {
       var bundle = buildInteroperabilityBundle(journal);
       var validation = validateInteroperabilityBundle(bundle);
-      if (!validation.ok) { addToast('Interoperability export blocked: ' + validation.errors[0], 'error'); return; }
-      if (!downloadJsonFile('alloflow-inquiry-interoperability-bundle.json', bundle)) addToast('Interoperability bundle download is unavailable in this browser.', 'error');
-      else addToast('Portable portfolio, evidence graph, annotations, citations, and RO-Crate metadata downloaded as one validated bundle.', 'success');
+      if (!validation.ok) { addToast((_alloE2T("research_hub.ui.interoperability_export_blocked", "Interoperability export blocked:") + " ") + validation.errors[0], 'error'); return; }
+      if (!downloadJsonFile('alloflow-inquiry-interoperability-bundle.json', bundle)) addToast(_alloE2T("research_hub.ui.interoperability_bundle_download_is_unavaila", "Interoperability bundle download is unavailable in this browser."), 'error');
+      else addToast(_alloE2T("research_hub.ui.portable_portfolio_evidence_graph_annotation", "Portable portfolio, evidence graph, annotations, citations, and RO-Crate metadata downloaded as one validated bundle."), 'success');
     };
     var downloadToolArtifactArchive = function () {
       var artifacts = journal.capturedArtifacts || [];
-      if (!artifacts.length) { addToast('There are no approved tool artifacts to archive.', 'info'); return; }
+      if (!artifacts.length) { addToast(_alloE2T("research_hub.ui.there_are_no_approved_tool_artifacts", "There are no approved tool artifacts to archive."), 'info'); return; }
       var linkedEvidence = (journal.evidenceCards || []).filter(function (card) { return card && card.toolArtifactId; });
       var payload = { format: 'alloflow-tool-artifact-archive', schemaVersion: 1, exportedAt: new Date().toISOString(), artifacts: artifacts, linkedEvidenceCards: linkedEvidence };
       if (downloadJsonFile('alloflow-tool-artifact-archive.json', payload)) {
         setArtifactArchiveReady(true);
-        addToast('Artifact archive downloaded. Review the file before choosing the removal step.', 'success');
-      } else addToast('Artifact archive download is unavailable in this browser.', 'error');
+        addToast(_alloE2T("research_hub.ui.artifact_archive_downloaded_review_the_file", "Artifact archive downloaded. Review the file before choosing the removal step."), 'success');
+      } else addToast(_alloE2T("research_hub.ui.artifact_archive_download_is_unavailable_in", "Artifact archive download is unavailable in this browser."), 'error');
     };
 
     var removeDownloadedToolArtifacts = function () {
@@ -3298,7 +3309,7 @@
         return next;
       });
       setArtifactArchiveReady(false);
-      addToast('Downloaded tool artifacts and their linked evidence cards were removed from this device.', 'success');
+      addToast(_alloE2T("research_hub.ui.downloaded_tool_artifacts_and_their_linked", "Downloaded tool artifacts and their linked evidence cards were removed from this device."), 'success');
     };
 
     var saveLegacyArtifactContext = function (artifactId) {
@@ -3315,7 +3326,7 @@
         return next;
       });
       setLegacyDrafts(function (prev) { var next = Object.assign({}, prev); delete next[artifactId]; return next; });
-      addToast('Legacy context saved without claiming missing original provenance.', 'success');
+      addToast(_alloE2T("research_hub.ui.legacy_context_saved_without_claiming_missin", "Legacy context saved without claiming missing original provenance."), 'success');
     };
     var downloadRecoveryCopy = function () {
       var raw = safeLocal(STORAGE_KEY);
@@ -3409,7 +3420,7 @@
               <CostMeter t={t} used={journal.aiCallCount || 0} cap={MAX_AI_CALLS_PER_SESSION} />
               <DevLevelSelector t={t} value={journal.devLevel} onChange={setDevLevel} />
               {isTeacherMode && typeof props.onOpenAlloSheet === 'function' && (
-                <button type="button" onClick={function () { setResearchAlloOpen(true); }} aria-label="Review in AlloSheet — Research Hub summaries" style={{ minHeight: '44px', background: 'rgba(15,23,42,0.5)', color: '#fff', border: '1px solid rgba(255,255,255,0.45)', borderRadius: '999px', padding: '6px 12px', cursor: 'pointer', fontSize: '11px', fontWeight: 800 }}>Review in AlloSheet</button>
+                <button type="button" onClick={function () { setResearchAlloOpen(true); }} aria-label={_alloE2T("research_hub.ui.review_in_allosheet_research_hub_summaries", "Review in AlloSheet — Research Hub summaries")} style={{ minHeight: '44px', background: 'rgba(15,23,42,0.5)', color: '#fff', border: '1px solid rgba(255,255,255,0.45)', borderRadius: '999px', padding: '6px 12px', cursor: 'pointer', fontSize: '11px', fontWeight: 800 }}>{_alloE2T("research_hub.ui.review_in_allosheet", "Review in AlloSheet")}</button>
               )}
               {educatorView && isTeacherMode && (
                 <button
@@ -3458,15 +3469,15 @@
             {showExitHint && (
               <div data-research-exit-hint="true" role="status" aria-live="polite" style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '9px 12px', borderRadius: '12px', border: '1px solid #bfdbfe', background: '#eff6ff', color: '#1e3a8a' }}>
                 <span aria-hidden="true" style={{ fontSize: '16px' }}>{'💾'}</span>
-                <div style={{ flex: 1, fontSize: '11px', lineHeight: 1.5 }}><strong>Your Research Hub stayed open.</strong> Clicking outside no longer closes it, so downloads, resource packs, and saved files are less likely to interrupt your work. Use Close or press Escape when you are finished.</div>
-                <button type="button" onClick={function () { setShowExitHint(false); }} aria-label="Got it — dismiss saved-work reminder" style={{ border: '1px solid #bfdbfe', borderRadius: '8px', background: '#fff', color: '#1e40af', padding: '5px 8px', fontSize: '10px', fontWeight: 800, cursor: 'pointer' }}>Got it</button>
+                <div style={{ flex: 1, fontSize: '11px', lineHeight: 1.5 }}><strong>{_alloE2T("research_hub.ui.your_research_hub_stayed_open", "Your Research Hub stayed open.")}</strong> {_alloE2T("research_hub.ui.clicking_outside_no_longer_closes_it", "Clicking outside no longer closes it, so downloads, resource packs, and saved files are less likely to interrupt your work. Use Close or press Escape when you are finished.")}</div>
+                <button type="button" onClick={function () { setShowExitHint(false); }} aria-label={_alloE2T("research_hub.ui.got_it_dismiss_saved_work_reminder", "Got it — dismiss saved-work reminder")} style={{ border: '1px solid #bfdbfe', borderRadius: '8px', background: '#fff', color: '#1e40af', padding: '5px 8px', fontSize: '10px', fontWeight: 800, cursor: 'pointer' }}>{_alloE2T("research_hub.ui.got_it", "Got it")}</button>
               </div>
             )}
             {journal.loadWarning && (
               <div role="alert" data-research-recovery-warning="true" style={{ padding: '12px 14px', borderRadius: '12px', border: '1px solid #f59e0b', background: '#fffbeb', color: '#78350f' }}>
-                <strong>Read-only recovery mode</strong>
+                <strong>{_alloE2T("research_hub.ui.read_only_recovery_mode", "Read-only recovery mode")}</strong>
                 <p style={{ margin: '4px 0 8px', fontSize: '11px', lineHeight: 1.5 }}>{journal.loadWarning}</p>
-                <button type="button" onClick={downloadRecoveryCopy} style={{ minHeight: '44px', padding: '7px 11px', borderRadius: '9px', border: '1px solid #d97706', background: '#fff', color: '#92400e', fontWeight: 800, cursor: 'pointer' }}>Download untouched recovery copy</button>
+                <button type="button" onClick={downloadRecoveryCopy} style={{ minHeight: '44px', padding: '7px 11px', borderRadius: '9px', border: '1px solid #d97706', background: '#fff', color: '#92400e', fontWeight: 800, cursor: 'pointer' }}>{_alloE2T("research_hub.ui.download_untouched_recovery_copy", "Download untouched recovery copy")}</button>
               </div>
             )}
             {researchAlloOpen && <ResearchAlloSheetReviewDialog
@@ -3483,43 +3494,40 @@
               <section data-research-capture-review="true" aria-labelledby="research-capture-review-title" style={{ padding: '14px', borderRadius: '15px', border: '2px solid #0d9488', background: 'linear-gradient(135deg,#f0fdfa,#ffffff)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
                   <div>
-                    <div style={{ fontSize: '9px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.6px', color: '#0f766e' }}>Tool artifact awaiting your approval</div>
+                    <div style={{ fontSize: '9px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.6px', color: '#0f766e' }}>{_alloE2T("research_hub.ui.tool_artifact_awaiting_your_approval", "Tool artifact awaiting your approval")}</div>
                     <h3 id="research-capture-review-title" style={{ margin: '3px 0 0', fontSize: '15px', color: '#134e4a' }}>{pendingCapture.title}</h3>
                     <div style={{ marginTop: '3px', fontSize: '10px', color: '#475569' }}>{pendingCapture.sourceToolName + ' · ' + pendingCapture.artifactKind}</div>
                   </div>
                   <span style={{ fontSize: '9px', fontWeight: 900, color: '#0f766e' }}>{readCaptureInbox().length + ' queued'}</span>
                 </div>
                 <p style={{ margin: '9px 0 0', fontSize: '11px', lineHeight: 1.55, color: '#334155' }}>{pendingCapture.summary}</p>
-                {pendingCapture.privacyFindings && pendingCapture.privacyFindings.length > 0 && <div data-capture-privacy-findings="true" style={{ marginTop: '8px', padding: '7px 9px', borderRadius: '9px', background: '#f5f3ff', border: '1px solid #c4b5fd', fontSize: '10px', color: '#5b21b6' }}><strong>Automated privacy checks:</strong> {pendingCapture.privacyFindings.map(function (finding) { return finding.code + (finding.count ? ' ×' + finding.count : ''); }).join(' · ')}</div>}
-                <div style={{ marginTop: '8px', padding: '8px 10px', borderRadius: '9px', background: '#ecfeff', fontSize: '10px', color: '#155e75' }}><strong>Privacy/provenance:</strong> {(pendingCapture.provenance && pendingCapture.provenance.privacy) || 'No raw files or direct identifiers included.'}</div>
+                {pendingCapture.privacyFindings && pendingCapture.privacyFindings.length > 0 && <div data-capture-privacy-findings="true" style={{ marginTop: '8px', padding: '7px 9px', borderRadius: '9px', background: '#f5f3ff', border: '1px solid #c4b5fd', fontSize: '10px', color: '#5b21b6' }}><strong>{_alloE2T("research_hub.ui.automated_privacy_checks", "Automated privacy checks:")}</strong> {pendingCapture.privacyFindings.map(function (finding) { return finding.code + (finding.count ? ' ×' + finding.count : ''); }).join(' · ')}</div>}
+                <div style={{ marginTop: '8px', padding: '8px 10px', borderRadius: '9px', background: '#ecfeff', fontSize: '10px', color: '#155e75' }}><strong>{_alloE2T("research_hub.ui.privacy_provenance", "Privacy/provenance:")}</strong> {(pendingCapture.provenance && pendingCapture.provenance.privacy) || _alloE2T("research_hub.ui.no_raw_files_or_direct_identifiers", "No raw files or direct identifiers included.")}</div>
                 {pendingCapture.integrationContract ? (
                   <details data-capture-integration-contract="true" style={{ marginTop: '8px', padding: '7px 9px', borderRadius: '9px', border: '1px solid #99f6e4', background: '#f0fdfa', fontSize: '10px', color: '#134e4a' }}>
-                    <summary style={{ cursor: 'pointer', fontWeight: 900 }}>Tool contract & reproducibility receipt · {(pendingCapture.reproducibilityReceipt && pendingCapture.reproducibilityReceipt.status) || 'missing'}</summary>
+                    <summary style={{ cursor: 'pointer', fontWeight: 900 }}>{_alloE2T("research_hub.ui.tool_contract_reproducibility_receipt", "Tool contract & reproducibility receipt ·")} {(pendingCapture.reproducibilityReceipt && pendingCapture.reproducibilityReceipt.status) || 'missing'}</summary>
                     <div style={{ marginTop: '6px', display: 'grid', gap: '3px' }}>
-                      <div><strong>Declared version:</strong> {pendingCapture.integrationContract.version || pendingCapture.sourceToolVersion || 'unknown'}</div>
-                      <div><strong>License:</strong> {(pendingCapture.integrationContract.license && (pendingCapture.integrationContract.license.spdx || pendingCapture.integrationContract.license.name)) || 'not declared'}</div>
-                      <div><strong>Citation guidance:</strong> {(pendingCapture.integrationContract.citation && pendingCapture.integrationContract.citation.text) || 'not declared'}</div>
-                      <div><strong>Supported approaches:</strong> {(pendingCapture.integrationContract.supportedMethodPacks || []).join(', ') || 'not declared'}</div>
-                      {pendingCapture.reproducibilityReceipt && pendingCapture.reproducibilityReceipt.missingFields && pendingCapture.reproducibilityReceipt.missingFields.length > 0 && <div style={{ color: '#92400e' }}><strong>Receipt gaps:</strong> {pendingCapture.reproducibilityReceipt.missingFields.join(', ')}</div>}
-                      {pendingCapture.reproducibilityReceipt && pendingCapture.reproducibilityReceipt.limitations && pendingCapture.reproducibilityReceipt.limitations.length > 0 && <div><strong>Declared limitations:</strong> {pendingCapture.reproducibilityReceipt.limitations.join(' · ')}</div>}
+                      <div><strong>{_alloE2T("research_hub.ui.declared_version", "Declared version:")}</strong> {pendingCapture.integrationContract.version || pendingCapture.sourceToolVersion || 'unknown'}</div>
+                      <div><strong>{_alloE2T("research_hub.ui.license", "License:")}</strong> {(pendingCapture.integrationContract.license && (pendingCapture.integrationContract.license.spdx || pendingCapture.integrationContract.license.name)) || _alloE2T("research_hub.ui.not_declared", "not declared")}</div>
+                      <div><strong>{_alloE2T("research_hub.ui.citation_guidance", "Citation guidance:")}</strong> {(pendingCapture.integrationContract.citation && pendingCapture.integrationContract.citation.text) || _alloE2T("research_hub.ui.not_declared", "not declared")}</div>
+                      <div><strong>{_alloE2T("research_hub.ui.supported_approaches", "Supported approaches:")}</strong> {(pendingCapture.integrationContract.supportedMethodPacks || []).join(', ') || _alloE2T("research_hub.ui.not_declared", "not declared")}</div>
+                      {pendingCapture.reproducibilityReceipt && pendingCapture.reproducibilityReceipt.missingFields && pendingCapture.reproducibilityReceipt.missingFields.length > 0 && <div style={{ color: '#92400e' }}><strong>{_alloE2T("research_hub.ui.receipt_gaps", "Receipt gaps:")}</strong> {pendingCapture.reproducibilityReceipt.missingFields.join(', ')}</div>}
+                      {pendingCapture.reproducibilityReceipt && pendingCapture.reproducibilityReceipt.limitations && pendingCapture.reproducibilityReceipt.limitations.length > 0 && <div><strong>{_alloE2T("research_hub.ui.declared_limitations", "Declared limitations:")}</strong> {pendingCapture.reproducibilityReceipt.limitations.join(' · ')}</div>}
                     </div>
                   </details>
-                ) : <div data-capture-unregistered-warning="true" style={{ marginTop: '8px', padding: '7px 9px', borderRadius: '9px', border: '1px solid #fcd34d', background: '#fffbeb', fontSize: '10px', color: '#92400e' }}><strong>Unregistered integration:</strong> no versioned contract, license, citation, or tool-specific receipt requirements were provided. Review carefully before approval.</div>}
+                ) : <div data-capture-unregistered-warning="true" style={{ marginTop: '8px', padding: '7px 9px', borderRadius: '9px', border: '1px solid #fcd34d', background: '#fffbeb', fontSize: '10px', color: '#92400e' }}><strong>{_alloE2T("research_hub.ui.unregistered_integration", "Unregistered integration:")}</strong> {_alloE2T("research_hub.ui.no_versioned_contract_license_citation_or", "no versioned contract, license, citation, or tool-specific receipt requirements were provided. Review carefully before approval.")}</div>}
                 <div style={{ marginTop: '10px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(230px,1fr))', gap: '10px' }}>
-                  <label style={{ fontSize: '10px', fontWeight: 800, color: '#334155' }}>What do you notice or infer? <span style={{ color: '#b91c1c' }}>(required)</span>
+                  <label style={{ fontSize: '10px', fontWeight: 800, color: '#334155' }}>{_alloE2T("research_hub.ui.what_do_you_notice_or_infer", "What do you notice or infer?")} <span style={{ color: '#b91c1c' }}>{_alloE2T("research_hub.ui.required", "(required)")}</span>
                     <textarea value={captureNote} onChange={function (e) { setCaptureNote(e.target.value.slice(0, 2000)); }} rows={3} maxLength={2000} style={{ display: 'block', width: '100%', marginTop: '4px', border: '1px solid #94a3b8', borderRadius: '8px', padding: '8px', font: 'inherit', fontSize: '11px' }} />
                   </label>
-                  <label style={{ fontSize: '10px', fontWeight: 800, color: '#334155' }}>What remains uncertain or needs another source?
-                    <textarea value={captureUncertainty} onChange={function (e) { setCaptureUncertainty(e.target.value.slice(0, 2000)); }} rows={3} maxLength={2000} style={{ display: 'block', width: '100%', marginTop: '4px', border: '1px solid #94a3b8', borderRadius: '8px', padding: '8px', font: 'inherit', fontSize: '11px' }} />
+                  <label style={{ fontSize: '10px', fontWeight: 800, color: '#334155' }}>{_alloE2T("research_hub.ui.what_remains_uncertain_or_needs_another", "What remains uncertain or needs another source?")}<textarea value={captureUncertainty} onChange={function (e) { setCaptureUncertainty(e.target.value.slice(0, 2000)); }} rows={3} maxLength={2000} style={{ display: 'block', width: '100%', marginTop: '4px', border: '1px solid #94a3b8', borderRadius: '8px', padding: '8px', font: 'inherit', fontSize: '11px' }} />
                   </label>
                 </div>
                 <label style={{ marginTop: '9px', display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '10px', color: '#334155' }}>
-                  <input type="checkbox" checked={captureAsEvidence} onChange={function (e) { setCaptureAsEvidence(e.target.checked); }} />
-                  Also create an evidence card linked to this tool artifact.
-                </label>
+                  <input type="checkbox" checked={captureAsEvidence} onChange={function (e) { setCaptureAsEvidence(e.target.checked); }} />{_alloE2T("research_hub.ui.also_create_an_evidence_card_linked", "Also create an evidence card linked to this tool artifact.")}</label>
                 <div style={{ marginTop: '11px', display: 'flex', justifyContent: 'flex-end', gap: '8px', flexWrap: 'wrap' }}>
-                  <button type="button" onClick={dismissPendingCapture} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '9px', border: '1px solid #94a3b8', background: '#fff', color: '#334155', fontWeight: 800, cursor: 'pointer' }}>Dismiss artifact</button>
-                  <button type="button" data-capture-consent="true" disabled={captureNote.trim().length < 12} onClick={acceptPendingCapture} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '9px', border: 0, background: captureNote.trim().length >= 12 ? '#0f766e' : '#cbd5e1', color: '#fff', fontWeight: 900, cursor: captureNote.trim().length >= 12 ? 'pointer' : 'not-allowed' }}>Approve and save to portfolio</button>
+                  <button type="button" onClick={dismissPendingCapture} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '9px', border: '1px solid #94a3b8', background: '#fff', color: '#334155', fontWeight: 800, cursor: 'pointer' }}>{_alloE2T("research_hub.ui.dismiss_artifact", "Dismiss artifact")}</button>
+                  <button type="button" data-capture-consent="true" disabled={captureNote.trim().length < 12} onClick={acceptPendingCapture} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '9px', border: 0, background: captureNote.trim().length >= 12 ? '#0f766e' : '#cbd5e1', color: '#fff', fontWeight: 900, cursor: captureNote.trim().length >= 12 ? 'pointer' : 'not-allowed' }}>{_alloE2T("research_hub.ui.approve_and_save_to_portfolio", "Approve and save to portfolio")}</button>
                 </div>
               </section>
             )}            <section
@@ -3533,10 +3541,10 @@
             >
               <div style={{ padding: '16px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(250px,1fr))', gap: '16px' }}>
                 <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}><div style={{ fontSize: '10px', fontWeight: 900, letterSpacing: '1.4px', textTransform: 'uppercase', color: '#4f46e5' }}>Inquiry command center</div><span aria-hidden="true" style={{ fontSize: '9px', fontWeight: 800, color: saveStatus === 'saved' ? '#047857' : '#1d4ed8' }}>{saveStatus === 'saved' ? '✓ Saved' : '• Saving...'}</span></div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}><div style={{ fontSize: '10px', fontWeight: 900, letterSpacing: '1.4px', textTransform: 'uppercase', color: '#4f46e5' }}>{_alloE2T("research_hub.ui.inquiry_command_center", "Inquiry command center")}</div><span aria-hidden="true" style={{ fontSize: '9px', fontWeight: 800, color: saveStatus === 'saved' ? '#047857' : '#1d4ed8' }}>{saveStatus === 'saved' ? _alloE2T("research_hub.ui.saved_2", "✓ Saved") : _alloE2T("research_hub.ui.saving", "• Saving...")}</span></div>
                   <h3 id="research-command-title" style={{ margin: '4px 0 0', fontSize: '18px', fontWeight: 900, color: '#0f172a' }}>{researchNextMove}</h3>
-                  <p style={{ margin: '5px 0 0', fontSize: '11px', lineHeight: 1.55, color: '#475569' }}>Your journal travels across every lane. Change lenses without losing evidence, models, sources, or revisions.</p>
-                  <div style={{ marginTop: '12px', height: '8px', borderRadius: '999px', overflow: 'hidden', background: '#e0e7ff' }} role="progressbar" aria-label="Inquiry progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={researchProgress}>
+                  <p style={{ margin: '5px 0 0', fontSize: '11px', lineHeight: 1.55, color: '#475569' }}>{_alloE2T("research_hub.ui.your_journal_travels_across_every_lane", "Your journal travels across every lane. Change lenses without losing evidence, models, sources, or revisions.")}</p>
+                  <div style={{ marginTop: '12px', height: '8px', borderRadius: '999px', overflow: 'hidden', background: '#e0e7ff' }} role="progressbar" aria-label={_alloE2T("research_hub.ui.inquiry_progress", "Inquiry progress")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={researchProgress}>
                     <div style={{ width: researchProgress + '%', height: '100%', borderRadius: '999px', background: 'linear-gradient(90deg,#4f46e5,#14b8a6)', transition: 'width 180ms ease' }} />
                   </div>
                   <div style={{ marginTop: '8px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(100px,1fr))', gap: '6px' }}>
@@ -3547,10 +3555,10 @@
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: '8px' }}>
                   {[
-                    { label: 'Evidence', value: (journal.evidenceCards || []).length },
-                    { label: 'Sources', value: (journal.sources || []).length },
-                    { label: 'Idea versions', value: (journal.modelSnapshots || []).length + (journal.framings || []).length + (journal.candidateConcepts || []).length },
-                    { label: 'Revisions', value: (journal.loopBacks || []).length },
+                    { label: _alloE2T("research_hub.ui.evidence", "Evidence"), value: (journal.evidenceCards || []).length },
+                    { label: _alloE2T("research_hub.ui.sources", "Sources"), value: (journal.sources || []).length },
+                    { label: _alloE2T("research_hub.ui.idea_versions", "Idea versions"), value: (journal.modelSnapshots || []).length + (journal.framings || []).length + (journal.candidateConcepts || []).length },
+                    { label: _alloE2T("research_hub.ui.revisions", "Revisions"), value: (journal.loopBacks || []).length },
                   ].map(function (metric) {
                     return <div key={metric.label} style={{ borderRadius: '12px', border: '1px solid #ffffff', background: 'rgba(255,255,255,0.88)', padding: '10px', boxShadow: '0 2px 8px rgba(15,23,42,0.05)' }}><div style={{ fontSize: '18px', fontWeight: 900, color: '#1e293b' }}>{metric.value}</div><div style={{ fontSize: '9px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#64748b' }}>{metric.label}</div></div>;
                   })}
@@ -3594,8 +3602,8 @@
               <div data-research-question-coach="true" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {!researchQuestionText && (
                   <div>
-                    <div style={{ marginBottom: '6px', fontSize: '10px', fontWeight: 800, color: '#475569' }}>Need a starting shape? Choose a stem, then make it yours.</div>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }} role="group" aria-label="Inquiry question starters">
+                    <div style={{ marginBottom: '6px', fontSize: '10px', fontWeight: 800, color: '#475569' }}>{_alloE2T("research_hub.ui.need_a_starting_shape_choose_a", "Need a starting shape? Choose a stem, then make it yours.")}</div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }} role="group" aria-label={_alloE2T("research_hub.ui.inquiry_question_starters", "Inquiry question starters")}>
                       {[
                         'What patterns do you notice in ',
                         'How might we improve ',
@@ -3614,7 +3622,7 @@
                         return <span key={signal.label} style={{ borderRadius: '999px', padding: '3px 7px', fontSize: '9px', fontWeight: 800, background: signal.met ? '#d1fae5' : '#f1f5f9', color: signal.met ? '#047857' : '#64748b' }}><span aria-hidden="true">{signal.met ? '✓ ' : '○ '}</span>{signal.label}</span>;
                       })}
                     </div>
-                    <div style={{ textAlign: 'right', whiteSpace: 'nowrap' }}><div style={{ fontSize: '11px', fontWeight: 900, color: researchQuestionReady === 4 ? '#047857' : '#4338ca' }}>{researchQuestionReady === 4 ? 'Ready to investigate' : researchQuestionReady + '/4 signals'}</div><div style={{ marginTop: '1px', fontSize: '9px', color: '#64748b' }}>{researchQuestionWords + ' words - ' + researchQuestionText.length + '/240 characters'}</div></div>
+                    <div style={{ textAlign: 'right', whiteSpace: 'nowrap' }}><div style={{ fontSize: '11px', fontWeight: 900, color: researchQuestionReady === 4 ? '#047857' : '#4338ca' }}>{researchQuestionReady === 4 ? _alloE2T("research_hub.ui.ready_to_investigate", "Ready to investigate") : researchQuestionReady + _alloE2T("research_hub.ui.4_signals", "/4 signals")}</div><div style={{ marginTop: '1px', fontSize: '9px', color: '#64748b' }}>{researchQuestionWords + (" " + _alloE2T("research_hub.ui.words", "words -") + " ") + researchQuestionText.length + _alloE2T("research_hub.ui.240_characters", "/240 characters")}</div></div>
                   </div>
                 )}
               </div>
@@ -3659,11 +3667,11 @@
                 {researchMethodMatch ? (
                   <div data-research-lane-match="true" style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', padding: '12px 14px', borderRadius: '14px', border: '1px solid #c7d2fe', background: 'linear-gradient(90deg,#eef2ff,#f8fafc)', flexWrap: 'wrap' }}>
                     <span aria-hidden="true" style={{ fontSize: '24px' }}>{researchMethodMatch.icon}</span>
-                    <div style={{ flex: '1 1 260px' }}><div style={{ fontSize: '10px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.8px', color: '#4f46e5' }}>Possible approach match - based only on words in your question</div><div style={{ marginTop: '2px', fontSize: '13px', fontWeight: 900, color: '#1e293b' }}>{researchMethodMatch.label}</div><p style={{ margin: '3px 0 0', fontSize: '11px', lineHeight: 1.5, color: '#475569' }}>{researchMethodMatch.reason}</p><p style={{ margin: '3px 0 0', fontSize: '10px', color: '#64748b' }}>This is not a verdict. Try another approach whenever a different method reveals something useful.</p></div>
-                    <button type="button" onClick={function () { var pack = methodPackById(researchMethodMatch.packId); if (pack) selectMethodPack(pack.id); }} style={{ flexShrink: 0, border: 0, borderRadius: '9px', background: '#4f46e5', color: '#fff', padding: '7px 10px', fontSize: '10px', fontWeight: 900, cursor: 'pointer' }}>Try this approach</button>
+                    <div style={{ flex: '1 1 260px' }}><div style={{ fontSize: '10px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.8px', color: '#4f46e5' }}>{_alloE2T("research_hub.ui.possible_approach_match_based_only_on", "Possible approach match - based only on words in your question")}</div><div style={{ marginTop: '2px', fontSize: '13px', fontWeight: 900, color: '#1e293b' }}>{researchMethodMatch.label}</div><p style={{ margin: '3px 0 0', fontSize: '11px', lineHeight: 1.5, color: '#475569' }}>{researchMethodMatch.reason}</p><p style={{ margin: '3px 0 0', fontSize: '10px', color: '#64748b' }}>{_alloE2T("research_hub.ui.this_is_not_a_verdict_try", "This is not a verdict. Try another approach whenever a different method reveals something useful.")}</p></div>
+                    <button type="button" onClick={function () { var pack = methodPackById(researchMethodMatch.packId); if (pack) selectMethodPack(pack.id); }} style={{ flexShrink: 0, border: 0, borderRadius: '9px', background: '#4f46e5', color: '#fff', padding: '7px 10px', fontSize: '10px', fontWeight: 900, cursor: 'pointer' }}>{_alloE2T("research_hub.ui.try_this_approach", "Try this approach")}</button>
                   </div>
                 ) : researchQuestionText ? (
-                  <div data-research-lane-match="true" style={{ padding: '10px 12px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#f8fafc', fontSize: '11px', color: '#475569' }}><strong>No single lens dominates.</strong> Choose the approach that matches what you want to do first; your Inquiry Portfolio will travel with you.</div>
+                  <div data-research-lane-match="true" style={{ padding: '10px 12px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#f8fafc', fontSize: '11px', color: '#475569' }}><strong>{_alloE2T("research_hub.ui.no_single_lens_dominates", "No single lens dominates.")}</strong> {_alloE2T("research_hub.ui.choose_the_approach_that_matches_what", "Choose the approach that matches what you want to do first; your Inquiry Portfolio will travel with you.")}</div>
                 ) : null}
                 <div style={{
                   display: 'grid',
@@ -3697,20 +3705,20 @@
                           <span style={{ display: 'block' }}>
                             <span style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                               <span style={{ margin: 0, fontSize: '14px', fontWeight: 800, color: '#1e293b' }}>{pack.label}</span>
-                              {researchMethodMatch && researchMethodMatch.packId === pack.id && <span style={{ borderRadius: '999px', padding: '2px 6px', background: '#4f46e5', color: '#fff', fontSize: '8px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.4px' }}>Approach match</span>}
-                              {selectedBefore && <span style={{ borderRadius: '999px', padding: '2px 6px', background: '#dcfce7', color: '#166534', fontSize: '8px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.4px' }}>Current approach</span>}
+                              {researchMethodMatch && researchMethodMatch.packId === pack.id && <span style={{ borderRadius: '999px', padding: '2px 6px', background: '#4f46e5', color: '#fff', fontSize: '8px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.4px' }}>{_alloE2T("research_hub.ui.approach_match", "Approach match")}</span>}
+                              {selectedBefore && <span style={{ borderRadius: '999px', padding: '2px 6px', background: '#dcfce7', color: '#166534', fontSize: '8px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.4px' }}>{_alloE2T("research_hub.ui.current_approach", "Current approach")}</span>}
                             </span>
                             <span style={{ display: 'block', margin: '2px 0 0', fontSize: '10px', fontWeight: 800, color: pack.color }}>{pack.family}</span>
                           </span>
                         </span>
                         <span style={{ display: 'block', margin: 0, fontSize: '12px', color: '#475569', lineHeight: 1.5 }}>{pack.blurb}</span>
                         <span style={{ display: 'block', width: '100%', padding: '8px 9px', borderRadius: '9px', background: 'rgba(255,255,255,0.78)', border: '1px solid ' + pack.border }}>
-                          <span style={{ display: 'block', fontSize: '9px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.45px', color: pack.color }}>What rigor looks like</span>
+                          <span style={{ display: 'block', fontSize: '9px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.45px', color: pack.color }}>{_alloE2T("research_hub.ui.what_rigor_looks_like", "What rigor looks like")}</span>
                           <span style={{ display: 'block', marginTop: '2px', fontSize: '10px', lineHeight: 1.45, color: '#475569' }}>{pack.rigor}</span>
                         </span>
                         <span style={{ marginTop: 'auto', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
                           <span style={{ fontSize: '10px', fontWeight: 800, color: '#475569' }}>{pack.bestFor}</span>
-                          <span style={{ fontSize: '10px', fontWeight: 900, color: pack.color }}>Open approach {'→'}</span>
+                          <span style={{ fontSize: '10px', fontWeight: 900, color: pack.color }}>{_alloE2T("research_hub.ui.open_approach", "Open approach")} {'→'}</span>
                         </span>
                         {lane && lane._placeholder && (
                           <span style={{
@@ -3782,67 +3790,66 @@
               <summary style={{ cursor: 'pointer', padding: '12px 14px', scrollMarginBlock: '96px', listStylePosition: 'inside', background: 'linear-gradient(90deg,#f8fafc,#eef2ff)' }}>
                 <span aria-hidden="true" style={{ fontSize: '16px' }}>{'🎒 '}</span>
                 <span style={{ fontSize: '12px', fontWeight: 900, color: '#1e293b' }}>{t('research_hub.journal_state_summary') || 'Inquiry Portfolio'}</span>
-                <span data-research-save-status="true" role="status" aria-live="polite" style={{ marginLeft: '8px', borderRadius: '999px', padding: '3px 7px', background: saveStatus === 'saved' ? '#d1fae5' : saveStatus === 'read-only' ? '#fef3c7' : '#dbeafe', color: saveStatus === 'saved' ? '#047857' : saveStatus === 'read-only' ? '#92400e' : '#1d4ed8', fontSize: '9px', fontWeight: 900 }}>{saveStatus === 'saved' ? 'Saved on this device' : saveStatus === 'read-only' ? 'Read-only recovery' : saveStatus === 'save unavailable' ? 'Save unavailable' : 'Saving latest changes...'}</span>
-                <span style={{ marginLeft: '8px', fontSize: '10px', color: '#64748b' }}>{researchProgress + '% inquiry progress'}</span>
+                <span data-research-save-status="true" role="status" aria-live="polite" style={{ marginLeft: '8px', borderRadius: '999px', padding: '3px 7px', background: saveStatus === 'saved' ? '#d1fae5' : saveStatus === 'read-only' ? '#fef3c7' : '#dbeafe', color: saveStatus === 'saved' ? '#047857' : saveStatus === 'read-only' ? '#92400e' : '#1d4ed8', fontSize: '9px', fontWeight: 900 }}>{saveStatus === 'saved' ? _alloE2T("research_hub.ui.saved_on_this_device", "Saved on this device") : saveStatus === 'read-only' ? _alloE2T("research_hub.ui.read_only_recovery", "Read-only recovery") : saveStatus === 'save unavailable' ? _alloE2T("research_hub.ui.save_unavailable", "Save unavailable") : _alloE2T("research_hub.ui.saving_latest_changes", "Saving latest changes...")}</span>
+                <span style={{ marginLeft: '8px', fontSize: '10px', color: '#64748b' }}>{researchProgress + _alloE2T("research_hub.ui.inquiry_progress_2", "% inquiry progress")}</span>
               </summary>
               <div style={{ padding: '14px', borderTop: '1px solid #e2e8f0' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(120px,1fr))', gap: '8px' }}>
                   {[
-                    { icon: '📌', label: 'Evidence', value: (journal.evidenceCards || []).length, detail: 'observations and records' },
-                    { icon: '🧰', label: 'Tool artifacts', value: (journal.capturedArtifacts || []).length, detail: 'approved provenance captures' },
-                    { icon: '🧭', label: 'Episodes', value: (journal.inquiryEpisodes || []).length, detail: 'documented method shifts' },
-                    { icon: '🔗', label: 'Sources', value: (journal.sources || []).length, detail: 'sources logged' },
-                    { icon: '💡', label: 'Ideas', value: (journal.modelSnapshots || []).length + (journal.candidateConcepts || []).length + (journal.framings || []).length, detail: 'models, concepts, framings' },
-                    { icon: '💬', label: 'Positions', value: (journal.claims || []).length + (journal.designClaims || []).length + (journal.compositions || []).length, detail: 'claims and compositions' },
-                    { icon: '🔄', label: 'Revisions', value: (journal.loopBacks || []).length, detail: 'documented loop-backs' },
+                    { icon: '📌', label: _alloE2T("research_hub.ui.evidence", "Evidence"), value: (journal.evidenceCards || []).length, detail: 'observations and records' },
+                    { icon: '🧰', label: _alloE2T("research_hub.ui.tool_artifacts_2", "Tool artifacts"), value: (journal.capturedArtifacts || []).length, detail: 'approved provenance captures' },
+                    { icon: '🧭', label: _alloE2T("research_hub.ui.episodes", "Episodes"), value: (journal.inquiryEpisodes || []).length, detail: 'documented method shifts' },
+                    { icon: '🔗', label: _alloE2T("research_hub.ui.sources", "Sources"), value: (journal.sources || []).length, detail: 'sources logged' },
+                    { icon: '💡', label: _alloE2T("research_hub.ui.ideas", "Ideas"), value: (journal.modelSnapshots || []).length + (journal.candidateConcepts || []).length + (journal.framings || []).length, detail: 'models, concepts, framings' },
+                    { icon: '💬', label: _alloE2T("research_hub.ui.positions", "Positions"), value: (journal.claims || []).length + (journal.designClaims || []).length + (journal.compositions || []).length, detail: 'claims and compositions' },
+                    { icon: '🔄', label: _alloE2T("research_hub.ui.revisions", "Revisions"), value: (journal.loopBacks || []).length, detail: 'documented loop-backs' },
                   ].map(function (item) {
                     return <div key={item.label} style={{ borderRadius: '12px', border: '1px solid #e2e8f0', background: '#f8fafc', padding: '10px' }}><div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}><span aria-hidden="true" style={{ fontSize: '17px' }}>{item.icon}</span><strong style={{ fontSize: '18px', color: '#1e293b' }}>{item.value}</strong></div><div style={{ marginTop: '3px', fontSize: '10px', fontWeight: 900, color: '#334155' }}>{item.label}</div><div style={{ marginTop: '1px', fontSize: '9px', color: '#64748b' }}>{item.detail}</div></div>;
                   })}
                 </div>
                 <div style={{ marginTop: '10px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: '8px' }}>
-                  <div style={{ borderRadius: '12px', border: '1px solid #e0e7ff', background: '#eef2ff', padding: '10px' }}><div style={{ fontSize: '9px', fontWeight: 900, textTransform: 'uppercase', color: '#4f46e5' }}>Current context</div><div style={{ marginTop: '4px', fontSize: '11px', color: '#334155' }}>{(DEV_LEVELS.filter(function (l) { return l.key === journal.devLevel; })[0] || { long: journal.devLevel }).long + ' reading level - ' + (activeMethodPack ? activeMethodPack.label + ' / ' : '') + (activeLane ? activeLane.label : 'No workspace selected')}</div></div>
-                  <div style={{ borderRadius: '12px', border: '1px solid #ccfbf1', background: '#f0fdfa', padding: '10px' }}><div style={{ fontSize: '9px', fontWeight: 900, textTransform: 'uppercase', color: '#0f766e' }}>Portfolio continuity</div><div style={{ marginTop: '4px', fontSize: '11px', color: '#334155' }}>Everything here travels with you when you switch inquiry approaches or workspaces.</div></div>
-                  <div style={{ borderRadius: '12px', border: '1px solid #fde68a', background: '#fffbeb', padding: '10px' }}><div style={{ fontSize: '9px', fontWeight: 900, textTransform: 'uppercase', color: '#b45309' }}>AI questions</div><div style={{ marginTop: '4px', fontSize: '11px', color: '#334155' }}>{(journal.aiCallCount || 0) + ' of ' + MAX_AI_CALLS_PER_SESSION + ' used this session - your authored work is not counted.'}</div></div>
+                  <div style={{ borderRadius: '12px', border: '1px solid #e0e7ff', background: '#eef2ff', padding: '10px' }}><div style={{ fontSize: '9px', fontWeight: 900, textTransform: 'uppercase', color: '#4f46e5' }}>{_alloE2T("research_hub.ui.current_context", "Current context")}</div><div style={{ marginTop: '4px', fontSize: '11px', color: '#334155' }}>{(DEV_LEVELS.filter(function (l) { return l.key === journal.devLevel; })[0] || { long: journal.devLevel }).long + (" " + _alloE2T("research_hub.ui.reading_level", "reading level -") + " ") + (activeMethodPack ? activeMethodPack.label + ' / ' : '') + (activeLane ? activeLane.label : _alloE2T("research_hub.ui.no_workspace_selected", "No workspace selected"))}</div></div>
+                  <div style={{ borderRadius: '12px', border: '1px solid #ccfbf1', background: '#f0fdfa', padding: '10px' }}><div style={{ fontSize: '9px', fontWeight: 900, textTransform: 'uppercase', color: '#0f766e' }}>{_alloE2T("research_hub.ui.portfolio_continuity", "Portfolio continuity")}</div><div style={{ marginTop: '4px', fontSize: '11px', color: '#334155' }}>{_alloE2T("research_hub.ui.everything_here_travels_with_you_when", "Everything here travels with you when you switch inquiry approaches or workspaces.")}</div></div>
+                  <div style={{ borderRadius: '12px', border: '1px solid #fde68a', background: '#fffbeb', padding: '10px' }}><div style={{ fontSize: '9px', fontWeight: 900, textTransform: 'uppercase', color: '#b45309' }}>{_alloE2T("research_hub.ui.ai_questions", "AI questions")}</div><div style={{ marginTop: '4px', fontSize: '11px', color: '#334155' }}>{(journal.aiCallCount || 0) + ' of ' + MAX_AI_CALLS_PER_SESSION + (" " + _alloE2T("research_hub.ui.used_this_session_your_authored_work", "used this session - your authored work is not counted."))}</div></div>
                 </div>
                 <div data-research-storage-health="true" style={{ marginTop: '12px', padding: '9px 10px', borderRadius: '10px', border: '1px solid ' + (storageHealth.status === 'healthy' ? '#bfdbfe' : storageHealth.status === 'warning' ? '#fcd34d' : '#fca5a5'), background: storageHealth.status === 'healthy' ? '#eff6ff' : storageHealth.status === 'warning' ? '#fffbeb' : '#fef2f2', fontSize: '10px', color: '#334155' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}><strong>Local portfolio storage</strong><span>{storageHealth.percent}% of the 4 MB AlloFlow safety budget</span></div>
-                  <div role="progressbar" aria-label="Research portfolio local storage" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, storageHealth.percent)} style={{ marginTop: '5px', height: '6px', borderRadius: '999px', overflow: 'hidden', background: '#e2e8f0' }}><div style={{ width: Math.min(100, storageHealth.percent) + '%', height: '100%', background: storageHealth.status === 'healthy' ? '#2563eb' : storageHealth.status === 'warning' ? '#d97706' : '#dc2626' }} /></div>
-                  {storageHealth.status !== 'healthy' && <div style={{ marginTop: '6px', color: storageHealth.status === 'warning' ? '#92400e' : '#991b1b' }}>Download the portfolio or artifact archive now. Large audio and tool artifacts can exceed browser storage even when the interface remains open.</div>}
-                  {saveStatus === 'save unavailable' && <div role="alert" style={{ marginTop: '6px', color: '#991b1b', fontWeight: 900 }}>The latest write failed. “Saved” is not being shown; download your portfolio before closing this page.</div>}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}><strong>{_alloE2T("research_hub.ui.local_portfolio_storage", "Local portfolio storage")}</strong><span>{storageHealth.percent}{_alloE2T("research_hub.ui.of_the_4_mb_alloflow_safety", "% of the 4 MB AlloFlow safety budget")}</span></div>
+                  <div role="progressbar" aria-label={_alloE2T("research_hub.ui.research_portfolio_local_storage", "Research portfolio local storage")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, storageHealth.percent)} style={{ marginTop: '5px', height: '6px', borderRadius: '999px', overflow: 'hidden', background: '#e2e8f0' }}><div style={{ width: Math.min(100, storageHealth.percent) + '%', height: '100%', background: storageHealth.status === 'healthy' ? '#2563eb' : storageHealth.status === 'warning' ? '#d97706' : '#dc2626' }} /></div>
+                  {storageHealth.status !== 'healthy' && <div style={{ marginTop: '6px', color: storageHealth.status === 'warning' ? '#92400e' : '#991b1b' }}>{_alloE2T("research_hub.ui.download_the_portfolio_or_artifact_archive", "Download the portfolio or artifact archive now. Large audio and tool artifacts can exceed browser storage even when the interface remains open.")}</div>}
+                  {saveStatus === 'save unavailable' && <div role="alert" style={{ marginTop: '6px', color: '#991b1b', fontWeight: 900 }}>{_alloE2T("research_hub.ui.the_latest_write_failed_saved_is", "The latest write failed. “Saved” is not being shown; download your portfolio before closing this page.")}</div>}
                 </div>
                 {legacyArtifacts.length > 0 && <details data-legacy-artifact-repair="true" style={{ marginTop: '9px', borderRadius: '10px', border: '1px solid #fcd34d', background: '#fffbeb' }}>
-                  <summary style={{ cursor: 'pointer', padding: '9px 10px', fontSize: '10px', fontWeight: 900, color: '#92400e' }}>{legacyArtifacts.length} legacy tool artifact(s) need context</summary>
-                  <div style={{ padding: '0 10px 10px', display: 'grid', gap: '8px' }}>{legacyArtifacts.map(function (artifact) { var draft = legacyDrafts[artifact.id] || ''; return <div key={artifact.id} style={{ padding: '8px', borderRadius: '8px', background: '#fff', border: '1px solid #fde68a' }}><strong style={{ fontSize: '10px', color: '#78350f' }}>{artifact.title || artifact.sourceToolName || 'Legacy artifact'}</strong><div style={{ marginTop: '3px', fontSize: '9px', color: '#92400e' }}>Original contract, version, license, or receipt data was not recorded. Do not reconstruct it from memory.</div>{artifact.legacyContextNote ? <div style={{ marginTop: '5px', fontSize: '10px', color: '#475569' }}><strong>Learner-added context:</strong> {artifact.legacyContextNote}</div> : <div style={{ marginTop: '6px' }}><textarea aria-label={'Context for ' + (artifact.title || 'legacy artifact')} value={draft} onChange={function (e) { var value = e.target.value.slice(0, 2000); setLegacyDrafts(function (prev) { return Object.assign({}, prev, { [artifact.id]: value }); }); }} rows={2} maxLength={2000} placeholder="What do you know about how you used this output? Leave unknown original metadata unknown." style={{ width: '100%', boxSizing: 'border-box', padding: '6px', borderRadius: '6px', border: '1px solid #d6d3d1', fontSize: '10px', fontFamily: 'inherit' }} /><button type="button" disabled={draft.trim().length < 12} onClick={function () { saveLegacyArtifactContext(artifact.id); }} style={{ marginTop: '5px', minHeight: '36px', padding: '5px 9px', borderRadius: '7px', border: 0, background: draft.trim().length >= 12 ? '#b45309' : '#cbd5e1', color: '#fff', fontWeight: 800, fontSize: '10px' }}>Save learner context</button></div>}</div>; })}</div>
+                  <summary style={{ cursor: 'pointer', padding: '9px 10px', fontSize: '10px', fontWeight: 900, color: '#92400e' }}>{legacyArtifacts.length} {_alloE2T("research_hub.ui.legacy_tool_artifact_s_need_context", "legacy tool artifact(s) need context")}</summary>
+                  <div style={{ padding: '0 10px 10px', display: 'grid', gap: '8px' }}>{legacyArtifacts.map(function (artifact) { var draft = legacyDrafts[artifact.id] || ''; return <div key={artifact.id} style={{ padding: '8px', borderRadius: '8px', background: '#fff', border: '1px solid #fde68a' }}><strong style={{ fontSize: '10px', color: '#78350f' }}>{artifact.title || artifact.sourceToolName || _alloE2T("research_hub.ui.legacy_artifact", "Legacy artifact")}</strong><div style={{ marginTop: '3px', fontSize: '9px', color: '#92400e' }}>{_alloE2T("research_hub.ui.original_contract_version_license_or_receipt", "Original contract, version, license, or receipt data was not recorded. Do not reconstruct it from memory.")}</div>{artifact.legacyContextNote ? <div style={{ marginTop: '5px', fontSize: '10px', color: '#475569' }}><strong>{_alloE2T("research_hub.ui.learner_added_context", "Learner-added context:")}</strong> {artifact.legacyContextNote}</div> : <div style={{ marginTop: '6px' }}><textarea aria-label={(_alloE2T("research_hub.ui.context_for", "Context for") + " ") + (artifact.title || _alloE2T("research_hub.ui.legacy_artifact_2", "legacy artifact"))} value={draft} onChange={function (e) { var value = e.target.value.slice(0, 2000); setLegacyDrafts(function (prev) { return Object.assign({}, prev, { [artifact.id]: value }); }); }} rows={2} maxLength={2000} placeholder={_alloE2T("research_hub.ui.what_do_you_know_about_how", "What do you know about how you used this output? Leave unknown original metadata unknown.")} style={{ width: '100%', boxSizing: 'border-box', padding: '6px', borderRadius: '6px', border: '1px solid #d6d3d1', fontSize: '10px', fontFamily: 'inherit' }} /><button type="button" disabled={draft.trim().length < 12} onClick={function () { saveLegacyArtifactContext(artifact.id); }} style={{ marginTop: '5px', minHeight: '36px', padding: '5px 9px', borderRadius: '7px', border: 0, background: draft.trim().length >= 12 ? '#b45309' : '#cbd5e1', color: '#fff', fontWeight: 800, fontSize: '10px' }}>{_alloE2T("research_hub.ui.save_learner_context", "Save learner context")}</button></div>}</div>; })}</div>
                 </details>}                <section data-portfolio-import-recovery="true" aria-labelledby="portfolio-import-title" style={{ marginTop: '12px', padding: '12px', borderRadius: '12px', border: '1px solid #bfdbfe', background: '#eff6ff' }}>
-                  <h4 id="portfolio-import-title" style={{ margin: 0, fontSize: '14px', color: '#1e3a8a' }}>Import and recovery</h4>
-                  <p style={{ margin: '5px 0 10px', fontSize: '13px', lineHeight: 1.5, color: '#475569' }}>Import an AlloFlow portfolio or validated interoperability bundle. Nothing changes until you review the summary and choose merge or replace.</p>
-                  <input ref={importInputRef} type="file" accept="application/json,.json,.jsonld" onChange={handlePortfolioFile} aria-label="Choose an AlloFlow portfolio JSON file" style={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }} />
+                  <h4 id="portfolio-import-title" style={{ margin: 0, fontSize: '14px', color: '#1e3a8a' }}>{_alloE2T("research_hub.ui.import_and_recovery", "Import and recovery")}</h4>
+                  <p style={{ margin: '5px 0 10px', fontSize: '13px', lineHeight: 1.5, color: '#475569' }}>{_alloE2T("research_hub.ui.import_an_alloflow_portfolio_or_validated", "Import an AlloFlow portfolio or validated interoperability bundle. Nothing changes until you review the summary and choose merge or replace.")}</p>
+                  <input ref={importInputRef} type="file" accept="application/json,.json,.jsonld" onChange={handlePortfolioFile} aria-label={_alloE2T("research_hub.ui.choose_an_alloflow_portfolio_json_file", "Choose an AlloFlow portfolio JSON file")} style={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }} />
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                    <button type="button" onClick={function () { if (importInputRef.current) importInputRef.current.click(); }} style={{ minHeight: '44px', padding: '8px 12px', borderRadius: '8px', border: 0, background: '#1d4ed8', color: '#fff', fontSize: '12px', fontWeight: 900 }}>Choose portfolio to import</button>
-                    <button type="button" disabled={!recoveryAvailable} onClick={restoreRecoveryPortfolio} style={{ minHeight: '44px', padding: '8px 12px', borderRadius: '8px', border: '1px solid #64748b', background: '#fff', color: '#334155', fontSize: '12px', fontWeight: 900, opacity: recoveryAvailable ? 1 : .55 }}>Restore recovery snapshot</button>
+                    <button type="button" onClick={function () { if (importInputRef.current) importInputRef.current.click(); }} style={{ minHeight: '44px', padding: '8px 12px', borderRadius: '8px', border: 0, background: '#1d4ed8', color: '#fff', fontSize: '12px', fontWeight: 900 }}>{_alloE2T("research_hub.ui.choose_portfolio_to_import", "Choose portfolio to import")}</button>
+                    <button type="button" disabled={!recoveryAvailable} onClick={restoreRecoveryPortfolio} style={{ minHeight: '44px', padding: '8px 12px', borderRadius: '8px', border: '1px solid #64748b', background: '#fff', color: '#334155', fontSize: '12px', fontWeight: 900, opacity: recoveryAvailable ? 1 : .55 }}>{_alloE2T("research_hub.ui.restore_recovery_snapshot", "Restore recovery snapshot")}</button>
                   </div>
-                  {mediaStatus === 'missing' && <div role="alert" style={{ marginTop: '8px', color: '#991b1b', fontSize: '13px', fontWeight: 800 }}>Some detached media could not be restored. Textual portfolio records remain available.</div>}
-                  {mediaStatus === 'hydrated' && <div role="status" style={{ marginTop: '8px', color: '#166534', fontSize: '12px' }}>Large media restored from protected browser storage.</div>}
+                  {mediaStatus === 'missing' && <div role="alert" style={{ marginTop: '8px', color: '#991b1b', fontSize: '13px', fontWeight: 800 }}>{_alloE2T("research_hub.ui.some_detached_media_could_not_be", "Some detached media could not be restored. Textual portfolio records remain available.")}</div>}
+                  {mediaStatus === 'hydrated' && <div role="status" style={{ marginTop: '8px', color: '#166534', fontSize: '12px' }}>{_alloE2T("research_hub.ui.large_media_restored_from_protected_browser", "Large media restored from protected browser storage.")}</div>}
                   {importPreview && <div role={importPreview.ok ? 'status' : 'alert'} data-import-preview="true" style={{ marginTop: '10px', padding: '10px', borderRadius: '8px', background: importPreview.ok ? '#fff' : '#fef2f2', border: '1px solid ' + (importPreview.ok ? '#93c5fd' : '#fca5a5'), fontSize: '13px', lineHeight: 1.5 }}>
-                    {importPreview.ok ? <><strong>Ready to import: {importPreview.fileName || 'portfolio'}</strong><div>{importPreview.summary.question || 'Untitled inquiry'} · {importPreview.summary.claims} claim(s) · {importPreview.summary.evidence} evidence record(s) · {importPreview.summary.revisions} revision(s)</div><p style={{ margin: '6px 0' }}>Merge keeps current records and adds new unique records. Replace uses the imported portfolio. Both choices save the current portfolio as a recovery snapshot first.</p><div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}><button type="button" onClick={function () { applyPortfolioImport('merge'); }} style={{ minHeight: '44px', padding: '8px 12px', border: 0, borderRadius: '8px', background: '#166534', color: '#fff', fontSize: '12px', fontWeight: 900 }}>Merge portfolios</button><button type="button" onClick={function () { applyPortfolioImport('replace'); }} style={{ minHeight: '44px', padding: '8px 12px', border: '1px solid #b91c1c', borderRadius: '8px', background: '#fff', color: '#b91c1c', fontSize: '12px', fontWeight: 900 }}>Replace after backup</button><button type="button" onClick={function () { setImportPreview(null); }} style={{ minHeight: '44px', padding: '8px 12px', border: '1px solid #64748b', borderRadius: '8px', background: '#fff', color: '#334155', fontSize: '12px', fontWeight: 900 }}>Cancel</button></div></> : <><strong>Import blocked</strong><ul style={{ margin: '5px 0 0', paddingLeft: '20px' }}>{(importPreview.errors || []).map(function (error, index) { return <li key={index}>{error}</li>; })}</ul><button type="button" onClick={function () { setImportPreview(null); }} style={{ marginTop: '8px', minHeight: '44px', padding: '8px 12px', border: '1px solid #64748b', borderRadius: '8px', background: '#fff', color: '#334155', fontSize: '12px', fontWeight: 900 }}>Dismiss</button></>}
+                    {importPreview.ok ? <><strong>{_alloE2T("research_hub.ui.ready_to_import", "Ready to import:")} {importPreview.fileName || 'portfolio'}</strong><div>{importPreview.summary.question || _alloE2T("research_hub.ui.untitled_inquiry", "Untitled inquiry")} · {importPreview.summary.claims} {_alloE2T("research_hub.ui.claim_s", "claim(s) ·")} {importPreview.summary.evidence} {_alloE2T("research_hub.ui.evidence_record_s", "evidence record(s) ·")} {importPreview.summary.revisions} {_alloE2T("research_hub.ui.revision_s", "revision(s)")}</div><p style={{ margin: '6px 0' }}>{_alloE2T("research_hub.ui.merge_keeps_current_records_and_adds", "Merge keeps current records and adds new unique records. Replace uses the imported portfolio. Both choices save the current portfolio as a recovery snapshot first.")}</p><div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}><button type="button" onClick={function () { applyPortfolioImport('merge'); }} style={{ minHeight: '44px', padding: '8px 12px', border: 0, borderRadius: '8px', background: '#166534', color: '#fff', fontSize: '12px', fontWeight: 900 }}>{_alloE2T("research_hub.ui.merge_portfolios", "Merge portfolios")}</button><button type="button" onClick={function () { applyPortfolioImport('replace'); }} style={{ minHeight: '44px', padding: '8px 12px', border: '1px solid #b91c1c', borderRadius: '8px', background: '#fff', color: '#b91c1c', fontSize: '12px', fontWeight: 900 }}>{_alloE2T("research_hub.ui.replace_after_backup", "Replace after backup")}</button><button type="button" onClick={function () { setImportPreview(null); }} style={{ minHeight: '44px', padding: '8px 12px', border: '1px solid #64748b', borderRadius: '8px', background: '#fff', color: '#334155', fontSize: '12px', fontWeight: 900 }}>{_alloE2T("research_hub.ui.cancel", "Cancel")}</button></div></> : <><strong>{_alloE2T("research_hub.ui.import_blocked", "Import blocked")}</strong><ul style={{ margin: '5px 0 0', paddingLeft: '20px' }}>{(importPreview.errors || []).map(function (error, index) { return <li key={index}>{error}</li>; })}</ul><button type="button" onClick={function () { setImportPreview(null); }} style={{ marginTop: '8px', minHeight: '44px', padding: '8px 12px', border: '1px solid #64748b', borderRadius: '8px', background: '#fff', color: '#334155', fontSize: '12px', fontWeight: 900 }}>{_alloE2T("research_hub.ui.dismiss", "Dismiss")}</button></>}
                   </div>}
                 </section>                <details data-inquiry-evidence-audit="true" open={inquiryAudit.status === 'action_needed'} style={{ marginTop: '12px', borderRadius: '12px', border: '1px solid ' + (inquiryAudit.status === 'ready' ? '#86efac' : inquiryAudit.status === 'action_needed' ? '#fca5a5' : '#fcd34d'), background: inquiryAudit.status === 'ready' ? '#f0fdf4' : inquiryAudit.status === 'action_needed' ? '#fef2f2' : '#fffbeb' }}>
-                  <summary style={{ cursor: 'pointer', padding: '10px 12px', fontSize: '11px', fontWeight: 900, color: '#334155' }}>
-                    Argument & evidence audit: {inquiryAudit.status === 'ready' ? 'ready' : inquiryAudit.counts.action + ' action / ' + inquiryAudit.counts.review + ' review'}
+                  <summary style={{ cursor: 'pointer', padding: '10px 12px', fontSize: '11px', fontWeight: 900, color: '#334155' }}>{_alloE2T("research_hub.ui.argument_evidence_audit", "Argument & evidence audit:")} {inquiryAudit.status === 'ready' ? 'ready' : inquiryAudit.counts.action + (" " + _alloE2T("research_hub.ui.action_2", "action /") + " ") + inquiryAudit.counts.review + ' review'}
                   </summary>
                   <div style={{ padding: '0 12px 12px', fontSize: '10px', color: '#475569' }}>
                     {inquiryAudit.issues.length ? (
                       <ul style={{ margin: 0, paddingLeft: '18px', display: 'grid', gap: '4px' }}>
-                        {inquiryAudit.issues.map(function (issue) { return <li key={issue.code}><strong>{issue.severity === 'action' ? 'Address:' : 'Review:'}</strong> {issue.message}</li>; })}
+                        {inquiryAudit.issues.map(function (issue) { return <li key={issue.code}><strong>{issue.severity === 'action' ? _alloE2T("research_hub.ui.address", "Address:") : _alloE2T("research_hub.ui.review_2", "Review:")}</strong> {issue.message}</li>; })}
                       </ul>
-                    ) : <span>No unsupported claims, unvetted linked sources, missing counterinterpretations, uninterpreted tool outputs, or incomplete reproducibility receipts were detected.</span>}
-                    <div style={{ marginTop: '7px', fontStyle: 'italic' }}>This is a reasoning check, not an automatic grade. The portfolio export includes the audit and integration-health receipt.</div>
+                    ) : <span>{_alloE2T("research_hub.ui.no_unsupported_claims_unvetted_linked_source", "No unsupported claims, unvetted linked sources, missing counterinterpretations, uninterpreted tool outputs, or incomplete reproducibility receipts were detected.")}</span>}
+                    <div style={{ marginTop: '7px', fontStyle: 'italic' }}>{_alloE2T("research_hub.ui.this_is_a_reasoning_check_not", "This is a reasoning check, not an automatic grade. The portfolio export includes the audit and integration-health receipt.")}</div>
                   </div>
                 </details>
-                <EvidenceGraphView graph={evidenceGraph} devLevel={journal.devLevel} onSaveRelationship={saveEvidenceRelationship} onRemoveRelationship={removeEvidenceRelationship} onDownloadGraph={downloadEvidenceGraph} onDownloadAnnotations={downloadWebAnnotations} onDownloadCitations={downloadCslCitations} onDownloadRoCrate={downloadRoCrate} onDownloadBundle={downloadInteroperabilityBundle} />                {integrationHealth.total > 0 && <div data-integration-health-summary="true" style={{ marginTop: '8px', padding: '8px 10px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #cbd5e1', fontSize: '10px', color: '#475569' }}><strong>Tool integration health:</strong> {integrationHealth.healthy} healthy · {integrationHealth.needsReview} review · {integrationHealth.actionNeeded} action needed.</div>}
+                <EvidenceGraphView graph={evidenceGraph} devLevel={journal.devLevel} onSaveRelationship={saveEvidenceRelationship} onRemoveRelationship={removeEvidenceRelationship} onDownloadGraph={downloadEvidenceGraph} onDownloadAnnotations={downloadWebAnnotations} onDownloadCitations={downloadCslCitations} onDownloadRoCrate={downloadRoCrate} onDownloadBundle={downloadInteroperabilityBundle} />                {integrationHealth.total > 0 && <div data-integration-health-summary="true" style={{ marginTop: '8px', padding: '8px 10px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #cbd5e1', fontSize: '10px', color: '#475569' }}><strong>{_alloE2T("research_hub.ui.tool_integration_health", "Tool integration health:")}</strong> {integrationHealth.healthy} {_alloE2T("research_hub.ui.healthy", "healthy ·")} {integrationHealth.needsReview} {_alloE2T("research_hub.ui.review_3", "review ·")} {integrationHealth.actionNeeded} {_alloE2T("research_hub.ui.action_needed", "action needed.")}</div>}
                 <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'flex-end', gap: '8px', flexWrap: 'wrap' }}>
-                  <button type="button" onClick={downloadToolArtifactArchive} disabled={!(journal.capturedArtifacts || []).length} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '10px', background: '#fff', border: '1px solid #0d9488', color: '#0f766e', fontWeight: 800, fontSize: '10px', cursor: (journal.capturedArtifacts || []).length ? 'pointer' : 'not-allowed' }}>Download artifact archive</button>
-                  {artifactArchiveReady && <button type="button" data-remove-downloaded-artifacts="true" onClick={removeDownloadedToolArtifacts} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '10px', background: '#fff7ed', border: '1px solid #ea580c', color: '#9a3412', fontWeight: 900, fontSize: '10px', cursor: 'pointer' }}>Remove downloaded artifacts from this device</button>}                  <button type="button" onClick={downloadInquiryPortfolio} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '10px', background: '#fff', border: '1px solid #818cf8', color: '#4338ca', fontWeight: 800, fontSize: '10px', cursor: 'pointer' }}>Download portfolio + provenance</button>
+                  <button type="button" onClick={downloadToolArtifactArchive} disabled={!(journal.capturedArtifacts || []).length} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '10px', background: '#fff', border: '1px solid #0d9488', color: '#0f766e', fontWeight: 800, fontSize: '10px', cursor: (journal.capturedArtifacts || []).length ? 'pointer' : 'not-allowed' }}>{_alloE2T("research_hub.ui.download_artifact_archive", "Download artifact archive")}</button>
+                  {artifactArchiveReady && <button type="button" data-remove-downloaded-artifacts="true" onClick={removeDownloadedToolArtifacts} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '10px', background: '#fff7ed', border: '1px solid #ea580c', color: '#9a3412', fontWeight: 900, fontSize: '10px', cursor: 'pointer' }}>{_alloE2T("research_hub.ui.remove_downloaded_artifacts_from_this_device", "Remove downloaded artifacts from this device")}</button>}                  <button type="button" onClick={downloadInquiryPortfolio} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '10px', background: '#fff', border: '1px solid #818cf8', color: '#4338ca', fontWeight: 800, fontSize: '10px', cursor: 'pointer' }}>{_alloE2T("research_hub.ui.download_portfolio_provenance", "Download portfolio + provenance")}</button>
                   <button type="button" onClick={requestClearJournal} style={{ minHeight: '44px', padding: '7px 12px', borderRadius: '10px', background: '#fff', border: '1px solid #fca5a5', color: '#b91c1c', fontWeight: 800, fontSize: '10px', cursor: 'pointer' }}>{t('research_hub.journal_reset') || 'Reset this inquiry'}</button>
                 </div>
               </div>

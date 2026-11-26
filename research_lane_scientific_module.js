@@ -1,3 +1,22 @@
+var _alloE2PropT = null;
+function _alloE2T(key, fallback, params) {
+  var fn = (typeof _alloE2PropT === "function" ? _alloE2PropT : null) || (typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try {
+      val = params !== void 0 ? fn(key, params) : fn(key);
+    } catch (_) {
+      val = null;
+    }
+  }
+  var out = typeof val === "string" && val.trim() && val !== key ? val : fallback;
+  if (params && typeof params === "object" && typeof out === "string") {
+    Object.keys(params).forEach(function(name) {
+      out = out.split("{" + name + "}").join(String(params[name]));
+    });
+  }
+  return out;
+}
 (function initResearchLaneScientific(retriesLeft) {
   "use strict";
   window.AlloModules = window.AlloModules || {};
@@ -60,49 +79,49 @@
   var STAGES = [
     {
       key: "notice_wonder",
-      label: "Notice & Wonder",
+      label: _alloE2T("scientific.ui.notice_wonder", "Notice & Wonder"),
       icon: "\u{1F440}",
-      shortLabel: "Notice",
+      shortLabel: _alloE2T("scientific.ui.notice", "Notice"),
       color: "#2563eb",
       loopBackTargets: []
     },
     {
       key: "model_it",
-      label: "Model-It",
+      label: _alloE2T("scientific.ui.model_it", "Model-It"),
       icon: "\u{1F9E0}",
-      shortLabel: "Model",
+      shortLabel: _alloE2T("scientific.ui.model", "Model"),
       color: "#7c3aed",
       loopBackTargets: ["notice_wonder"]
     },
     {
       key: "plan",
-      label: "Plan an Approach",
+      label: _alloE2T("scientific.ui.plan_an_approach", "Plan an Approach"),
       icon: "\u{1F5FA}\uFE0F",
-      shortLabel: "Plan",
+      shortLabel: _alloE2T("scientific.ui.plan", "Plan"),
       color: "#0f766e",
       loopBackTargets: ["notice_wonder", "model_it"]
     },
     {
       key: "gather",
-      label: "Gather Evidence",
+      label: _alloE2T("scientific.ui.gather_evidence", "Gather Evidence"),
       icon: "\u{1F50E}",
-      shortLabel: "Gather",
+      shortLabel: _alloE2T("scientific.ui.gather", "Gather"),
       color: "#b45309",
       loopBackTargets: ["notice_wonder", "model_it", "plan"]
     },
     {
       key: "interpret_argue",
-      label: "Interpret & Argue",
+      label: _alloE2T("scientific.ui.interpret_argue", "Interpret & Argue"),
       icon: "\u2696\uFE0F",
-      shortLabel: "Interpret",
+      shortLabel: _alloE2T("scientific.ui.interpret", "Interpret"),
       color: "#15803d",
       loopBackTargets: ["notice_wonder", "model_it", "plan", "gather"]
     },
     {
       key: "revise_share",
-      label: "Revise & Share",
+      label: _alloE2T("scientific.ui.revise_share", "Revise & Share"),
       icon: "\u{1F501}",
-      shortLabel: "Revise",
+      shortLabel: _alloE2T("scientific.ui.revise", "Revise"),
       color: "#4338ca",
       loopBackTargets: ["notice_wonder", "model_it", "plan", "gather", "interpret_argue"]
     }
@@ -144,58 +163,58 @@
     return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   }
   var LOOPBACK_CHIPS = [
-    { id: "new_evidence", label: "New evidence changed my mind", icon: "\u{1F4DD}" },
-    { id: "assumption_surfaced", label: "I noticed my model assumed something", icon: "\u{1F50D}" },
-    { id: "plan_mismatch", label: "My plan can't actually answer my Q", icon: "\u{1F914}" },
-    { id: "evidence_anomaly", label: "Something surprised me in the data", icon: "\u{1F4A1}" },
-    { id: "other", label: "Other (I will explain)", icon: "\u{1F4AC}" }
+    { id: "new_evidence", label: _alloE2T("scientific.ui.new_evidence_changed_my_mind", "New evidence changed my mind"), icon: "\u{1F4DD}" },
+    { id: "assumption_surfaced", label: _alloE2T("scientific.ui.i_noticed_my_model_assumed_something", "I noticed my model assumed something"), icon: "\u{1F50D}" },
+    { id: "plan_mismatch", label: _alloE2T("scientific.ui.my_plan_cant_actually_answer_my", "My plan can't actually answer my Q"), icon: "\u{1F914}" },
+    { id: "evidence_anomaly", label: _alloE2T("scientific.ui.something_surprised_me_in_the_data", "Something surprised me in the data"), icon: "\u{1F4A1}" },
+    { id: "other", label: _alloE2T("scientific.ui.other_i_will_explain", "Other (I will explain)"), icon: "\u{1F4AC}" }
   ];
   var METHOD_MENU = [
     {
       key: "controlled",
-      label: "Controlled experiment",
+      label: _alloE2T("scientific.ui.controlled_experiment", "Controlled experiment"),
       fits: "You can isolate one variable, manipulate it, hold others constant, and measure an outcome.",
       doesntFit: "The thing you care about can't be ethically or practically manipulated."
     },
     {
       key: "observational",
-      label: "Structured observation",
+      label: _alloE2T("scientific.ui.structured_observation", "Structured observation"),
       fits: "The phenomenon happens on its own and you want to record what occurs, when, and with what.",
       doesntFit: "You need to know WHY with high confidence \u2014 observation shows patterns, not isolated causes."
     },
     {
       key: "simulation",
-      label: "Simulation / model run",
+      label: _alloE2T("scientific.ui.simulation_model_run", "Simulation / model run"),
       fits: "You can build or use a model (digital, physical, mathematical) to explore system behavior.",
       doesntFit: "The real system has dynamics your simulation doesn't represent \u2014 conclusions hold only if the model is faithful."
     },
     {
       key: "secondary_data",
-      label: "Secondary-data analysis",
+      label: _alloE2T("scientific.ui.secondary_data_analysis", "Secondary-data analysis"),
       fits: "Someone has already collected good data on this and your question is about patterns in it.",
       doesntFit: "The data wasn't collected for YOUR question \u2014 your variables may not be in there."
     },
     {
       key: "comparative",
-      label: "Comparative case study",
+      label: _alloE2T("scientific.ui.comparative_case_study", "Comparative case study"),
       fits: "You want to compare 2-4 cases that differ on the thing you care about.",
       doesntFit: "You only have one case \u2014 comparison needs at least two and ideally varied."
     },
     {
       key: "replicate",
-      label: "Replicate a published finding",
+      label: _alloE2T("scientific.ui.replicate_a_published_finding", "Replicate a published finding"),
       fits: "Someone reported a result and you want to see if it holds when YOU run it. This is real science \u2014 not 'just copying'.",
       doesntFit: "You don't have access to the original method in enough detail to follow it faithfully."
     },
     {
       key: "measurement_design",
-      label: "Measurement design",
+      label: _alloE2T("scientific.ui.measurement_design", "Measurement design"),
       fits: "Before any of the above, you need to figure out HOW to measure the thing.",
       doesntFit: "You already have a trusted measurement \u2014 going meta would waste your time."
     },
     {
       key: "mixed",
-      label: "Mixed approach",
+      label: _alloE2T("scientific.ui.mixed_approach", "Mixed approach"),
       fits: "Your question genuinely needs two methods together. Name BOTH and why.",
       doesntFit: "You're picking 'mixed' because you can't decide \u2014 pick one as primary first."
     }
@@ -775,7 +794,7 @@
     wonder_sorter: {
       id: "wonder_sorter",
       stage: "notice_wonder",
-      label: "Sort my wonderings",
+      label: _alloE2T("scientific.ui.sort_my_wonderings", "Sort my wonderings"),
       gateCheck: wonderSorterGate,
       buildPrompt: wonderSorterPrompt,
       validate: wonderSorterValidate
@@ -783,7 +802,7 @@
     model_surfacer: {
       id: "model_surfacer",
       stage: "model_it",
-      label: "Surface my model",
+      label: _alloE2T("scientific.ui.surface_my_model", "Surface my model"),
       gateCheck: modelSurfacerGate,
       buildPrompt: modelSurfacerPrompt,
       validate: modelSurfacerValidate
@@ -791,7 +810,7 @@
     steelman_second_pass: {
       id: "steelman_second_pass",
       stage: "interpret_argue",
-      label: "Show me another reading",
+      label: _alloE2T("scientific.ui.show_me_another_reading", "Show me another reading"),
       gateCheck: steelmanSecondPassGate,
       buildPrompt: steelmanSecondPassPrompt,
       validate: steelmanValidate
@@ -799,7 +818,7 @@
     honest_uncertainty: {
       id: "honest_uncertainty",
       stage: "revise_share",
-      label: "Question my labels",
+      label: _alloE2T("scientific.ui.question_my_labels", "Question my labels"),
       gateCheck: honestUncertaintyGate,
       buildPrompt: honestUncertaintyPrompt,
       validate: honestUncertaintyValidate
@@ -855,7 +874,7 @@
             onClick: function() {
               if (typeof onJump === "function") onJump(s.key);
             },
-            "aria-label": s.label + (isActive ? " (current stage)" : "") + (hasWork ? " (has work)" : ""),
+            "aria-label": s.label + (isActive ? " " + _alloE2T("scientific.ui.current_stage", "(current stage)") : "") + (hasWork ? " " + _alloE2T("scientific.ui.has_work", "(has work)") : ""),
             "aria-current": isActive ? "step" : void 0,
             style: {
               position: "absolute",
@@ -908,7 +927,7 @@
       "div",
       {
         role: "tablist",
-        "aria-label": "Stage navigation",
+        "aria-label": _alloE2T("scientific.ui.stage_navigation", "Stage navigation"),
         style: {
           display: "flex",
           flexWrap: "wrap",
@@ -1174,7 +1193,7 @@
           }
         },
         /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#7c3aed", fontWeight: 800 } }, "v", s.v, hasLoopOrigin && /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { marginLeft: "4px" } }, "\u{1F501}")),
-        /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#475569", marginTop: "2px" } }, new Date(s.ts || 0).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), " \xB7 ", s.confidence || "?", " conf."),
+        /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#475569", marginTop: "2px" } }, new Date(s.ts || 0).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), " \xB7 ", s.confidence || "?", " ", _alloE2T("scientific.ui.conf", "conf.")),
         /* @__PURE__ */ React.createElement("div", { style: {
           marginTop: "4px",
           fontSize: "11px",
@@ -1194,7 +1213,7 @@
       border: "1px solid #cbd5e1",
       fontSize: "12px",
       color: "#1e293b"
-    } }, /* @__PURE__ */ React.createElement("strong", null, "v", snaps[expandedIdx].v, " (", snaps[expandedIdx].confidence || "?", " confidence)"), /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", lineHeight: 1.6 } }, snaps[expandedIdx].text), snaps[expandedIdx].knownUnknowns && /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", fontSize: "11px", color: "#475569" } }, /* @__PURE__ */ React.createElement("em", null, t("scientific.timeline_unknowns_at_v") || "Known unknowns at this version:", " "), snaps[expandedIdx].knownUnknowns), snaps[expandedIdx].loopBackOrigin && /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", fontSize: "11px", color: "#7c3aed" } }, /* @__PURE__ */ React.createElement("em", null, t("scientific.timeline_revision_after_loop") || "Revision after looping back from: ", " "), _stageByKey(snaps[expandedIdx].loopBackOrigin.fromStage) ? _stageByKey(snaps[expandedIdx].loopBackOrigin.fromStage).label : snaps[expandedIdx].loopBackOrigin.fromStage)));
+    } }, /* @__PURE__ */ React.createElement("strong", null, "v", snaps[expandedIdx].v, " (", snaps[expandedIdx].confidence || "?", " ", _alloE2T("scientific.ui.confidence", "confidence)")), /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", lineHeight: 1.6 } }, snaps[expandedIdx].text), snaps[expandedIdx].knownUnknowns && /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", fontSize: "11px", color: "#475569" } }, /* @__PURE__ */ React.createElement("em", null, t("scientific.timeline_unknowns_at_v") || "Known unknowns at this version:", " "), snaps[expandedIdx].knownUnknowns), snaps[expandedIdx].loopBackOrigin && /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", fontSize: "11px", color: "#7c3aed" } }, /* @__PURE__ */ React.createElement("em", null, t("scientific.timeline_revision_after_loop") || "Revision after looping back from: ", " "), _stageByKey(snaps[expandedIdx].loopBackOrigin.fromStage) ? _stageByKey(snaps[expandedIdx].loopBackOrigin.fromStage).label : snaps[expandedIdx].loopBackOrigin.fromStage)));
   }
   function ExemplarGate(props) {
     var t = props.t;
@@ -1373,10 +1392,10 @@
       return /* @__PURE__ */ React.createElement("li", { key: i }, /* @__PURE__ */ React.createElement("em", null, aiScalarText(s.kind)), ': "', aiScalarText(s.verbatim), '"', s.why_this_kind_question && /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", color: "#7c3aed" } }, aiScalarText(s.why_this_kind_question)));
     }))), pairs && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#5b21b6" } }, t("scientific.assumption_probes_label") || "Questions about phrases from your model"), pairs.map(function(p, i) {
       return /* @__PURE__ */ React.createElement("div", { key: i, style: { marginTop: "4px", fontSize: "12px" } }, /* @__PURE__ */ React.createElement("em", null, '"', aiScalarText(p.quoted_phrase), '"'), renderQuestions(p.assumption_probe_questions, ""));
-    }), data.entities_question && /* @__PURE__ */ React.createElement("p", { style: { marginTop: "6px", fontSize: "12px", color: "#1e293b" } }, aiScalarText(data.entities_question)), data.relationships_question && /* @__PURE__ */ React.createElement("p", { style: { marginTop: "4px", fontSize: "12px", color: "#1e293b" } }, aiScalarText(data.relationships_question))), another && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#5b21b6" } }, t("scientific.another_reading_label") || "AI offers another reading (additional, not the alternative)"), Array.isArray(another.cited_evidence) && /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", color: "#475569" } }, /* @__PURE__ */ React.createElement("strong", null, "Cites: "), another.cited_evidence.filter(Boolean).map(function(ce, i) {
+    }), data.entities_question && /* @__PURE__ */ React.createElement("p", { style: { marginTop: "6px", fontSize: "12px", color: "#1e293b" } }, aiScalarText(data.entities_question)), data.relationships_question && /* @__PURE__ */ React.createElement("p", { style: { marginTop: "4px", fontSize: "12px", color: "#1e293b" } }, aiScalarText(data.relationships_question))), another && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#5b21b6" } }, t("scientific.another_reading_label") || "AI offers another reading (additional, not the alternative)"), Array.isArray(another.cited_evidence) && /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", color: "#475569" } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("scientific.ui.cites", "Cites:"), " "), another.cited_evidence.filter(Boolean).map(function(ce, i) {
       return /* @__PURE__ */ React.createElement("div", { key: i }, "\xB7 #", aiScalarText(ce.card_id), ' \u2014 "', aiScalarText(ce.quoted_snippet), '"');
     })), renderQuestions(another.assumptions_required_questions, t("scientific.assumptions_required_label") || "Questions about what would have to hold:"), renderQuestions(another.disconfirmer_questions, t("scientific.disconfirmer_label") || "Questions about what would disconfirm this:"), renderQuestions(data.comparison_prompt_questions, t("scientific.comparison_label") || "Compare the readings:"), data.framing_note && /* @__PURE__ */ React.createElement("p", { style: { marginTop: "6px", fontSize: "11px", color: "#7c3aed", fontStyle: "italic" } }, aiScalarText(data.framing_note))), perClaim && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#5b21b6" } }, t("scientific.per_claim_label") || "Questions about your labels"), /* @__PURE__ */ React.createElement("ul", { style: { margin: "4px 0 0", paddingLeft: "18px", fontSize: "12px", lineHeight: 1.6 } }, perClaim.map(function(pc, i) {
-      return /* @__PURE__ */ React.createElement("li", { key: i }, /* @__PURE__ */ React.createElement("strong", null, "Claim ", aiScalarText(pc.claim_index || i + 1)), " [", aiScalarText(pc.student_label), ", AI flag: ", aiScalarText(pc.calibration_flag), "]", renderQuestions(pc.label_probe_questions, ""));
+      return /* @__PURE__ */ React.createElement("li", { key: i }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("scientific.ui.claim", "Claim"), " ", aiScalarText(pc.claim_index || i + 1)), " [", aiScalarText(pc.student_label), _alloE2T("scientific.ui.ai_flag", ", AI flag:"), " ", aiScalarText(pc.calibration_flag), "]", renderQuestions(pc.label_probe_questions, ""));
     })), renderQuestions(data.revision_observation_questions, t("scientific.revision_obs_label") || "Questions about what changed:")), renderQuestions(data.questions_to_consider, t("scientific.questions_to_consider_label") || "More questions to consider:"), renderQuestions(data.coverage_questions, t("scientific.coverage_questions_label") || "Questions about coverage:"));
   }
   function NoticeWonderStage(props) {
@@ -1481,14 +1500,14 @@
         background: "#f8fafc",
         fontSize: "12px",
         color: "#1e293b"
-      } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2022"), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }, w.text || "[voice " + (w.durationS || "?") + "s]"), /* @__PURE__ */ React.createElement(
+      } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2022"), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }, w.text || _alloE2T("scientific.ui.voice", "[voice") + " " + (w.durationS || "?") + "s]"), /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
           onClick: function() {
             removeWondering(w.id);
           },
-          "aria-label": "Remove this wondering",
+          "aria-label": _alloE2T("scientific.ui.remove_this_wondering", "Remove this wondering"),
           style: {
             minWidth: "44px",
             minHeight: "44px",
@@ -1562,7 +1581,7 @@
         type: "button",
         disabled: busy || !aiAllowed,
         onClick: askSort,
-        title: !aiAllowed ? "AI helper is currently unavailable." : void 0,
+        title: !aiAllowed ? _alloE2T("scientific.ui.ai_helper_is_currently_unavailable", "AI helper is currently unavailable.") : void 0,
         style: {
           alignSelf: "flex-start",
           minHeight: "44px",
@@ -1580,7 +1599,7 @@
         }
       },
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F916} "),
-      !aiAllowed ? "AI helper unavailable" : busy ? t("scientific.sorting") || "Sorting\u2026" : t("scientific.sort_button") || "Sort my wonderings"
+      !aiAllowed ? _alloE2T("scientific.ui.ai_helper_unavailable", "AI helper unavailable") : busy ? t("scientific.sorting") || "Sorting\u2026" : t("scientific.sort_button") || "Sort my wonderings"
     ), aiResult && aiResult.blocked && /* @__PURE__ */ React.createElement(BlockedNote, { t, reason: aiResult.detail || aiResult.blockedReason }), aiResult && !aiResult.blocked && aiResult.data && /* @__PURE__ */ React.createElement(AiResultPanel, { t, data: aiResult.data, primitives }));
   }
   function ModelItStage(props) {
@@ -1775,7 +1794,7 @@
         type: "button",
         disabled: busy || !aiAllowed,
         onClick: askSurface,
-        title: !aiAllowed ? "AI helper is currently unavailable." : void 0,
+        title: !aiAllowed ? _alloE2T("scientific.ui.ai_helper_is_currently_unavailable", "AI helper is currently unavailable.") : void 0,
         style: {
           minHeight: "44px",
           padding: "8px 14px",
@@ -1792,7 +1811,7 @@
         }
       },
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F916} "),
-      !aiAllowed ? "AI helper unavailable" : busy ? t("scientific.surfacing") || "Surfacing\u2026" : t("scientific.surface_button") || "Surface my model"
+      !aiAllowed ? _alloE2T("scientific.ui.ai_helper_unavailable", "AI helper unavailable") : busy ? t("scientific.surfacing") || "Surfacing\u2026" : t("scientific.surface_button") || "Surface my model"
     ))), aiResult && aiResult.blocked && /* @__PURE__ */ React.createElement(BlockedNote, { t, reason: aiResult.detail || aiResult.blockedReason }), aiResult && !aiResult.blocked && aiResult.data && /* @__PURE__ */ React.createElement(AiResultPanel, { t, data: aiResult.data, primitives }));
   }
   function PlanStage(props) {
@@ -1861,8 +1880,8 @@
           }
         },
         /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "12px", color: "#1e293b" } }, m.label),
-        /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#475569", lineHeight: 1.4 } }, /* @__PURE__ */ React.createElement("em", null, "Fits when:"), " ", m.fits),
-        /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#b91c1c", lineHeight: 1.4 } }, /* @__PURE__ */ React.createElement("em", null, "Doesn't fit when:"), " ", m.doesntFit)
+        /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#475569", lineHeight: 1.4 } }, /* @__PURE__ */ React.createElement("em", null, _alloE2T("scientific.ui.fits_when", "Fits when:")), " ", m.fits),
+        /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#b91c1c", lineHeight: 1.4 } }, /* @__PURE__ */ React.createElement("em", null, _alloE2T("scientific.ui.doesnt_fit_when", "Doesn't fit when:")), " ", m.doesntFit)
       );
     }))), method && /* @__PURE__ */ React.createElement("div", { style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #e2e8f0" } }, /* @__PURE__ */ React.createElement("label", { style: { display: "block", fontSize: "12px", fontWeight: 700, color: "#1e293b" } }, t("scientific.why_method_fits") || "Why does THIS method fit MY question?", /* @__PURE__ */ React.createElement(
       "textarea",
@@ -2050,7 +2069,7 @@
           onClick: function() {
             props.onRemove(c.id);
           },
-          "aria-label": "Remove evidence card",
+          "aria-label": _alloE2T("scientific.ui.remove_evidence_card", "Remove evidence card"),
           style: { minWidth: "44px", minHeight: "44px", display: "inline-flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", color: "#475569", cursor: "pointer" }
         },
         "\u2715"
@@ -2215,7 +2234,7 @@
         type: "button",
         disabled: busy || !canAsk || !aiAllowed,
         onClick: askAnother,
-        title: !aiAllowed ? "AI helper is currently unavailable." : void 0,
+        title: !aiAllowed ? _alloE2T("scientific.ui.ai_helper_is_currently_unavailable", "AI helper is currently unavailable.") : void 0,
         style: {
           alignSelf: "flex-start",
           minHeight: "44px",
@@ -2233,7 +2252,7 @@
         }
       },
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F916} "),
-      !aiAllowed ? "AI helper unavailable" : busy ? t("scientific.asking") || "Asking\u2026" : t("scientific.ask_another_button") || "Show me another reading"
+      !aiAllowed ? _alloE2T("scientific.ui.ai_helper_unavailable", "AI helper unavailable") : busy ? t("scientific.asking") || "Asking\u2026" : t("scientific.ask_another_button") || "Show me another reading"
     ), aiResult && aiResult.blocked && /* @__PURE__ */ React.createElement(BlockedNote, { t, reason: aiResult.detail || aiResult.blockedReason }), aiResult && !aiResult.blocked && aiResult.data && /* @__PURE__ */ React.createElement(AiResultPanel, { t, data: aiResult.data, primitives }), (aiResult && !aiResult.blocked || (journal.aiHistory || []).some(function(h) {
       return h && h.touchpoint === "steelman_second_pass" && !h.blocked;
     }) || !!(comp && comp.trim())) && /* @__PURE__ */ React.createElement(
@@ -2447,7 +2466,7 @@
           resize: "vertical"
         }
       }
-    ), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px", display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" } }, /* @__PURE__ */ React.createElement("fieldset", { style: { padding: 0, margin: 0, border: "none", display: "inline-flex", gap: "8px", flexWrap: "wrap", alignItems: "center" } }, /* @__PURE__ */ React.createElement("legend", { style: { fontSize: "11px", color: "#475569", fontWeight: 700, float: "left", marginRight: "6px", lineHeight: "44px" } }, "Confidence:"), ["low", "medium", "high"].map(function(c) {
+    ), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px", display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" } }, /* @__PURE__ */ React.createElement("fieldset", { style: { padding: 0, margin: 0, border: "none", display: "inline-flex", gap: "8px", flexWrap: "wrap", alignItems: "center" } }, /* @__PURE__ */ React.createElement("legend", { style: { fontSize: "11px", color: "#475569", fontWeight: 700, float: "left", marginRight: "6px", lineHeight: "44px" } }, _alloE2T("scientific.ui.confidence_2", "Confidence:")), ["low", "medium", "high"].map(function(c) {
       return /* @__PURE__ */ React.createElement("label", { key: c, style: { display: "inline-flex", alignItems: "center", gap: "3px", minHeight: "44px", padding: "0 4px", fontSize: "11px", color: "#475569", cursor: "pointer" } }, /* @__PURE__ */ React.createElement("input", { type: "radio", name: "rev-conf", value: c, checked: revConf === c, onChange: function() {
         setRevConf(c);
       } }), c);
@@ -2563,10 +2582,10 @@
         borderRadius: "10px",
         background: c.staleLabel ? "#fef3c7" : "#f8fafc",
         border: "1px solid " + (c.staleLabel ? "#fbbf24" : "#e2e8f0")
-      } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", color: "#1e293b", marginBottom: "6px" } }, /* @__PURE__ */ React.createElement("strong", null, idx + 1, "."), " ", c.text, c.staleLabel && /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "6px", fontSize: "10px", color: "#92400e", fontWeight: 700 } }, "label is stale \u2014 your model changed")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, [
-        { k: "supported", label: "Supported", color: "#15803d" },
-        { k: "overreach", label: "Overreach", color: "#b45309" },
-        { k: "still_unknown", label: "Still unknown", color: "#4f46e5" }
+      } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", color: "#1e293b", marginBottom: "6px" } }, /* @__PURE__ */ React.createElement("strong", null, idx + 1, "."), " ", c.text, c.staleLabel && /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "6px", fontSize: "10px", color: "#92400e", fontWeight: 700 } }, _alloE2T("scientific.ui.label_is_stale_your_model_changed", "label is stale \u2014 your model changed"))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, [
+        { k: "supported", label: _alloE2T("scientific.ui.supported", "Supported"), color: "#15803d" },
+        { k: "overreach", label: _alloE2T("scientific.ui.overreach", "Overreach"), color: "#b45309" },
+        { k: "still_unknown", label: _alloE2T("scientific.ui.still_unknown", "Still unknown"), color: "#4f46e5" }
       ].map(function(opt) {
         var selected = c.label === opt.k;
         return /* @__PURE__ */ React.createElement(
@@ -2601,7 +2620,7 @@
           onClick: function() {
             removeClaim(c.id);
           },
-          "aria-label": "Remove claim",
+          "aria-label": _alloE2T("scientific.ui.remove_claim", "Remove claim"),
           style: { marginLeft: "auto", minWidth: "44px", minHeight: "44px", display: "inline-flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", color: "#475569", cursor: "pointer", fontSize: "12px" }
         },
         "\u2715"
@@ -2612,7 +2631,7 @@
         type: "button",
         disabled: busy || !canAsk || !aiAllowed,
         onClick: askQuestion,
-        title: !aiAllowed ? "AI helper is currently unavailable." : void 0,
+        title: !aiAllowed ? _alloE2T("scientific.ui.ai_helper_is_currently_unavailable", "AI helper is currently unavailable.") : void 0,
         style: {
           alignSelf: "flex-start",
           minHeight: "44px",
@@ -2630,7 +2649,7 @@
         }
       },
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F916} "),
-      !aiAllowed ? "AI helper unavailable" : busy ? t("scientific.questioning") || "Questioning\u2026" : t("scientific.question_my_labels") || "Question my labels"
+      !aiAllowed ? _alloE2T("scientific.ui.ai_helper_unavailable", "AI helper unavailable") : busy ? t("scientific.questioning") || "Questioning\u2026" : t("scientific.question_my_labels") || "Question my labels"
     ), aiResult && aiResult.blocked && /* @__PURE__ */ React.createElement(BlockedNote, { t, reason: aiResult.detail || aiResult.blockedReason }), aiResult && !aiResult.blocked && aiResult.data && /* @__PURE__ */ React.createElement(AiResultPanel, { t, data: aiResult.data, primitives }));
   }
   function BlockedNote(props) {
@@ -2861,7 +2880,7 @@
     ));
   }
   window.ResearchHub.registerLane("scientific", {
-    label: "Scientific Inquiry",
+    label: _alloE2T("scientific.ui.scientific_inquiry", "Scientific Inquiry"),
     tagline: "Phenomenon Workbench",
     icon: "\u{1F52C}",
     blurb: "Notice a phenomenon, draft a model, pick from observational, experimental, modeling, or comparative methods, then loop back as evidence accumulates. AI here surfaces assumptions and asks questions \u2014 it never writes your model.",

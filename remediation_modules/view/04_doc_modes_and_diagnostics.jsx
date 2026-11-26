@@ -655,6 +655,7 @@ function PdfDiagnosticsLog(props) {
   const R = (typeof window !== 'undefined' && window.React) ? window.React : null;
   if (!R) return null; // invariant across renders (window.React never toggles) → hook order stays stable
   const t = (props && props.t) || ((k) => k);
+  const __t = (key, english, params) => _pdfSafeT(t, key, english, params);
   const addToast = (props && props.addToast) || function () {};
   const docPipeline = (props && props.docPipeline) || null;
   const [open, setOpen] = R.useState(false);
@@ -724,7 +725,7 @@ function PdfDiagnosticsLog(props) {
   const _diagnosticBundle = async () => {
     if (bundleBusy) return;
     if (!docPipeline || typeof docPipeline.getDiagnosticSnapshot !== 'function') {
-      addToast('Diagnostic bundle is unavailable until the pipeline is ready.', 'error');
+      addToast(__t("pdf_audit.ui.diagnostic_bundle_is_unavailable_until_the", "Diagnostic bundle is unavailable until the pipeline is ready."), 'error');
       return;
     }
     if (typeof window === 'undefined' || !window.JSZip) {
@@ -783,11 +784,11 @@ function PdfDiagnosticsLog(props) {
       _flash(setPanelNote, downloaded
         ? ('Diagnostic bundle downloaded as ' + fileName + (copied ? '; bundle.json is also on the clipboard.' : '.'))
         : ('Diagnostic bundle copied to the clipboard' + (inCanvas ? ' (Canvas cannot save files): paste it into a file named bundle.json and attach that.' : ' (the download was blocked): paste it into a file named bundle.json.')), 12000);
-      addToast('Diagnostic bundle ' + (downloaded ? 'downloaded' : 'ready in clipboard') + (copied ? '; bundle.json copied.' : '.'), downloaded ? 'success' : 'info');
+      addToast((__t("pdf_audit.ui.diagnostic_bundle", "Diagnostic bundle") + " ") + (downloaded ? __t("pdf_audit.ui.downloaded", "downloaded") : __t("pdf_audit.ui.ready_in_clipboard", "ready in clipboard")) + (copied ? __t("pdf_audit.ui.bundle_json_copied", "; bundle.json copied.") : '.'), downloaded ? 'success' : 'info');
     } catch (e) {
       _flash(setBundleState, '✗ Failed');
       _flash(setPanelNote, 'Diagnostic bundle failed: ' + (e && e.message ? e.message : 'unknown error'), 12000);
-      addToast('Diagnostic bundle failed: ' + (e && e.message ? e.message : 'unknown error'), 'error');
+      addToast((__t("pdf_audit.ui.diagnostic_bundle_failed", "Diagnostic bundle failed:") + " ") + (e && e.message ? e.message : __t("pdf_audit.ui.unknown_error", "unknown error")), 'error');
     } finally {
       setBundleBusy(false);
     }
@@ -865,18 +866,18 @@ function PdfDiagnosticsLog(props) {
               _flash(setCachesState, '✓ Cleared' + (_res && Number.isFinite(_res.cleared) ? ' ' + _res.cleared : ''));
               _flash(setPanelNote, (t('pdf_audit.diag.caches_cleared') || 'Document caches cleared') + (_res && Number.isFinite(_res.cleared) ? ' (' + _res.cleared + ')' : '') + '. The next run starts fresh.', 6000);
               addToast('🧹 ' + ((t('pdf_audit.diag.caches_cleared') || 'Document caches cleared') + (_res && Number.isFinite(_res.cleared) ? ' (' + _res.cleared + ')' : '')), 'success');
-            } catch (e) { _flash(setCachesState, '✗ Failed'); _flash(setPanelNote, 'Cache clear failed: ' + ((e && e.message) || e), 12000); addToast('Cache clear failed: ' + ((e && e.message) || e), 'error'); }
+            } catch (e) { _flash(setCachesState, '✗ Failed'); _flash(setPanelNote, 'Cache clear failed: ' + ((e && e.message) || e), 12000); addToast((__t("pdf_audit.ui.cache_clear_failed", "Cache clear failed:") + " ") + ((e && e.message) || e), 'error'); }
           }}
           className="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs"
           title={t('pdf_audit.diag.forget_caches_title') || 'Forget cached audit/remediation results so the next run is fully fresh (diagnostics)'}
         >{cachesState || ('🧹 ' + (t('pdf_audit.diag.forget_caches') || 'Forget caches'))}</button>
-        <button type="button" onClick={_diagnosticBundle} disabled={bundleBusy} className="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-600 disabled:opacity-60 text-xs" title="Download a privacy-safe developer diagnostic bundle">{bundleBusy ? 'Building...' : (bundleState || 'Diagnostic bundle')}</button>
+        <button type="button" onClick={_diagnosticBundle} disabled={bundleBusy} className="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-600 disabled:opacity-60 text-xs" title={__t("pdf_audit.ui.download_a_privacy_safe_developer_diagnostic", "Download a privacy-safe developer diagnostic bundle")}>{bundleBusy ? 'Building...' : (bundleState || __t("pdf_audit.ui.diagnostic_bundle", "Diagnostic bundle"))}</button>
         <button type="button" onClick={() => setOpen(false)} className="ml-auto px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs" aria-label={t('pdf_audit.diag.close_aria') || 'Close diagnostics log'}>{t('pdf_audit.diag.close') || 'Close'}</button>
       </div>
       {(panelNote || bundleFallback) && (
         <div className="px-3 py-2 border-t border-slate-700 text-[11px] text-slate-200" role="status">
           {panelNote}
-          {bundleFallback && <textarea readOnly value={bundleFallback} onFocus={(e) => { try { e.target.select(); } catch (_) {} }} aria-label="Diagnostic bundle JSON. Select all and copy." className="mt-1 w-full h-24 text-[10px] font-mono bg-slate-800 text-slate-100 rounded p-1" />}
+          {bundleFallback && <textarea readOnly value={bundleFallback} onFocus={(e) => { try { e.target.select(); } catch (_) {} }} aria-label={__t("pdf_audit.ui.diagnostic_bundle_json_select_all_and", "Diagnostic bundle JSON. Select all and copy.")} className="mt-1 w-full h-24 text-[10px] font-mono bg-slate-800 text-slate-100 rounded p-1" />}
         </div>
       )}
     </div>

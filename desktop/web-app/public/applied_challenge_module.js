@@ -4,6 +4,23 @@
 if (window.AlloModules && window.AlloModules.AppliedChallengeModule) { return; }
 var React = window.React;
 if (!React) { console.error('[AppliedChallenge] React not found on window'); return; }
+var _alloF2TFn = null;
+function _alloF2T(key, english, params) {
+  var fn = typeof _alloF2TFn === "function" ? _alloF2TFn : typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT : null;
+  var value = "";
+  try {
+    value = fn ? fn(key, params) : "";
+  } catch (_) {
+    value = "";
+  }
+  var out = typeof value === "string" && value && value !== key ? value : english;
+  if (params && typeof params === "object") {
+    return String(out).replace(/\{([^{}]+)\}/g, function(m, k) {
+      return params[k] !== void 0 && params[k] !== null ? String(params[k]) : m;
+    });
+  }
+  return out;
+}
 const APPLIED_CHALLENGE_FAMILIES = Object.freeze({
   investigate: {
     label: "Investigate",
@@ -962,15 +979,16 @@ function appliedChallengeReviewFollowups(value, t) {
   return result;
 }
 function appliedChallengeReviewItems(value, t) {
+  if (typeof t === "function") _alloF2TFn = t;
   const data = normalizeAppliedChallengeData(value), w = data.workspace;
   const usable = data.validationCycles.filter((cycle) => cycle.source !== "ai" || ["use", "adapt"].includes(cycle.disposition));
   const observed = usable.some((cycle) => cycle.observation.evidence.trim());
   const decision = usable.some((cycle) => cycle.decision.action !== "pending" && cycle.decision.reasoning.trim());
   return [
-    { id: "question", label: "Working question", stage: 0, recorded: !!w.workingQuestion.trim() && (w.questionAccepted || w.workingQuestion !== data.brief.drivingQuestion) },
-    { id: "response", label: "My response", stage: 2, recorded: appliedChallengeHasResponse(w) },
-    { id: "evidence", label: "Lesson connection", stage: 1, recorded: appliedChallengeEvidenceHasNotes(w.evidence, t) || data.evidenceLedger.some((row) => row.claim.trim() && appliedChallengeEvidenceHasNotes(row.evidence, t)) },
-    { id: "check", label: "What I checked", stage: 3, recorded: !!w.testReflection.trim() || observed },
+    { id: "question", label: _alloF2T("applied_challenge.review.part.question", "Working question"), stage: 0, recorded: !!w.workingQuestion.trim() && (w.questionAccepted || w.workingQuestion !== data.brief.drivingQuestion) },
+    { id: "response", label: _alloF2T("applied_challenge.export.preset.response", "My response"), stage: 2, recorded: appliedChallengeHasResponse(w) },
+    { id: "evidence", label: _alloF2T("applied_challenge.feedback.lesson", "Lesson connection"), stage: 1, recorded: appliedChallengeEvidenceHasNotes(w.evidence, t) || data.evidenceLedger.some((row) => row.claim.trim() && appliedChallengeEvidenceHasNotes(row.evidence, t)) },
+    { id: "check", label: _alloF2T("applied_challenge.review.part.check", "What I checked"), stage: 3, recorded: !!w.testReflection.trim() || observed },
     { id: "decision", label: "Keep or revise, and why", stage: 3, recorded: !!w.revision.trim() || decision },
     { id: "transfer", label: "Where else this could help", stage: 4, recorded: !!w.transferReflection.trim() }
   ].map((item) => {

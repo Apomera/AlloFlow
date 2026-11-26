@@ -3835,7 +3835,7 @@ if (typeof window !== 'undefined') window.AlloReportWriterTesting = Object.assig
                 const backupEpoch = sensitiveWorkspace.captureEpoch();
                 const backupConfirmMsg = 'This encrypted backup includes saved Report Writer records. Temporary source documents, paste previews and uncommitted imports are excluded and will remain open here. Preserve those materials separately. Continue with a saved-records backup?';
                 const confirmed = (typeof window !== 'undefined' && window.AlloFlowUX && typeof window.AlloFlowUX.confirm === 'function')
-                    ? await window.AlloFlowUX.confirm(backupConfirmMsg, { title: 'Back up saved records?', confirmText: 'Continue backup', cancelText: 'Cancel', tone: 'warning' }).catch(() => false)
+                    ? await window.AlloFlowUX.confirm(backupConfirmMsg, { title: __alloT("report_writer.ui.back_up_saved_records", "Back up saved records?"), confirmText: __alloT("report_writer.ui.continue_backup", "Continue backup"), cancelText: __alloT("report_writer.cancel", "Cancel"), tone: 'warning' }).catch(() => false)
                     : (typeof window.confirm === 'function' && window.confirm(backupConfirmMsg));
                 sensitiveWorkspace.assertCurrent(backupEpoch);
                 if (!confirmed) {
@@ -3873,7 +3873,7 @@ if (typeof window !== 'undefined') window.AlloReportWriterTesting = Object.assig
                 sensitiveWorkspace.assertCanExport(kind);
                 return true;
             } catch (error) {
-                if (!error || error.name !== 'AbortError') addToast('The protected workspace could not approve this export.', 'error');
+                if (!error || error.name !== 'AbortError') addToast(__alloT("report_writer.ui.the_protected_workspace_could_not_approve", "The protected workspace could not approve this export."), 'error');
                 return false;
             }
         };
@@ -4494,7 +4494,7 @@ Return ONLY the adapted text, no commentary.`;
             safeSetItem(PERSIST_PREF_KEY, enabled ? 'true' : 'false');
             if (!enabled) {
                 [DRAFT_KEY, SAVED_KEY, REFS_STORAGE_KEY, STYLE_STORAGE_KEY].forEach(safeRemoveItem);
-                try { await sensitiveWorkspace.flush(); } catch { addToast('Encrypted record deletion could not be confirmed. Keep the workspace open and try again.', 'error'); return; }
+                try { await sensitiveWorkspace.flush(); } catch { addToast(__alloT("report_writer.ui.encrypted_record_deletion_could_not_be", "Encrypted record deletion could not be confirmed. Keep the workspace open and try again."), 'error'); return; }
                 if (addToast) addToast(__alloT('report_writer.toast_persistent_device_storage_disabled_and_stored', 'Persistent device storage disabled and stored clinical data cleared. Current session data remains open.'), 'info');
             } else {
                 const staged = [
@@ -4504,7 +4504,7 @@ Return ONLY the adapted text, no commentary.`;
                     safeSetItem(STYLE_STORAGE_KEY, styleProfile)
                 ].every(Boolean);
                 try { if (!staged) throw new Error('Protected staging failed'); await sensitiveWorkspace.flush(); }
-                catch { addToast('Encrypted autosave could not be confirmed. Keep the workspace open and try again.', 'error'); return; }
+                catch { addToast(__alloT("report_writer.ui.encrypted_autosave_could_not_be_confirmed", "Encrypted autosave could not be confirmed. Keep the workspace open and try again."), 'error'); return; }
                 if (addToast) addToast(__alloT('report_writer.toast_encrypted_storage_enabled', 'Encrypted device storage enabled for Report Writer.'), 'info');
             }
         };
@@ -4513,7 +4513,7 @@ Return ONLY the adapted text, no commentary.`;
             safeSetItem(PERSIST_PREF_KEY, 'false');
             [DRAFT_KEY, SAVED_KEY, REFS_STORAGE_KEY, STYLE_STORAGE_KEY].forEach(safeRemoveItem);
             setSavedReports([]);
-            try { await sensitiveWorkspace.flush(); } catch { addToast('Encrypted record deletion could not be confirmed. Keep the workspace open and try again.', 'error'); return; }
+            try { await sensitiveWorkspace.flush(); } catch { addToast(__alloT("report_writer.ui.encrypted_record_deletion_could_not_be", "Encrypted record deletion could not be confirmed. Keep the workspace open and try again."), 'error'); return; }
             if (addToast) addToast(__alloT('report_writer.toast_stored_report_writer_data_cleared_from', 'Stored Report Writer data cleared from this device. Current unsaved session remains open.'), 'success');
         };
         const discardTemporarySources = () => {
@@ -5649,7 +5649,7 @@ Return ONLY JSON:
                     );
                 } catch (e) {
                     warnLog('[Report] psycheck import failed:', e);
-                    if (operationIsCurrent(operation) && addToast) addToast('The discrepancy report could not be imported. Check the file and try again.', 'error');
+                    if (operationIsCurrent(operation) && addToast) addToast(__alloT("report_writer.ui.the_discrepancy_report_could_not_be", "The discrepancy report could not be imported. Check the file and try again."), 'error');
                 } finally {
                     fileReadersRef.current.delete(reader);
                     if (inputEl) inputEl.value = '';
@@ -6556,7 +6556,7 @@ Return ONLY valid JSON:
         try { sensitiveWorkspace.assertCanTransmit('ai'); approvedAi = true; } catch {}
         return h('div', { ref: panelRootRef, className: 'space-y-4' },
             !approvedAi && h('p', { role: 'note', className: 'rounded-lg border border-sky-300 bg-sky-50 p-3 text-sm' },
-                'Clinical AI processing is disabled until this school deployment approves its connection. Local editing, imports and confirmed readable exports remain available.'),
+                __alloT("report_writer.ui.clinical_ai_processing_is_disabled_until", "Clinical AI processing is disabled until this school deployment approves its connection. Local editing, imports and confirmed readable exports remain available.")),
             sensitivePromptReview && typeof SensitivePromptReview === 'function' && h(SensitivePromptReview, {
                 React,
                 review: sensitivePromptReview,
@@ -6564,12 +6564,12 @@ Return ONLY valid JSON:
                 onCancel: (id) => sensitivePromptGateRef.current && sensitivePromptGateRef.current.cancel(id)
             }),
             hasTemporarySources && h('aside', { role: 'note', 'aria-label': __alloT("report_writer.a11y_temporary_report_writer_sources", 'Temporary Report Writer sources'), className: 'rounded-lg border border-amber-400 bg-amber-50 p-3 text-sm' },
-                h('p', null, 'Temporary source documents, paste previews and uncommitted imports are not included in saved-records backups. Preserve them separately or explicitly discard them before locking.'),
+                h('p', null, __alloT("report_writer.ui.temporary_source_documents_paste_previews_an", "Temporary source documents, paste previews and uncommitted imports are not included in saved-records backups. Preserve them separately or explicitly discard them before locking.")),
                 h('button', { type: 'button', className: 'mt-2 rounded border border-amber-700 px-3 py-1', onClick: () => setConfirmationRequest({
-                    title: 'Discard temporary source materials?',
+                    title: __alloT("report_writer.ui.discard_temporary_source_materials", "Discard temporary source materials?"),
                     message: 'This clears case document originals, score paste previews, uncommitted imports and the discrepancy file. Entered scores, the report draft and saved records remain.',
-                    confirmLabel: 'Discard temporary sources', onConfirm: discardTemporarySources
-                }) }, 'Review and discard temporary sources')
+                    confirmLabel: __alloT("report_writer.ui.discard_temporary_sources", "Discard temporary sources"), onConfirm: discardTemporarySources
+                }) }, __alloT("report_writer.ui.review_and_discard_temporary_sources", "Review and discard temporary sources"))
             ),
             confirmationRequest && h('div', {
                 ref: confirmationOverlayRef,
@@ -7751,7 +7751,7 @@ Return ONLY valid JSON:
                                             h('li', { key: i, className: 'leading-snug' },
                                                 h('div', { className: 'flex items-start gap-1' },
                                                     h('span', { className: 'font-bold ' + (d.kind === 'subtest_attribution' ? 'text-red-700' : 'text-amber-700') },
-                                                        (d.kind === 'subtest_attribution' ? '⚠ CRITICAL: ' : '• ') +
+                                                        (d.kind === 'subtest_attribution' ? (__alloT("report_writer.ui.critical", "⚠ CRITICAL:") + " ") : '• ') +
                                                         String(d.kind || '').replace(/_/g, ' ')),
                                                     h('span', { className: 'flex-1' },
                                                         ' — ', d.detail || '')
@@ -8153,7 +8153,7 @@ Return ONLY valid JSON:
                     h('summary', { className: 'text-xs font-medium text-slate-700 px-3 py-2 cursor-pointer hover:bg-slate-100 rounded-lg' }, ('📄 ' + __alloT('report_writer.preview_full_report', 'Preview Full Report'))),
                     h('div', { className: 'px-4 py-3 space-y-3 max-h-[400px] overflow-y-auto' },
                         h('h2', { className: 'text-sm font-bold text-center text-slate-800' }, reportTitle),
-                        h('p', { className: 'text-xs text-center text-slate-600' }, `Student: ${effectiveStudentName || '[Student]'} | Age: ${studentAge || 'N/A'} | Grade: ${studentGrade || 'N/A'} | Date: ${new Date().toLocaleDateString()}`),
+                        h('p', { className: 'text-xs text-center text-slate-600' }, __alloT("report_writer.ui.student_age_grade_date", "Student: {v1} | Age: {v2} | Grade: {v3} | Date: {v4}", { v1: effectiveStudentName || '[Student]', v2: studentAge || 'N/A', v3: studentGrade || 'N/A', v4: new Date().toLocaleDateString() })),
                         h('hr', { className: 'border-slate-200' }),
                         Object.entries(exportSections).map(([section, text]) =>
                             h('div', { key: section },
@@ -8231,7 +8231,7 @@ Return ONLY valid JSON:
                 if (work && typeof work.flush === 'function') await work.flush({ reason: 'close', forLock: false });
                 if (typeof onClose === 'function') onClose();
             } catch {
-                if (typeof addToast === 'function') addToast('The protected report could not be saved. Keep this workspace open and try again.', 'error');
+                if (typeof addToast === 'function') addToast(__alloT("report_writer.ui.the_protected_report_could_not_be", "The protected report could not be saved. Keep this workspace open and try again."), 'error');
             } finally { closingRef.current = false; }
         };
         // Escape, a click outside the dialog and the close button all used to
@@ -8392,10 +8392,10 @@ Return ONLY valid JSON:
         });
         return h('div', { className: 'fixed inset-0 z-[9999] bg-black/50 flex items-center justify-center p-4' },
             h('div', { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'rw-protected-title', className: 'bg-white rounded-xl max-w-lg p-6 space-y-3' },
-                h('h1', { id: 'rw-protected-title', className: 'text-lg font-bold' }, 'Protected Report Writer'),
-                h('p', { role: 'status' }, loadFailed ? 'The protected workspace could not load. Clinical records remain closed.' : 'Loading the protected clinical workspace. Clinical records remain closed.'),
-                h('button', { type: 'button', autoFocus: true, onClick: () => setAttempt(value => value + 1) }, 'Retry protected workspace'),
-                h('button', { type: 'button', onClick: props.onClose }, 'Close')
+                h('h1', { id: 'rw-protected-title', className: 'text-lg font-bold' }, __alloT("report_writer.ui.protected_report_writer", "Protected Report Writer")),
+                h('p', { role: 'status' }, loadFailed ? __alloT("report_writer.ui.the_protected_workspace_could_not_load", "The protected workspace could not load. Clinical records remain closed.") : __alloT("report_writer.ui.loading_the_protected_clinical_workspace_cli", "Loading the protected clinical workspace. Clinical records remain closed.")),
+                h('button', { type: 'button', autoFocus: true, onClick: () => setAttempt(value => value + 1) }, __alloT("report_writer.ui.retry_protected_workspace", "Retry protected workspace")),
+                h('button', { type: 'button', onClick: props.onClose }, __alloT("report_writer.ui.close", "Close"))
             )
         );
     };

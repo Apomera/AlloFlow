@@ -1,3 +1,16 @@
+var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 // note_taking_templates_source.jsx
 // Multi-session note-taking resources (Cornell Notes / Lab Report / Reading Response).
 // Lesson-aware pre-population; persists to History so a student's "notebook" is
@@ -18,6 +31,21 @@ function _ntAiUsable(kind, fn) {
 const _ntSanitizeUntrusted = (val) => String(val == null ? '' : val).replace(/<\/?UNTRUSTED_[A-Z0-9_]*>/gi, '');
 const _ntFenceUntrusted = (tag, val) => '<UNTRUSTED_' + tag + '>\n' + _ntSanitizeUntrusted(val) + '\n</UNTRUSTED_' + tag + '>';
 const _genId = (prefix) => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+const _ntWrapT = (rawT) => (k, fb, params) => {
+  const p = (fb && typeof fb === 'object') ? fb : params;
+  const fallback = typeof fb === 'string' ? fb : undefined;
+  if (typeof rawT === 'function') {
+    try {
+      const v = p !== undefined ? rawT(k, p) : rawT(k);
+      if (typeof v === 'string' && v.trim() && v !== k) return v;
+    } catch (_) {}
+  }
+  let out = fallback !== undefined ? fallback : k;
+  if (p && typeof p === 'object') {
+    Object.keys(p).forEach((name) => { out = out.split('{' + name + '}').join(String(p[name])); });
+  }
+  return out;
+};
 
 // Loose comparison for Guided Notes self-check: case/space/punctuation/accent-insensitive
 // so "Mitochondria." matches "mitochondria" and "celula" matches "célula". Deliberately
@@ -349,7 +377,7 @@ function _normalizeNotesFeedback(value) {
 // Inline panel that displays the feedback after the AI returns. Strengths-
 // first design: green strength block (top), amber growth nudge (middle), soft
 // source-alignment note (bottom, only if non-empty), small XP toast.
-const _NotesFeedbackPanel = ({ feedback, xpEarned, onDismiss, t, earlierDraft, earlierSource }) => {
+const _NotesFeedbackPanel = ({ feedback, xpEarned, onDismiss, t, earlierDraft, earlierSource }) => { if (typeof t === 'function') _alloW2PropT = t; 
   if (!feedback) return null;
   return (
     <div className="max-w-3xl mx-auto px-4 pb-6">
@@ -416,7 +444,7 @@ function _notesDraftFingerprint(templateType, data) {
 function _notesFeedbackIsEarlier(feedback, draft) { return !!feedback && (!feedback.draftFingerprint || feedback.draftFingerprint !== draft); }
 if (typeof window !== 'undefined') { window.AlloModules = window.AlloModules || {}; window.AlloModules.NoteTakingDraftFingerprint = data => _notesDraftFingerprint((data && data.templateType) || 'cornell-notes', data || {}); }
 function _noteText(t,key,fallback) { const value=typeof t==='function'?t(key):null; return value && value!==key ? value : fallback; }
-function _useNotesFeedback(props, templateType) {
+function _useNotesFeedback(props, templateType) { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
   const feedback = props.generatedContent?.data?.feedback || null;
   const [isLoading, setIsLoading] = React.useState(false);
   const [xpEarned, setXpEarned] = React.useState(0);
@@ -429,7 +457,7 @@ function _useNotesFeedback(props, templateType) {
   current.current = { id:generatedContent?.id, draft:_notesDraftFingerprint(templateType, generatedContent?.data || {}), allowed:!!callGemini, sourceScope:_notesSourceScope(inputText) };
   React.useEffect(() => { mounted.current=true; return () => { mounted.current=false; feedbackRequest.current++; }; }, []);
   React.useEffect(() => { feedbackRequest.current++; setIsLoading(false); setXpEarned(0); }, [generatedContent?.id, props.activeProfileId, props.previewMode, !!callGemini]);
-  const t = props.t || ((k, d) => d || k);
+  const t = _ntWrapT(props.t);
 
   const requestFeedback = React.useCallback(async () => {
     if (typeof callGemini !== 'function') {
@@ -475,7 +503,7 @@ function _useNotesFeedback(props, templateType) {
       if (_ntSelfHarm) {
         const _ntFlag = typeof props.onSafetyFlag === 'function' ? props.onSafetyFlag : null;
         if (_ntFlag) { try { _ntFlag(Object.assign({}, _ntSelfHarm, { source: 'note_taking_' + templateType, context: _studentNoteText.slice(0, 100), aiGenerated: false })); } catch (_) {} }
-        addToast('We paused feedback for a moment because what you wrote sounds heavy. Please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line). You are not alone.', 'warn');
+        addToast(_alloW2T("note_taking.ui.we_paused_feedback_for_a_moment", "We paused feedback for a moment because what you wrote sounds heavy. Please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line). You are not alone."), 'warn');
         if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') {
           try { window.SelHub.showCrisisModal({ toolName: 'Note-Taking Feedback', contentSnippet: _studentNoteText.slice(0, 200) }); } catch (_) {}
         }
@@ -548,7 +576,7 @@ function _useNotesFeedback(props, templateType) {
 // the material to outside knowledge, a real-world example, an analogy, or a memory
 // hook of their own — generative connection-making (elaborative interrogation /
 // self-explanation). Always optional; never gates AI feedback.
-const _ConnectionsSection = ({ value, onChange, hint, t }) => {
+const _ConnectionsSection = ({ value, onChange, hint, t }) => { if (typeof t === 'function') _alloW2PropT = t; 
   const tt = t || ((k, d) => d || k);
   return (
     <_CardSection
@@ -570,7 +598,7 @@ const _ConnectionsSection = ({ value, onChange, hint, t }) => {
 };
 
 // Inline "Get AI Feedback" button used by each view above the footer.
-const _GetFeedbackButton = ({ onClick, isLoading, disabled, hidden, t, colorClass = 'emerald' }) => {
+const _GetFeedbackButton = ({ onClick, isLoading, disabled, hidden, t, colorClass = 'emerald' }) => { if (typeof t === 'function') _alloW2PropT = t; 
   if (hidden) return null;
   const palette = ({
     emerald: 'bg-emerald-700 hover:bg-emerald-800 text-white border-emerald-700',
@@ -609,7 +637,7 @@ const _formatNoteDate = (value) => {
 };
 
 // Shared read-aloud button for note-taking templates (UDL auditory self-editing).
-const _NoteListenButton = ({ getText, t, resourceId, kind }) => {
+const _NoteListenButton = ({ getText, t, resourceId, kind }) => { if (typeof t === 'function') _alloW2PropT = t; 
   const [speaking, setSpeaking] = React.useState(false);
   const listenerRef = React.useRef(null);
   const stopListener = () => {
@@ -678,10 +706,10 @@ const _cornellCueGuidance = (cue) => typeof cue?.guidance === 'string' && cue.gu
 // key terms / anticipated questions from today's source; Notes column has
 // structural scaffolds the student fills during the lesson; Summary band
 // the student writes after.
-const CornellNotesView = React.memo((props) => {
+const CornellNotesView = React.memo((props) => { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
   const generatedContent = props.generatedContent;
   const handleNoteUpdate = props.handleNoteUpdate || (() => {});
-  const t = props.t || ((k, d) => d || k);
+  const t = _ntWrapT(props.t);
   const isTeacherMode = !!props.isTeacherMode;
   const data = (generatedContent && generatedContent.data) || {};
   const title = data.title || '';
@@ -907,10 +935,10 @@ const CornellNotesView = React.memo((props) => {
 });
 
 // ── Lab Report ──────────────────────────────────────────────────────────
-const LabReportView = React.memo((props) => {
+const LabReportView = React.memo((props) => { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
   const generatedContent = props.generatedContent;
   const handleNoteUpdate = props.handleNoteUpdate || (() => {});
-  const t = props.t || ((k, d) => d || k);
+  const t = _ntWrapT(props.t);
   const data = (generatedContent && generatedContent.data) || {};
   const title = data.title || '';
   const question = data.question || '';
@@ -1066,10 +1094,10 @@ const LabReportView = React.memo((props) => {
 });
 
 // ── Reading Response Journal Entry ──────────────────────────────────────
-const ReadingResponseView = React.memo((props) => {
+const ReadingResponseView = React.memo((props) => { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
   const generatedContent = props.generatedContent;
   const handleNoteUpdate = props.handleNoteUpdate || (() => {});
-  const t = props.t || ((k, d) => d || k);
+  const t = _ntWrapT(props.t);
   const data = (generatedContent && generatedContent.data) || {};
   const title = data.title || '';
   const author = data.author || '';
@@ -1199,10 +1227,10 @@ const ReadingResponseView = React.memo((props) => {
 // reflection) and from the AI-generated T-Chart (a sorting task) — this is a
 // running dialogue with the text. Left column seeded with salient quotes; the
 // student writes the right column.
-const DoubleEntryView = React.memo((props) => {
+const DoubleEntryView = React.memo((props) => { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
   const generatedContent = props.generatedContent;
   const handleNoteUpdate = props.handleNoteUpdate || (() => {});
-  const t = props.t || ((k, d) => d || k);
+  const t = _ntWrapT(props.t);
   const data = (generatedContent && generatedContent.data) || {};
   const title = data.title || '';
   const author = data.author || '';
@@ -1311,10 +1339,10 @@ const DoubleEntryView = React.memo((props) => {
 // blanks during the lesson and self-checks. A deterministic "Check answers"
 // reveal scores locally (no AI needed); the AI feedback button reflects on the
 // student's own-notes space + overall engagement.
-const GuidedNotesView = React.memo((props) => {
+const GuidedNotesView = React.memo((props) => { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
   const generatedContent = props.generatedContent;
   const handleNoteUpdate = props.handleNoteUpdate || (() => {});
-  const t = props.t || ((k, d) => d || k);
+  const t = _ntWrapT(props.t);
   const data = (generatedContent && generatedContent.data) || {};
   const title = data.title || '';
   const blanks = Array.isArray(data.blanks) ? data.blanks : [];
@@ -1445,10 +1473,10 @@ const GuidedNotesView = React.memo((props) => {
 // questions + model answers from the source; the student edits/adds their own.
 // "Quiz me" mode hides the answers so the student must retrieve them — the
 // retrieval-practice payoff that a plain two-column table does not provide.
-const QAndAView = React.memo((props) => {
+const QAndAView = React.memo((props) => { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
   const generatedContent = props.generatedContent;
   const handleNoteUpdate = props.handleNoteUpdate || (() => {});
-  const t = props.t || ((k, d) => d || k);
+  const t = _ntWrapT(props.t);
   const data = (generatedContent && generatedContent.data) || {};
   const title = data.title || '';
   const pairs = Array.isArray(data.pairs) ? data.pairs : [];
@@ -1646,7 +1674,7 @@ function _autoGrowAll(root) {
 }
 
 // ── Dispatcher ───────────────────────────────────────────────────────────
-const NoteTakingView = React.memo((props) => {
+const NoteTakingView = React.memo((props) => { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
   const _autoGrowRootRef = React.useRef(null);
   const generatedContent = props.generatedContent;
   const isNoteTaking = !!(generatedContent && generatedContent.type === 'note-taking');
@@ -1685,15 +1713,15 @@ const NoteTakingView = React.memo((props) => {
 // Matches the teacher-mode "jump to lesson plan" header-button precedent —
 // first-class concept, dedicated surface, easy discovery.
 const NOTEBOOK_TEMPLATE_META = {
-  'cornell-notes':    { label: 'Cornell Notes',         accent: 'indigo',  short: 'Cornell',   icon: '📓' },
-  'lab-report':       { label: 'Lab Report',            accent: 'sky',     short: 'Lab',       icon: '🧪' },
-  'reading-response': { label: 'Reading Response',      accent: 'violet',  short: 'Reading',   icon: '📖' },
-  'double-entry':     { label: 'Double-Entry Journal',  accent: 'rose',    short: 'Dialectic', icon: '✍️' },
-  'guided-notes':     { label: 'Guided Notes',          accent: 'emerald', short: 'Guided',    icon: '📝' },
-  'q-and-a':          { label: 'Q&A Study Notes',       accent: 'cyan',    short: 'Q&A',       icon: '❓' },
-  'anchor-chart':     { label: 'Anchor Chart',          accent: 'amber',   short: 'Chart',     icon: '📋' },
-  'memory-aid': { label:'Memory Aid', accent:'violet', short:'Memory', icon:'🧠' },
-  'applied-challenge': { label:'Applied Challenge', accent:'emerald', short:'Challenge', icon:'🛠️' },
+  'cornell-notes':    { get label() { return _alloW2T("note_taking.ui.cornell_notes", "Cornell Notes"); },         accent: 'indigo',  short: 'Cornell',   icon: '📓' },
+  'lab-report':       { get label() { return _alloW2T("note_taking.ui.lab_report", "Lab Report"); },            accent: 'sky',     short: 'Lab',       icon: '🧪' },
+  'reading-response': { get label() { return _alloW2T("note_taking.ui.reading_response", "Reading Response"); },      accent: 'violet',  short: 'Reading',   icon: '📖' },
+  'double-entry':     { get label() { return _alloW2T("note_taking.ui.double_entry_journal", "Double-Entry Journal"); },  accent: 'rose',    short: 'Dialectic', icon: '✍️' },
+  'guided-notes':     { get label() { return _alloW2T("note_taking.ui.guided_notes", "Guided Notes"); },          accent: 'emerald', short: 'Guided',    icon: '📝' },
+  'q-and-a':          { get label() { return _alloW2T("note_taking.ui.q_a_study_notes", "Q&A Study Notes"); },       accent: 'cyan',    short: 'Q&A',       icon: '❓' },
+  'anchor-chart':     { get label() { return _alloW2T("note_taking.ui.anchor_chart", "Anchor Chart"); },          accent: 'amber',   short: 'Chart',     icon: '📋' },
+  'memory-aid': { get label() { return _alloW2T("note_taking.ui.memory_aid", "Memory Aid"); }, accent:'violet', short:'Memory', icon:'🧠' },
+  'applied-challenge': { get label() { return _alloW2T("note_taking.ui.applied_challenge", "Applied Challenge"); }, accent:'emerald', short:'Challenge', icon:'🛠️' },
 };
 
 // Normalize an entry to a single "kind" key. Note-taking entries discriminate
@@ -1976,7 +2004,7 @@ function _useNoteDialogFocus(isOpen, dialogRef, onClose) {
   }, [isOpen, dialogRef]);
 }
 
-const _NoteInsightsModal = ({ isOpen, onClose, insights, isLoading, t }) => {
+const _NoteInsightsModal = ({ isOpen, onClose, insights, isLoading, t }) => { if (typeof t === 'function') _alloW2PropT = t; 
   const dialogRef = React.useRef(null);
   _useNoteDialogFocus(isOpen, dialogRef, onClose);
   if (!isOpen) return null;
@@ -1986,7 +2014,7 @@ const _NoteInsightsModal = ({ isOpen, onClose, insights, isLoading, t }) => {
       <div ref={dialogRef} tabIndex={-1} className="allo-docsuite relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden border border-slate-200 focus:ring-4 focus:ring-inset focus:ring-indigo-500" role="dialog" aria-modal="true" aria-labelledby="note-insights-modal-title" aria-describedby="note-insights-modal-subtitle">
         <div className="flex items-start justify-between p-5 border-b border-slate-200 bg-gradient-to-r from-emerald-50 to-violet-50">
           <div>
-            <div className="text-xs font-bold text-emerald-700 uppercase tracking-wider">Note-Taking Insights</div>
+            <div className="text-xs font-bold text-emerald-700 uppercase tracking-wider">{_alloW2T("note_taking.ui.note_taking_insights", "Note-Taking Insights")}</div>
             <h2 id="note-insights-modal-title" className="text-2xl font-black text-slate-800 mt-0.5"><span aria-hidden="true">📊</span> {t('note_insights.title') || 'Your note-taking patterns'}</h2>
             <p id="note-insights-modal-subtitle" className="text-xs text-slate-600 mt-1 leading-snug">{t('note_insights.subtitle') || 'Growth-focused observations across your saved entries. Not a grade — a mirror.'}</p>
           </div>
@@ -2037,12 +2065,12 @@ const _NoteInsightsModal = ({ isOpen, onClose, insights, isLoading, t }) => {
   );
 };
 
-const NotebookOverlay = React.memo((props) => {
+const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
   const isOpen = !!props.isOpen;
   const onClose = props.onClose || (() => {});
   const history = Array.isArray(props.history) ? props.history : [];
   const onSelectEntry = props.onSelectEntry || (() => {});
-  const t = props.t || ((k, d) => d || k);
+  const t = _ntWrapT(props.t);
   const callGemini = props.allowRuntimeAi !== false && _ntAiUsable('text', props.callGemini) ? props.callGemini : null;
   const addToast = props.addToast || (() => {});
   const [activeFilter, setActiveFilter] = React.useState('all');
@@ -2157,14 +2185,14 @@ const NotebookOverlay = React.memo((props) => {
     }
   };
   const filters = [
-    { id: 'all',              label: 'All',             accent: 'slate' },
-    { id: 'cornell-notes',    label: 'Cornell Notes',   accent: 'indigo' },
-    { id: 'lab-report',       label: 'Lab Reports',     accent: 'sky' },
-    { id: 'reading-response', label: 'Reading',         accent: 'violet' },
-    { id: 'double-entry',     label: 'Double-Entry',    accent: 'rose' },
-    { id: 'guided-notes',     label: 'Guided Notes',    accent: 'emerald' },
+    { id: 'all',              label: _alloW2T("note_taking.ui.all", "All"),             accent: 'slate' },
+    { id: 'cornell-notes',    label: _alloW2T("note_taking.ui.cornell_notes", "Cornell Notes"),   accent: 'indigo' },
+    { id: 'lab-report',       label: _alloW2T("note_taking.ui.lab_reports", "Lab Reports"),     accent: 'sky' },
+    { id: 'reading-response', label: _alloW2T("note_taking.ui.reading", "Reading"),         accent: 'violet' },
+    { id: 'double-entry',     label: _alloW2T("note_taking.ui.double_entry", "Double-Entry"),    accent: 'rose' },
+    { id: 'guided-notes',     label: _alloW2T("note_taking.ui.guided_notes", "Guided Notes"),    accent: 'emerald' },
     { id: 'q-and-a',          label: 'Q&A',             accent: 'cyan' },
-    { id: 'anchor-chart',     label: 'Anchor Charts',   accent: 'amber' },
+    { id: 'anchor-chart',     label: _alloW2T("note_taking.ui.anchor_charts", "Anchor Charts"),   accent: 'amber' },
     { id:'memory-aid', label:_noteText(t,'notebook.memory_aid','Memory Aids'), accent:'violet' },
     { id:'applied-challenge', label:_noteText(t,'notebook.applied_challenge','Applied Challenges'), accent:'emerald' },
   ];
@@ -2181,8 +2209,8 @@ const NotebookOverlay = React.memo((props) => {
       <div ref={notebookDialogRef} tabIndex={-1} className="allo-docsuite nt-notebook-print relative bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden border border-slate-200 focus:ring-4 focus:ring-inset focus:ring-indigo-500" role="dialog" aria-modal="true" aria-labelledby="notebook-dialog-title" aria-describedby="notebook-dialog-description" inert={insightsOpen ? true : undefined} aria-hidden={insightsOpen ? 'true' : undefined}>
         <div className="flex items-start justify-between p-5 border-b border-slate-200 bg-gradient-to-r from-indigo-50 via-sky-50 to-violet-50">
           <div>
-            <div className="text-xs font-bold text-indigo-700 uppercase tracking-wider">My Notebook</div>
-            <h2 id="notebook-dialog-title" className="text-2xl font-black text-slate-800 mt-0.5"><span aria-hidden="true">📓</span> Notebook</h2>
+            <div className="text-xs font-bold text-indigo-700 uppercase tracking-wider">{_alloW2T("note_taking.ui.my_notebook", "My Notebook")}</div>
+            <h2 id="notebook-dialog-title" className="text-2xl font-black text-slate-800 mt-0.5"><span aria-hidden="true">📓</span> {_alloW2T("note_taking.ui.notebook", "Notebook")}</h2>
             <p id="notebook-dialog-description" className="text-xs text-slate-600 mt-1 leading-snug">{_noteText(t,'notebook.work_shelf_description','Find your notes, Anchor Charts, Memory Aids and Applied Challenges in one place.')}</p>
           </div>
           <button type="button"
@@ -2227,18 +2255,18 @@ const NotebookOverlay = React.memo((props) => {
             >🖨️ {_noteText(t, 'notebook.print_button', 'Print / PDF')}</button>
           </div>
         </div>
-        <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{filtered.length} notebook entries shown.</p>
+        <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{filtered.length} {_alloW2T("note_taking.ui.notebook_entries_shown", "notebook entries shown.")}</p>
         <div className="flex-1 overflow-y-auto px-5 py-4 bg-slate-50">
           {filtered.length === 0 ? (
             <div className="text-center py-12">
               <div className="text-5xl mb-3 opacity-50">📓</div>
               <p className="text-slate-600 font-bold mb-1">
-                {sortedEntries.length === 0 ? 'Your notebook is empty.' : 'No entries match this filter.'}
+                {sortedEntries.length === 0 ? _alloW2T("note_taking.ui.your_notebook_is_empty", "Your notebook is empty.") : _alloW2T("note_taking.ui.no_entries_match_this_filter", "No entries match this filter.")}
               </p>
               <p className="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed">
                 {sortedEntries.length === 0
                   ? _noteText(t,'notebook.empty_work_hint','Open Notes, Anchor Charts, Memory Aid or Applied Challenge from the resource tools to begin.')
-                  : 'Switch filters above to see other entry types.'}
+                  : _alloW2T("note_taking.ui.switch_filters_above_to_see_other", "Switch filters above to see other entry types.")}
               </p>
             </div>
           ) : (
@@ -2272,7 +2300,7 @@ const NotebookOverlay = React.memo((props) => {
                           {previewTruncated ? (
                             <div className="text-xs text-slate-600 mt-1 leading-snug line-clamp-2">{previewTruncated}</div>
                           ) : (
-                            <div className="text-xs text-slate-600 italic mt-1">No notes yet — open to start writing.</div>
+                            <div className="text-xs text-slate-600 italic mt-1">{_alloW2T("note_taking.ui.no_notes_yet_open_to_start", "No notes yet — open to start writing.")}</div>
                           )}
                         </div>
                       </div>
@@ -2284,8 +2312,8 @@ const NotebookOverlay = React.memo((props) => {
           )}
         </div>
         <div className="px-5 py-3 border-t border-slate-200 bg-white text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
-          <span>Click any entry to open it. Your notebook stays with you across sessions.</span>
-          <span className="font-mono">{sortedEntries.length} total</span>
+          <span>{_alloW2T("note_taking.ui.click_any_entry_to_open_it", "Click any entry to open it. Your notebook stays with you across sessions.")}</span>
+          <span className="font-mono">{sortedEntries.length} {_alloW2T("note_taking.ui.total", "total")}</span>
         </div>
       </div>
       <_NoteInsightsBoundary insights={insights} onError={() => { setInsightsOpen(false); setInsights(null); addToast(t('note_insights.error') || 'Could not generate insights right now. Try again in a moment.', 'error'); }}>

@@ -5153,7 +5153,7 @@ tr { page-break-inside: avoid; }
       if (_pdfHasSignature) {
         _signedFormSkip = true;
         try { warnLog('[Stage3-AcroForm] /SigFlags SignaturesExist set — skipping form-field tagging so the form structure stays byte-faithful for whoever re-signs. NOTE: the remediated PDF cannot carry a valid signature (the full doc.save() rewrite breaks the /Sig ByteRange hash) — the ORIGINAL file remains the signed copy.'); } catch (_) {}
-        try { if (typeof addToast === 'function') addToast('This PDF is digitally signed. The remediated copy will NOT keep a valid signature — remediation rewrites the file. Keep your original as the signed copy, or have the remediated version re-signed.', 'warning'); } catch (_) {}
+        try { if (typeof addToast === 'function') addToast(_alloW2T("doc_pipeline.ui.this_pdf_is_digitally_signed_the", "This PDF is digitally signed. The remediated copy will NOT keep a valid signature — remediation rewrites the file. Keep your original as the signed copy, or have the remediated version re-signed."), 'warning'); } catch (_) {}
       }
       // XFA accessible names (2026-10-17): forms like the IRS 1040 carry NO /TU; their names live in the
       // XFA template's <assist> (<toolTip>, else <speak>, e.g. "Row: (3) S S N. Column: Dependent 2."),
@@ -7295,7 +7295,7 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
       sanitizedHtml = _alloSanitizeRemediationHtml(htmlContent);
     } catch (sanitizeErr) {
       warnLog('[downloadAccessiblePdf] canonical sanitization failed:', sanitizeErr && sanitizeErr.message);
-      if (typeof addToast === 'function') addToast('The print-style PDF was not opened because its HTML could not be sanitized safely.', 'error');
+      if (typeof addToast === 'function') addToast(_alloW2T("doc_pipeline.ui.the_print_style_pdf_was_not", "The print-style PDF was not opened because its HTML could not be sanitized safely."), 'error');
       return;
     }
     if (!sanitizedHtml) return;
@@ -7308,7 +7308,7 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
     } catch(writeErr) {
       warnLog('[downloadAccessiblePdf] sanitized document write failed:', writeErr && writeErr.message);
       try { printWindow.close(); } catch (_) {}
-      if (typeof addToast === 'function') addToast('The print-style PDF could not be opened safely. No unsanitized fallback was used.', 'error');
+      if (typeof addToast === 'function') addToast(_alloW2T("doc_pipeline.ui.the_print_style_pdf_could_not", "The print-style PDF could not be opened safely. No unsanitized fallback was used."), 'error');
       return;
     }
     // Handoff 2026-08-03: the filename parameter was accepted but never read — the browser derives
@@ -7748,7 +7748,7 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
           c.onclick = (e) => {
             e.preventDefault(); e.stopPropagation();
             let arg = null;
-            if (pair[1] === 'caption') { try { arg = (w.prompt && w.prompt('Caption text for this table:')) || ''; } catch (_) { arg = ''; } if (!arg) return; }
+            if (pair[1] === 'caption') { try { arg = (w.prompt && w.prompt(_alloW2T("doc_pipeline.ui.caption_text_for_this_table", "Caption text for this table:"))) || ''; } catch (_) { arg = ''; } if (!arg) return; }
             if (_snapshot == null) _snapshot = _cur.outerHTML; // snapshot the ORIGINAL once
             const res = applyOp(_cur, pair[1], arg, _snapshot);
             if (res.newTable) { _cur.replaceWith(res.newTable); _cur = res.newTable; }
@@ -8053,7 +8053,7 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
       _sanitizedPreviewHtml = _alloSanitizeRemediationHtml(themed);
     } catch (sanitizeErr) {
       warnLog('[updatePdfPreview] canonical sanitization failed: ' + (sanitizeErr?.message || sanitizeErr));
-      if (typeof addToast === 'function') addToast('The document preview was withheld because its HTML could not be sanitized safely.', 'error');
+      if (typeof addToast === 'function') addToast(_alloW2T("doc_pipeline.ui.the_document_preview_was_withheld_because", "The document preview was withheld because its HTML could not be sanitized safely."), 'error');
       return;
     }
     if (!_sanitizedPreviewHtml) return;
@@ -8064,7 +8064,7 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
     } catch(writeErr) {
       warnLog('[updatePdfPreview] sanitized document write failed: ' + (writeErr?.message || writeErr));
       try { doc.close(); } catch (_) {}
-      if (typeof addToast === 'function') addToast('The document preview could not be opened safely. No unsanitized fallback was used.', 'error');
+      if (typeof addToast === 'function') addToast(_alloW2T("doc_pipeline.ui.the_document_preview_could_not_be", "The document preview could not be opened safely. No unsanitized fallback was used."), 'error');
       return;
     }
     // Mark the HOST iframe element hydrated (not the inner doc — so it's never exported) so

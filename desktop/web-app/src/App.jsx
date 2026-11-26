@@ -1684,12 +1684,13 @@ let AIProvider = null;
 // which AlloFlowContent populates on every render (line ~14313).
 // Before AlloFlowContent has rendered once, returns undefined so the
 // caller's `|| 'English fallback'` syntax kicks in.
-function t(key, params) {
+function t(key, paramsOrFallback, maybeParams) {
   try {
     if (typeof window !== 'undefined' && typeof window.__alloT === 'function') {
-      return window.__alloT(key, params);
+      return window.__alloT(key, paramsOrFallback, maybeParams);
     }
   } catch (_) {}
+  if (typeof paramsOrFallback === 'string') return paramsOrFallback;
   return undefined;
 }
 
@@ -5066,8 +5067,8 @@ function _alloNormalizeDirectionsData(data) {
         const choiceBoard = choiceBoardChoices.length >= 2
             ? {
                 enabled: true,
-                title: typeof choiceValue.title === 'string' && choiceValue.title.trim() ? choiceValue.title.trim().slice(0, 120) : 'Choose an activity',
-                prompt: typeof choiceValue.prompt === 'string' && choiceValue.prompt.trim() ? choiceValue.prompt.trim().slice(0, 240) : 'Pick one activity to work on first. You can return here and choose another later.',
+                title: typeof choiceValue.title === 'string' && choiceValue.title.trim() ? choiceValue.title.trim().slice(0, 120) : (t('directions.choose_activity_default') || 'Choose an activity'),
+                prompt: typeof choiceValue.prompt === 'string' && choiceValue.prompt.trim() ? choiceValue.prompt.trim().slice(0, 240) : (t('directions.choice_board_default_prompt') || 'Pick one activity to work on first. You can return here and choose another later.'),
                 choices: choiceBoardChoices
             }
             : null;
@@ -5174,7 +5175,7 @@ function _alloGoalOptionsForResource(item) {
     }
     games.forEach(g => out.push({
         kind: 'game', gameType: g, labelKey: 'directions.goal_game',
-        label: 'Finish the ' + (_ALLO_GAME_LABELS[g] || g)
+        label: t('directions.finish_the_game', { game: t('games.label_' + g) || _ALLO_GAME_LABELS[g] || g }) || ('Finish the ' + (_ALLO_GAME_LABELS[g] || g))
     }));
     if (cap.responded) out.push({ kind: 'responded', labelKey: 'directions.goal_responded', label: 'Answer every part of' + (named || ' this') });
     if (cap.completed) out.push({ kind: 'completed', labelKey: 'directions.goal_completed', label: 'Finish' + (named || ' this') });
@@ -6558,15 +6559,15 @@ function _alloSharedActivityUiMetaFallback(activity) {
     // sidecar, so it needs its own label, short badge and dialog id here or it
     // would open under the word-cloud heading.
     if (activity?.type === 'question_board') {
-        return { isRating: false, isBoard: true, shortLabel: 'QB', title: 'Driving questions board', dialogId: 'shared-assignment-question-board-title' };
+        return { isRating: false, isBoard: true, shortLabel: 'QB', title: t('share_collect.driving_questions_board') || 'Driving questions board', dialogId: 'shared-assignment-question-board-title' };
     }
     if (activity?.type === 'survey') {
-        return { isRating: false, isSurvey: true, shortLabel: 'SV', title: 'Survey', dialogId: 'shared-assignment-survey-title' };
+        return { isRating: false, isSurvey: true, shortLabel: 'SV', title: t('share_collect.survey_title') || 'Survey', dialogId: 'shared-assignment-survey-title' };
     }
     const isRating = activity?.type === 'rating';
     return isRating
-        ? { isRating: true, shortLabel: 'RT', title: 'Class rating', dialogId: 'shared-assignment-rating-title' }
-        : { isRating: false, shortLabel: 'WC', title: 'Class word cloud', dialogId: 'shared-assignment-word-cloud-title' };
+        ? { isRating: true, shortLabel: 'RT', title: t('share_collect.class_rating') || 'Class rating', dialogId: 'shared-assignment-rating-title' }
+        : { isRating: false, shortLabel: 'WC', title: t('share_collect.class_word_cloud') || 'Class word cloud', dialogId: 'shared-assignment-word-cloud-title' };
 }
 
 function _alloAssignmentCenterActivityStatusFallback(input) {
@@ -7205,14 +7206,14 @@ const CDNModuleGate = (function () {
     if (Mod) return typeof children === 'function' ? children(Mod) : (children || null);
 
     var failed = !!props.loaderName && (loaderUnavailable || window.__alloModuleRegistry?.[String(moduleKey).split('.')[0]]?.status === 'failed');
-    var retryButton = failed ? <button type="button" onClick={() => { if (!requestLoad()) setLoaderUnavailable(true); }} className="mt-4 min-h-11 px-4 py-2 bg-indigo-700 text-white font-bold rounded-lg text-sm">{tr(t, 'common.retry', null, 'Retry loading')}</button> : null;
-    var hostedLink = hostedUrl ? <a href={hostedUrl} target="_blank" rel="noopener noreferrer" aria-label={'Open ' + displayName + ' in a new tab'} className="mt-4 min-h-11 inline-flex items-center px-4 py-2 text-indigo-800 underline font-bold rounded-lg text-sm">Open in a new tab ↗</a> : null;
+    var retryButton = failed ? <button type="button" onClick={() => { if (!requestLoad()) setLoaderUnavailable(true); }} className="mt-4 min-h-11 px-4 py-2 bg-indigo-700 text-white font-bold rounded-lg text-sm">{tr(t, 'common.retry_loading', null, 'Retry loading')}</button> : null;
+    var hostedLink = hostedUrl ? <a href={hostedUrl} target="_blank" rel="noopener noreferrer" aria-label={tr(t, 'common.open_in_new_tab_aria', { name: displayName }, 'Open ' + displayName + ' in a new tab')} className="mt-4 min-h-11 inline-flex items-center px-4 py-2 text-indigo-800 underline font-bold rounded-lg text-sm">{tr(t, 'common.open_in_new_tab', null, 'Open in a new tab ↗')}</a> : null;
     var loadingLabel = tr(t, 'common.loading_module', { name: displayName }, 'Loading ' + displayName + '...');
-    if (failed) loadingLabel = displayName + ' could not load. Your work is preserved.';
+    if (failed) loadingLabel = tr(t, 'common.module_load_failed_preserved', { name: displayName }, displayName + ' could not load. Your work is preserved.');
     var hintLabel = (hintVariant === 'short')
       ? tr(t, 'common.cdn_loading_hint_short', null, 'Module loading from CDN.')
       : tr(t, 'common.cdn_loading_hint_long', null, 'Module loading from CDN. If this persists, check your connection.');
-    if (hostedUrl) hintLabel = failed ? 'Try loading again, or open the activity in a new tab.' : 'This may take a moment. You can also open the activity in a new tab.';
+    if (hostedUrl) hintLabel = failed ? tr(t, 'common.hosted_activity_failed_hint', null, 'Try loading again, or open the activity in a new tab.') : tr(t, 'common.hosted_activity_loading_hint', null, 'This may take a moment. You can also open the activity in a new tab.');
 
     if (size === 'inline') {
       return (
@@ -7238,7 +7239,7 @@ const CDNModuleGate = (function () {
           </div>
           <p id={accessibleModal ? loadingTitleId : undefined} role={accessibleModal ? 'status' : undefined} aria-live={accessibleModal ? 'polite' : undefined} className="text-lg font-bold text-slate-700">{loadingLabel}</p>
           <p className="text-sm text-slate-600 mt-2">{hintLabel}</p>{retryButton}{hostedLink}
-          {onClose && <button onClick={onClose} className="mt-4 px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all">Close</button>}
+          {onClose && <button onClick={onClose} className="mt-4 px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all">{tr(t, 'common.close', null, 'Close')}</button>}
         </div>
       </div>
     );
@@ -7305,8 +7306,8 @@ const NoteTakingHostView = React.memo(function NoteTakingHostView(props) {
     const failed = loadFailed || ['NoteTakingTemplatesModule', 'StudioResponseModule'].some(name => window.__alloModuleRegistry?.[name]?.status === 'failed');
     return (
         <section role="status" aria-live="polite" aria-busy={!failed} className="max-w-3xl mx-auto rounded-xl border border-slate-300 bg-slate-50 p-6 text-center">
-            <p className="font-bold text-slate-800">{failed ? 'Notes could not load. Your work is preserved.' : 'Loading your notes…'}</p>
-            {failed && <button type="button" className="mt-4 min-h-11 rounded-lg bg-indigo-700 px-4 py-2 font-bold text-white" onClick={() => { setLoadFailed(false); setAttempt(value => value + 1); }}>Retry loading notes</button>}
+            <p className="font-bold text-slate-800">{failed ? (t('common.notes_load_failed') || 'Notes could not load. Your work is preserved.') : (t('common.loading_notes') || 'Loading your notes…')}</p>
+            {failed && <button type="button" className="mt-4 min-h-11 rounded-lg bg-indigo-700 px-4 py-2 font-bold text-white" onClick={() => { setLoadFailed(false); setAttempt(value => value + 1); }}>{t('common.retry_loading_notes') || 'Retry loading notes'}</button>}
         </section>
     );
 });
@@ -7394,8 +7395,8 @@ const LazySimplifiedView = React.memo((props) => {
     if (registryEntry?.status === 'failed') {
         return (
             <div role="alert" className="rounded-xl border border-rose-300 bg-rose-50 p-6 text-center text-rose-900">
-                <p className="font-bold">The leveled-text reader could not load.</p>
-                <button type="button" onClick={() => window.__alloRetryModule?.('ViewSimplifiedModule')} className="mt-3 rounded-lg bg-rose-700 px-4 py-2 text-sm font-bold text-white hover:bg-rose-800">Retry</button>
+                <p className="font-bold">{t('common.simplified_reader_load_failed') || 'The leveled-text reader could not load.'}</p>
+                <button type="button" onClick={() => window.__alloRetryModule?.('ViewSimplifiedModule')} className="mt-3 rounded-lg bg-rose-700 px-4 py-2 text-sm font-bold text-white hover:bg-rose-800">{t('common.retry') || 'Retry'}</button>
             </div>
         );
     }
@@ -7466,11 +7467,11 @@ const WordSoundsGenerator = React.memo((props) => {
     if (!props.isOpen && !props.onClose) return null;
     return (
         <div role="presentation" className="fixed inset-0 z-[200] bg-black/60 flex items-center justify-center p-4">
-            <div role="dialog" aria-modal="true" aria-label="Word Sounds" className="bg-white rounded-2xl p-8 text-center max-w-md shadow-2xl">
+            <div role="dialog" aria-modal="true" aria-label={t('output.word_sounds_studio') || 'Word Sounds'} className="bg-white rounded-2xl p-8 text-center max-w-md shadow-2xl">
                 <div className="text-4xl mb-3" aria-hidden="true">🔤</div>
-                <p role="status" className="text-lg font-bold text-slate-700">{t('common.loading_module', { name: 'Word Sounds' }) || 'Loading Word Sounds...'}</p>
+                <p role="status" className="text-lg font-bold text-slate-700">{t('common.loading_module', { name: t('output.word_sounds_studio') || 'Word Sounds' }) || 'Loading Word Sounds...'}</p>
                 <p className="text-sm text-slate-600 mt-2">{t('common.cdn_loading_hint_short') || 'Module loading from CDN.'}</p>
-                {props.onClose && <button type="button" onClick={props.onClose} className="mt-4 px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all">Close</button>}
+                {props.onClose && <button type="button" onClick={props.onClose} className="mt-4 px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all">{t('common.close') || 'Close'}</button>}
             </div>
         </div>
     );
@@ -7545,9 +7546,9 @@ const StudentAnalyticsPanel = React.memo((props) => {
         <div className={`fixed inset-0 z-[80] bg-black/60 flex items-center justify-center p-4 theme-${panelTheme}`} onClick={props.onClose}>
             <div className="bg-white rounded-2xl p-8 text-center max-w-md shadow-2xl" onClick={(e) => e.stopPropagation()}>
                 <div className="text-4xl mb-3">📊</div>
-                <p className="text-lg font-bold text-slate-700">{t('common.loading_module', { name: 'Assessment Center' }) || 'Loading Assessment Center...'}</p>
+                <p className="text-lg font-bold text-slate-700">{t('common.loading_module', { name: t('analytics.assessment_center') || 'Assessment Center' }) || 'Loading Assessment Center...'}</p>
                 <p className="text-sm text-slate-600 mt-2">{t('common.cdn_loading_hint_long') || 'Module loading from CDN. If this persists, check your connection.'}</p>
-                <button onClick={props.onClose} className="mt-4 px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all">Close</button>
+                <button onClick={props.onClose} className="mt-4 px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all">{t('common.close') || 'Close'}</button>
             </div>
         </div>,
         document.body
@@ -7898,10 +7899,27 @@ function _translationAbortableDelay(ms, signal) {
 // A cached pack applied forever (TRANSLATION_VERSION never changes), so fixes never reached
 // returning users. Once per release, re-check the CDN copy in the background and replace the
 // cache only when it differs. Languages with no CDN pack (AI-built) are left alone.
-const _alloLanguagePackUrls = slug => [
-  'https://alloflow-cdn.pages.dev/lang/' + slug + '.js',
-  'https://raw.githubusercontent.com/Apomera/AlloFlow/main/lang/' + slug + '.js'
-];
+const _alloLanguagePackUrls = slug => {
+  const rawBase = (typeof window !== 'undefined' && typeof window.__alloCdnBase === 'string' && window.__alloCdnBase.trim())
+    ? window.__alloCdnBase.trim()
+    : '';
+  const base = rawBase ? (rawBase.endsWith('/') ? rawBase : rawBase + '/') : '';
+  const offlineOnly = typeof window !== 'undefined' && window.__alloOfflineOnly === true;
+  if (offlineOnly) {
+    return [(base || './') + 'lang/' + slug + '.js'];
+  }
+  const urls = [];
+  if (base) {
+    urls.push(base + 'lang/' + slug + '.js');
+  } else if (typeof window !== 'undefined' && window.location && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(String(window.location.hostname || ''))) {
+    urls.push('/lang/' + slug + '.js');
+  }
+  const cfUrl = 'https://alloflow-cdn.pages.dev/lang/' + slug + '.js';
+  if (!urls.includes(cfUrl)) urls.push(cfUrl);
+  const ghUrl = 'https://raw.githubusercontent.com/Apomera/AlloFlow/main/lang/' + slug + '.js';
+  if (!urls.includes(ghUrl)) urls.push(ghUrl);
+  return urls;
+};
 async function _alloRefreshCachedLanguagePack(o) {
   const metaKey = o.storageKey + '_meta';
   let meta = null;
@@ -8350,8 +8368,8 @@ const useTranslation = (targetLanguage, apiKey) => {
   const importLanguagePack = useCallback((file) => {
     if (!file) return;
     if (Number(file.size) > 32 * 1024 * 1024) {
-      if (window.AlloFlowUX) window.AlloFlowUX.toast('Language pack JSON files are limited to 32 MB.', 'error');
-      else alert('Language pack JSON files are limited to 32 MB.');
+      if (window.AlloFlowUX) window.AlloFlowUX.toast(t('language_selector.pack_size_limit') || 'Language pack JSON files are limited to 32 MB.', 'error');
+      else alert(t('language_selector.pack_size_limit') || 'Language pack JSON files are limited to 32 MB.');
       return;
     }
     const activeRun = translationRunRef.current;
@@ -8445,7 +8463,7 @@ const useTranslation = (targetLanguage, apiKey) => {
     }
     // The CDN slug for this language; trusted only when the matcher answered.
     const resolvePackSlug = async () => {
-      const raw = targetLanguage.toLowerCase().replace(/\s+/g, '_');
+      const raw = targetLanguage.toLowerCase().replace(/[()]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
       const matcher = window.AlloLangMatcher;
       if (!matcher || typeof matcher.match !== 'function') return { slug: raw, trusted: false };
       const matched = await matcher.match(targetLanguage);
@@ -8486,7 +8504,7 @@ const useTranslation = (targetLanguage, apiKey) => {
         // User types "spanis" → matches "spanish_latin_america". User types
         // "haitan creole" → matches "haitian_creole". User types "yoruba"
         // and we have no pack → falls through to live generation.
-        let langSlug = targetLanguage.toLowerCase().replace(/\s+/g, '_');
+        let langSlug = targetLanguage.toLowerCase().replace(/[()]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
         let resolvedDisplay = targetLanguage;
         try {
             if (window.AlloLangMatcher && typeof window.AlloLangMatcher.match === 'function') {
@@ -8502,11 +8520,8 @@ const useTranslation = (targetLanguage, apiKey) => {
             }
         } catch (matchErr) { warnLog('Language matcher error (using raw slug):', matchErr?.message); }
 
-        // ─── Try Cloudflare CDN first (faster + cheaper than GitHub raw) ───
-        const PACK_URLS = [
-            'https://alloflow-cdn.pages.dev/lang/' + langSlug + '.js',
-            'https://raw.githubusercontent.com/Apomera/AlloFlow/main/lang/' + langSlug + '.js'
-        ];
+        // ─── Try configured/local CDN base first, then Cloudflare CDN, then GitHub raw ───
+        const PACK_URLS = _alloLanguagePackUrls(langSlug);
         let loaded = false;
         for (const packUrl of PACK_URLS) {
             try {
@@ -8682,24 +8697,50 @@ const useTranslation = (targetLanguage, apiKey) => {
       if (ownsRun()) run.controller.abort();
     };
   }, [targetLanguage, apiKey, trigger]);
-  const t = useCallback((keyString, params = {}) => {
+  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {
       if (!keyString) return "";
       if (typeof keyString !== 'string') {
           return String(keyString);
       }
+      let fallbackText = undefined;
+      let params = undefined;
+      if (typeof paramsOrFallback === 'string') {
+          fallbackText = paramsOrFallback;
+          if (maybeParams && typeof maybeParams === 'object') params = maybeParams;
+      } else if (paramsOrFallback && typeof paramsOrFallback === 'object') {
+          params = paramsOrFallback;
+          if (typeof params.defaultValue === 'string') fallbackText = params.defaultValue;
+      }
+      const interpolate = (str) => {
+          if (!params || typeof str !== 'string') return str;
+          let out = str;
+          Object.keys(params).forEach(key => {
+              if (key === 'returnObjects' || key === 'defaultValue') return;
+              const token = `{${key}}`;
+              if (out.indexOf(token) !== -1) {
+                  out = out.split(token).join(String(params[key]));
+              }
+          });
+          return out;
+      };
       const keys = keyString.split('.');
       const getVal = (obj, path) => {
           if (!obj) return undefined;
-          return path.reduce((acc, part) => acc && acc[part], obj);
+          return path.reduce((acc, part) => (acc && typeof acc === 'object' ? acc[part] : undefined), obj);
       };
+      const wantsObjects = Boolean(params && params.returnObjects);
       let result = getVal(languagePack, keys);
-      if (!result) result = getVal(UI_STRINGS, keys);
-      if (!result) result = WORD_SOUNDS_STRINGS[keyString];
-      if (!result) {
+      if (wantsObjects ? !result : typeof result !== 'string') {
+          result = getVal(UI_STRINGS, keys);
+      }
+      if (wantsObjects ? !result : typeof result !== 'string') {
+          result = WORD_SOUNDS_STRINGS[keyString];
+      }
+      if (result === undefined || result === null || result === '') {
           if (typeof window !== 'undefined' && (window.location?.hostname === 'localhost' || window.location?.hostname === '127.0.0.1')) {
               console.warn('[i18n] missing key:', keyString);
           }
-          return undefined;
+          return fallbackText !== undefined ? interpolate(fallbackText) : undefined;
       }
       // Defensive: a key path can resolve to a STRING-GROUP OBJECT instead of a leaf string — e.g.
       // a partial key ('pdf_audit.fidelity' rather than '...fidelity.heading'), or a lang pack where
@@ -8710,18 +8751,13 @@ const useTranslation = (targetLanguage, apiKey) => {
       if (typeof result !== 'string') {
           // Callers may OPT IN to the object/array via { returnObjects: true } (e.g.
           // t('about.features_list', { returnObjects: true }) → then reads .items). Honor that.
-          if (params && params.returnObjects) return result;
+          if (wantsObjects) return result;
           if (typeof window !== 'undefined' && (window.location?.hostname === 'localhost' || window.location?.hostname === '127.0.0.1')) {
               console.warn('[i18n] key resolved to a non-string (group) value — returning undefined:', keyString);
           }
-          return undefined;
+          return fallbackText !== undefined ? interpolate(fallbackText) : undefined;
       }
-      if (params) {
-          Object.keys(params).forEach(key => {
-              result = result.replace(`{${key}}`, params[key]);
-          });
-      }
-      return result;
+      return interpolate(result);
   }, [languagePack]);
   return { t, isTranslating, progress, statusMessage, regenerateLanguage, exportLanguagePack, importLanguagePack };
 };
@@ -8862,10 +8898,10 @@ const StudentSubmitModal = React.memo((props) => {
     if (!props.isOpen) return null;
     return (
         <div role="presentation" className="fixed inset-0 z-[200] bg-black/60 flex items-center justify-center p-4">
-            <div role="dialog" aria-modal="true" aria-label="Submit Panel" className="bg-white rounded-2xl p-8 text-center max-w-md shadow-2xl">
+            <div role="dialog" aria-modal="true" aria-label={t('submit.panel_title') || 'Submit Panel'} className="bg-white rounded-2xl p-8 text-center max-w-md shadow-2xl">
                 <div className="text-4xl mb-3" aria-hidden="true">📤</div>
-                <p role="status" className="text-lg font-bold text-slate-700">{t('common.loading_module', { name: 'Submit Panel' }) || 'Loading Submit Panel...'}</p>
-                {props.onClose && <button type="button" onClick={props.onClose} className="mt-4 px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all">Close</button>}
+                <p role="status" className="text-lg font-bold text-slate-700">{t('common.loading_module', { name: t('submit.panel_title') || 'Submit Panel' }) || 'Loading Submit Panel...'}</p>
+                {props.onClose && <button type="button" onClick={props.onClose} className="mt-4 px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all">{t('common.close') || 'Close'}</button>}
             </div>
         </div>
     );
@@ -9341,18 +9377,18 @@ const _migrateFullPackEnvelope = (input) => {
 // BEGIN GENERATION_DIAGNOSTIC_PRIVACY
 const _alloDiagnosticReason = (value) => {
   const text = String(value || '');
-  if (/safety|content policy|policy violation|blocked content|refus(?:al|ed)/i.test(text)) return { code: 'safety', summary: 'The provider blocked the request for safety or policy reasons.' };
-  if (/auth(?:entication|orization)?|api[ -]?key|bearer|credential|access[ -]?token|unauthoriz|forbidden|permission/i.test(text)) return { code: 'authentication', summary: 'Authentication or permission failure.' };
-  if (/quota exhausted|insufficient quota|billing/i.test(text)) return { code: 'quota', summary: 'Provider quota or billing limit reached.' };
-  if (/rate.?limit|429/i.test(text)) return { code: 'rate-limit', summary: 'Provider rate limit reached.' };
-  if (/timeout|timed out/i.test(text)) return { code: 'timeout', summary: 'The provider request timed out.' };
-  if (/network|fetch|connection|502|503|504|overload/i.test(text)) return { code: 'network', summary: 'Transient provider or network failure.' };
-  if (/context length|too many tokens|payload too large|\b413\b/i.test(text)) return { code: 'capacity', summary: 'The request exceeded the provider capacity or context limit.' };
-  if (/returned no resource|produced no resource|empty response|no usable output/i.test(text)) return { code: 'empty-output', summary: 'The generation step returned no usable resource.' };
-  if (/unsupported|invalid (?:configuration|config)|not configured|unknown resource type|module not loaded|dispatcher.*not loaded/i.test(text)) return { code: 'configuration', summary: 'Unsupported or invalid generation configuration.' };
-  if (/unusable|malformed|invalid output|parse/i.test(text)) return { code: 'malformed-output', summary: 'The generator returned malformed or unusable output.' };
-  if (/abort|stopp/i.test(text)) return { code: 'stopped', summary: 'Generation was stopped.' };
-  return { code: 'generation-failure', summary: 'Generation failed; detailed text remains only in the on-device error log.' };
+  if (/safety|content policy|policy violation|blocked content|refus(?:al|ed)/i.test(text)) return { code: 'safety', summary: t('errors.diag_safety') || 'The provider blocked the request for safety or policy reasons.' };
+  if (/auth(?:entication|orization)?|api[ -]?key|bearer|credential|access[ -]?token|unauthoriz|forbidden|permission/i.test(text)) return { code: 'authentication', summary: t('errors.diag_authentication') || 'Authentication or permission failure.' };
+  if (/quota exhausted|insufficient quota|billing/i.test(text)) return { code: 'quota', summary: t('errors.diag_quota') || 'Provider quota or billing limit reached.' };
+  if (/rate.?limit|429/i.test(text)) return { code: 'rate-limit', summary: t('errors.diag_rate_limit') || 'Provider rate limit reached.' };
+  if (/timeout|timed out/i.test(text)) return { code: 'timeout', summary: t('errors.diag_timeout') || 'The provider request timed out.' };
+  if (/network|fetch|connection|502|503|504|overload/i.test(text)) return { code: 'network', summary: t('errors.diag_network') || 'Transient provider or network failure.' };
+  if (/context length|too many tokens|payload too large|\b413\b/i.test(text)) return { code: 'capacity', summary: t('errors.diag_capacity') || 'The request exceeded the provider capacity or context limit.' };
+  if (/returned no resource|produced no resource|empty response|no usable output/i.test(text)) return { code: 'empty-output', summary: t('errors.diag_empty_output') || 'The generation step returned no usable resource.' };
+  if (/unsupported|invalid (?:configuration|config)|not configured|unknown resource type|module not loaded|dispatcher.*not loaded/i.test(text)) return { code: 'configuration', summary: t('errors.diag_configuration') || 'Unsupported or invalid generation configuration.' };
+  if (/unusable|malformed|invalid output|parse/i.test(text)) return { code: 'malformed-output', summary: t('errors.diag_malformed_output') || 'The generator returned malformed or unusable output.' };
+  if (/abort|stopp/i.test(text)) return { code: 'stopped', summary: t('errors.diag_stopped') || 'Generation was stopped.' };
+  return { code: 'generation-failure', summary: t('errors.diag_generation_failure') || 'Generation failed; detailed text remains only in the on-device error log.' };
 };const _alloDiagnosticResourceTypes = new Set([
   'analysis', 'simplified', 'quiz', 'adventure', 'sentence-frames', 'brainstorm',
   'faq', 'outline', 'image', 'timeline', 'lesson-plan', 'glossary', 'persona',
@@ -9651,7 +9687,7 @@ const ALLO_WORKSPACE_RECOVERY = (() => {
       ...candidate,
       version: VERSION,
       id: typeof candidate.id === 'string' && candidate.id ? candidate.id.slice(0, 120) : newId(),
-      title: typeof candidate.title === 'string' && candidate.title.trim() ? candidate.title.trim().slice(0, 160) : 'Untitled workspace',
+      title: typeof candidate.title === 'string' && candidate.title.trim() ? candidate.title.trim().slice(0, 160) : (t('storage.untitled_workspace') || 'Untitled workspace'),
       savedAt: Number.isFinite(savedMs) ? new Date(savedMs).toISOString() : new Date().toISOString(),
       resourceCount: history.length,
       pinned: candidate.pinned === true,
@@ -10863,7 +10899,7 @@ class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return React.createElement('div', { role: 'alert', className: 'p-4 bg-red-50 border border-red-200 rounded text-red-700 text-sm' },
-        'Something went wrong. ', React.createElement('button', { type: 'button', onClick: () => this.setState({ hasError: false, error: null }), className: 'underline font-semibold' }, 'Try again'));
+        (t('errors.something_went_wrong_period') || 'Something went wrong.') + ' ', React.createElement('button', { type: 'button', onClick: () => this.setState({ hasError: false, error: null }), className: 'underline font-semibold' }, t('errors.try_again') || 'Try again'));
     }
     return this.props.children;
   }
@@ -11372,18 +11408,18 @@ const getLiveOrganizerResourceRevision = (resource) => {
     return `v1-${(hash >>> 0).toString(36)}`;
 };
 const getLiveOrganizerReadiness = (type, resource) => {
-    if (!LIVE_ORGANIZER_TYPES.has(type)) return { ok: false, message: 'Unsupported visual-organizer activity.' };
+    if (!LIVE_ORGANIZER_TYPES.has(type)) return { ok: false, message: t('outline.live_unsupported') || 'Unsupported visual-organizer activity.' };
     if (!resource || resource.type !== 'outline' || !resource.data) {
-        return { ok: false, message: 'Open and save the visual organizer before starting its student activity.' };
+        return { ok: false, message: t('outline.live_open_and_save') || 'Open and save the visual organizer before starting its student activity.' };
     }
     const normalizedData = window.AlloModules?.ViewRenderers?.normalizeVisualOrganizerData?.(resource.data) || resource.data;
     resource = { ...resource, data: normalizedData };
     const structureType = String(resource.data.structureType || '').trim();
     if (!(LIVE_ORGANIZER_STRUCTURE_TYPES[type] && LIVE_ORGANIZER_STRUCTURE_TYPES[type].has(structureType))) {
-        return { ok: false, message: 'This activity does not match the open visual organizer.' };
+        return { ok: false, message: t('outline.live_mismatch') || 'This activity does not match the open visual organizer.' };
     }
     if (type === 'venn') return { ok: true };
-    if (type === 'reflection') return Array.isArray(resource.data.branches) && resource.data.branches.length > 0 && (structureType !== 'KWL Chart' || resource.data.branches.length === 3) ? { ok: true } : { ok: false, message: 'Open a complete diagram before starting its reflection.' };
+    if (type === 'reflection') return Array.isArray(resource.data.branches) && resource.data.branches.length > 0 && (structureType !== 'KWL Chart' || resource.data.branches.length === 3) ? { ok: true } : { ok: false, message: t('outline.live_open_diagram_reflection') || 'Open a complete diagram before starting its reflection.' };
     const branches = Array.isArray(resource.data.branches) ? resource.data.branches : [];
     const countItems = (list) => list.reduce((sum, branch) => sum + (Array.isArray(branch?.items) ? branch.items.filter(item => _liveOrganizerText(item)).length : 0), 0);
     const itemCount = (branch) => Array.isArray(branch?.items) ? branch.items.filter(item => _liveOrganizerText(item)).length : 0;
@@ -11399,7 +11435,7 @@ const getLiveOrganizerReadiness = (type, resource) => {
         const usableArtCount = Object.entries(conceptArt).filter(([id, art]) => conceptIds.has(id) && art && typeof art === 'object').length;
         return usableArtCount >= 3
             ? { ok: true }
-            : { ok: false, message: 'Add pictures or sculptures to at least three concepts before starting Concept Recall.' };
+            : { ok: false, message: t('outline.live_need_three_visuals') || 'Add pictures or sculptures to at least three concepts before starting Concept Recall.' };
     }
     if (type === 'problemsolution') {
         const outcomeIndex = branches.findIndex(branch => ['outcome', 'result', 'evaluation'].includes(String(branch?.role || branch?.semanticRole || '').toLowerCase()) || /outcome|result|evaluation/i.test(String(branch?.title || '')));
@@ -11407,19 +11443,19 @@ const getLiveOrganizerReadiness = (type, resource) => {
         const solutionItems = countItems(solutionBranches);
         return solutionBranches.length >= 2 && solutionBranches.filter(branch => itemCount(branch) > 0).length >= 2 && solutionItems >= 6
             ? { ok: true }
-            : { ok: false, message: 'Add at least two populated solution paths and six solution cards before starting the student activity.' };
+            : { ok: false, message: t('outline.live_need_solution_paths') || 'Add at least two populated solution paths and six solution cards before starting the student activity.' };
     }
     if (structureType === 'Claim-Evidence-Reasoning' && (branches.length !== 3 || nonEmptyBranches.length !== 3)) {
-        return { ok: false, message: 'Add a claim, evidence, and reasoning before starting CER Sort.' };
+        return { ok: false, message: t('outline.live_need_cer') || 'Add a claim, evidence, and reasoning before starting CER Sort.' };
     }
     const exactBranchCounts = { frayer: 4, seethinkwonder: 3, storymap: 5 };
     if (exactBranchCounts[type] && branches.length !== exactBranchCounts[type]) {
-        return { ok: false, message: `This organizer needs exactly ${exactBranchCounts[type]} complete sections before it can be played.` };
+        return { ok: false, message: t('outline.live_need_exact_sections', { count: exactBranchCounts[type] }) || `This organizer needs exactly ${exactBranchCounts[type]} complete sections before it can be played.` };
     }
     if (type === 'tchart') {
         return branches.length === 2 && nonEmptyBranches.length === 2 && totalItems >= 4
             ? { ok: true }
-            : { ok: false, message: 'Add exactly two populated columns and at least four cards before starting T-Chart Sort.' };
+            : { ok: false, message: t('outline.live_need_tchart') || 'Add exactly two populated columns and at least four cards before starting T-Chart Sort.' };
     }
     if (type === 'cesort') {
         const semanticText = (branch) => `${branch?.title || ''} ${branch?.title_en || ''}`.toLowerCase();
@@ -11434,17 +11470,17 @@ const getLiveOrganizerReadiness = (type, resource) => {
         const effectItems = countItems(effects);
         return causeItems > 0 && effectItems > 0 && causeItems + effectItems >= 4
             ? { ok: true }
-            : { ok: false, message: 'Add at least one cause, one effect, and four total cause/effect cards before starting the activity.' };
+            : { ok: false, message: t('outline.live_need_cause_effect') || 'Add at least one cause, one effect, and four total cause/effect cards before starting the activity.' };
     }
     if (['frayer', 'seethinkwonder', 'storymap'].includes(type) && nonEmptyBranches.length !== branches.length) {
-        return { ok: false, message: 'Add at least one activity card to every required section before starting the student activity.' };
+        return { ok: false, message: t('outline.live_need_card_every_section') || 'Add at least one activity card to every required section before starting the student activity.' };
     }
     if (['pipeline', 'conceptmap', 'outline', 'fishbone', 'strandchallenge3d', 'palacerecall'].includes(type)
         && (nonEmptyBranches.length < 2 || totalItems < 4)) {
-        return { ok: false, message: 'Add cards to at least two sections, with four activity cards total, before starting the student activity.' };
+        return { ok: false, message: t('outline.live_need_two_sections_four_cards') || 'Add cards to at least two sections, with four activity cards total, before starting the student activity.' };
     }
     if (branches.length < 2 || totalItems < 4) {
-        return { ok: false, message: 'Add at least two sections and four activity cards before starting the student activity.' };
+        return { ok: false, message: t('outline.live_need_two_sections') || 'Add at least two sections and four activity cards before starting the student activity.' };
     }
     return { ok: true };
 };
@@ -11771,7 +11807,7 @@ const alloSanitizeRosterIdentityHistory = (value, students, groups) => {
       return {
         code,
         intent: cohort.intent === 'celebrate' ? 'celebrate' : 'support',
-        label: boundedText(cohort.label, 140) || 'Evidence cohort',
+        label: boundedText(cohort.label, 140) || (t('session.evidence_cohort_default') || 'Evidence cohort'),
         count: codenames.length,
         codenames,
         recommendedAction: boundedText(cohort.recommendedAction, 240)
@@ -13140,11 +13176,11 @@ const RosterKeyPanel = React.memo((props) => {
     if (!props.isOpen) return null;
     return (
         <div role="presentation" className="fixed inset-0 z-[200] bg-black/60 flex items-center justify-center p-4" onClick={props.onClose}>
-            <div role="dialog" aria-modal="true" aria-label="Roster Panel" className="bg-white rounded-2xl p-8 text-center max-w-md shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div role="dialog" aria-modal="true" aria-label={t('roster.panel_title') || 'Roster Panel'} className="bg-white rounded-2xl p-8 text-center max-w-md shadow-2xl" onClick={(e) => e.stopPropagation()}>
                 <div className="text-4xl mb-3" aria-hidden="true">👥</div>
-                <p role="status" className="text-lg font-bold text-slate-700">{t('common.loading_module', { name: 'Roster Panel' }) || 'Loading Roster Panel...'}</p>
+                <p role="status" className="text-lg font-bold text-slate-700">{t('common.loading_module', { name: t('roster.panel_title') || 'Roster Panel' }) || 'Loading Roster Panel...'}</p>
                 <p className="text-sm text-slate-600 mt-2">{t('common.cdn_loading_hint_short') || 'Module loading from CDN.'}</p>
-                <button type="button" onClick={props.onClose} className="mt-4 px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all">Close</button>
+                <button type="button" onClick={props.onClose} className="mt-4 px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all">{t('common.close') || 'Close'}</button>
             </div>
         </div>
     );
@@ -13203,9 +13239,9 @@ const LearnerProgressView = React.memo((props) => {
         <div className="max-w-4xl mx-auto p-8 text-center animate-in fade-in duration-300">
             <div className="bg-white rounded-2xl p-8 shadow-lg border border-slate-400">
                 <div className="text-4xl mb-3">📊</div>
-                <p className="text-lg font-bold text-slate-700">{t('common.loading_module', { name: 'Learning Progress' }) || 'Loading Learning Progress...'}</p>
+                <p className="text-lg font-bold text-slate-700">{t('common.loading_module', { name: t('analytics.learning_progress') || 'Learning Progress' }) || 'Loading Learning Progress...'}</p>
                 <p className="text-sm text-slate-600 mt-2">{t('common.cdn_loading_hint_short') || 'Module loading from CDN.'}</p>
-                {props.onClose && <button onClick={props.onClose} className="mt-4 px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all">Close</button>}
+                {props.onClose && <button onClick={props.onClose} className="mt-4 px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all">{t('common.close') || 'Close'}</button>}
             </div>
         </div>
     );
@@ -13216,11 +13252,11 @@ const TeacherDashboard = React.memo((props) => {
     if (Ext) return <Ext {...props} />;
     return (
         <div role="presentation" className="fixed inset-0 z-[200] bg-slate-100 flex items-center justify-center animate-in motion-reduce:animate-none fade-in duration-300">
-            <div role="dialog" aria-modal="true" aria-label="Teacher Dashboard" className="bg-white rounded-2xl p-8 text-center max-w-md shadow-2xl border border-slate-400">
+            <div role="dialog" aria-modal="true" aria-label={t('dashboard.teacher_dashboard') || 'Teacher Dashboard'} className="bg-white rounded-2xl p-8 text-center max-w-md shadow-2xl border border-slate-400">
                 <div className="text-4xl mb-3" aria-hidden="true">📋</div>
-                <p role="status" className="text-lg font-bold text-slate-700">{t('common.loading_module', { name: 'Teacher Dashboard' }) || 'Loading Teacher Dashboard...'}</p>
+                <p role="status" className="text-lg font-bold text-slate-700">{t('common.loading_module', { name: t('dashboard.teacher_dashboard') || 'Teacher Dashboard' }) || 'Loading Teacher Dashboard...'}</p>
                 <p className="text-sm text-slate-600 mt-2">{t('common.cdn_loading_hint_short') || 'Module loading from CDN.'}</p>
-                {props.onClose && <button type="button" onClick={props.onClose} className="mt-4 px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all">Close</button>}
+                {props.onClose && <button type="button" onClick={props.onClose} className="mt-4 px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all">{t('common.close') || 'Close'}</button>}
             </div>
         </div>
     );
@@ -14288,7 +14324,7 @@ const AlloFlowContent = () => {
     };
     const ensure = window.__alloEnsureLazyModule;
     if (typeof ensure !== 'function') return Promise.reject(new Error('Module loader unavailable')).catch(fail);
-    if (!waits[label]) { waits[label] = true; try { addToast('Getting ' + label + ' ready…', 'info'); } catch (_) {} }
+    if (!waits[label]) { waits[label] = true; try { addToast(t('toasts.getting_ready', { name: label }) || ('Getting ' + label + ' ready…'), 'info'); } catch (_) {} }
     return Promise.all(missing.map(m => ensure(m[0], () => window.__alloPromoteModule && window.__alloPromoteModule(m[0]), m[1], diagnosticId)
       .catch(error => { if (!m[2]) throw error; }))).then(done, fail);
   };
@@ -18340,7 +18376,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
             dependencies.forEach(function(dependency) {
               job = job.then(function() {
                 if (lineage.indexOf(dependency) !== -1) {
-                  return { status: 'error', error: 'A circular plugin dependency was detected.', module: dependency };
+                  return { status: 'error', error: t('errors.circular_plugin_dependency') || 'A circular plugin dependency was detected.', module: dependency };
                 }
                 dependencyState.dependency = dependency;
                 fireProgress(mod, dependencyState);
@@ -18377,7 +18413,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
               var failureState = states[mod] = {
                 module: mod,
                 status: 'error',
-                error: 'A required support file could not load (' + failedDependency.replace(/^.*\//, '') + '). ' + ((error && error.message) || 'Try again.'),
+                error: (t('errors.support_file_load_failed', { file: failedDependency.replace(/^.*\//, '') }) || ('A required support file could not load (' + failedDependency.replace(/^.*\//, '') + ').')) + ' ' + ((error && error.message) || t('errors.try_again_period') || 'Try again.'),
                 attempt: dependencyState.attempt,
                 startedAt: dependencyState.startedAt,
                 finishedAt: Date.now(),
@@ -18888,7 +18924,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       setAppUpdateApplying(state.applying);
       if (state.ready && state.releaseId && !appUpdateNoticesRef.current.has(state.releaseId)) {
         appUpdateNoticesRef.current.add(state.releaseId);
-        addToast('An AlloFlow update is ready. Refresh when you are between activities.', 'info');
+        addToast(t('toasts.app_update_ready') || 'An AlloFlow update is ready. Refresh when you are between activities.', 'info');
       }
     });
   }, []);
@@ -21529,7 +21565,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     if (resTitle) parts.push(resTitle.slice(0, 80));
     else if (viewName) parts.push(viewName);
     parts.push('AlloFlow');
-    document.title = parts.length > 1 ? parts.join(' — ') : 'AlloFlow | Adaptive UDL Platform';
+    document.title = parts.length > 1 ? parts.join(' — ') : (t('common.app_page_title') || 'AlloFlow | Adaptive UDL Platform');
   }, [activeView, generatedContent, isTeacherMode, isIndependentMode, isParentMode]);
   const adventureConfirmModalRef = useRef(null);
   useFocusTrap(adventureConfirmModalRef, showAdventureConfirmation, () => setShowAdventureConfirmation(false));
@@ -21776,7 +21812,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     const latest = result.queued[result.queued.length - 1];
     const reason = ALLOHAVEN_CLASSROOM_REWARD_REASONS.find(item => item.id === latest.reasonId);
     addToast(
-      '🪙 +' + total + ' AlloHaven token' + (total === 1 ? '' : 's') + ' · ' + (reason ? reason.label : 'Positive progress'),
+      (total === 1 ? (t('toasts.allohaven_token_singular', { count: total, reason: reason ? (t('haven.reason_' + reason.id) || reason.label) : (t('haven.positive_progress') || 'Positive progress') }) || ('🪙 +' + total + ' AlloHaven token · ' + (reason ? reason.label : 'Positive progress'))) : (t('toasts.allohaven_token_plural', { count: total, reason: reason ? (t('haven.reason_' + reason.id) || reason.label) : (t('haven.positive_progress') || 'Positive progress') }) || ('🪙 +' + total + ' AlloHaven tokens · ' + (reason ? reason.label : 'Positive progress')))),
       'success'
     );
   }, [
@@ -23227,7 +23263,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
               if (typeof setTourVisited === 'function') setTourVisited([]);
               try { if (typeof safeRemoveItem === 'function') safeRemoveItem('allo_tour_visited_steps'); } catch (_) {}
               if (typeof addToast === 'function') {
-                  try { addToast('Tour complete! Open Help (?) anytime to replay the tour or click any control to see what it does.', 'success'); } catch (_) {}
+                  try { addToast(t('toasts.tour_complete') || 'Tour complete! Open Help (?) anytime to replay the tour or click any control to see what it does.', 'success'); } catch (_) {}
               }
           }
       }
@@ -23388,7 +23424,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       && (isTeacherMode || isIndependentMode || isParentMode)
       && /\b(?:AI Backend Settings|AI settings|API key|connect an AI|AI connection)\b/i.test(normalizedMessage)
       && typeof setShowAIBackendModal === 'function')
-      ? { label: 'Open AI settings', onClick: () => { try { setShowAIBackendModal(true); } catch (_) {} } }
+      ? { label: t('common.open_ai_settings') || 'Open AI settings', onClick: () => { try { setShowAIBackendModal(true); } catch (_) {} } }
       : null;
     const action = (options && options.action && typeof options.action.onClick === 'function' && options.action.label)
       ? options.action
@@ -23707,8 +23743,8 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       setMailboxScriptRequested(true);
       try { window.__alloLazyMailboxScriptSource?.(); } catch (_) {}
       addToast(mailboxScriptState.status === 'loading' || mailboxScriptState.status === 'idle'
-        ? 'The mailbox script is still being prepared. Please try again in a moment.'
-        : 'The mailbox script is unavailable. Retry loading or use the online source link.', 'error');
+        ? (t('toasts.mailbox_script_preparing') || 'The mailbox script is still being prepared. Please try again in a moment.')
+        : (t('toasts.mailbox_script_unavailable') || 'The mailbox script is unavailable. Retry loading or use the online source link.'), 'error');
       return;
     }
     if (typeof window.alloCopyText === 'function') {
@@ -23847,7 +23883,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     if (!raw) {
       safeRemoveItem(ALLO_EVALUATION_PORTAL_URL_KEY);
       setEvaluationPortalUrl('');
-      addToast('District evaluation portal disconnected on this device.', 'success');
+      addToast(t('toasts.district_portal_disconnected') || 'District evaluation portal disconnected on this device.', 'success');
       return { ok: true, url: '', connected: false };
     }
     const normalized = normalizeAlloEvaluationPortalUrl(raw);
@@ -23858,7 +23894,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     }
     safeSetItem(ALLO_EVALUATION_PORTAL_URL_KEY, normalized);
     setEvaluationPortalUrl(normalized);
-    addToast('District evaluation portal connected on this device.', 'success');
+    addToast(t('toasts.district_portal_connected') || 'District evaluation portal connected on this device.', 'success');
     return { ok: true, url: normalized, connected: true };
   }, [addToast]);
   const handleOpenPrincipalEvaluationFromSettings = React.useCallback((...__a) => _alloHostHandlers().handleOpenPrincipalEvaluationFromSettings(...__a), [evaluationPortalUrl, addToast]);
@@ -24985,12 +25021,12 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     const mc = _alloModelCache();
     if (!mc) return;
     if (typeof mc.prefetchWhisper !== 'function') {
-      addToast('This page is running an older copy of the voice modules. Reload to pick up the latest, then try again.', 'info');
+      addToast(t('toasts.voice_modules_outdated') || 'This page is running an older copy of the voice modules. Reload to pick up the latest, then try again.', 'info');
       return;
     }
     setAlloModelStatus(prev => ({ ...prev, busy: 'whisper' }));
     Promise.resolve(mc.prefetchWhisper()).then(() => {
-      addToast('Speech recognition model saved on this device.', 'success');
+      addToast(t('toasts.speech_model_saved') || 'Speech recognition model saved on this device.', 'success');
     }).catch((e) => {
       addToast('Could not download the recognition model: ' + ((e && e.message) || 'unknown'), 'error');
     }).finally(() => { setAlloModelStatus(prev => ({ ...prev, busy: '' })); refreshAlloModelStatus(); });
@@ -25316,8 +25352,8 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       }));
       setShowClassAnalytics(false);
       setShowRecentQrShares(true);
-      if (detail.droppedImages) addToast('Label images do not travel over the link - the shared survey uses text labels only.', 'info');
-      else addToast('Survey drafted. Pick who is answering, then create the link.', 'info');
+      if (detail.droppedImages) addToast(t('toasts.survey_label_images_dropped') || 'Label images do not travel over the link - the shared survey uses text labels only.', 'info');
+      else addToast(t('toasts.survey_drafted') || 'Survey drafted. Pick who is answering, then create the link.', 'info');
     };
     window.addEventListener('alloflow:prepare-shared-survey', onPrepareSharedSurvey);
     return () => window.removeEventListener('alloflow:prepare-shared-survey', onPrepareSharedSurvey);
@@ -25381,12 +25417,12 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
             try {
               if (d.mode === 'image') {
                 const url = await callImagen(String(d.prompt || '').slice(0, 600), 512, 0.85);
-                reply(url ? { type: 'allocwb-ai-image', requestId: reqId, dataUrl: url } : { type: 'allocwb-ai-error', requestId: reqId, message: 'No image was generated.' });
+                reply(url ? { type: 'allocwb-ai-image', requestId: reqId, dataUrl: url } : { type: 'allocwb-ai-error', requestId: reqId, message: t('errors.no_image_generated') || 'No image was generated.' });
               } else if (d.mode === 'edit-image') {
                 const b64 = String(d.imageDataUrl || '').replace(/^data:[^,]*,/, '');
-                if (!b64) { reply({ type: 'allocwb-ai-error', requestId: reqId, message: 'No image to edit.' }); return; }
+                if (!b64) { reply({ type: 'allocwb-ai-error', requestId: reqId, message: t('errors.no_image_to_edit') || 'No image to edit.' }); return; }
                 const url = await callGeminiImageEdit(String(d.prompt || 'Improve this image.').slice(0, 600), b64, 800, 0.9);
-                reply(url ? { type: 'allocwb-ai-image', requestId: reqId, dataUrl: url } : { type: 'allocwb-ai-error', requestId: reqId, message: 'The image edit did not return anything.' });
+                reply(url ? { type: 'allocwb-ai-image', requestId: reqId, dataUrl: url } : { type: 'allocwb-ai-error', requestId: reqId, message: t('errors.image_edit_empty') || 'The image edit did not return anything.' });
               } else if (d.mode === 'diagram') {
                 const topic = String(d.prompt || '').slice(0, 600);
                 const p = 'You are a diagramming assistant for a classroom whiteboard (Excalidraw). Turn the request into a small, clear labeled diagram or graphic organizer.\n'
@@ -25407,12 +25443,12 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
                   try { parsed = JSON.parse(cleaned); } catch (_p) { const m = cleaned.match(/\{[\s\S]*\}/); if (m) { try { parsed = JSON.parse(m[0]); } catch (_p2) {} } }
                   if (parsed) { const els = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.elements) ? parsed.elements : null); if (els && els.length) plan = els; }
                 }
-                reply(plan ? { type: 'allocwb-ai-plan', requestId: reqId, plan } : { type: 'allocwb-ai-error', requestId: reqId, message: 'The AI could not draw that — try rephrasing.' });
+                reply(plan ? { type: 'allocwb-ai-plan', requestId: reqId, plan } : { type: 'allocwb-ai-error', requestId: reqId, message: t('errors.ai_could_not_draw') || 'The AI could not draw that — try rephrasing.' });
               } else {
-                reply({ type: 'allocwb-ai-error', requestId: reqId, message: 'Unknown AI request.' });
+                reply({ type: 'allocwb-ai-error', requestId: reqId, message: t('errors.unknown_ai_request') || 'Unknown AI request.' });
               }
             } catch (err) {
-              reply({ type: 'allocwb-ai-error', requestId: reqId, message: (err && err.message) ? String(err.message).slice(0, 160) : 'AI is unavailable right now.' });
+              reply({ type: 'allocwb-ai-error', requestId: reqId, message: (err && err.message) ? String(err.message).slice(0, 160) : (t('errors.ai_unavailable_now') || 'AI is unavailable right now.') });
             }
           })();
           return;
@@ -26276,7 +26312,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
                               audioRef.current.pause();
                               setIsPlaying(false);
                           }
-                          addToast(`Live activity: ${organizerResource.title || getDefaultTitle(organizerResource.type)}`, 'info');
+                          addToast(t('toasts.live_activity_started', { title: organizerResource.title || getDefaultTitle(organizerResource.type) }) || `Live activity: ${organizerResource.title || getDefaultTitle(organizerResource.type)}`, 'info');
                       }
                   }
                   else if (data.mode === 'sync' && data.currentResourceId) {
@@ -26889,7 +26925,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
                             migrated = {
                                 version: ALLO_WORKSPACE_RECOVERY.VERSION,
                                 id: ALLO_WORKSPACE_RECOVERY.newId(),
-                                title: restoredLegacy[restoredLegacy.length - 1]?.title || 'Recovered legacy resource pack',
+                                title: restoredLegacy[restoredLegacy.length - 1]?.title || (t('storage.recovered_legacy_pack') || 'Recovered legacy resource pack'),
                                 savedAt: new Date().toISOString(),
                                 assetPolicy: 'text-only',
                                 omittedAssets: 1,
@@ -28163,7 +28199,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       entries.push({ word, meaning, example, pos, tier, imgUri, alt });
     }
     if (!entries.length) {
-      addToast('Add at least one vocabulary word before sending to Vocabulary Packet.', 'warning');
+      addToast(t('toasts.vocab_packet_need_word') || 'Add at least one vocabulary word before sending to Vocabulary Packet.', 'warning');
       return false;
     }
     const rawTitle = (opts && typeof opts.title === 'string' && opts.title.trim())
@@ -28175,11 +28211,11 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     const draft = { kind: 'vocab', title, lang, entries };
     try {
       await writePacketsHandoffDraft(draft, 'packets-vocab.html#import-draft');
-      addToast('Sent vocabulary list to Vocabulary Packet in a new tab.', 'success');
+      addToast(t('toasts.vocab_packet_sent') || 'Sent vocabulary list to Vocabulary Packet in a new tab.', 'success');
       return true;
     } catch (err) {
       warnLog('Vocab packet handoff error:', err);
-      addToast('Could not hand off draft to Vocabulary Packet.', 'error');
+      addToast(t('toasts.vocab_packet_failed') || 'Could not hand off draft to Vocabulary Packet.', 'error');
       return false;
     }
   };
@@ -28221,7 +28257,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       }
     }
     if (!words.length) {
-      addToast('Add at least one word before sending to Word Sounds Packet.', 'warning');
+      addToast(t('toasts.word_sounds_packet_need_word') || 'Add at least one word before sending to Word Sounds Packet.', 'warning');
       return false;
     }
     const rawTitle = (opts && typeof opts.title === 'string' && opts.title.trim())
@@ -28267,11 +28303,11 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     const draft = { kind: 'word_sounds', title, lang, words, pattern, activities, pictures };
     try {
       await writePacketsHandoffDraft(draft, 'packets-make.html#import-draft');
-      addToast('Sent word list to Word Sounds Packet in a new tab.', 'success');
+      addToast(t('toasts.word_sounds_packet_sent') || 'Sent word list to Word Sounds Packet in a new tab.', 'success');
       return true;
     } catch (err) {
       warnLog('Word Sounds packet handoff error:', err);
-      addToast('Could not hand off draft to Word Sounds Packet.', 'error');
+      addToast(t('toasts.word_sounds_packet_failed') || 'Could not hand off draft to Word Sounds Packet.', 'error');
       return false;
     }
   };
@@ -28453,11 +28489,11 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
           const parsed = alloParseMailboxConfigImport(text);
           // Import is a trust boundary: the file may have been hand-edited, so
           // the URL goes through the same validator as manual entry.
-          if (!parsed) { addToast('That file is not a valid AlloFlow mailbox setup.', 'error'); return; }
+          if (!parsed) { addToast(t('toasts.mailbox_invalid_setup_file') || 'That file is not a valid AlloFlow mailbox setup.', 'error'); return; }
           await alloPersistMailboxConfig(parsed);
           setMbConfig(parsed);
           setMbStatus('Mailbox setup restored from a file.');
-          addToast('Mailbox restored on this device.', 'success');
+          addToast(t('toasts.mailbox_restored') || 'Mailbox restored on this device.', 'success');
       } catch (error) { addToast('Could not read that file: ' + ((error && error.message) || 'unknown'), 'error'); }
   }, [addToast]);
   const qrShareMailbox = useMemo(() => {
@@ -28532,15 +28568,15 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
   // summary and hands it over with the study bookkeeping from the share.
   const importSurveyShareToResearchSuite = useCallback(async (share) => {
       const target = _alloResolveHostedShareMailbox(share);
-      if (!target) { addToast('This saved assignment link is incomplete. Open its original link before importing results.', 'info'); return; }
+      if (!target) { addToast(t('toasts.survey_import_link_incomplete') || 'This saved assignment link is incomplete. Open its original link before importing results.', 'info'); return; }
       const connection = { url: _alloCleanMailboxUrl(mbConfig?.url), admin: mbConfig?.admin };
       if (!connection.admin || connection.url !== target.url) {
-          addToast('Reconnect the Class Mailbox used for this assignment, then import its results again.', 'info');
+          addToast(t('toasts.survey_import_reconnect_mailbox') || 'Reconnect the Class Mailbox used for this assignment, then import its results again.', 'info');
           setMbUrlInput(target.url); setMbPanelOpen(true); return;
       }
       const activityId = String(share?.sharedActivity?.activityId || '');
       const packId = String(share?.packId || '');
-      if (!activityId || !packId) { addToast('This link has no importable survey.', 'info'); return; }
+      if (!activityId || !packId) { addToast(t('toasts.survey_import_none') || 'This link has no importable survey.', 'info'); return; }
       try {
           const summary = await _alloMailboxCallWithRetry(target.url, { a: 'getactivityadmin', admin: connection.admin, id: target.id, aid: activityId });
           let internals = window.AlloModules && window.AlloModules.StudentAnalyticsInternals;
@@ -28550,14 +28586,14 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
             for (let i = 0; i < 80 && !internals; i++) { await new Promise(r => setTimeout(r, 250)); internals = window.AlloModules && window.AlloModules.StudentAnalyticsInternals; }
           }
           if (!internals || typeof internals.importMailboxSurveySummary !== 'function') {
-              addToast('Analytics module not loaded yet - open the Assessment Center once, then retry.', 'info');
+              addToast(t('toasts.analytics_not_loaded_yet') || 'Analytics module not loaded yet - open the Assessment Center once, then retry.', 'info');
               return;
           }
           const result = internals.importMailboxSurveySummary(summary, share.researchMeta || {});
           if (result.aggregateOnly) {
-              addToast('Anonymous surveys stay aggregate-only - read results here in Share & Collect. Use codenames or real names when you need pre/post pairing.', 'info');
+              addToast(t('toasts.survey_anonymous_aggregate_only') || 'Anonymous surveys stay aggregate-only - read results here in Share & Collect. Use codenames or real names when you need pre/post pairing.', 'info');
           } else {
-              addToast('Imported ' + result.imported + ' response(s) into the Research Suite' + (result.skipped ? ' (' + result.skipped + ' already there)' : '') + '.', result.imported ? 'success' : 'info');
+              addToast(result.skipped ? (t('toasts.survey_imported_with_skipped', { imported: result.imported, skipped: result.skipped }) || ('Imported ' + result.imported + ' response(s) into the Research Suite (' + result.skipped + ' already there).')) : (t('toasts.survey_imported', { imported: result.imported }) || ('Imported ' + result.imported + ' response(s) into the Research Suite.')), result.imported ? 'success' : 'info');
           }
       } catch (error) {
           addToast('Import failed: ' + (error?.message || 'unknown'), 'error');
@@ -28880,7 +28916,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
               if (data && data.hostId === user.uid && data.isActive !== false && data.status !== 'ended') {
                   setActiveSessionAppId(hostAppId);
                   setActiveSessionCode(code);
-                  addToast('Restored live session ' + code + ' after the page restarted.', 'success');
+                  addToast(t('toasts.live_session_restored', { code }) || ('Restored live session ' + code + ' after the page restarted.'), 'success');
               } else {
                   try { localStorage.removeItem(ALLO_STANDARD_LIVE_KEY); } catch (_) {}
               }
@@ -29143,8 +29179,8 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
                   mbImageNoticeRef.current.set(item.id, signature);
                   if (mbImageNoticeRef.current.size > 100) mbImageNoticeRef.current.delete(mbImageNoticeRef.current.keys().next().value);
                   addToast('"' + (item.title || item.type) + '": ' + (report.omitted
-                      ? report.omitted + ' image(s) could not be included' + (report.tooLarge ? ' because they exceed the size limit' : ' because their format or URL is unsupported') + '. Use a smaller PNG, JPEG, WebP or AVIF picture and resend.'
-                      : report.resized + ' image(s) resized for delivery. Your original pictures are unchanged.'), report.omitted ? 'warning' : 'info');
+                      ? (report.tooLarge ? (t('toasts.images_omitted_too_large', { count: report.omitted }) || (report.omitted + ' image(s) could not be included because they exceed the size limit. Use a smaller PNG, JPEG, WebP or AVIF picture and resend.')) : (t('toasts.images_omitted_unsupported', { count: report.omitted }) || (report.omitted + ' image(s) could not be included because their format or URL is unsupported. Use a smaller PNG, JPEG, WebP or AVIF picture and resend.')))
+                      : (t('toasts.images_resized_for_delivery', { count: report.resized }) || (report.resized + ' image(s) resized for delivery. Your original pictures are unchanged.'))), report.omitted ? 'warning' : 'info');
               }
           }
           return result.resource;
@@ -29526,7 +29562,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       const api = _alloSharedActivityModule();
       if (!api || typeof api.buildAssignmentPackEncoded !== 'function') {
           try { window.__alloRetryFailedModules?.(); } catch (_) {}
-          addToast('Shared activity tools are still loading. Retry loading, then try again.', 'warning');
+          addToast(t('toasts.shared_activity_tools_loading') || 'Shared activity tools are still loading. Retry loading, then try again.', 'warning');
           return null;
       }
       return api.buildAssignmentPackEncoded(options, {
@@ -29569,7 +29605,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       return hadPending;
   }, []);
   const cancelPendingMailboxShare = useCallback(() => {
-      if (clearPendingMailboxShare()) addToast('Pending share cancelled. Connecting your mailbox later will not upload this assignment.', 'info');
+      if (clearPendingMailboxShare()) addToast(t('toasts.pending_share_cancelled') || 'Pending share cancelled. Connecting your mailbox later will not upload this assignment.', 'info');
   }, [clearPendingMailboxShare, addToast]);
   const closeMailboxSetup = useCallback(() => {
       cancelPendingMailboxShare();
@@ -29593,7 +29629,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
           if (generation !== mbHostRequestGenerationRef.current || (options.isCurrent && !options.isCurrent()) || !built) return null;
           const shareUrl = _buildAlloPackShareUrl(built.encoded, built.aiPolicy);
           if (!shareUrl) {
-              addToast('Self-contained link is unavailable from this host. Configure a student app URL first.', 'error');
+              addToast(t('toasts.self_contained_link_unavailable') || 'Self-contained link is unavailable from this host. Configure a student app URL first.', 'error');
               return null;
           }
           if (shareUrl.length > ALLO_QR_PACK_MAX_URL_CHARS) {
@@ -29603,7 +29639,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
               // let hostPackOnMailbox show the single "connect first" prompt +
               // setup panel (avoids a misleading double toast).
               if (mbConfig?.url && mbConfig?.admin) {
-                  addToast('This activity is too large for a self-contained link — hosting it on your Class Mailbox instead (images included).', 'info');
+                  addToast(t('toasts.hosting_on_mailbox_instead') || 'This activity is too large for a self-contained link — hosting it on your Class Mailbox instead (images included).', 'info');
               }
               return hostPackOnMailboxRef.current ? hostPackOnMailboxRef.current(selectedResourceIds, { ...options, includeSharedActivity: false, preparedPack: built }) : null;
           }
@@ -29621,12 +29657,12 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
               expiresAt: built.expiresAt,
               aiPolicy: built.aiPolicy,
           });
-          addToast('Self-contained homework link ready — students need no account and nothing is stored online.', 'success');
+          addToast(t('toasts.self_contained_link_ready') || 'Self-contained homework link ready — students need no account and nothing is stored online.', 'success');
           return shareUrl;
       } catch (e) {
           if (generation !== mbHostRequestGenerationRef.current || (options.isCurrent && !options.isCurrent())) return null;
           warnLog('Self-contained homework link failed:', e);
-          addToast('Could not create a self-contained homework link.', 'error');
+          addToast(t('toasts.self_contained_link_failed') || 'Could not create a self-contained homework link.', 'error');
           return null;
       }
   }, [buildAssignmentPackEncoded, copyToClipboard, mbConfig, openQrShareModal, clearPendingMailboxShare]);
@@ -29654,7 +29690,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
           if (typeof built.encoded !== 'string' || !built.encoded || !Array.isArray(built.sharedActivities)
               || !Number.isFinite(Date.parse(built.expiresAt)) || Date.parse(built.expiresAt) <= Date.now()) {
               clearPendingMailboxShare();
-              addToast('This prepared assignment is no longer ready to share. Create a fresh link from History.', 'info');
+              addToast(t('toasts.prepared_assignment_stale') || 'This prepared assignment is no longer ready to share. Create a fresh link from History.', 'info');
               return null;
           }
           const hasSharedActivity = built.sharedActivities.length > 0;
@@ -29673,8 +29709,8 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
               });
               if (connection?.url) setMbUrlInput(connection.url);
               addToast(connection?.url && connection?.admin
-                  ? 'Update your Class Mailbox script, then use Connect and share to send the waiting assignment.'
-                  : 'Your assignment is ready. Connect and share from Class Mailbox setup, or cancel the pending share.', 'info');
+                  ? (t('toasts.mailbox_update_script_then_share') || 'Update your Class Mailbox script, then use Connect and share to send the waiting assignment.')
+                  : (t('toasts.assignment_ready_connect_mailbox') || 'Your assignment is ready. Connect and share from Class Mailbox setup, or cancel the pending share.'), 'info');
               setMbPanelOpen(true);
               return null;
           }
@@ -29704,12 +29740,12 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
               researchMeta: hasSharedActivity ? researchMeta : null,
               sharedActivityEnabled: hasSharedActivity, aiPolicy: built.aiPolicy,
           });
-          addToast('Homework hosted on your Class Mailbox — small printable QR, images included.', 'success');
+          addToast(t('toasts.homework_hosted_on_mailbox') || 'Homework hosted on your Class Mailbox — small printable QR, images included.', 'success');
           return shareUrl;
       } catch (e) {
           if ((!uploading && generation !== mbHostRequestGenerationRef.current) || (shareOptions.isCurrent && !shareOptions.isCurrent())) return null;
           warnLog('Mailbox pack hosting failed', e);
-          addToast('Could not host on the mailbox: ' + (e?.message || e), 'error');
+          addToast((t('toasts.mailbox_host_failed') || 'Could not host on the mailbox:') + ' ' + (e?.message || e), 'error');
           return null;
       } finally {
           if (uploading) setMbBusy(false);
@@ -29769,7 +29805,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
           return;
       }
       if (v.kind === 'end') {
-          addToast('The teacher ended this live session.', 'info');
+          addToast(t('toasts.teacher_ended_live_session') || 'The teacher ended this live session.', 'info');
           setMbStudent(null);
           return;
       }
@@ -29848,7 +29884,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
               if (v.open !== false) setPendingQrAssignmentResource(resource);
               _alloFinishResChunk(store, v.rid, true, pending);
               setMbResourceReceiveError(Object.keys(store.failures || {}).length > 0);
-              if (!v.quiet) addToast('Your teacher shared: ' + (resource.title || resource.type), 'success');
+              if (!v.quiet) addToast(t('toasts.teacher_shared_resource', { title: resource.title || resource.type }) || ('Your teacher shared: ' + (resource.title || resource.type)), 'success');
           } catch (decodeErr) {
               if (mbChunkStoreRef.current !== store || store.pending?.[v.rid] !== pending) return;
               _alloFinishResChunk(store, v.rid, false, pending);
@@ -29863,12 +29899,12 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       const selectedResourceIds = Array.isArray(resourceIds) ? resourceIds : null;
       const requestedIds = selectedResourceIds && Array.from(new Set(selectedResourceIds.map(id => String(id || '').trim().slice(0, 160)).filter(Boolean)));
       if (requestedIds && requestedIds.length > 25) {
-          addToast('Select at most 25 resources for one homework link. Create another link for the remaining resources.', 'info');
+          addToast(t('toasts.homework_max_25_resources') || 'Select at most 25 resources for one homework link. Create another link for the remaining resources.', 'info');
           return null;
       }
       const resourcesToAssign = resolveAssignmentResources(selectedResourceIds);
       if (selectedResourceIds?.length && (!requestedIds.length || requestedIds.some(id => !resourcesToAssign.some(item => String(item.id) === id)))) {
-          addToast('These selected resources are no longer available. Select the resources again in History before creating another link.', 'info');
+          addToast(t('toasts.selected_resources_unavailable') || 'These selected resources are no longer available. Select the resources again in History before creating another link.', 'info');
           return null;
       }
       // Shared assignments need durable state while the teacher is offline.
@@ -29878,7 +29914,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
           return hostPackOnMailbox(selectedResourceIds, deliveryOptions);
       }
       if (!resourcesToAssign.length) {
-          addToast('Create or restore a teacher resource before making a homework QR.', 'info');
+          addToast(t('toasts.need_teacher_resource_for_qr') || 'Create or restore a teacher resource before making a homework QR.', 'info');
           return null;
       }
       // Canvas-managed Firestore accepts the TEACHER's write but refuses the
@@ -29899,7 +29935,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       try {
           const studentResources = resourcesToAssign.map(item => _alloSerializeResourceForStudentPack(item)).filter(Boolean);
           if (!studentResources.length || (selectedResourceIds && resourcesToAssign.some(item => !studentResources.some(resource => String(resource.id) === String(item.id))))) {
-              addToast('Some selected resources cannot be shared with students. Choose different resources in History before creating a link.', 'info');
+              addToast(t('toasts.some_resources_not_shareable') || 'Some selected resources cannot be shared with students. Choose different resources in History before creating a link.', 'info');
               return null;
           }
           // The live-session budget may trim resources or replace a reading
@@ -29908,30 +29944,30 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
               || (prepared.resources || []).some(item => item.syncTruncated === true);
           const preflight = prepareSessionResourcesForWrite(studentResources);
           if (needsFullPack(preflight)) {
-              addToast('This assignment needs a full resource pack. Preparing a link that keeps every selected resource.', 'info');
+              addToast(t('toasts.assignment_needs_full_pack') || 'This assignment needs a full resource pack. Preparing a link that keeps every selected resource.', 'info');
               return createSelfContainedHomeworkLink(selectedResourceIds, deliveryOptions);
           }
           if (!preflight.resources?.length || studentResources.some(item => !preflight.resources.some(resource => String(resource.id) === String(item.id)))) {
-              addToast('Some selected resources cannot be shared with students. Choose different resources in History before creating a link.', 'info');
+              addToast(t('toasts.some_resources_not_shareable') || 'Some selected resources cannot be shared with students. Choose different resources in History before creating a link.', 'info');
               return null;
           }
           const assignmentId = 'HW-' + generateUUID();
           const title = String((selectedResourceIds ? resourcesToAssign[0]?.title : (sourceTopic || generatedContent?.title)) || resourcesToAssign[0]?.title || 'AlloFlow homework').trim().slice(0, 140) || 'AlloFlow homework';
           const shareUrl = buildAlloShareUrl({ allo_assignment: assignmentId, allo_host: appId, allo_ai: studentAiPolicyForShare === 'student-byok' ? 'byok' : 'off' });
           if (!shareUrl) {
-              addToast('Homework QR is unavailable from this host. Configure a student app URL or use export sharing.', 'error');
+              addToast(t('toasts.homework_qr_unavailable') || 'Homework QR is unavailable from this host. Configure a student app URL or use export sharing.', 'error');
               return null;
           }
           const uploadedResources = await uploadSessionAssets(appId, studentResources, assignmentId);
           if (deliveryOptions.isCurrent && !deliveryOptions.isCurrent()) return null;
           const prepared = prepareSessionResourcesForWrite(uploadedResources || studentResources);
           if (needsFullPack(prepared)) {
-              addToast('This assignment needs a full resource pack. Preparing a link that keeps every selected resource.', 'info');
+              addToast(t('toasts.assignment_needs_full_pack') || 'This assignment needs a full resource pack. Preparing a link that keeps every selected resource.', 'info');
               return createSelfContainedHomeworkLink(selectedResourceIds, deliveryOptions);
           }
           const resources = prepared.resources || [];
           if (!resources.length || studentResources.some(item => !resources.some(resource => String(resource.id) === String(item.id)))) {
-              addToast('Some selected resources cannot be shared with students. Choose different resources in History before creating a link.', 'info');
+              addToast(t('toasts.some_resources_not_shareable') || 'Some selected resources cannot be shared with students. Choose different resources in History before creating a link.', 'info');
               return null;
           }
           // Describe the uploaded bodies, not their compact reference entries.
@@ -29969,12 +30005,12 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
           if (deliveryOptions.isCurrent && !deliveryOptions.isCurrent()) return null;
           copyToClipboard(shareUrl);
           (deliveryOptions.publish || openQrShareModal)({ type: 'assignment', title, url: shareUrl, resourceCount: resources.length, resourceTitles: resources.map(item => item.title || item.type || 'Untitled resource'), deliverySummary, createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + homeworkExpiryDays * 24 * 60 * 60 * 1000).toISOString(), assignmentId, hostAppId: appId, aiPolicy: studentAiPolicyForShare });
-          addToast(studentAiPolicyForShare === 'student-byok' ? 'Homework QR ready. Students may connect their own tested AI provider.' : 'Homework QR ready. Student AI stays off.', 'success');
+          addToast(studentAiPolicyForShare === 'student-byok' ? (t('toasts.homework_qr_ready_byok') || 'Homework QR ready. Students may connect their own tested AI provider.') : (t('toasts.homework_qr_ready_ai_off') || 'Homework QR ready. Student AI stays off.'), 'success');
           return shareUrl;
       } catch (e) {
           if (deliveryOptions.isCurrent && !deliveryOptions.isCurrent()) return null;
           warnLog('Homework QR creation failed:', e);
-          addToast('Cloud homework link failed — making a self-contained link instead.', 'info');
+          addToast(t('toasts.cloud_homework_fallback_self_contained') || 'Cloud homework link failed — making a self-contained link instead.', 'info');
           return createSelfContainedHomeworkLink(selectedResourceIds, deliveryOptions);
       }
   }, [appId, buildAlloShareUrl, copyToClipboard, createSelfContainedHomeworkLink, homeworkExpiryDays, hostPackOnMailbox, mbConfig, generatedContent, openQrShareModal, resolveAssignmentResources, sharedAssignmentActivity.enabled, sourceTopic, user?.uid, studentAiPolicyForShare]);
@@ -31031,7 +31067,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
         if (settled || !intakeIsCurrent()) return;
         if (timeoutId) clearTimeout(timeoutId);
         timeoutId = setTimeout(() => {
-          if (!settled && intakeIsCurrent()) addToast(t('toasts.failed_read_pdf') + 'Document verification timed out. Please try again.', 'error');
+          if (!settled && intakeIsCurrent()) addToast(t('toasts.failed_read_pdf') + (t('toasts.pdf_verification_timed_out') || 'Document verification timed out. Please try again.'), 'error');
           finish(null);
         }, 60000);
         const file = e.target.files?.[0];
@@ -31066,7 +31102,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
             let reattachHeader = '';
             try { reattachHeader = atob(base64.slice(0, 2048)); } catch (_) {}
             if (!reattachHeader.includes('%PDF-')) {
-              addToast(t('toasts.failed_read_pdf') + 'The selected file is not a valid PDF.', 'error');
+              addToast(t('toasts.failed_read_pdf') + (t('toasts.selected_file_not_valid_pdf') || 'The selected file is not a valid PDF.'), 'error');
               finish(null);
               return;
             }
@@ -31872,9 +31908,9 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
   const [exportAuditResult, setExportAuditResult] = useState(null);
   const [exportAuditLoading, setExportAuditLoading] = useState(false);
   const BUILT_IN_PRESETS = {
-    fullPack: { name: 'Full Pack', emoji: '📦', config: { includeAnalysis: true, includeUdlAdvice: true, includeBrainstorm: true, includeLessonPlan: true, includeSimplified: true, includeOriginalReading: true, includeOutline: true, includeGlossary: true, includeQuiz: true, includeFaq: true, includeSentenceFrames: true, includeImage: true, includeMath: true, includeDbq: true, includeConceptSort: true, includeMemoryAid: true, includeAppliedChallenge: true, includeTimeline: true, includeNoteTaking: true, includeAnchorChart: true, includeDirections: true, includeGeminiBridge: true, includeStudentResponses: true, includeTeacherKey: true, includeAudioSource: false, includeAudioLeveled: false, fontSize: 16, useAppFont: false }, theme: 'professional', format: 'print' },
-    studentWorksheet: { name: 'Student Worksheet', emoji: '📝', config: { includeAnalysis: false, includeUdlAdvice: false, includeBrainstorm: false, includeLessonPlan: false, includeSimplified: true, includeOriginalReading: true, includeOutline: true, includeGlossary: true, includeQuiz: true, includeFaq: false, includeSentenceFrames: true, includeImage: true, includeMath: true, includeDbq: false, includeConceptSort: true, includeMemoryAid: true, includeAppliedChallenge: true, includeTimeline: true, includeNoteTaking: true, includeAnchorChart: true, includeDirections: true, includeGeminiBridge: false, includeStudentResponses: true, includeTeacherKey: false, includeAudioSource: false, includeAudioLeveled: false, fontSize: 16, useAppFont: false, vennExportMode: 'activity' }, theme: 'colorful', format: 'worksheet' },
-    quizOnly: { name: 'Quiz Only', emoji: '❓', config: { includeAnalysis: false, includeUdlAdvice: false, includeBrainstorm: false, includeLessonPlan: false, includeSimplified: false, includeOriginalReading: false, includeOutline: false, includeGlossary: false, includeQuiz: true, includeFaq: false, includeSentenceFrames: false, includeImage: false, includeMath: false, includeDbq: false, includeConceptSort: false, includeMemoryAid: false, includeAppliedChallenge: false, includeTimeline: false, includeNoteTaking: false, includeAnchorChart: false, includeDirections: false, includeGeminiBridge: false, includeStudentResponses: true, includeTeacherKey: true, includeAudioSource: false, includeAudioLeveled: false, fontSize: 16, useAppFont: false }, theme: 'minimal', format: 'print' },
+    fullPack: { name: t('export.preset_full_pack') || 'Full Pack', emoji: '📦', config: { includeAnalysis: true, includeUdlAdvice: true, includeBrainstorm: true, includeLessonPlan: true, includeSimplified: true, includeOriginalReading: true, includeOutline: true, includeGlossary: true, includeQuiz: true, includeFaq: true, includeSentenceFrames: true, includeImage: true, includeMath: true, includeDbq: true, includeConceptSort: true, includeMemoryAid: true, includeAppliedChallenge: true, includeTimeline: true, includeNoteTaking: true, includeAnchorChart: true, includeDirections: true, includeGeminiBridge: true, includeStudentResponses: true, includeTeacherKey: true, includeAudioSource: false, includeAudioLeveled: false, fontSize: 16, useAppFont: false }, theme: 'professional', format: 'print' },
+    studentWorksheet: { name: t('export.preset_student_worksheet') || 'Student Worksheet', emoji: '📝', config: { includeAnalysis: false, includeUdlAdvice: false, includeBrainstorm: false, includeLessonPlan: false, includeSimplified: true, includeOriginalReading: true, includeOutline: true, includeGlossary: true, includeQuiz: true, includeFaq: false, includeSentenceFrames: true, includeImage: true, includeMath: true, includeDbq: false, includeConceptSort: true, includeMemoryAid: true, includeAppliedChallenge: true, includeTimeline: true, includeNoteTaking: true, includeAnchorChart: true, includeDirections: true, includeGeminiBridge: false, includeStudentResponses: true, includeTeacherKey: false, includeAudioSource: false, includeAudioLeveled: false, fontSize: 16, useAppFont: false, vennExportMode: 'activity' }, theme: 'colorful', format: 'worksheet' },
+    quizOnly: { name: t('export.preset_quiz_only') || 'Quiz Only', emoji: '❓', config: { includeAnalysis: false, includeUdlAdvice: false, includeBrainstorm: false, includeLessonPlan: false, includeSimplified: false, includeOriginalReading: false, includeOutline: false, includeGlossary: false, includeQuiz: true, includeFaq: false, includeSentenceFrames: false, includeImage: false, includeMath: false, includeDbq: false, includeConceptSort: false, includeMemoryAid: false, includeAppliedChallenge: false, includeTimeline: false, includeNoteTaking: false, includeAnchorChart: false, includeDirections: false, includeGeminiBridge: false, includeStudentResponses: true, includeTeacherKey: true, includeAudioSource: false, includeAudioLeveled: false, fontSize: 16, useAppFont: false }, theme: 'minimal', format: 'print' },
   };
   // Document Builder Tier 1.3 — preset schema versioning + migration.
   // Bump this when DEFAULT_EXPORT_CONFIG gains fields or any preset field's
@@ -32059,7 +32095,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       if (!imageUrl) return;
       const scene = window.AlloModules?.ResourceImageTools?.validResourceDrawingScene(result?.scene) ? result.scene : null;
       const item = { id: 'image-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), type: 'image',
-        title: scene ? 'My drawing' : 'My image', timestamp: new Date(), config: {},
+        title: scene ? (t('visuals.my_drawing') || 'My drawing') : (t('visuals.my_image') || 'My image'), timestamp: new Date(), config: {},
         data: { imageUrl, altText: String(result.alt || '').slice(0, 1600), altSource: result.alt ? 'user' : '', imageSource: scene ? 'author-drawing' : 'author-upload', ...(scene ? { whiteboardScene: scene } : {}) } };
       setHistory(previous => [...previous, item]); setGeneratedContent(item); setActiveView('image'); event.detail.accepted = true;
     };
@@ -33108,7 +33144,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
                 };
                 rec.onerror = (event) => {
                     if (event.error === 'no-speech' || intentionallyStopped) return;
-                    setDictationStatus({ state: 'error', engine: 'web-speech', engineLabel: 'Browser speech service', privacy: '', message: 'Dictation is unavailable.' });
+                    setDictationStatus({ state: 'error', engine: 'web-speech', engineLabel: t('dictation.browser_speech_service') || 'Browser speech service', privacy: '', message: t('dictation.unavailable') || 'Dictation is unavailable.' });
                     isDictationActiveRef.current = false;
                     setIsDictationMode(false);
                 };
@@ -33528,7 +33564,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       }
       if (!_blueprintStorageWarningRef.current) {
         _blueprintStorageWarningRef.current = true;
-        addToast(warning + ' Download diagnostics before reloading.', 'warning');
+        addToast(warning + ' ' + (t('toasts.download_diagnostics_before_reload') || 'Download diagnostics before reloading.'), 'warning');
       }
     }
   }, [activeBlueprint, blueprintExecutionResult]);
@@ -33761,7 +33797,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       }
       if (!_fullPackStorageWarningRef.current) {
         _fullPackStorageWarningRef.current = true;
-        addToast(warning + ' Copy or download diagnostics before reloading.', 'warning');
+        addToast(warning + ' ' + (t('toasts.copy_or_download_diagnostics_before_reload') || 'Copy or download diagnostics before reloading.'), 'warning');
       }
     }
   }, [fullPackRun]);
@@ -34164,7 +34200,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       if (Object.keys(updates).length > 0) {
           updateDoc(sessionRef, updates).then(() => {
               if (assignmentCount > 0) addToast(t('roster.auto_assigned', { count: assignmentCount }) || `Auto-assigned ${assignmentCount} student(s) to groups`, "info");
-              if (preferenceCount > 0) addToast(`Applied saved reading preferences for ${preferenceCount} matched choice${preferenceCount === 1 ? '' : 's'}`, "info");
+              if (preferenceCount > 0) addToast(preferenceCount === 1 ? (t('toasts.applied_reading_prefs_singular', { count: preferenceCount }) || `Applied saved reading preferences for ${preferenceCount} matched choice`) : (t('toasts.applied_reading_prefs_plural', { count: preferenceCount }) || `Applied saved reading preferences for ${preferenceCount} matched choices`), "info");
           }).catch(e => warnLog("Auto-assign error:", e));
       }
   }, [isTeacherMode, rosterKey, activeSessionCode, sessionData?.roster]);
@@ -34466,18 +34502,18 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       const match = resolution && resolution.match;
       const context = resolution && resolution.context;
       if (!match || !context || context.resolutionStatus !== 'resolved') {
-          addToast('This local result is not resolved yet.', 'error');
+          addToast(t('toasts.local_standard_unresolved') || 'This local result is not resolved yet.', 'error');
           return;
       }
       if (targetStandards.length > 0) {
-          addToast('Remove the current target standard before using a resolved local record.', 'info');
+          addToast(t('toasts.remove_target_standard_first') || 'Remove the current target standard before using a resolved local record.', 'info');
           return;
       }
       const value = `${match.code}: ${match.text || match.label || match.code}`.slice(0, 1200);
       setTargetStandards([value]);
       setResolvedStandardsSelection({ targetKey: value, context });
       setStandardInputValue('');
-      addToast(`Using resolved local standard ${match.code}`, 'success');
+      addToast(t('toasts.using_resolved_local_standard', { code: match.code }) || `Using resolved local standard ${match.code}`, 'success');
   };
   const handleOpenWordSounds = (...__a) => _alloHostHandlers().handleOpenWordSounds(...__a);
   const evaluateMathExpression = (...__a) => _alloHostHandlers().evaluateMathExpression(...__a);
@@ -35575,9 +35611,9 @@ const parseTaggedContent = (text) => {
   const getTeachingScriptController = (...__a) => _alloHostHandlers().getTeachingScriptController(...__a);
   const onGenerateTeachingScript = settings => {
     const current = teachingScriptStateRef.current;
-    if (current.generatedContent?.type !== 'lesson-plan') return Promise.resolve({ ok: false, error: 'Open the intended saved lesson plan first.' });
+    if (current.generatedContent?.type !== 'lesson-plan') return Promise.resolve({ ok: false, error: t('lesson_plan.open_saved_first') || 'Open the intended saved lesson plan first.' });
     const controller = getTeachingScriptController();
-    return controller ? controller.generate(current.generatedContent.id, settings) : Promise.resolve({ ok: false, error: 'Teaching-script tools are still loading. Retry the tools.' });
+    return controller ? controller.generate(current.generatedContent.id, settings) : Promise.resolve({ ok: false, error: t('lesson_plan.script_tools_loading_retry') || 'Teaching-script tools are still loading. Retry the tools.' });
   };
   const onCancelTeachingScript = planId => teachingScriptControllerRef.current?.cancel(planId);
   const onGetTeachingScriptRecovery = settings => {
@@ -35592,12 +35628,12 @@ const parseTaggedContent = (text) => {
   };
   const onRegenerateTeachingStep = (planId, versionId, stepId, options) => {
     const current = teachingScriptStateRef.current;
-    if (current.generatedContent?.type !== 'lesson-plan' || String(current.generatedContent.id) !== String(planId)) return Promise.resolve({ ok: false, error: 'Open the intended saved lesson plan first.' });
+    if (current.generatedContent?.type !== 'lesson-plan' || String(current.generatedContent.id) !== String(planId)) return Promise.resolve({ ok: false, error: t('lesson_plan.open_saved_first') || 'Open the intended saved lesson plan first.' });
     const controller = getTeachingScriptController();
-    return typeof controller?.regenerateStep === 'function' ? controller.regenerateStep(planId, versionId, stepId, options) : Promise.resolve({ ok: false, error: 'Teaching-script tools are out of date. Reload the app, then try again.' });
+    return typeof controller?.regenerateStep === 'function' ? controller.regenerateStep(planId, versionId, stepId, options) : Promise.resolve({ ok: false, error: t('lesson_plan.script_tools_out_of_date') || 'Teaching-script tools are out of date. Reload the app, then try again.' });
   };
-  const onDeleteTeachingScript = (planId, versionId, expectedVersion) => getTeachingScriptController()?.deleteVersion(planId, versionId, expectedVersion) || { ok: false, error: 'Teaching-script tools are still loading.' };
-  const onUpdateTeachingScript = (planId, versionId, steps, expectedSteps) => getTeachingScriptController()?.saveEdits(planId, versionId, steps, expectedSteps) || { ok: false, error: 'Teaching-script tools are still loading.' };
+  const onDeleteTeachingScript = (planId, versionId, expectedVersion) => getTeachingScriptController()?.deleteVersion(planId, versionId, expectedVersion) || { ok: false, error: t('lesson_plan.script_tools_loading') || 'Teaching-script tools are still loading.' };
+  const onUpdateTeachingScript = (planId, versionId, steps, expectedSteps) => getTeachingScriptController()?.saveEdits(planId, versionId, steps, expectedSteps) || { ok: false, error: t('lesson_plan.script_tools_loading') || 'Teaching-script tools are still loading.' };
   const teachingScriptPlan = history.find(item => item?.type === 'lesson-plan' && String(item.id) === String(generatedContent?.id)) || generatedContent;
   const teachingScriptMaterials = teachingScriptLoadState === 'ready' && window.AlloModules?.LessonTeachingScriptHost
     ? window.AlloModules.LessonTeachingScriptHost.availableMaterials(teachingScriptPlan, history) : [];
@@ -37746,8 +37782,8 @@ const parseTaggedContent = (text) => {
   window.__alloRetryReadAloudPersistence = (lane = 'reference', options = {}) => _getReadAloudBridge()?.retryPersistence(lane, options);
   const STYLE_SEEDS = (window.AlloModules && window.AlloModules.createDocPipeline && window.AlloModules.createDocPipeline.STYLE_SEEDS) || {
     professional: { name: 'Professional', emoji: '💼', wcagLevel: 'AA', cssVars: { bodyFont: "'Inter', system-ui, sans-serif", headingColor: '#1e3a5f', accentColor: '#2563eb', bgColor: '#ffffff', cardBg: '#f8fafc', cardBorder: '#e2e8f0', headerBg: 'linear-gradient(135deg, #1e3a5f, #2563eb)', headerText: '#ffffff' } },
-    highContrast: { name: 'High Contrast', emoji: '◼️', wcagLevel: 'AAA', cssVars: { bodyFont: "'Atkinson Hyperlegible', system-ui, sans-serif", headingColor: '#000000', accentColor: '#0000ff', bgColor: '#ffffff', cardBg: '#ffffff', cardBorder: '#000000', headerBg: '#000000', headerText: '#ffff00', extraCSS: 'body { font-size: 1.1rem; } a { color: #0000ff; text-decoration: underline; } .section { border: 2px solid #000; } th { background: #000; color: #fff; }' } },
-    matchOriginal: { name: 'Match Original', emoji: '📎', wcagLevel: 'AA', cssVars: null },
+    highContrast: { name: t('export.theme_high_contrast') || 'High Contrast', emoji: '◼️', wcagLevel: 'AAA', cssVars: { bodyFont: "'Atkinson Hyperlegible', system-ui, sans-serif", headingColor: '#000000', accentColor: '#0000ff', bgColor: '#ffffff', cardBg: '#ffffff', cardBorder: '#000000', headerBg: '#000000', headerText: '#ffff00', extraCSS: 'body { font-size: 1.1rem; } a { color: #0000ff; text-decoration: underline; } .section { border: 2px solid #000; } th { background: #000; color: #fff; }' } },
+    matchOriginal: { name: t('export.theme_match_original') || 'Match Original', emoji: '📎', wcagLevel: 'AA', cssVars: null },
   };
   const EXPORT_THEMES = Object.fromEntries(
     Object.entries(STYLE_SEEDS)
@@ -38551,7 +38587,7 @@ const parseTaggedContent = (text) => {
   const _getPersonaArtifactRuntime = () => {
       const runtime = window.AlloModules && window.AlloModules.PersonaSessionArtifact;
       if (!runtime || typeof runtime.listPrivateSessionArtifacts !== 'function') {
-          addToast('Private Persona session tools are still loading. Please try again.', 'error');
+          addToast(t('toasts.persona_session_tools_loading') || 'Private Persona session tools are still loading. Please try again.', 'error');
           return null;
       }
       return runtime;
@@ -38581,7 +38617,7 @@ const parseTaggedContent = (text) => {
           return true;
       } catch (error) {
           warnLog('[PersonaArtifact] Archive download failed', error);
-          addToast('Could not open this saved Persona session.', 'error');
+          addToast(t('toasts.persona_session_open_failed') || 'Could not open this saved Persona session.', 'error');
           return null;
       }
   };
@@ -38591,11 +38627,11 @@ const parseTaggedContent = (text) => {
       try {
           const deviceStorage = await _getPrivatePersonaArtifactStorage();
           await runtime.deletePrivateSessionArtifact(key, { deviceStorage });
-          addToast('Private Persona session deleted from this device.', 'success');
+          addToast(t('toasts.persona_session_deleted') || 'Private Persona session deleted from this device.', 'success');
           return true;
       } catch (error) {
           warnLog('[PersonaArtifact] Archive delete failed', error);
-          addToast('Could not delete this saved Persona session.', 'error');
+          addToast(t('toasts.persona_session_delete_failed') || 'Could not delete this saved Persona session.', 'error');
           return null;
       }
   };
@@ -38926,7 +38962,7 @@ const parseTaggedContent = (text) => {
           const progress = evaluateClassGoalProgress(goal, teamUids, roster, sessionData);
           if (progress && progress.met) {
               classGoalNotifiedRef.current[goal.id] = true;
-              addToast('🎯 Goal criterion met: “' + goal.label + '” — review and tap Met to award.', 'info');
+              addToast(t('toasts.goal_criterion_met', { label: goal.label }) || ('🎯 Goal criterion met: “' + goal.label + '” — review and tap Met to award.'), 'info');
           }
       });
   }, [sessionData, rosterKey, isTeacherMode, activeSessionCode]);
@@ -38994,7 +39030,7 @@ const parseTaggedContent = (text) => {
       setUser(sessionUser);
     } catch (error) {
       warnLog('Live session authentication failed:', error);
-      addToast('Live session sign-in failed. Check the connection and try again.', 'error');
+      addToast(t('toasts.live_signin_failed') || 'Live session sign-in failed. Check the connection and try again.', 'error');
       return;
     }
     const _m = window.AlloModules && window.AlloModules.PhaseOHandlers;
@@ -39044,7 +39080,7 @@ const parseTaggedContent = (text) => {
                               prepareResources: (items) => prepareSessionResourcesForWrite(items),
                               write: (payload) => writeToSession(doc(db, 'artifacts', activeSessionAppId || appId, 'public', 'data', 'sessions', activeSessionCode), payload),
                               policy: () => ({ studentAi: studentAiPolicyForShare }),
-                              onTrimmed: () => addToast('Live session resources were trimmed to keep sync reliable. Newest resources were shared.', 'info'),
+                              onTrimmed: () => addToast(t('toasts.live_resources_trimmed') || 'Live session resources were trimmed to keep sync reliable. Newest resources were shared.', 'info'),
                           });
                           const result = await transport.publishResources(_alloWithoutTeacherReviewCopies(historySnapshot));
                           if (firebasePublishedResourcesRef.current.sessionKey === publishSessionKey) {
@@ -39154,13 +39190,13 @@ const parseTaggedContent = (text) => {
           // the only field diagnostic we get from an external phone.
           const codeSuffix = ' [' + errorCode + ']';
           if (errorCode === 'permission-denied') {
-              addToast("This device could not join the class. Tell your teacher: the class setup is blocking student devices." + codeSuffix, "error");
+              addToast((t('toasts.live_join_blocked') || 'This device could not join the class. Tell your teacher: the class setup is blocking student devices.') + codeSuffix, "error");
           } else if (errorCode === 'auth/operation-not-allowed' || errorCode === 'auth/admin-restricted-operation') {
-              addToast('This device could not join the class. Tell your teacher: student sign-in is turned off in the class setup.' + codeSuffix, "error");
+              addToast((t('toasts.live_join_signin_disabled') || 'This device could not join the class. Tell your teacher: student sign-in is turned off in the class setup.') + codeSuffix, "error");
           } else if (errorCode.startsWith('auth/') || errorCode.startsWith('allo/')) {
-              addToast('Student sign-in did not complete on this device. Use Retry below without reloading.' + codeSuffix, "error");
+              addToast((t('toasts.live_student_signin_incomplete') || 'Student sign-in did not complete on this device. Use Retry below without reloading.') + codeSuffix, "error");
           } else {
-              addToast('Could not join this live session. Check the code and try again.' + codeSuffix, "error");
+              addToast((t('toasts.live_join_failed') || 'Could not join this live session. Check the code and try again.') + codeSuffix, "error");
           }
           setActiveSessionCode(null);
           setActiveSessionAppId(appId);
@@ -39193,7 +39229,7 @@ const parseTaggedContent = (text) => {
       lastOrganizerPushKeyRef.current = null;
       lastViewingSyncRef.current = undefined;
       _alloDisconnectStudentAi();
-      addToast('You left the live session. Your work stays open in this tab until you close or reload it.', 'info');
+      addToast(t('toasts.live_session_left') || 'You left the live session. Your work stays open in this tab until you close or reload it.', 'info');
   }, [activeSessionCode, addToast, appId, isTeacherMode]);
   // Desktop LAN classroom auto-join: the School Box join page (served by
   // desktop/runtime/alloflow-desktop-runtime.cjs) seeds
@@ -40027,8 +40063,8 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
             <h4 className="font-black text-amber-950">{t('storage.save_this_shown_once_recovery_key') || 'Save this shown-once recovery key'}</h4>
             <p className="mt-1 text-xs leading-relaxed text-amber-900">
               {pendingAction === 'rotate'
-                ? 'Your earlier recovery key remains valid until you confirm and commit this replacement.'
-                : 'Encryption has not been enabled yet. Save and re-enter this key before AlloFlow commits protection.'}
+                ? (t('storage.earlier_recovery_key_valid') || 'Your earlier recovery key remains valid until you confirm and commit this replacement.')
+                : (t('storage.encryption_not_enabled_yet') || 'Encryption has not been enabled yet. Save and re-enter this key before AlloFlow commits protection.')}
               {' '}{t('storage.the_key_cannot_be_looked_up') || 'The key cannot be looked up later and is not stored in readable form.'}
             </p>
             <div role="group" className="mt-3 select-all break-all rounded-xl border border-amber-300 bg-white p-3 font-mono text-sm font-black tracking-wide text-slate-900"
@@ -40048,14 +40084,14 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
             </label>
             <button type="button" disabled={Boolean(canvasRecoveryBusyId)} onClick={() => void confirmCanvasRecoveryCode()}
               className="mt-3 min-h-11 w-full rounded-xl bg-indigo-700 px-4 py-3 font-black text-white hover:bg-indigo-800 disabled:opacity-60">
-              {canvasRecoveryBusyId ? 'Verifying and saving…' : 'Confirm recovery key and commit'}
+              {canvasRecoveryBusyId ? (t('storage.verifying_and_saving') || 'Verifying and saving…') : (t('storage.confirm_recovery_key_commit') || 'Confirm recovery key and commit')}
             </button>
             <button type="button" disabled={Boolean(canvasRecoveryBusyId)} onClick={() => {
                 canvasRecoveryVaultPendingActionRef.current = null;
                 clearCanvasRecoveryVaultSecrets('idle');
                 setCanvasRecoveryError('');
               }} className="mt-2 min-h-11 rounded-xl border border-amber-400 bg-white px-4 py-3 font-bold text-amber-950 hover:bg-amber-100 disabled:opacity-60">
-              {pendingAction === 'rotate' ? 'Keep existing key' : 'Cancel setup'}
+              {pendingAction === 'rotate' ? (t('storage.keep_existing_key') || 'Keep existing key') : (t('storage.cancel_setup') || 'Cancel setup')}
             </button>
             <p className="mt-2 text-xs font-semibold text-amber-950">{t('storage.the_key_remains_usable_until_you') || 'The key remains usable until you replace or remove it, but it will not be shown again after confirmation.'}</p>
           </div>
@@ -40101,7 +40137,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" disabled={Boolean(canvasRecoveryBusyId)} onClick={() => void importCanvasRecoveryVaultBackup()}
             className="min-h-11 rounded-lg bg-indigo-700 px-3 py-2 text-sm font-black text-white hover:bg-indigo-800 disabled:opacity-60">
-            {canvasRecoveryBusyId === 'vault-import' ? 'Verifying…' : 'Verify and replace saved work'}
+            {canvasRecoveryBusyId === 'vault-import' ? (t('storage.verifying') || 'Verifying…') : (t('storage.verify_and_replace_saved_work') || 'Verify and replace saved work')}
           </button>
           <button type="button" disabled={Boolean(canvasRecoveryBusyId)}
             onClick={() => { canvasRecoveryVaultImportRef.current = null; clearCanvasRecoveryVaultSecrets(canvasRecoveryVaultState.locked ? 'unlock' : 'idle'); }}
@@ -40125,7 +40161,9 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
               </p>
             </div>
             <span className={'rounded-full px-2.5 py-1 text-xs font-black ' + (canvasRecoveryVaultState.enabled ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-200 text-slate-700')}>
-              {canvasRecoveryVaultState.enabled ? (canvasRecoveryVaultState.locked ? 'Protected · locked' : 'Protected · unlocked') : 'Optional · off'}
+              {canvasRecoveryVaultState.enabled
+                ? (canvasRecoveryVaultState.locked ? (t('storage.status_protected_locked') || 'Protected · locked') : (t('storage.status_protected_unlocked') || 'Protected · unlocked'))
+                : (t('storage.status_optional_off') || 'Optional · off')}
             </span>
           </div>
           {mode === 'confirm-recovery-code' ? renderCanvasRecoveryCodeConfirmation() : mode === 'import-backup' ? renderCanvasRecoveryBackupImportForm() : !canvasRecoveryVaultState.enabled ? (
@@ -40149,7 +40187,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
               </label>
               <button type="button" disabled={Boolean(canvasRecoveryBusyId)} onClick={() => void enableCanvasRecoveryVault()}
                 className="mt-3 min-h-11 rounded-xl bg-violet-700 px-4 py-3 font-black text-white hover:bg-violet-800 disabled:opacity-60">
-                {canvasRecoveryBusyId === 'vault-enable' ? 'Encrypting and verifying…' : 'Enable optional protection'}
+                {canvasRecoveryBusyId === 'vault-enable' ? (t('storage.encrypting_and_verifying') || 'Encrypting and verifying…') : (t('storage.enable_optional_protection') || 'Enable optional protection')}
               </button>
               <p className="mt-2 text-xs text-slate-600">{t('storage.there_is_no_password_lookup_without') || 'There is no password lookup. Without the optional recovery key, forgetting the password means the protected work can only be erased.'}</p>
             </div>
@@ -40168,7 +40206,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
                       className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100">{t('storage.change_password') || 'Change password'}</button>
                     <button type="button" onClick={() => { clearCanvasRecoveryVaultSecrets('rotate-recovery'); setCanvasRecoveryError(''); }}
                       className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100">
-                      {canvasRecoveryVaultState.recoveryEnabled ? 'Replace recovery key' : 'Add recovery key'}
+                      {canvasRecoveryVaultState.recoveryEnabled ? (t('storage.replace_recovery_key') || 'Replace recovery key') : (t('storage.add_recovery_key') || 'Add recovery key')}
                     </button>
                     {canvasRecoveryVaultState.recoveryEnabled && (
                       <button type="button" onClick={() => { clearCanvasRecoveryVaultSecrets('remove-recovery'); setCanvasRecoveryError(''); }}
@@ -40205,10 +40243,10 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
                               : mode === 'remove-recovery' ? removeCanvasRecoveryKey()
                                 : disableCanvasRecoveryVault())}
                           className={'min-h-11 rounded-lg px-3 py-2 text-sm font-black text-white disabled:opacity-60 ' + (mode === 'disable' ? 'bg-red-700 hover:bg-red-800' : 'bg-violet-700 hover:bg-violet-800')}>
-                          {mode === 'change-password' ? 'Change password'
-                            : mode === 'rotate-recovery' ? 'Verify password and show new key'
-                              : mode === 'remove-recovery' ? 'Remove recovery key'
-                                : 'Turn off encryption'}
+                          {mode === 'change-password' ? (t('storage.change_password') || 'Change password')
+                            : mode === 'rotate-recovery' ? (t('storage.verify_password_show_new_key') || 'Verify password and show new key')
+                              : mode === 'remove-recovery' ? (t('storage.remove_recovery_key') || 'Remove recovery key')
+                                : (t('storage.turn_off_encryption') || 'Turn off encryption')}
                         </button>
                         <button type="button" onClick={() => clearCanvasRecoveryVaultSecrets('idle')}
                           className="min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100">{t('storage.cancel') || 'Cancel'}</button>
@@ -40241,7 +40279,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
               </p>
             </div>
             <span className={'rounded-full px-2.5 py-1 text-xs font-black ' + (educatorAccessState.configured ? 'bg-indigo-100 text-indigo-900' : 'bg-slate-100 text-slate-600')}>
-              {educatorAccessState.configured ? 'Enabled on this device' : 'Off'}
+              {educatorAccessState.configured ? (t('storage.enabled_on_this_device') || 'Enabled on this device') : (t('storage.off') || 'Off')}
             </span>
           </div>
           {!educatorAccessState.configured || changing ? (
@@ -40266,7 +40304,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
               <div className="sm:col-span-2 flex flex-wrap gap-2">
                 <button type="button" disabled={educatorAccessState.busy} onClick={() => void saveEducatorAccessCode()}
                   className="min-h-11 rounded-lg bg-indigo-700 px-3 py-2 text-sm font-black text-white hover:bg-indigo-800 disabled:opacity-60">
-                  {educatorAccessState.busy ? 'Saving…' : educatorAccessState.configured ? 'Change access code' : 'Enable access code'}
+                  {educatorAccessState.busy ? (t('storage.saving') || 'Saving…') : educatorAccessState.configured ? (t('storage.change_access_code') || 'Change access code') : (t('storage.enable_access_code') || 'Enable access code')}
                 </button>
                 {educatorAccessState.configured && (
                   <button type="button" onClick={() => setEducatorAccessState(current => ({ ...current, mode: 'idle', currentCode: '', newCode: '', confirmCode: '', error: '' }))}
@@ -40329,7 +40367,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" disabled={Boolean(canvasRecoveryBusyId)} onClick={() => void recoverCanvasRecoveryVault()}
               className="min-h-11 rounded-lg bg-indigo-700 px-3 py-2 text-sm font-black text-white hover:bg-indigo-800 disabled:opacity-60">
-              {canvasRecoveryBusyId === 'vault-recover' ? 'Recovering…' : 'Recover and replace password'}
+              {canvasRecoveryBusyId === 'vault-recover' ? (t('storage.recovering') || 'Recovering…') : (t('storage.recover_and_replace_password') || 'Recover and replace password')}
             </button>
             <button type="button" onClick={() => clearCanvasRecoveryVaultSecrets('unlock')}
               className="min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100">{t('storage.back_to_password') || 'Back to password'}</button>
@@ -40360,7 +40398,9 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="font-black text-slate-900">{t('storage.protected_recovery_is_locked') || 'Protected recovery is locked'}</div>
               <span className="rounded-full bg-violet-200 px-2.5 py-1 text-xs font-black text-violet-950">
-                {canvasRecoveryVaultState.snapshotCount} protected {canvasRecoveryVaultState.snapshotCount === 1 ? 'workspace' : 'workspaces'}
+                {canvasRecoveryVaultState.snapshotCount === 1
+                  ? (t('storage.protected_workspace_singular', { count: canvasRecoveryVaultState.snapshotCount }) || `${canvasRecoveryVaultState.snapshotCount} protected workspace`)
+                  : (t('storage.protected_workspace_plural', { count: canvasRecoveryVaultState.snapshotCount }) || `${canvasRecoveryVaultState.snapshotCount} protected workspaces`)}
               </span>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-slate-600">{t('storage.contents_and_titles_remain_encrypted_dates') || 'Contents and titles remain encrypted. Dates, counts, approximate sizes, and pins are minimal readable retention metadata.'}</p>
@@ -40373,7 +40413,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
             </label>
             <button type="submit" disabled={Boolean(canvasRecoveryBusyId)}
               className="mt-3 min-h-12 w-full rounded-xl bg-indigo-700 px-4 py-3 font-black text-white hover:bg-indigo-800 disabled:opacity-60">
-              {canvasRecoveryBusyId === 'vault-unlock' ? 'Unlocking and verifying…' : 'Unlock protected saved work'}
+              {canvasRecoveryBusyId === 'vault-unlock' ? (t('storage.unlocking_and_verifying') || 'Unlocking and verifying…') : (t('storage.unlock_protected_saved_work') || 'Unlock protected saved work')}
             </button>
           </form>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -40546,7 +40586,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
               setCanvasRecoveryStore(result.nextStore);
               setCanvasRecoveryStoreAuthoritative(true);
               if (result.degraded && canvasRecoveryCurrentIdRef.current === workspaceId) {
-                  addToast('Workspace saved as history and settings; large media or the Builder draft could not fit on this device.', 'warning');
+                  addToast(t('toasts.workspace_saved_without_large_media') || 'Workspace saved as history and settings; large media or the Builder draft could not fit on this device.', 'warning');
               }
               if (saveToken === canvasRecoverySaveTokenRef.current && canvasRecoveryCurrentIdRef.current === workspaceId) {
                   const saved = result.nextStore.snapshots.find(item => item.id === workspaceId);
@@ -40555,7 +40595,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
                       setLastSaved(null);
                       setCanvasRecoveryError('This workspace was erased in another tab. Further edits will start a new workspace.');
                       setCanvasRecoverySaveStatus('idle');
-                      addToast('This saved workspace was erased in another tab. Your current screen remains open but is no longer saved.', 'info');
+                      addToast(t('toasts.workspace_erased_other_tab') || 'This saved workspace was erased in another tab. Your current screen remains open but is no longer saved.', 'info');
                       return;
                   }
                   setLastSaved(new Date(saved.savedAt));
@@ -40864,18 +40904,18 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
           };
         },
         getCommands: () => [
-          { id: 'student_save_describe', label: 'Describe save dialog', risk: 'none', confirmation: 'never' },
-          { id: 'student_save_list_actions', label: 'List save actions', risk: 'none', confirmation: 'never' },
-          { id: 'student_save_read_filename', label: 'Read filename', risk: 'none', confirmation: 'never' },
-          { id: 'student_save_set_filename', label: 'Set filename', params: ['filename'], risk: 'state-change', confirmation: 'never' },
+          { id: 'student_save_describe', label: t('save_dialog.cmd_describe') || 'Describe save dialog', risk: 'none', confirmation: 'never' },
+          { id: 'student_save_list_actions', label: t('save_dialog.cmd_list_actions') || 'List save actions', risk: 'none', confirmation: 'never' },
+          { id: 'student_save_read_filename', label: t('save_dialog.cmd_read_filename') || 'Read filename', risk: 'none', confirmation: 'never' },
+          { id: 'student_save_set_filename', label: t('save_dialog.cmd_set_filename') || 'Set filename', params: ['filename'], risk: 'state-change', confirmation: 'never' },
           {
             id: 'student_save_confirm',
-            label: 'Save project file to this device',
+            label: t('save_dialog.cmd_save_project') || 'Save project file to this device',
             risk: 'destructive',
             confirmation: 'always',
-            confirmMessage: 'Save this project file to your device? It may contain codename-linked voice recordings or private reflections. Store it only in a school-approved, encrypted location. Say yes to save, or no to keep reviewing.',
+            confirmMessage: t('save_dialog.cmd_save_confirm') || 'Save this project file to your device? It may contain codename-linked voice recordings or private reflections. Store it only in a school-approved, encrypted location. Say yes to save, or no to keep reviewing.',
           },
-          { id: 'student_save_cancel', label: 'Cancel save', risk: 'state-change', confirmation: 'never' },
+          { id: 'student_save_cancel', label: t('save_dialog.cmd_cancel') || 'Cancel save', risk: 'state-change', confirmation: 'never' },
         ],
         parse: (value) => {
           const raw = String(value || '').trim().slice(0, 220);
@@ -41213,12 +41253,12 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
           } catch (error) {
               restoreFailed = true;
               warnLog('Homework resource could not be opened:', error);
-              addToast('Homework is still available in History, but could not be opened. Select it there to retry, or reload this homework link.', 'warning');
+              addToast(t('toasts.homework_unavailable_open') || 'Homework is still available in History, but could not be opened. Select it there to retry, or reload this homework link.', 'warning');
               return false;
           }
       };
       if (openWhenReady() || restoreFailed || transitionPending) return () => { cancelled = true; };
-      addToast('Opening homework tools…', 'info');
+      addToast(t('toasts.opening_homework_tools') || 'Opening homework tools…', 'info');
       const onModuleChange = () => {
           if (!isContextCurrent()) {
               window.removeEventListener('alloflow:module-registry-changed', onModuleChange);
@@ -41240,7 +41280,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
       }).catch(error => {
           if (!isContextCurrent() || opened || restoreFailed || transitionPending) return;
           warnLog('Homework tools are not ready:', error);
-          addToast('Homework is still available in History. Use Retry in the loading notice when available, or reload this homework link.', 'warning');
+          addToast(t('toasts.homework_retry_in_notice') || 'Homework is still available in History. Use Retry in the loading notice when available, or reload this homework link.', 'warning');
       });
       return () => {
           cancelled = true;
@@ -41557,7 +41597,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
               if (Array.isArray(res.docs)) _alloMbRecvDocsDelivered(res.docs);
               if (!mbStudentConnectedRef.current) {
                   mbStudentConnectedRef.current = true;
-                  addToast('Connected to class ' + mbStudent.code + '. Waiting for your teacher to share.', 'success');
+                  addToast(t('toasts.connected_to_class_waiting', { code: mbStudent.code }) || ('Connected to class ' + mbStudent.code + '. Waiting for your teacher to share.'), 'success');
               }
               const box = res.b && res.b.down;
               // Self-heal after server counter eviction (see teacher loop).
@@ -41586,7 +41626,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
               const code = String(e?.code || '');
               if (code.includes('no-session') || code.includes('denied')) {
                   cancelled = true;
-                  addToast(mbStudentConnectedRef.current ? 'This live session has ended.' : 'Could not find this live session — it may have ended. Ask your teacher for a new QR code.', 'error');
+                  addToast(mbStudentConnectedRef.current ? (t('toasts.live_session_ended') || 'This live session has ended.') : (t('toasts.live_session_not_found') || 'Could not find this live session — it may have ended. Ask your teacher for a new QR code.'), 'error');
                   setMbStudent(null);
               setMbJoinError(true);
                   setMbJoinRetryable(false);
@@ -41825,7 +41865,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
               if (!isCurrentEntry()) return;
               warnLog('Hosted homework load failed:', e);
               if (isCurrentEntry()) setSharedHostedActivity(null);
-              if (isCurrentEntry()) { setStudentHomeworkLoadFailed(true); setWorkspacePane('preview'); addToast('Could not load this homework from the class mailbox. Ask your teacher for a new QR.', 'error'); }
+              if (isCurrentEntry()) { setStudentHomeworkLoadFailed(true); setWorkspacePane('preview'); addToast(t('toasts.homework_mailbox_load_failed') || 'Could not load this homework from the class mailbox. Ask your teacher for a new QR.', 'error'); }
           }
       };
       load();
@@ -41892,7 +41932,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
           case 'simplified': return t('simplified.title');
           case 'outline': return t('outline.title');
           case 'image': return t('visuals.title');
-          case 'video-transcript': return 'Video Transcript';
+          case 'video-transcript': return t('common.video_transcript') || 'Video Transcript';
           case 'video-ref': return t('video_ref.default_title') || 'Video';
           case 'quiz': return t('quiz.title');
           case 'analysis': return t('analysis.title');
@@ -41928,7 +41968,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
           case 'applied-challenge': return t('sidebar.tool_applied_challenge') || 'Applied Challenge Studio';
           case 'readingBook': return t('readinglib_book_resource') || 'Illustrated story';
           case 'readingSet': return t('readinglib_set_resource') || 'Reading set';
-          case 'aac-board': return 'AAC Board';
+          case 'aac-board': return t('common.aac_board') || 'AAC Board';
           default: return t('common.resource') || 'Resource';
       }
   };
@@ -41985,11 +42025,11 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
           onGenerate: value => generationSourceChoiceContextRef.current.handleGenerateLessonPlan(switchView,
             { ...configOverride, inputArtifactId: value, selectedReadingSourceId: value }) })) return completion;
       }
-      addToast('More than one reading is available. Choose a reading under "Make activities from" before generating.', 'info');
+      addToast(t('toasts.choose_reading_before_generating') || 'More than one reading is available. Choose a reading under "Make activities from" before generating.', 'info');
       return;
     }
     if (source?.status !== 'resolved') {
-      addToast('Add a source passage, or choose a reading under "Make activities from", before generating.', 'info');
+      addToast(t('toasts.add_source_or_choose_reading') || 'Add a source passage, or choose a reading under "Make activities from", before generating.', 'info');
       return;
     }
     setAlloGenerationType('lesson-plan');
@@ -42932,7 +42972,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
     const live = guidedLinkContextRef.current;
     const share = guidedMode ? (live?.generation === workspaceReplacementGenerationRef.current && live.resolve()) : latestStudentPreviewShare;
     if (!share) {
-      addToast('Create a homework or mailbox link first, then test it as a student.', 'info');
+      addToast(t('toasts.create_homework_link_before_preview') || 'Create a homework or mailbox link first, then test it as a student.', 'info');
       return false;
     }
     return openStudentQrPreview(share.url, 'homework link as a student');
@@ -43779,22 +43819,22 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
     const validate = (value) => {
       const current = generationSourceChoiceContextRef.current;
       if (!current || current.activeUnitId !== opened.activeUnitId || current.activeView !== opened.activeView
-          || current.isTeacherMode !== opened.isTeacherMode) return 'The lesson changed. Close this picker and generate again.';
-      if (current.isProcessing) return 'Wait for the current generation to finish.';
+          || current.isTeacherMode !== opened.isTeacherMode) return t('source_picker.lesson_changed') || 'The lesson changed. Close this picker and generate again.';
+      if (current.isProcessing) return t('source_picker.wait_for_generation') || 'Wait for the current generation to finish.';
       const choice = request.choices.find(item => item.value === value);
-      if (!choice) return `Choose a source for your ${label}.`;
+      if (!choice) return t('source_picker.choose_source_period', { label }) || `Choose a source for your ${label}.`;
       const resolved = window.AlloModules?.GenDispatcher?.resolveGenerationSource?.({
         type: request.type, history: current.history, inputText: current.inputText, activeUnitId: current.activeUnitId,
         config: { ...request.configOverride, inputArtifactId: value, selectedReadingSourceId: value },
         contextModule: window.AlloModules?.InstructionalContext
       });
-      if (resolved?.status !== 'resolved') return 'This reading is no longer available. Choose another source.';
-      if (resolved.text !== choice.sourceText) return 'This reading changed. Close this picker and generate again to use the updated source.';
+      if (resolved?.status !== 'resolved') return t('source_picker.reading_unavailable') || 'This reading is no longer available. Choose another source.';
+      if (resolved.text !== choice.sourceText) return t('source_picker.reading_changed') || 'This reading changed. Close this picker and generate again to use the updated source.';
       return null;
     };
     setPromptDialog({
-      title: `Choose a source for your ${label}`, message: 'Which reading should this use?',
-      confirmText: 'Use this source and generate', defaultValue: '', choices: request.choices, validate,
+      title: t('source_picker.choose_source_title', { label }) || `Choose a source for your ${label}`, message: t('source_picker.which_reading') || 'Which reading should this use?',
+      confirmText: t('source_picker.use_source_generate') || 'Use this source and generate', defaultValue: '', choices: request.choices, validate,
       generationSourceScope: { activeUnitId: opened.activeUnitId, activeView: opened.activeView, isTeacherMode: opened.isTeacherMode },
       onCancel: () => { if (!settled) { settled = true; request.onComplete?.(); } },
       onSubmit: (value) => {
@@ -43808,7 +43848,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
               { ...request.configOverride, inputArtifactId: value, selectedReadingSourceId: value }, request.switchView))
           .then(result => request.onComplete?.(result))
           .catch(error => {
-            addToast(error?.message || 'Generation could not start. Please try again.', 'error');
+            addToast(error?.message || t('toasts.generation_could_not_start') || 'Generation could not start. Please try again.', 'error');
             request.onComplete?.();
           });
       }
@@ -44081,7 +44121,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
     const type = GUIDED_RETRY_TYPES[id];
     if (type) { await handleGenerate(type); return; }
     setGuidedTargetEpoch(v => v + 1);
-    addToast('Return to the highlighted tool and try this step again.', 'info');
+    addToast(t('toasts.return_to_highlighted_tool') || 'Return to the highlighted tool and try this step again.', 'info');
   };
   const videoTranscriptSourceContext = useMemo(() => {
     if (!generatedContent || generatedContent.type !== 'video-transcript') return null;
@@ -44147,7 +44187,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
     const _m = window.AlloModules && window.AlloModules.GenerationHelpers;
     setGenerationBatchType('full-pack');
     if (_m && typeof _m.handleApproveFullPack === 'function') return _m.handleApproveFullPack(fullPackRun, _alloGenerationHelpersDeps());
-    addToast('Create or refresh the Full Pack plan before generating.', 'info');
+    addToast(t('toasts.create_or_refresh_full_pack') || 'Create or refresh the Full Pack plan before generating.', 'info');
     return false;
   };
   const handleStopFullPack = () => {
@@ -44161,7 +44201,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
     if (_m && typeof _m.handleRetryFailedFullPack === 'function') {
       return _m.handleRetryFailedFullPack(fullPackRun, _alloGenerationHelpersDeps());
     }
-    addToast('Full Pack retry is unavailable until the generation module reloads.', 'warning');
+    addToast(t('toasts.full_pack_retry_unavailable') || 'Full Pack retry is unavailable until the generation module reloads.', 'warning');
     return false;
   };
   const handleDismissFullPackRun = () => setFullPackRun(null);
@@ -44663,7 +44703,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
   const handleReadOriginal = (...__a) => _alloHostHandlers().handleReadOriginal(...__a);
   const handleCreateAdaptedCompanion = (source) => {
     const snapshot = window.AlloModules?.InstructionalContext?.getSourceSnapshot(source);
-    if (!snapshot) { addToast('Open the original source first.', 'info'); return; }
+    if (!snapshot) { addToast(t('toasts.open_original_source_first') || 'Open the original source first.', 'info'); return; }
     return handleGenerate('simplified', snapshot.language || null, false, snapshot.text, { sourceSnapshot: snapshot, sourceArtifactId: snapshot.sourceArtifactId || source.id, primaryArtifactId: source.instructionalText?.role === 'primary' ? source.id : null, sourceInstructionalText: window.AlloModules.InstructionalContext.getSourceInstructionalText(source), sourceFamilyId: window.AlloModules.InstructionalContext.getReadingSourceFamilyId(source), unitId: source.unitId || null, inputArtifactId: source.id, instructionalText: { role: 'supplemental', form: 'adapted', designationSource: 'workflow-default' } });
   };
   const handleUpdateReadingSupports = (...__a) => _alloHostHandlers().handleUpdateReadingSupports(...__a);
@@ -44802,7 +44842,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
   const getSimplifiedRigorApi = () => {
     const api = window.AlloModules && window.AlloModules.SimplifiedView;
     if (api && typeof api.checkAlignment === 'function' && typeof api.regenerateWithRigor === 'function') return api;
-    addToast('Leveled-text alignment tools are still loading. Try again in a moment.', 'info');
+    addToast(t('toasts.leveled_alignment_tools_loading') || 'Leveled-text alignment tools are still loading. Try again in a moment.', 'info');
     return null;
   };
   const handleCheckAlignment = async (...__a) => _alloHostHandlers().handleCheckAlignment(...__a);
@@ -45588,7 +45628,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
       )}
       {!isTeacherMode && activeSessionCode && liveSessionConnectionState.status === 'connected' && liveHostConnectionState !== 'stale' && (liveResourceLoadState.status === 'loading' || liveResourceLoadState.status === 'failed') && (
         <div role={liveResourceLoadState.status === 'failed' ? 'alert' : 'status'} aria-live="polite" className={'fixed top-36 left-1/2 -translate-x-1/2 z-[144] flex max-w-[calc(100vw-24px)] flex-wrap items-center justify-center gap-2 rounded-xl border px-4 py-3 text-center text-sm font-semibold shadow-xl backdrop-blur no-print ' + (liveResourceLoadState.status === 'failed' ? 'border-rose-300 bg-rose-50/95 text-rose-900' : 'border-cyan-300 bg-cyan-50/95 text-cyan-950')}>
-          <span>{liveResourceLoadState.status === 'failed' ? 'A class resource did not finish loading. Your last complete resource is still safe.' : 'Loading the latest class resources…'}</span>
+          <span>{liveResourceLoadState.status === 'failed' ? (t('mailbox.resource_load_failed') || 'A class resource did not finish loading. Your last complete resource is still safe.') : (t('mailbox.loading_latest_resources') || 'Loading the latest class resources…')}</span>
           {liveResourceLoadState.status === 'failed' && <button type="button" onClick={retryLiveSessionResources} className="rounded-lg bg-rose-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-900 focus-visible:ring-offset-2">{t('mailbox.retry_resources') || 'Retry resources'}</button>}
         </div>
       )}
@@ -45598,13 +45638,13 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
           for the whole session. */}
       {!isTeacherMode && window.__alloQrStudentMode?.type === 'live' && (liveJoinError || (liveJoinStatus && !activeSessionCode)) && (
         <div role={liveJoinError ? 'alert' : 'status'} aria-live="polite" className="fixed top-3 left-1/2 -translate-x-1/2 z-[145] flex max-w-[calc(100vw-24px)] flex-wrap items-center justify-center gap-2 rounded-xl border border-cyan-200 bg-white/95 px-4 py-3 text-center text-sm font-semibold text-slate-700 shadow-xl backdrop-blur no-print">
-          <span>{liveJoinStatus || `Class ${activeSessionCode} · ${studentNickname || 'Student'} · ${studentAiConfigured ? 'Personal AI connected' : studentAiSetupAllowed ? 'Personal AI available' : 'AI tools off'}`}</span>
+          <span>{liveJoinStatus || (t('mailbox.join_strip_status', { code: activeSessionCode || '', name: studentNickname || (t('common.student') || 'Student'), ai: studentAiConfigured ? (t('mailbox.personal_ai_connected') || 'Personal AI connected') : studentAiSetupAllowed ? (t('mailbox.personal_ai_available') || 'Personal AI available') : (t('mailbox.ai_tools_off') || 'AI tools off') }) || `Class ${activeSessionCode} · ${studentNickname || 'Student'} · ${studentAiConfigured ? 'Personal AI connected' : studentAiSetupAllowed ? 'Personal AI available' : 'AI tools off'}`)}</span>
           {liveJoinError && liveJoinRetryable && <button onClick={() => setLiveJoinAttempt(value => value + 1)} className="rounded-lg bg-cyan-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-cyan-800">{t('mailbox.retry') || 'Retry'}</button>}
         </div>
       )}
       {!isTeacherMode && window.__alloQrStudentMode?.type === 'mailbox-live' && (mbJoinError || (mbJoinStatus && !activeSessionCode)) && (
         <div role={mbJoinError ? 'alert' : 'status'} aria-live="polite" className="fixed top-3 left-1/2 -translate-x-1/2 z-[145] flex max-w-[calc(100vw-24px)] flex-wrap items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-white/95 px-4 py-3 text-center text-sm font-semibold text-slate-700 shadow-xl backdrop-blur no-print">
-          <span>{mbJoinStatus || `Class ${activeSessionCode || window.__alloQrStudentMode?.code || ''} · ${studentNickname || 'Student'} · ${studentAiConfigured ? 'Personal AI connected' : studentAiSetupAllowed ? 'Personal AI available' : 'AI tools off'}`}</span>
+          <span>{mbJoinStatus || (t('mailbox.join_strip_status', { code: activeSessionCode || window.__alloQrStudentMode?.code || '', name: studentNickname || (t('common.student') || 'Student'), ai: studentAiConfigured ? (t('mailbox.personal_ai_connected') || 'Personal AI connected') : studentAiSetupAllowed ? (t('mailbox.personal_ai_available') || 'Personal AI available') : (t('mailbox.ai_tools_off') || 'AI tools off') }) || `Class ${activeSessionCode || window.__alloQrStudentMode?.code || ''} · ${studentNickname || 'Student'} · ${studentAiConfigured ? 'Personal AI connected' : studentAiSetupAllowed ? 'Personal AI available' : 'AI tools off'}`)}</span>
           {mbJoinError && <button onClick={() => setMbJoinAttempt(v => v + 1)} className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-700">{t('mailbox.retry') || 'Retry'}</button>}
         </div>
       )}
@@ -45637,7 +45677,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
           {showSharedHostedActivity && (
             <div className="fixed inset-0 z-[160] flex items-center justify-center bg-slate-950/75 p-4 no-print" role="presentation" onClick={() => setShowSharedHostedActivity(false)}>
               <div ref={sharedActivityDialogRef} role="dialog" aria-modal="true" aria-labelledby={_alloSharedActivityUiMeta(sharedHostedActivity.activity).dialogId} tabIndex={-1} className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl" onClick={event => event.stopPropagation()}>
-                <button type="button" onClick={() => setShowSharedHostedActivity(false)} className="absolute right-3 top-3 rounded-full p-2 text-slate-600 hover:bg-slate-100" aria-label={`Close ${_alloSharedActivityUiMeta(sharedHostedActivity.activity).title.toLowerCase()}`}><X size={20}/></button>
+                <button type="button" onClick={() => setShowSharedHostedActivity(false)} className="absolute right-3 top-3 rounded-full p-2 text-slate-600 hover:bg-slate-100" aria-label={t('mailbox.close_shared_activity', { title: _alloSharedActivityUiMeta(sharedHostedActivity.activity).title.toLowerCase() }) || `Close ${_alloSharedActivityUiMeta(sharedHostedActivity.activity).title.toLowerCase()}`}><X size={20}/></button>
                 <h2 id={_alloSharedActivityUiMeta(sharedHostedActivity.activity).dialogId} className="sr-only">{(t('mailbox.shared_activity_heading') || 'Shared {title}').replace('{title}', _alloSharedActivityUiMeta(sharedHostedActivity.activity).title.toLowerCase())}</h2>
                 <SharedAssignmentActivityPanel
                   mode="student"
@@ -45651,7 +45691,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
         </>
       )}
       {mbStudent && !isTeacherMode && (
-        <button onClick={toggleMbHand} aria-pressed={mbHandUp} aria-label={mbHandUp ? 'Lower hand' : 'Raise hand'} title={mbHandUp ? 'Lower hand' : 'Raise hand'} className={`fixed bottom-24 right-4 z-[140] rounded-full shadow-lg p-3 text-xl border-2 transition-all no-print ${mbHandUp ? 'bg-amber-300 border-amber-500 scale-110' : 'bg-white border-slate-300 hover:border-amber-400'}`}>
+        <button onClick={toggleMbHand} aria-pressed={mbHandUp} aria-label={mbHandUp ? (t('mailbox.lower_hand') || 'Lower hand') : (t('mailbox.raise_hand') || 'Raise hand')} title={mbHandUp ? (t('mailbox.lower_hand') || 'Lower hand') : (t('mailbox.raise_hand') || 'Raise hand')} className={`fixed bottom-24 right-4 z-[140] rounded-full shadow-lg p-3 text-xl border-2 transition-all no-print ${mbHandUp ? 'bg-amber-300 border-amber-500 scale-110' : 'bg-white border-slate-300 hover:border-amber-400'}`}>
           ✋
         </button>
       )}
@@ -45715,8 +45755,8 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
           className="fixed bottom-4 left-1/2 z-[1200] flex w-[min(92vw,40rem)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-2xl border border-indigo-200 bg-white px-4 py-3 text-slate-800 shadow-2xl"
         >
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-black text-indigo-900">AlloFlow update ready</div>
-            <div className="text-xs text-slate-600">Refresh between activities to use the newest version. Your saved work is not changed.</div>
+            <div className="text-sm font-black text-indigo-900">{t('app_update.ready_title') || 'AlloFlow update ready'}</div>
+            <div className="text-xs text-slate-600">{t('app_update.ready_desc') || 'Refresh between activities to use the newest version. Your saved work is not changed.'}</div>
           </div>
           <button
             type="button"
@@ -45724,7 +45764,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
             disabled={appUpdateApplying}
             className="min-h-10 rounded-xl bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-600 disabled:cursor-wait disabled:opacity-70"
           >
-            {appUpdateApplying ? 'Refreshing…' : 'Refresh now'}
+            {appUpdateApplying ? (t('app_update.refreshing') || 'Refreshing…') : (t('app_update.refresh_now') || 'Refresh now')}
           </button>
           <button
             type="button"
@@ -45732,7 +45772,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
             disabled={appUpdateApplying}
             className="min-h-10 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
           >
-            Later
+            {t('app_update.later') || 'Later'}
           </button>
         </div>
       )}
@@ -46104,11 +46144,11 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
           {isTeacherMode && isWide && <SidebarTabsNav isTeacherMode={isTeacherMode} isParentMode={isParentMode} isIndependentMode={isIndependentMode} activeSidebarTab={activeSidebarTab} handleSetActiveSidebarTabToCreate={handleSetActiveSidebarTabToCreate} isHistoryPulsing={isHistoryPulsing} setActiveSidebarTab={setActiveSidebarTab} setIsHistoryPulsing={setIsHistoryPulsing} t={t} />}
           {guidedMode && !guidedModeConfigReady && (
             <section role="status" aria-live="polite" aria-labelledby="guided-config-recovery-title" className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 text-slate-800 shadow-sm">
-              <h2 id="guided-config-recovery-title" className="text-sm font-black">Guided Mode needs one more tool</h2>
-              <p className="mt-1 text-xs leading-relaxed">Your saved progress is unchanged. Retry the Guided Mode setup, or exit and continue in the full workspace.</p>
+              <h2 id="guided-config-recovery-title" className="text-sm font-black">{t('guided.config_recovery_title') || 'Guided Mode needs one more tool'}</h2>
+              <p className="mt-1 text-xs leading-relaxed">{t('guided.config_recovery_desc') || 'Your saved progress is unchanged. Retry the Guided Mode setup, or exit and continue in the full workspace.'}</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" onClick={() => { try { window.__alloRetryFailedModules?.(); } catch (_) {} }} className="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700">Retry loading</button>
-                <button type="button" onClick={handleExitGuidedMode} className="rounded-lg border border-slate-400 bg-white px-3 py-2 text-xs font-bold hover:bg-slate-50">Exit Guided Mode</button>
+                <button type="button" onClick={() => { try { window.__alloRetryFailedModules?.(); } catch (_) {} }} className="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700">{t('common.retry_loading') || 'Retry loading'}</button>
+                <button type="button" onClick={handleExitGuidedMode} className="rounded-lg border border-slate-400 bg-white px-3 py-2 text-xs font-bold hover:bg-slate-50">{t('guided.exit_guided_mode') || 'Exit Guided Mode'}</button>
               </div>
             </section>
           )}
@@ -46791,7 +46831,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                              <div className="flex flex-wrap items-center justify-center gap-2 w-full text-[11px] font-bold text-indigo-600 mt-1 leading-snug">
                                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse" aria-hidden="true"></span>
                                  <span className="break-words">{localStreamActivity.phase === 'thinking' && !localStreamActivity.chars
-                                     ? `Thinking on ${localStreamActivity.model || localStreamActivity.backend}... ${(localStreamActivity.thinkingChars || 0).toLocaleString()} reasoning chars${localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : ''}`
+                                     ? (t('status_steps.local_thinking', { backend: localStreamActivity.model || localStreamActivity.backend, chars: (localStreamActivity.thinkingChars || 0).toLocaleString(), context: localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : '' }) || `Thinking on ${localStreamActivity.model || localStreamActivity.backend}... ${(localStreamActivity.thinkingChars || 0).toLocaleString()} reasoning chars${localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : ''}`)
                                      : (t('status_steps.local_streaming', { backend: localStreamActivity.model || localStreamActivity.backend, chars: localStreamActivity.chars.toLocaleString(), context: localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : '' }) || `Receiving from ${localStreamActivity.model || localStreamActivity.backend}... ${localStreamActivity.chars.toLocaleString()} chars${localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : ''}`)}</span>
                                  {localStreamActivity.contextWindow && <span className="px-1.5 py-0.5 rounded bg-white border border-indigo-100 text-[10px]">ctx {localStreamActivity.contextWindow}</span>}
                                  {localStreamActivity.clamped && <span className="px-1.5 py-0.5 rounded bg-indigo-50 border border-indigo-100 text-[10px]">local-safe</span>}
@@ -46971,7 +47011,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
               <ErrorBoundary key={(generatedContent && generatedContent.id) + ':' + activeView} fallbackMessage={t('errors.content_viewer') || 'The content viewer encountered an error. Try regenerating the resource or switching views.'}>
               {isTeacherMode && generatedContent && activeView !== 'adventure' && window.AlloModules?.ResourceImagesPanel && React.createElement(window.AlloModules.ResourceImagesPanel, {
                 key: 'images:' + getArtifactInstanceId(generatedContent) + ':' + generatedContent.id,
-                resource: generatedContent, instanceId: getArtifactInstanceId(generatedContent), disabled: isProcessing,
+                resource: generatedContent, instanceId: getArtifactInstanceId(generatedContent), disabled: isProcessing, t,
                 onUpdateResource: (id, updater, options) => {
                   const accepted = onUpdateResource(id, updater, options);
                   if (accepted && generatedContent.type === 'persona') {
@@ -46989,7 +47029,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
               })}
               {isTeacherMode && activeView === 'adventure' && adventureState && window.AlloModules?.ResourceImagesPanel && React.createElement(window.AlloModules.ResourceImagesPanel, {
                 key: 'adventure-images:' + (adventureState.turnCount || 0),
-                resource: { id: 'adventure-images', type: 'adventure', data: adventureState, imageAssets: adventureState.imageAssets },
+                resource: { id: 'adventure-images', type: 'adventure', data: adventureState, imageAssets: adventureState.imageAssets }, t,
                 onUpdateResource: (_id, updater) => {
                   const turn = adventureState.turnCount;
                   // A scene already rendering must not overwrite the author's picture.
@@ -47217,7 +47257,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     const wsRetryLoad = () => { try { window.__alloRetryModule?.('WordSoundsModal'); } catch (_) {} };
                     return (
                         <div role="presentation" className="fixed inset-0 z-[9999] bg-black/50 flex items-center justify-center">
-                            <div role="dialog" aria-modal="true" aria-label="Word Sounds" data-ws-load-failed={wsLoadFailed ? 'true' : undefined} className="bg-white rounded-2xl p-8 text-center max-w-md mx-4 shadow-2xl">
+                            <div role="dialog" aria-modal="true" aria-label={t('output.word_sounds_studio') || 'Word Sounds'} data-ws-load-failed={wsLoadFailed ? 'true' : undefined} className="bg-white rounded-2xl p-8 text-center max-w-md mx-4 shadow-2xl">
                                 <div className="text-4xl mb-3" aria-hidden="true">⚙️</div>
                                 <p role={wsLoadFailed ? 'alert' : 'status'} className="text-lg font-bold text-slate-700">{wsLoadFailed ? (t('word_sounds.load_failed') || 'Word Sounds could not load. Check the connection and try again.') : (t('common.loading_module', { name: 'Word Sounds' }) || 'Loading Word Sounds...')}</p>
                                 {!wsLoadFailed && <p className="text-sm text-slate-600 mt-2">{t('common.cdn_loading_hint_short') || 'Module loading from CDN.'}</p>}
@@ -47519,7 +47559,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     onOpenAlloSheet: (artifact) => {
                         const bridge = window.AlloSheetHostBridge;
                         if (!bridge || typeof bridge.open !== 'function') {
-                            addToast('AlloSheet is still loading. Try again in a moment.', 'error');
+                            addToast(t('toasts.allosheet_loading') || 'AlloSheet is still loading. Try again in a moment.', 'error');
                             return false;
                         }
                         const root = document.documentElement;
@@ -47532,19 +47572,19 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                         if (typeof bridge.openTransfer === 'function') {
                             const transfer = bridge.openTransfer({ theme, artifact });
                             if (!transfer) {
-                                addToast('AlloSheet could not open. Allow pop-ups and try again.', 'error');
+                                addToast(t('toasts.allosheet_popup_blocked') || 'AlloSheet could not open. Allow pop-ups and try again.', 'error');
                                 return false;
                             }
                             let receiptConfirmed = false;
                             transfer.decision.then((decision) => {
                                 if (decision && decision.status === 'accepted') {
-                                    addToast('AlloSheet opened the selected tables.', 'success');
+                                    addToast(t('toasts.allosheet_opened_tables') || 'AlloSheet opened the selected tables.', 'success');
                                 } else if (decision && decision.status === 'cancelled') {
-                                    addToast('AlloSheet table review was canceled. No destination data changed.', 'info');
+                                    addToast(t('toasts.allosheet_table_review_canceled') || 'AlloSheet table review was canceled. No destination data changed.', 'info');
                                 }
                             }).catch((error) => {
                                 if (receiptConfirmed) {
-                                    addToast(error && error.message ? error.message : 'AlloSheet could not finish the table review.', 'error');
+                                    addToast(error && error.message ? error.message : (t('toasts.allosheet_table_review_failed') || 'AlloSheet could not finish the table review.'), 'error');
                                 }
                             });
                             return transfer.delivered.then(() => {
@@ -47554,7 +47594,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                         }
                         const popup = bridge.open({ theme, artifact });
                         if (!popup) {
-                            addToast('AlloSheet could not open. Allow pop-ups and try again.', 'error');
+                            addToast(t('toasts.allosheet_popup_blocked') || 'AlloSheet could not open. Allow pop-ups and try again.', 'error');
                             return false;
                         }
                         return true;
@@ -48358,7 +48398,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
           onOpenAlloSheet: (artifact) => {
             const bridge = window.AlloSheetHostBridge;
             if (!bridge || typeof bridge.open !== 'function') {
-              addToast('AlloSheet is still loading. Try again in a moment.', 'error');
+              addToast(t('toasts.allosheet_loading') || 'AlloSheet is still loading. Try again in a moment.', 'error');
               return false;
             }
             const root = document.documentElement;
@@ -48371,24 +48411,24 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
             if (typeof bridge.openTransfer === 'function') {
               const transfer = bridge.openTransfer({ theme: alloSheetTheme, artifact });
               if (!transfer) {
-                addToast('AlloSheet could not open. Allow pop-ups and try again.', 'error');
+                addToast(t('toasts.allosheet_popup_blocked') || 'AlloSheet could not open. Allow pop-ups and try again.', 'error');
                 return false;
               }
               let receiptConfirmed = false;
               transfer.decision.then((decision) => {
                 if (decision && decision.status === 'accepted') {
-                  addToast('AlloSheet opened the selected Fluency summaries.', 'success');
+                  addToast(t('toasts.allosheet_opened_fluency') || 'AlloSheet opened the selected Fluency summaries.', 'success');
                 } else if (decision && decision.status === 'cancelled') {
-                  addToast('Fluency summary review was canceled. No destination data changed.', 'info');
+                  addToast(t('toasts.allosheet_fluency_canceled') || 'Fluency summary review was canceled. No destination data changed.', 'info');
                 }
               }).catch((error) => {
-                if (receiptConfirmed) addToast(error && error.message ? error.message : 'AlloSheet could not finish the Fluency summary review.', 'error');
+                if (receiptConfirmed) addToast(error && error.message ? error.message : (t('toasts.allosheet_fluency_failed') || 'AlloSheet could not finish the Fluency summary review.'), 'error');
               });
               return transfer.delivered.then(() => { receiptConfirmed = true; return true; });
             }
             const popup = bridge.open({ theme: alloSheetTheme, artifact });
             if (!popup) {
-              addToast('AlloSheet could not open. Allow pop-ups and try again.', 'error');
+              addToast(t('toasts.allosheet_popup_blocked') || 'AlloSheet could not open. Allow pop-ups and try again.', 'error');
               return false;
             }
             return true;
@@ -48507,11 +48547,11 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                 setSpotlightMessage('');
                 if (!isTeacherMode && !isIndependentMode) {
                   setCustomTourSteps([
-                    { helpKey: 'read_this_page_toggle', title: t('header.read_this_page') || 'Read This Page', text: 'Tap **Read This Page** anytime to hear the lesson read aloud with synchronized highlighting so you can follow along at your own pace.' },
-                    { helpKey: 'header_settings_text', title: t('header.text_settings') || 'Reading & Display Settings', text: 'Adjust **font size**, **dyslexia-friendly fonts**, **line spacing**, **color themes**, and **reading voice speed** to make text comfortable for your eyes.' },
-                    { helpKey: 'fab_toggle', title: t('fab.reading_tools') || 'Reading Tools', text: 'Open the **Reading Tools** button for a Reading Ruler, Line Focus, distraction-free Focus Mode, Study Timer, and Dictation.' },
-                    { helpKey: 'socratic_toggle', title: t('socratic.title') || 'Study Helper', text: 'Ask for hints and guiding questions without giving away the answer whenever you feel stuck.' },
-                    { helpKey: 'header_student_actions', title: t('header.save_work') || 'Save & Share Your Work', text: 'Save your work file when you finish so you can reopen it later or turn it in to your teacher.' },
+                    { helpKey: 'read_this_page_toggle', title: t('header.read_this_page') || 'Read This Page', text: t('tour.student_step_read_page') || 'Tap **Read This Page** anytime to hear the lesson read aloud with synchronized highlighting so you can follow along at your own pace.' },
+                    { helpKey: 'header_settings_text', title: t('header.text_settings') || 'Reading & Display Settings', text: t('tour.student_step_display_settings') || 'Adjust **font size**, **dyslexia-friendly fonts**, **line spacing**, **color themes**, and **reading voice speed** to make text comfortable for your eyes.' },
+                    { helpKey: 'fab_toggle', title: t('fab.reading_tools') || 'Reading Tools', text: t('tour.student_step_reading_tools') || 'Open the **Reading Tools** button for a Reading Ruler, Line Focus, distraction-free Focus Mode, Study Timer, and Dictation.' },
+                    { helpKey: 'socratic_toggle', title: t('socratic.title') || 'Study Helper', text: t('tour.student_step_study_helper') || 'Ask for hints and guiding questions without giving away the answer whenever you feel stuck.' },
+                    { helpKey: 'header_student_actions', title: t('header.save_work') || 'Save & Share Your Work', text: t('tour.student_step_save_work') || 'Save your work file when you finish so you can reopen it later or turn it in to your teacher.' },
                   ]);
                   setTourSection(null);
                   setTourStep(0);
@@ -48530,7 +48570,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     : 'border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800 focus-visible:ring-indigo-700'
               }`}
             >
-              {(isTeacherMode || isIndependentMode) && tourResumeStep > 0 ? `Resume Tour (${tourResumeStep + 1})` : 'Start Tour'}
+              {(isTeacherMode || isIndependentMode) && tourResumeStep > 0 ? (t('tour.resume_tour_step', { step: tourResumeStep + 1 }) || `Resume Tour (${tourResumeStep + 1})`) : (t('tour.start_tour') || 'Start Tour')}
             </button>
             <button
               type="button"
@@ -48551,7 +48591,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     : 'border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200 focus-visible:ring-indigo-700'
               }`}
             >
-              Exit (Esc)
+              {t('help_mode.exit_esc') || 'Exit (Esc)'}
             </button>
           </div>
         </div>
@@ -48728,7 +48768,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
           onOpenAlloSheet: (artifact) => {
             const bridge = window.AlloSheetHostBridge;
             if (!bridge || typeof bridge.open !== 'function') {
-              addToast('AlloSheet is still loading. Try again in a moment.', 'error');
+              addToast(t('toasts.allosheet_loading') || 'AlloSheet is still loading. Try again in a moment.', 'error');
               return false;
             }
             const root = document.documentElement;
@@ -48741,19 +48781,19 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
             if (typeof bridge.openTransfer === 'function') {
               const transfer = bridge.openTransfer({ theme: alloSheetTheme, artifact });
               if (!transfer) {
-                addToast('AlloSheet could not open. Allow pop-ups and try again.', 'error');
+                addToast(t('toasts.allosheet_popup_blocked') || 'AlloSheet could not open. Allow pop-ups and try again.', 'error');
                 return false;
               }
               let receiptConfirmed = false;
               transfer.decision.then((decision) => {
                 if (decision && decision.status === 'accepted') {
-                  addToast('AlloSheet opened the selected Live Polling aggregates.', 'success');
+                  addToast(t('toasts.allosheet_opened_polling') || 'AlloSheet opened the selected Live Polling aggregates.', 'success');
                 } else if (decision && decision.status === 'cancelled') {
-                  addToast('Live Polling aggregate review was canceled. No destination data changed.', 'info');
+                  addToast(t('toasts.allosheet_polling_canceled') || 'Live Polling aggregate review was canceled. No destination data changed.', 'info');
                 }
               }).catch((error) => {
                 if (receiptConfirmed) {
-                  addToast(error && error.message ? error.message : 'AlloSheet could not finish the aggregate review.', 'error');
+                  addToast(error && error.message ? error.message : (t('toasts.allosheet_polling_failed') || 'AlloSheet could not finish the aggregate review.'), 'error');
                 }
               });
               return transfer.delivered.then(() => {
@@ -48763,7 +48803,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
             }
             const popup = bridge.open({ theme: alloSheetTheme, artifact });
             if (!popup) {
-              addToast('AlloSheet could not open. Allow pop-ups and try again.', 'error');
+              addToast(t('toasts.allosheet_popup_blocked') || 'AlloSheet could not open. Allow pop-ups and try again.', 'error');
               return false;
             }
             return true;
@@ -49014,7 +49054,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
             onOpenAlloSheet={(artifact) => {
               const bridge = window.AlloSheetHostBridge;
               if (!bridge || typeof bridge.open !== 'function') {
-                addToast('AlloSheet is still loading. Try again in a moment.', 'error');
+                addToast(t('toasts.allosheet_loading') || 'AlloSheet is still loading. Try again in a moment.', 'error');
                 return false;
               }
               const root = document.documentElement;
@@ -49027,19 +49067,19 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
               if (typeof bridge.openTransfer === 'function') {
                 const transfer = bridge.openTransfer({ theme: alloSheetTheme, artifact });
                 if (!transfer) {
-                  addToast('AlloSheet could not open. Allow pop-ups and try again.', 'error');
+                  addToast(t('toasts.allosheet_popup_blocked') || 'AlloSheet could not open. Allow pop-ups and try again.', 'error');
                   return false;
                 }
                 let receiptConfirmed = false;
                 transfer.decision.then((decision) => {
                   if (decision && decision.status === 'accepted') {
-                    addToast('AlloSheet opened the selected Submission Inbox summaries.', 'success');
+                    addToast(t('toasts.allosheet_opened_inbox') || 'AlloSheet opened the selected Submission Inbox summaries.', 'success');
                   } else if (decision && decision.status === 'cancelled') {
-                    addToast('AlloSheet summary review was canceled. No destination data changed.', 'info');
+                    addToast(t('toasts.allosheet_summary_canceled') || 'AlloSheet summary review was canceled. No destination data changed.', 'info');
                   }
                 }).catch((error) => {
                   if (receiptConfirmed) {
-                    addToast(error && error.message ? error.message : 'AlloSheet could not finish the summary review.', 'error');
+                    addToast(error && error.message ? error.message : (t('toasts.allosheet_summary_failed') || 'AlloSheet could not finish the summary review.'), 'error');
                   }
                 });
                 return transfer.delivered.then(() => {
@@ -49049,7 +49089,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
               }
               const popup = bridge.open({ theme: alloSheetTheme, artifact });
               if (!popup) {
-                addToast('AlloSheet could not open. Allow pop-ups and try again.', 'error');
+                addToast(t('toasts.allosheet_popup_blocked') || 'AlloSheet could not open. Allow pop-ups and try again.', 'error');
                 return false;
               }
               return true;
@@ -49373,15 +49413,15 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
       {(pdfAuditResult || pdfAuditLoading) && !(window.AlloModules && window.AlloModules.PdfAuditView) && (
         <div className="fixed inset-0 z-[200] bg-slate-950/60 flex items-center justify-center p-4" role="presentation">
           <div role="dialog" aria-modal="true" aria-labelledby="pdf-audit-module-status-title" className="w-full max-w-md rounded-2xl border border-slate-300 bg-white p-6 text-slate-800 shadow-2xl">
-            <h2 id="pdf-audit-module-status-title" className="text-lg font-black">Preparing the accessibility audit</h2>
+            <h2 id="pdf-audit-module-status-title" className="text-lg font-black">{t('pdf_audit.preparing_title') || 'Preparing the accessibility audit'}</h2>
             <p className="mt-2 text-sm text-slate-600" role="status">
               {moduleLoadInfo.failed.includes('PdfAuditView')
-                ? 'The audit window could not load. Your selected document is still safe; retry the module or close this window.'
-                : 'The audit window is still loading. Your selected document is safe and will appear here automatically.'}
+                ? (t('pdf_audit.load_failed_desc') || 'The audit window could not load. Your selected document is still safe; retry the module or close this window.')
+                : (t('pdf_audit.loading_desc') || 'The audit window is still loading. Your selected document is safe and will appear here automatically.')}
             </p>
             <div className="mt-4 flex justify-end gap-2">
-              <button type="button" onClick={safeCloseAudit} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold hover:bg-slate-50">Close</button>
-              {moduleLoadInfo.failed.includes('PdfAuditView') && <button type="button" onClick={retryRemediationDependencies} className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-bold text-white hover:bg-indigo-700">Retry</button>}
+              <button type="button" onClick={safeCloseAudit} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold hover:bg-slate-50">{t('common.close') || 'Close'}</button>
+              {moduleLoadInfo.failed.includes('PdfAuditView') && <button type="button" onClick={retryRemediationDependencies} className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-bold text-white hover:bg-indigo-700">{t('common.retry') || 'Retry'}</button>}
             </div>
           </div>
         </div>
@@ -49640,7 +49680,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
               onOpenAlloSheet={(artifact) => {
                   const bridge = window.AlloSheetHostBridge;
                   if (!bridge || typeof bridge.open !== 'function') {
-                      addToast('AlloSheet is still loading. Try again in a moment.', 'error');
+                      addToast(t('toasts.allosheet_loading') || 'AlloSheet is still loading. Try again in a moment.', 'error');
                       return false;
                   }
                   const root = document.documentElement;
@@ -49653,19 +49693,19 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                   if (typeof bridge.openTransfer === 'function') {
                       const transfer = bridge.openTransfer({ theme: alloSheetTheme, artifact });
                       if (!transfer) {
-                          addToast('AlloSheet could not open. Allow pop-ups and try again.', 'error');
+                          addToast(t('toasts.allosheet_popup_blocked') || 'AlloSheet could not open. Allow pop-ups and try again.', 'error');
                           return false;
                       }
                       let receiptConfirmed = false;
                       transfer.decision.then((decision) => {
                           if (decision && decision.status === 'accepted') {
-                              addToast('AlloSheet opened the selected Student Analytics tables.', 'success');
+                              addToast(t('toasts.allosheet_opened_analytics') || 'AlloSheet opened the selected Student Analytics tables.', 'success');
                           } else if (decision && decision.status === 'cancelled') {
-                              addToast('AlloSheet table review was canceled. No destination data changed.', 'info');
+                              addToast(t('toasts.allosheet_table_review_canceled') || 'AlloSheet table review was canceled. No destination data changed.', 'info');
                           }
                       }).catch((error) => {
                           if (receiptConfirmed) {
-                              addToast(error && error.message ? error.message : 'AlloSheet could not finish the table review.', 'error');
+                              addToast(error && error.message ? error.message : (t('toasts.allosheet_table_review_failed') || 'AlloSheet could not finish the table review.'), 'error');
                           }
                       });
                       return transfer.delivered.then(() => {
@@ -49675,7 +49715,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                   }
                   const popup = bridge.open({ theme: alloSheetTheme, artifact });
                   if (!popup) {
-                      addToast('AlloSheet could not open. Allow pop-ups and try again.', 'error');
+                      addToast(t('toasts.allosheet_popup_blocked') || 'AlloSheet could not open. Allow pop-ups and try again.', 'error');
                       return false;
                   }
                   return true;
@@ -50418,9 +50458,9 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     return (
                         <div className="fixed inset-0 z-[60] bg-black/50 overflow-y-auto p-4" onClick={() => setIsDynamicAssessmentOpen(false)}>
                             <div role="alertdialog" aria-modal="true" aria-labelledby="dynamic-assessment-update-title" className="bg-white rounded-2xl mx-auto my-8 shadow-2xl max-w-lg p-6" onClick={(event) => event.stopPropagation()}>
-                                <h2 id="dynamic-assessment-update-title" className="text-xl font-bold text-slate-900">Dynamic Assessment update needed</h2>
-                                <p className="mt-2 text-slate-700">Close this panel, refresh AlloFlow, and try again.</p>
-                                <button type="button" className="mt-5 rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700" onClick={() => setIsDynamicAssessmentOpen(false)}>Close</button>
+                                <h2 id="dynamic-assessment-update-title" className="text-xl font-bold text-slate-900">{t('dynamic_assessment.update_needed_title') || 'Dynamic Assessment update needed'}</h2>
+                                <p className="mt-2 text-slate-700">{t('dynamic_assessment.update_needed_desc') || 'Close this panel, refresh AlloFlow, and try again.'}</p>
+                                <button type="button" className="mt-5 rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700" onClick={() => setIsDynamicAssessmentOpen(false)}>{t('common.close') || 'Close'}</button>
                             </div>
                         </div>
                     );
@@ -50614,7 +50654,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                 onOpenAlloSheet: (artifact) => {
                     const bridge = window.AlloSheetHostBridge;
                     if (!bridge || typeof bridge.open !== 'function') {
-                        addToast('AlloSheet is still loading. Try again in a moment.', 'error');
+                        addToast(t('toasts.allosheet_loading') || 'AlloSheet is still loading. Try again in a moment.', 'error');
                         return false;
                     }
                     const root = document.documentElement;
@@ -50627,21 +50667,21 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     if (typeof bridge.openTransfer === 'function') {
                         const transfer = bridge.openTransfer({ theme: alloSheetTheme, artifact });
                         if (!transfer) {
-                            addToast('AlloSheet could not open. Allow pop-ups and try again.', 'error');
+                            addToast(t('toasts.allosheet_popup_blocked') || 'AlloSheet could not open. Allow pop-ups and try again.', 'error');
                             return false;
                         }
                         let receiptConfirmed = false;
                         transfer.decision.then((decision) => {
-                            if (decision && decision.status === 'accepted') addToast('AlloSheet opened the selected Accessibility Lab summaries.', 'success');
-                            else if (decision && decision.status === 'cancelled') addToast('Accessibility summary review was canceled. No destination data changed.', 'info');
+                            if (decision && decision.status === 'accepted') addToast(t('toasts.allosheet_opened_a11y') || 'AlloSheet opened the selected Accessibility Lab summaries.', 'success');
+                            else if (decision && decision.status === 'cancelled') addToast(t('toasts.allosheet_a11y_canceled') || 'Accessibility summary review was canceled. No destination data changed.', 'info');
                         }).catch((error) => {
-                            if (receiptConfirmed) addToast(error && error.message ? error.message : 'AlloSheet could not finish the Accessibility Lab review.', 'error');
+                            if (receiptConfirmed) addToast(error && error.message ? error.message : (t('toasts.allosheet_a11y_failed') || 'AlloSheet could not finish the Accessibility Lab review.'), 'error');
                         });
                         return transfer.delivered.then(() => { receiptConfirmed = true; return true; });
                     }
                     const popup = bridge.open({ theme: alloSheetTheme, artifact });
                     if (!popup) {
-                        addToast('AlloSheet could not open. Allow pop-ups and try again.', 'error');
+                        addToast(t('toasts.allosheet_popup_blocked') || 'AlloSheet could not open. Allow pop-ups and try again.', 'error');
                         return false;
                     }
                     return true;
@@ -50721,7 +50761,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                 onOpenAlloSheet: (artifact) => {
                     const bridge = window.AlloSheetHostBridge;
                     if (!bridge || typeof bridge.open !== 'function') {
-                        addToast('AlloSheet is still loading. Try again in a moment.', 'error');
+                        addToast(t('toasts.allosheet_loading') || 'AlloSheet is still loading. Try again in a moment.', 'error');
                         return false;
                     }
                     const root = document.documentElement;
@@ -50734,21 +50774,21 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     if (typeof bridge.openTransfer === 'function') {
                         const transfer = bridge.openTransfer({ theme: alloSheetTheme, artifact });
                         if (!transfer) {
-                            addToast('AlloSheet could not open. Allow pop-ups and try again.', 'error');
+                            addToast(t('toasts.allosheet_popup_blocked') || 'AlloSheet could not open. Allow pop-ups and try again.', 'error');
                             return false;
                         }
                         let receiptConfirmed = false;
                         transfer.decision.then((decision) => {
-                            if (decision && decision.status === 'accepted') addToast('AlloSheet opened the selected Research Hub summaries.', 'success');
-                            else if (decision && decision.status === 'cancelled') addToast('Research Hub summary review was canceled. No destination data changed.', 'info');
+                            if (decision && decision.status === 'accepted') addToast(t('toasts.allosheet_opened_research') || 'AlloSheet opened the selected Research Hub summaries.', 'success');
+                            else if (decision && decision.status === 'cancelled') addToast(t('toasts.allosheet_research_canceled') || 'Research Hub summary review was canceled. No destination data changed.', 'info');
                         }).catch((error) => {
-                            if (receiptConfirmed) addToast(error && error.message ? error.message : 'AlloSheet could not finish the Research Hub review.', 'error');
+                            if (receiptConfirmed) addToast(error && error.message ? error.message : (t('toasts.allosheet_research_failed') || 'AlloSheet could not finish the Research Hub review.'), 'error');
                         });
                         return transfer.delivered.then(() => { receiptConfirmed = true; return true; });
                     }
                     const popup = bridge.open({ theme: alloSheetTheme, artifact });
                     if (!popup) {
-                        addToast('AlloSheet could not open. Allow pop-ups and try again.', 'error');
+                        addToast(t('toasts.allosheet_popup_blocked') || 'AlloSheet could not open. Allow pop-ups and try again.', 'error');
                         return false;
                     }
                     return true;
@@ -51023,7 +51063,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     onOpenAlloSheet: (artifact) => {
                         const bridge = window.AlloSheetHostBridge;
                         if (!bridge || typeof bridge.open !== 'function') {
-                            addToast('AlloSheet is still loading. Try again in a moment.', 'error');
+                            addToast(t('toasts.allosheet_loading') || 'AlloSheet is still loading. Try again in a moment.', 'error');
                             return false;
                         }
                         const root = document.documentElement;
@@ -51036,19 +51076,19 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                         if (typeof bridge.openTransfer === 'function') {
                             const transfer = bridge.openTransfer({ theme, artifact });
                             if (!transfer) {
-                                addToast('AlloSheet could not open. Allow pop-ups and try again.', 'error');
+                                addToast(t('toasts.allosheet_popup_blocked') || 'AlloSheet could not open. Allow pop-ups and try again.', 'error');
                                 return false;
                             }
                             let receiptConfirmed = false;
                             transfer.decision.then((decision) => {
                                 if (decision && decision.status === 'accepted') {
-                                    addToast('AlloSheet opened the selected tables.', 'success');
+                                    addToast(t('toasts.allosheet_opened_tables') || 'AlloSheet opened the selected tables.', 'success');
                                 } else if (decision && decision.status === 'cancelled') {
-                                    addToast('AlloSheet table review was canceled. No destination data changed.', 'info');
+                                    addToast(t('toasts.allosheet_table_review_canceled') || 'AlloSheet table review was canceled. No destination data changed.', 'info');
                                 }
                             }).catch((error) => {
                                 if (receiptConfirmed) {
-                                    addToast(error && error.message ? error.message : 'AlloSheet could not finish the table review.', 'error');
+                                    addToast(error && error.message ? error.message : (t('toasts.allosheet_table_review_failed') || 'AlloSheet could not finish the table review.'), 'error');
                                 }
                             });
                             return transfer.delivered.then(() => {
@@ -51058,7 +51098,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                         }
                         const popup = bridge.open({ theme, artifact });
                         if (!popup) {
-                            addToast('AlloSheet could not open. Allow pop-ups and try again.', 'error');
+                            addToast(t('toasts.allosheet_popup_blocked') || 'AlloSheet could not open. Allow pop-ups and try again.', 'error');
                             return false;
                         }
                         return true;
@@ -51252,7 +51292,8 @@ class AlloFlowErrorBoundary extends React.Component {
           try { w.opener = null; } catch (_) {}
           w.document.write('<pre>' + text.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</pre>');
         } catch (e3) {
-          alert('Could not save the log automatically. Copy the details shown on screen.');
+          var _ebT0 = function (k, fb) { try { var v = typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT(k) : null; return typeof v === 'string' && v && v !== k ? v : fb; } catch (_) { return fb; } };
+          alert(_ebT0('errors.crash_log_save_failed', 'Could not save the log automatically. Copy the details shown on screen.'));
         }
       };
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -51260,7 +51301,8 @@ class AlloFlowErrorBoundary extends React.Component {
         try {
           Promise.resolve(navigator.clipboard.writeText(text)).then(function () {
             self.setState({ saved: true });
-            alert('Download was blocked here, so the crash report was copied to your clipboard instead. Paste it into your bug report.');
+            var _ebT1 = function (k, fb) { try { var v = typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT(k) : null; return typeof v === 'string' && v && v !== k ? v : fb; } catch (_) { return fb; } };
+            alert(_ebT1('errors.crash_log_copied_clipboard', 'Download was blocked here, so the crash report was copied to your clipboard instead. Paste it into your bug report.'));
           }).catch(openFallback);
           return;
         } catch (e2) {}
@@ -51271,6 +51313,12 @@ class AlloFlowErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       var self = this;
+      var _ebT = function (k, fb) {
+        try {
+          var v = typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT(k) : null;
+          return typeof v === 'string' && v && v !== k ? v : fb;
+        } catch (_) { return fb; }
+      };
       var btn = function (bg, color, border) {
         return { padding: "0.75rem 1.25rem", borderRadius: "0.5rem", border: border || "none",
                  background: bg, color: color, fontSize: "0.95rem", cursor: "pointer",
@@ -51283,9 +51331,9 @@ class AlloFlowErrorBoundary extends React.Component {
         style: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
                  minHeight: "100vh", fontFamily: "Inter, sans-serif", background: "#0f172a", color: "#cbd5e1", padding: "2rem" }
       },
-        React.createElement("h1", { style: { fontSize: "1.5rem", marginBottom: "1rem", color: "#f1f5f9" } }, "Something went wrong"),
+        React.createElement("h1", { style: { fontSize: "1.5rem", marginBottom: "1rem", color: "#f1f5f9" } }, _ebT('errors.crash_heading', 'Something went wrong')),
         React.createElement("p", { style: { color: "#94a3b8", marginBottom: "1.25rem", textAlign: "center", maxWidth: "460px", lineHeight: "1.6" } },
-          "AlloFlow hit an unexpected error. Your saved work has not been touched. Please download the error log below and send it along — it says exactly what broke."),
+          _ebT('errors.crash_description', 'AlloFlow hit an unexpected error. Your saved work has not been touched. Please download the error log below and send it along — it says exactly what broke.')),
         // The message, on screen, unconditionally. Someone reading it aloud over the phone
         // should not have to open a file first.
         msg ? React.createElement("pre", {
@@ -51298,7 +51346,7 @@ class AlloFlowErrorBoundary extends React.Component {
           React.createElement("button", {
             type: "button", onClick: function () { self.downloadReport(); },
             style: btn("linear-gradient(135deg, #6366f1, #8b5cf6)", "white")
-          }, this.state.saved ? "✓ Log saved — download again" : "⬇ Download error log"),
+          }, this.state.saved ? _ebT('errors.crash_log_saved_again', '✓ Log saved — download again') : _ebT('errors.crash_download_log', '⬇ Download error log')),
           React.createElement("button", {
             // On Canvas, reload() is not a restart: the document is a blob:/one-shot URL, so
             // the frame lands on "It may have been moved, edited, or deleted" and the teacher
@@ -51310,33 +51358,33 @@ class AlloFlowErrorBoundary extends React.Component {
               try { window.location.reload(); } catch (e) {}
             },
             style: btn("#334155", "#e2e8f0")
-          }, window._isCanvasEnv ? "↻ Restart the app" : "↻ Reload the app")
+          }, window._isCanvasEnv ? _ebT('errors.crash_restart_app', '↻ Restart the app') : _ebT('errors.crash_reload_app', '↻ Reload the app'))
         ),
         // Destructive, so: separate, visually quieter, explicitly described, and confirmed.
         // It is a real fix for genuinely corrupt cached data, but it must be a choice rather
         // than the only button on the screen.
         React.createElement("details", { style: { marginTop: "2rem", maxWidth: "460px", width: "100%", fontSize: "0.8rem", color: "#64748b" } },
-          React.createElement("summary", { style: { cursor: "pointer" } }, "Still broken after reloading?"),
+          React.createElement("summary", { style: { cursor: "pointer" } }, _ebT('errors.crash_still_broken', 'Still broken after reloading?')),
           React.createElement("p", { style: { margin: "0.75rem 0", lineHeight: "1.6" } },
-            "Clearing cached data fixes crashes caused by corrupted local storage, but it signs you out and removes anything saved only on this device. BehaviorLens, Dynamic Assessment and Report Writer records are kept. Download the log first."),
+            _ebT('errors.crash_clear_cache_explanation', 'Clearing cached data fixes crashes caused by corrupted local storage, but it signs you out and removes anything saved only on this device. BehaviorLens, Dynamic Assessment and Report Writer records are kept. Download the log first.')),
           React.createElement("button", {
             type: "button",
             onClick: async function () {
               var accessApi = window.AlloModules && window.AlloModules.DeviceAccessCode;
               if (accessApi && typeof accessApi.isConfigured === 'function' && accessApi.isConfigured()) {
                 var entered = '';
-                try { entered = window.prompt('Enter your Educator Access Code to clear locally cached data:'); } catch (e) { return; }
+                try { entered = window.prompt(_ebT('errors.crash_enter_educator_code', 'Enter your Educator Access Code to clear locally cached data:')); } catch (e) { return; }
                 if (entered == null || !entered) return;
                 if (typeof accessApi.verify !== 'function') return;
                 var verified = null;
                 try { verified = await accessApi.verify(entered); } catch (e) { verified = null; }
                 if (!verified || !verified.ok) {
-                  try { window.alert('Educator Access Code did not match. Local data was not cleared.'); } catch (e) {}
+                  try { window.alert(_ebT('errors.crash_code_mismatch', 'Educator Access Code did not match. Local data was not cleared.')); } catch (e) {}
                   return;
                 }
               }
               var confirmed = false;
-              try { confirmed = window.confirm("Clear all locally cached AlloFlow data? Anything saved only on this device will be lost. This cannot be undone.") === true; } catch (e) { confirmed = false; }
+              try { confirmed = window.confirm(_ebT('errors.crash_confirm_clear_cache', 'Clear all locally cached AlloFlow data? Anything saved only on this device will be lost. This cannot be undone.')) === true; } catch (e) { confirmed = false; }
               if (!confirmed) return;
               // Wait for the wipe (4 s at most) so a reload cannot cut it short.
               try { await Promise.race([_alloWipeCachedDeviceData(), new Promise(function (r) { setTimeout(r, 4000); })]); } catch (e) {}
@@ -51347,7 +51395,7 @@ class AlloFlowErrorBoundary extends React.Component {
               try { window.location.reload(); } catch (e) {}
             },
             style: btn("transparent", "#f87171", "1px solid #7f1d1d")
-          }, window._isCanvasEnv ? "Clear cached data & restart" : "Clear cached data & reload")
+          }, window._isCanvasEnv ? _ebT('errors.crash_clear_cache_restart', 'Clear cached data & restart') : _ebT('errors.crash_clear_cache_reload', 'Clear cached data & reload'))
         )
       );
     }
@@ -51499,10 +51547,10 @@ function _AlloRecoverableLazyView(props) {
                 <div aria-hidden="true" className={'mx-auto mb-3 text-3xl ' + (failed ? '' : 'animate-pulse')}>{props.icon || '📦'}</div>
                 <h2 id={titleId} className="text-lg font-black text-slate-900">{props.displayName}</h2>
                 <p role={failed ? 'alert' : 'status'} aria-live="polite" className="mt-2 text-sm text-slate-700">{failed ? props.failedMessage : props.loadingMessage}</p>
-                {failed && hostedUrl && <a href={hostedUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center rounded-xl border border-violet-300 bg-violet-50 px-4 py-2 text-sm font-bold text-violet-900 hover:bg-violet-100">Open hosted video instead</a>}
+                {failed && hostedUrl && <a href={hostedUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center rounded-xl border border-violet-300 bg-violet-50 px-4 py-2 text-sm font-bold text-violet-900 hover:bg-violet-100">{t('video.open_hosted_instead') || 'Open hosted video instead'}</a>}
                 <div className="mt-5 flex flex-wrap justify-center gap-2">
-                    {failed && <button type="button" onClick={retry} className="min-h-11 rounded-xl bg-indigo-700 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-800">{props.retryLabel || 'Retry loading'}</button>}
-                    <button type="button" onClick={props.onClose} data-alloflow-close-on-escape="true" className="min-h-11 rounded-xl bg-slate-200 px-4 py-2 text-sm font-bold text-slate-800 hover:bg-slate-300">{props.closeLabel || 'Close'}</button>
+                    {failed && <button type="button" onClick={retry} className="min-h-11 rounded-xl bg-indigo-700 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-800">{props.retryLabel || t('common.retry_loading') || 'Retry loading'}</button>}
+                    <button type="button" onClick={props.onClose} data-alloflow-close-on-escape="true" className="min-h-11 rounded-xl bg-slate-200 px-4 py-2 text-sm font-bold text-slate-800 hover:bg-slate-300">{props.closeLabel || t('common.close') || 'Close'}</button>
                 </div>
             </div>
         </div>
@@ -51515,13 +51563,13 @@ function VideoRefPlayerView(props) {
         registryKey="VideoRefPlayer"
         componentName="VideoRefPlayerOverlay"
         loaderName="__alloLazyVideoRefPlayer"
-        displayName="Video reference"
+        displayName={t('video.reference_title') || 'Video reference'}
         icon="🎬"
-        loadingMessage="Loading the video player. Your saved video reference is unchanged."
-        failedMessage="The video player could not load. Your saved video reference is unchanged."
+        loadingMessage={t('video.player_loading') || 'Loading the video player. Your saved video reference is unchanged.'}
+        failedMessage={t('video.player_load_failed') || 'The video player could not load. Your saved video reference is unchanged.'}
         hostedUrl={refData.hostedUrl || ''}
         onClose={props.onClose}
-        closeLabel="Close"
+        closeLabel={t('common.close') || 'Close'}
         zIndex={210}
         loadFailed={props.loadFailed}
         viewProps={{ item: props.item, onClose: props.onClose, addToast: props.addToast, t: props.t }}
@@ -51533,12 +51581,12 @@ function EndSessionPreviewView(props) {
         registryKey="EndSessionPreview"
         componentName="EndSessionPreview"
         loaderName="__alloLazyEndSessionPreview"
-        displayName="End session review"
+        displayName={t('session.end_review_title') || 'End session review'}
         icon="🛡️"
-        loadingMessage="Loading the end-session review. Your live session remains open."
-        failedMessage="The review tools could not load. Your live session is still open."
+        loadingMessage={t('session.end_review_loading') || 'Loading the end-session review. Your live session remains open.'}
+        failedMessage={t('session.end_review_load_failed') || 'The review tools could not load. Your live session is still open.'}
         onClose={props.onKeepOpen}
-        closeLabel="Keep session open"
+        closeLabel={t('session.keep_session_open') || 'Keep session open'}
         dialogRef={props.dialogRef}
         zIndex={10020}
         loadFailed={props.loadFailed}
@@ -51569,13 +51617,13 @@ function DirectionsResultView(props) {
         registryKey="DirectionsResult"
         componentName="DirectionsResultView"
         loaderName="__alloLazyDirectionsResult"
-        displayName="Assignment directions"
+        displayName={t('directions.assignment_directions_title') || 'Assignment directions'}
         icon="🧭"
-        loadingMessage="Loading directions. Your assignment and progress are unchanged."
-        failedMessage="Directions could not load. Your assignment and progress are unchanged."
-        retryLabel="Retry loading directions"
+        loadingMessage={t('directions.loading_directions') || 'Loading directions. Your assignment and progress are unchanged.'}
+        failedMessage={t('directions.load_failed') || 'Directions could not load. Your assignment and progress are unchanged.'}
+        retryLabel={t('directions.retry_loading') || 'Retry loading directions'}
         onClose={props.onBack}
-        closeLabel="Back to your resources"
+        closeLabel={t('directions.back_to_resources') || 'Back to your resources'}
         inline={true}
         loadFailed={props.loadFailed}
         viewProps={{
@@ -51599,12 +51647,12 @@ function AssignmentCenterModalView(props) {
         registryKey="AssignmentCenter"
         componentName="AssignmentCenterModal"
         loaderName="__alloLazyAssignmentCenter"
-        displayName="Share & Collect"
+        displayName={t('share_collect.title') || 'Share & Collect'}
         icon="🔗"
-        loadingMessage="Loading Share & Collect. Your saved assignments are unchanged."
-        failedMessage="Share & Collect could not load. Your saved assignments are unchanged."
+        loadingMessage={t('share_collect.loading') || 'Loading Share & Collect. Your saved assignments are unchanged.'}
+        failedMessage={t('share_collect.load_failed') || 'Share & Collect could not load. Your saved assignments are unchanged.'}
         onClose={props.onClose}
-        closeLabel="Close"
+        closeLabel={t('common.close') || 'Close'}
         zIndex={151}
         loadFailed={props.loadFailed}
         viewProps={{

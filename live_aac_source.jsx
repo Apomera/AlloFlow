@@ -1,3 +1,16 @@
+let _alloW2DTFn = null;
+function _alloW2DT(key, english, params) {
+  const fn = typeof _alloW2DTFn === 'function'
+    ? _alloW2DTFn
+    : (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  let value = '';
+  try { value = fn ? fn(key, params) : ''; } catch (_) { value = ''; }
+  const out = (typeof value === 'string' && value && value !== key) ? value : english;
+  if (params && typeof params === 'object') {
+    return String(out).replace(/\{([^{}]+)\}/g, (m, k) => (params[k] !== undefined && params[k] !== null ? String(params[k]) : m));
+  }
+  return out;
+}
 // Keep only portable speech provenance; imported lesson data cannot add fields
 // to the delivery envelope through clip metadata.
 function sanitizeWordSoundsAudioProvenance(value) {
@@ -1122,7 +1135,7 @@ const _alloUseMailboxImageDelivery = ({ resource, enabled, sessionKey, assignmen
 
 const _alloAacFallbackLangCtx = typeof React !== 'undefined' && typeof React.createContext === 'function' ? React.createContext(null) : null;
 
-const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t }) => {
+const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t }) => { if (typeof t === 'function') _alloW2DTFn = t;
   const portable = payload && payload.package;
   const pages = portable && Array.isArray(portable.pages) ? portable.pages : [];
   const [pageIndex, setPageIndex] = useState(0);
@@ -1146,7 +1159,7 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t }) => {
     }
   };
   const safePageIndex = Math.max(0, Math.min(pageIndex, Math.max(0, pages.length - 1)));
-  const page = pages[safePageIndex] || { title: 'AAC Board', cols: 4, cells: [] };
+  const page = pages[safePageIndex] || { title: _alloW2DT("live_aac.default_title", "AAC Board"), cols: 4, cells: [] };
   const cells = Array.isArray(page.cells) ? page.cells : [];
   const interactiveCells = cells.filter((cell) => !!(cell && (cell.displayLabel || cell.vocalLabel || cell.originalLabel || cell.image)));
   const locale = portable && portable.board ? portable.board.locale : 'en-US';
@@ -1410,7 +1423,7 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t }) => {
               </span>
             )}
           </div>
-          <div role='status' aria-live='polite' aria-label='Sentence strip' className='bg-indigo-50 text-slate-900 border-2 border-indigo-200 rounded-xl font-bold' style={{ minHeight: 48, padding: 10, marginBottom: 10, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
+          <div role='status' aria-live='polite' aria-label={_alloW2DT("live_aac.sentence_strip", "Sentence strip")} className='bg-indigo-50 text-slate-900 border-2 border-indigo-200 rounded-xl font-bold' style={{ minHeight: 48, padding: 10, marginBottom: 10, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
             {sentence.length > 0
               ? sentence.map((word, wordIdx) => (
                   <React.Fragment key={wordIdx}>
@@ -1523,28 +1536,28 @@ const MailboxImageDeliveryMonitor = ({ resource, enabled, sessionKey, assignment
     const failed = receiveError || state.status === 'failed';
     const failure = _alloMailboxImageFailure(state);
     return <div className="no-print" style={{ position: 'fixed', bottom: 92, left: 12, zIndex: 145, width: 'min(430px, calc(100vw - 24px))', boxSizing: 'border-box', padding: 12, borderRadius: 10, border: '1px solid ' + (failed ? '#be123c' : '#0369a1'), background: failed ? '#fff1f2' : '#f0f9ff', color: failed ? '#881337' : '#075985', fontSize: 14 }}>
-        <span role={failed ? 'alert' : 'status'} aria-live="polite">{receiveError ? 'A class resource could not be opened. Retry to download it again.'
+        <span role={failed ? 'alert' : 'status'} aria-live="polite">{receiveError ? _alloW2DT("live_aac.ui.a_class_resource_could_not_be", "A class resource could not be opened. Retry to download it again.")
             : failed ? failure.text
-                : 'Loading class images: ' + state.ready + ' of ' + state.total + '.'}</span>
-        {(receiveError || (failed && failure.retry)) && <button type="button" onClick={() => { if (receiveError) onRetryResource?.(); setRetryEpoch(value => value + 1); }} style={{ minHeight: 44, marginTop: 8, padding: '8px 12px', display: 'block', border: '1px solid #9f1239', borderRadius: 6, background: 'white', color: '#881337', fontWeight: 700 }}>{receiveError ? 'Retry resource' : 'Retry images'}</button>}
+                : (_alloW2DT("live_aac.ui.loading_class_images", "Loading class images:") + " ") + state.ready + ' of ' + state.total + '.'}</span>
+        {(receiveError || (failed && failure.retry)) && <button type="button" onClick={() => { if (receiveError) onRetryResource?.(); setRetryEpoch(value => value + 1); }} style={{ minHeight: 44, marginTop: 8, padding: '8px 12px', display: 'block', border: '1px solid #9f1239', borderRadius: 6, background: 'white', color: '#881337', fontWeight: 700 }}>{receiveError ? _alloW2DT("live_aac.ui.retry_resource", "Retry resource") : _alloW2DT("live_aac.ui.retry_images", "Retry images")}</button>}
     </div>;
 };
 const _alloMailboxImageReceiptState = ({ entry, resourceId, resourceAt, mediaRevision, now = Date.now(), mailboxVersion = 23 }) => {
-    if (mailboxVersion < 23) return { status: 'unavailable', label: mailboxVersion ? 'Image status needs a mailbox update' : 'Image status unavailable', retry: false };
+    if (mailboxVersion < 23) return { status: 'unavailable', label: mailboxVersion ? _alloW2DT("live_aac.ui.image_status_needs_a_mailbox_update", "Image status needs a mailbox update") : _alloW2DT("live_aac.ui.image_status_unavailable", "Image status unavailable"), retry: false };
     const receipt = _alloNormalizeMailboxImageDelivery(entry?.imageDelivery);
     const id = mediaRevision === undefined ? String(resourceId || '').trim().replace(/[^A-Za-z0-9:_-]/g, '-').slice(0, 160)
         : _alloMailboxImageReceiptId(resourceId, mediaRevision);
-    if (!id || !receipt || receipt.resourceId !== id || receipt.assignmentAt !== (Number(resourceAt) || 0)) return { status: 'waiting', label: 'Images: awaiting device', retry: true };
-    if (receipt.status === 'loading' && now - receipt.at > 30000) return { status: 'waiting', label: 'Images: no recent response', retry: true };
-    if (receipt.status === 'ready') return { status: 'ready', label: 'Images loaded ' + receipt.loaded + '/' + receipt.total, retry: false };
-    if (receipt.status === 'loading') return { status: 'loading', label: 'Images loading', retry: false };
+    if (!id || !receipt || receipt.resourceId !== id || receipt.assignmentAt !== (Number(resourceAt) || 0)) return { status: 'waiting', label: _alloW2DT("live_aac.ui.images_awaiting_device", "Images: awaiting device"), retry: true };
+    if (receipt.status === 'loading' && now - receipt.at > 30000) return { status: 'waiting', label: _alloW2DT("live_aac.ui.images_no_recent_response", "Images: no recent response"), retry: true };
+    if (receipt.status === 'ready') return { status: 'ready', label: (_alloW2DT("live_aac.ui.images_loaded", "Images loaded") + " ") + receipt.loaded + '/' + receipt.total, retry: false };
+    if (receipt.status === 'loading') return { status: 'loading', label: _alloW2DT("live_aac.ui.images_loading", "Images loading"), retry: false };
     const missing = receipt.total - receipt.loaded - receipt.omitted;
     const omittedLabel = receipt.omitted ? receipt.omitted + ' omitted: replace or resize in the pack' : '';
     return { status: 'failed', label: [missing ? 'Images missing ' + missing + '/' + receipt.total : '', omittedLabel].filter(Boolean).join('. '), retry: missing > 0 };
 };
 // Retry feedback belongs to a delivery target, not to the lifetime of a roster row.
 // A keyed child also retires pending callbacks across an A -> B -> A transition.
-const MailboxImageStatus = (props) => {
+const MailboxImageStatus = (props) => { if (typeof props?.t === 'function') _alloW2DTFn = props.t;
     const { entry, resourceId, resourceAt, mediaRevision, mailboxVersion, sessionKey, recipientId } = props;
     const status = _alloMailboxImageReceiptState(props);
     const retryKey = JSON.stringify([
@@ -1575,7 +1588,7 @@ const MailboxImageStatusFeedback = ({ entry, status, onRetry }) => {
     };
     return <span style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 4, fontSize: 12, color: status.status === 'ready' ? '#166534' : status.status === 'failed' ? '#9f1239' : '#075985' }}>
         <span>{status.label}</span>
-        {status.retry && <button type="button" disabled={busy} aria-label={'Retry images for ' + (entry?.name || 'student')} onClick={retry} style={{ minHeight: 44, padding: '4px 8px', background: 'white', color: '#075985', border: '1px solid #0369a1', borderRadius: 6, fontWeight: 700 }}>{busy ? 'Resending images…' : 'Retry images'}</button>}
+        {status.retry && <button type="button" disabled={busy} aria-label={(_alloW2DT("live_aac.ui.retry_images_for", "Retry images for") + " ") + (entry?.name || _alloW2DT("live_aac.ui.student", "student"))} onClick={retry} style={{ minHeight: 44, padding: '4px 8px', background: 'white', color: '#075985', border: '1px solid #0369a1', borderRadius: 6, fontWeight: 700 }}>{busy ? _alloW2DT("live_aac.ui.resending_images", "Resending images…") : _alloW2DT("live_aac.ui.retry_images", "Retry images")}</button>}
         {error && <span role="alert">{error}</span>}
     </span>;
 };

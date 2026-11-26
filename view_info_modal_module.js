@@ -1513,7 +1513,7 @@ function copyAtlasLinkFallback(value) {
     const ta = document.createElement("textarea");
     ta.value = value;
     ta.setAttribute("readonly", "");
-    ta.setAttribute("aria-label", "Temporary clipboard text");
+    ta.setAttribute("aria-label", typeof window !== "undefined" && typeof window.__alloT === "function" && window.__alloT("about.temp_clipboard_aria") || "Temporary clipboard text");
     ta.style.position = "fixed";
     ta.style.opacity = "0";
     ta.style.pointerEvents = "none";

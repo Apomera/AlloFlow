@@ -8,9 +8,9 @@ describe('PDF Audit confirmation accessibility', () => {
     expect(source.match(/window\.confirm\s*\(/g) || []).toHaveLength(0);
     expect(source.match(/await askPdfConfirmation\s*\(/g)).toHaveLength(6);
     expect(source).toContain("title: t('pdf_audit.mo.confirm_title') || 'Build read-along ebook?'");
-    expect(source).toContain("title: 'Start batch remediation?'");
-    expect(source).toContain("title: 'Download an unverified tagged PDF?'");
-    expect(source).toContain("title: 'Clear saved PDF progress?'");
+    expect(source).toContain('Start batch remediation?');
+    expect(source).toContain('Download an unverified tagged PDF?');
+    expect(source).toContain('Clear saved PDF progress?');
     expect(source).toContain("title: t('pdf_audit.start_new_title_short') || 'Start a new audit?'");
     expect(source).toContain("title: t('pdf_audit.rescan_title') || 'Replace results with a new OCR scan?'");
     // The separate document-builder iframe runtime now uses its own accessible alert dialog too.

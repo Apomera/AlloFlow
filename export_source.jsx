@@ -1,3 +1,16 @@
+var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 // export_source.jsx — Export pipeline for AlloFlow
 // Extracted from AlloFlowANTI.txt on 2026-04-24.
 //
@@ -20,7 +33,7 @@
 // (parseMarkdownToHTML, generateResourceHTML, rehydrateHistoryWithImages) flow
 // through liveRef.current which is mirrored each render by the monolith at a
 // placement AFTER those helpers' declarations (avoids the TDZ trap).
-const createExport = (deps) => {
+const createExport = (deps) => { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
     const {
         liveRef,
         warnLog, debugLog,
@@ -814,7 +827,7 @@ const createExport = (deps) => {
         } finally {
             setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
         }
-        if (addToast) addToast('Research data exported to JSON', 'success');
+        if (addToast) addToast(_alloW2T("export.ui.research_data_exported_to_json", "Research data exported to JSON"), 'success');
     };
 
     // ─── handleExportProfiles ──────────────────────────────────────────
@@ -1567,12 +1580,12 @@ const createExport = (deps) => {
             .filter(Boolean);
 
         if (!validQuestionItems.length && !reflectionEntries.length) {
-            addToast('No valid assessment questions or reflections are ready for QTI export.', "error");
+            addToast(_alloW2T("export.ui.no_valid_assessment_questions_or_reflections", "No valid assessment questions or reflections are ready for QTI export."), "error");
             return false;
         }
         itemsXml += validQuestionItems.join('');
         if (validQuestionItems.length < rawQuestions.length) {
-            addToast(`${rawQuestions.length - validQuestionItems.length} malformed or unsupported assessment item(s) were omitted from the QTI package.`, "warning");
+            addToast(_alloW2T("export.ui.malformed_or_unsupported_assessment_item_s", "{v1} malformed or unsupported assessment item(s) were omitted from the QTI package.", { v1: rawQuestions.length - validQuestionItems.length }), "warning");
         }
 
         reflectionEntries.forEach((text, i) => {
@@ -1604,7 +1617,7 @@ const createExport = (deps) => {
         zip.file("assessment.xml", assessmentXmlContent);
         if (policyAdaptations.length) {
             zip.file('alloflow-assessment-compatibility.json', JSON.stringify({ version: 1, format: 'QTI', adaptations: policyAdaptations }, null, 2));
-            addToast(policyAdaptations.length + ' assessment item(s) retain their selected policies as ungraded responses requiring teacher review. See alloflow-assessment-compatibility.json.', 'warning');
+            addToast(policyAdaptations.length + (" " + _alloW2T("export.ui.assessment_item_s_retain_their_selected", "assessment item(s) retain their selected policies as ungraded responses requiring teacher review. See alloflow-assessment-compatibility.json.")), 'warning');
         }
         media.files.forEach(file => zip.file(file.path, file.base64, { base64: true }));
         try {
@@ -2279,7 +2292,7 @@ const createExport = (deps) => {
             contentJson = {
                 title: richText(title),
                 mode: 'normal',
-                description: richText(tx('glossary.flashcards.study_instructions', 'Study each card, reveal the answer, and mark your progress.')),
+                description: richText(tx('glossary.flashcards_export.study_instructions', 'Study each card, reveal the answer, and mark your progress.')),
                 dialogs,
                 behaviour: {
                     enableRetry: true,
@@ -2288,35 +2301,35 @@ const createExport = (deps) => {
                     randomCards: false,
                     quickProgression: false,
                 },
-                answer: tx('glossary.flashcards.turn', 'Turn'),
+                answer: tx('glossary.flashcards_export.turn', 'Turn'),
                 next: tx('common.next', 'Next'),
                 prev: tx('common.previous', 'Previous'),
                 retry: tx('common.retry', 'Retry'),
-                correctAnswer: tx('glossary.flashcards.got_it_right', 'I got it right!'),
-                incorrectAnswer: tx('glossary.flashcards.got_it_wrong', 'I got it wrong'),
-                round: tx('glossary.flashcards.round', 'Round @round'),
-                cardsLeft: tx('glossary.flashcards.cards_left', 'Cards left: @number'),
-                nextRound: tx('glossary.flashcards.next_round', 'Proceed to round @round'),
-                startOver: tx('glossary.flashcards.start_over', 'Start over'),
+                correctAnswer: tx('glossary.flashcards_export.got_it_right', 'I got it right!'),
+                incorrectAnswer: tx('glossary.flashcards_export.got_it_wrong', 'I got it wrong'),
+                round: tx('glossary.flashcards_export.round', 'Round @round'),
+                cardsLeft: tx('glossary.flashcards_export.cards_left', 'Cards left: @number'),
+                nextRound: tx('glossary.flashcards_export.next_round', 'Proceed to round @round'),
+                startOver: tx('glossary.flashcards_export.start_over', 'Start over'),
                 showSummary: tx('common.next', 'Next'),
-                summary: tx('glossary.flashcards.summary', 'Summary'),
+                summary: tx('glossary.flashcards_export.summary', 'Summary'),
                 summaryCardsRight: `${tx('common.correct', 'Correct')}:`,
                 summaryCardsWrong: `${tx('common.incorrect', 'Incorrect')}:`,
-                summaryCardsNotShown: tx('glossary.flashcards.not_shown', 'Cards in pool not shown:'),
+                summaryCardsNotShown: tx('glossary.flashcards_export.not_shown', 'Cards in pool not shown:'),
                 summaryOverallScore: tx('common.score', 'Score'),
-                summaryCardsCompleted: tx('glossary.flashcards.completed', 'Cards you have completed learning:'),
-                summaryCompletedRounds: tx('glossary.flashcards.completed_rounds', 'Completed rounds:'),
-                summaryAllDone: tx('glossary.flashcards.all_done', 'Well done! You have mastered all @cards cards by getting them correct @max times!'),
-                progressText: tx('glossary.flashcards.progress', 'Card @card of @total'),
-                cardFrontLabel: tx('glossary.flashcards.front', 'Card front'),
-                cardBackLabel: tx('glossary.flashcards.back', 'Card back'),
-                tipButtonLabel: tx('glossary.flashcards.show_tip', 'Show tip'),
+                summaryCardsCompleted: tx('glossary.flashcards_export.completed', 'Cards you have completed learning:'),
+                summaryCompletedRounds: tx('glossary.flashcards_export.completed_rounds', 'Completed rounds:'),
+                summaryAllDone: tx('glossary.flashcards_export.all_done', 'Well done! You have mastered all @cards cards by getting them correct @max times!'),
+                progressText: tx('glossary.flashcards_export.progress', 'Card @card of @total'),
+                cardFrontLabel: tx('glossary.flashcards_export.front', 'Card front'),
+                cardBackLabel: tx('glossary.flashcards_export.back', 'Card back'),
+                tipButtonLabel: tx('glossary.flashcards_export.show_tip', 'Show tip'),
                 audioNotSupported: tx('a11y.audio_not_supported', 'Your browser does not support this audio'),
                 confirmStartingOver: {
-                    header: tx('glossary.flashcards.start_over_question', 'Start over?'),
-                    body: tx('glossary.flashcards.start_over_warning', 'All progress will be lost. Are you sure you want to start over?'),
+                    header: tx('glossary.flashcards_export.start_over_question', 'Start over?'),
+                    body: tx('glossary.flashcards_export.start_over_warning', 'All progress will be lost. Are you sure you want to start over?'),
                     cancelLabel: tx('common.cancel', 'Cancel'),
-                    confirmLabel: tx('glossary.flashcards.start_over', 'Start over'),
+                    confirmLabel: tx('glossary.flashcards_export.start_over', 'Start over'),
                 },
             };
             libraryLabel = 'H5P.Dialogcards 1.9';
@@ -2329,14 +2342,14 @@ const createExport = (deps) => {
             context: { derivedImageAltCount, audioWithoutTranscriptCount },
         });
         if (accessibilityReport.errors.length) {
-            addToast(`H5P accessibility check blocked export: ${accessibilityReport.errors.length} critical issue(s). ${accessibilityReport.errors[0]}`, "error");
+            addToast(_alloW2T("export.ui.h5p_accessibility_check_blocked_export_criti", "H5P accessibility check blocked export: {v1} critical issue(s). {v2}", { v1: accessibilityReport.errors.length, v2: accessibilityReport.errors[0] }), "error");
             return false;
         }
         if (accessibilityReport.repaired) {
-            addToast(`${accessibilityReport.repaired} H5P accessibility issue(s) were repaired automatically.`, "info");
+            addToast(_alloW2T("export.ui.h5p_accessibility_issue_s_were_repaired", "{v1} H5P accessibility issue(s) were repaired automatically.", { v1: accessibilityReport.repaired }), "info");
         }
         if (accessibilityReport.warnings.length) {
-            addToast(`${accessibilityReport.warnings.length} H5P accessibility item(s) need human review: ${accessibilityReport.warnings.join(' ')}`, "warning");
+            addToast(_alloW2T("export.ui.h5p_accessibility_item_s_need_human", "{v1} H5P accessibility item(s) need human review: {v2}", { v1: accessibilityReport.warnings.length, v2: accessibilityReport.warnings.join(' ') }), "warning");
         }
         const accessibilitySummary = h5pText('export.h5p_accessibility_summary', 'Accessibility check: {checks} checks, {repaired} repaired, {review} to review.', { checks: accessibilityReport.checks, repaired: accessibilityReport.repaired, review: accessibilityReport.warnings.length });
         const packageIssues = [];
@@ -2352,7 +2365,7 @@ const createExport = (deps) => {
         if (omitted) addToast(h5pText('export.h5p_omitted', '{count} incompatible or incomplete item(s) were omitted from the H5P package.', { count: omitted }), "warning");
         if (adapted) addToast(h5pText('export.h5p_adapted', '{count} assessment item(s) were adapted to equivalent H5P interactions.', { count: adapted }), "info");
         if (manualReview) addToast(h5pText('export.h5p_manual_review', '{count} exported written, sequence, or tolerance-based item(s) are ungraded and require manual review.', { count: manualReview }), "warning");
-        if (policyAdaptations.length) addToast(policyAdaptations.length + ' item(s) use teacher review to preserve the selected answer-matching, numeric, or explanation policies. See alloflow-assessment-compatibility.json.', 'warning');
+        if (policyAdaptations.length) addToast(policyAdaptations.length + (" " + _alloW2T("export.ui.item_s_use_teacher_review_to", "item(s) use teacher review to preserve the selected answer-matching, numeric, or explanation policies. See alloflow-assessment-compatibility.json.")), 'warning');
         if (mediaOmitted) addToast(h5pText('export.h5p_media_omitted', '{count} external, unsupported, or oversized media asset(s) were omitted from the H5P package.', { count: mediaOmitted }), "warning");
 
         try {
@@ -2594,7 +2607,7 @@ const createExport = (deps) => {
             }
         });
         if (!packagedEntries.length) {
-            addToast('No IMS-compatible resources are ready to package yet.', 'error');
+            addToast(_alloW2T("export.ui.no_ims_compatible_resources_are_ready", "No IMS-compatible resources are ready to package yet."), 'error');
             return false;
         }
         // Per-resource fragments have no page runtime (sorts, quiz checks and saved
@@ -2758,7 +2771,7 @@ const createExport = (deps) => {
                 setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
             }
             if (skippedEntries.length) {
-                addToast(`IMS package created with ${skippedEntries.length} skipped resource(s). See alloflow-object-profile.json for details.`, "warning");
+                addToast(_alloW2T("export.ui.ims_package_created_with_skipped_resource", "IMS package created with {v1} skipped resource(s). See alloflow-object-profile.json for details.", { v1: skippedEntries.length }), "warning");
             } else {
                 addToast(t('export_status.ims_success'), "success");
             }
@@ -2872,7 +2885,7 @@ const createExport = (deps) => {
                 addToast(result.message, 'success');
                 return true;
             } catch (error) {
-                addToast('Slides export failed: ' + (error?.message || 'unknown error') + '. Your document remains open.', 'error');
+                addToast((_alloW2T("export.ui.slides_export_failed", "Slides export failed:") + " ") + (error?.message || _alloW2T("export.ui.unknown_error", "unknown error")) + _alloW2T("export.ui.your_document_remains_open", ". Your document remains open."), 'error');
                 return false;
             }
         }
@@ -4875,7 +4888,7 @@ const createExport = (deps) => {
                     }));
                 }
                 if (typeof addToast === 'function') {
-                    addToast('Saved new student-controlled Adventure Mode storybook to AlloHaven Portfolio. Open AlloHaven > Portfolio to view it.', "success");
+                    addToast(_alloW2T("export.ui.saved_new_student_controlled_adventure_mode", "Saved new student-controlled Adventure Mode storybook to AlloHaven Portfolio. Open AlloHaven > Portfolio to view it."), "success");
                 }
             } catch (saveError) {
                 if (typeof warnLog === 'function') warnLog('Storybook manifest could not be saved', saveError);
@@ -4889,8 +4902,8 @@ const createExport = (deps) => {
                 }
                 if (typeof addToast === 'function') {
                     addToast(readAloudStats.audioClips > 0
-                        ? 'Downloaded the Storybook as HTML and JSON files with embedded narration. Check the included media counts before sharing.'
-                        : 'Downloaded the Storybook as text-first HTML and JSON files.', 'success');
+                        ? _alloW2T("export.ui.downloaded_the_storybook_as_html_and", "Downloaded the Storybook as HTML and JSON files with embedded narration. Check the included media counts before sharing.")
+                        : _alloW2T("export.ui.downloaded_the_storybook_as_text_first", "Downloaded the Storybook as text-first HTML and JSON files."), 'success');
                 }
             } else {
                 const printWindow = window.open('', '_blank');

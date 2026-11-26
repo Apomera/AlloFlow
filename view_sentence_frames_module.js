@@ -498,7 +498,7 @@ function SentenceFramesView(props) {
     "data-help-key": "scaffolds_goal_panel"
   }, isTeacherMode && /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-rose-800 flex-grow"
-  }, /*#__PURE__*/React.createElement("strong", null, t('about.action_title')), " ", t('about.action_desc')), !isTeacherMode && !isSessionOpen && draftStats.total > 0 && /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("strong", null, label('about.udl_action_title', 'Action & Expression')), " ", label('about.udl_action_desc', 'Options for interacting with materials, expressing ideas, and planning and monitoring work.')), !isTeacherMode && !isSessionOpen && draftStats.total > 0 && /*#__PURE__*/React.createElement("div", {
     "data-scaffolds-progress": true,
     className: "flex flex-wrap items-center gap-2"
   }, /*#__PURE__*/React.createElement("span", {

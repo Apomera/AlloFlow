@@ -1,3 +1,16 @@
+var _alloS2PropT = null;
+function _alloS2T(key, fallback, params) {
+  var fn = (typeof _alloS2PropT === 'function' ? _alloS2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 /**
  * AlloFlow — Session Modal Module
  *
@@ -225,12 +238,12 @@ const buildRosterSessionInsightBrief = (summary) => {
   addEvidenceCohort('absent-catch-up', 'support', 'Catch-up needed', absentCodenames, 'Prepare or send a catch-up resource in the current or next session.');
   addEvidenceCohort('revision-growth', 'celebrate', 'Revision growth recorded', revisionGrowthCodenames, 'Acknowledge productive revision and preserve the successful support pattern.');
   const nextMoves = [];
-  if (followUpCodenames.length > 0) nextMoves.push({ code: 'activity-follow-up', count: followUpCodenames.length, label: 'Review incomplete activity participation and send support while the session is still open.' });
-  if (absentCodenames.length > 0) nextMoves.push({ code: 'absent-catch-up', count: absentCodenames.length, label: 'Prepare a catch-up resource for learners who were not present.' });
-  if (feedbackSent > revisions) nextMoves.push({ code: 'revision-opportunity', count: feedbackSent - revisions, label: 'Leave time for learners to act on feedback that has not yet produced a recorded revision.' });
-  if (unmatchedCount > 0) nextMoves.push({ code: 'resolve-codenames', count: unmatchedCount, label: 'Resolve unmatched codenames before using this session longitudinally.' });
+  if (followUpCodenames.length > 0) nextMoves.push({ code: 'activity-follow-up', count: followUpCodenames.length, label: _alloS2T("session_modal.ui.review_incomplete_activity_participation_and", "Review incomplete activity participation and send support while the session is still open.") });
+  if (absentCodenames.length > 0) nextMoves.push({ code: 'absent-catch-up', count: absentCodenames.length, label: _alloS2T("session_modal.ui.prepare_a_catch_up_resource_for", "Prepare a catch-up resource for learners who were not present.") });
+  if (feedbackSent > revisions) nextMoves.push({ code: 'revision-opportunity', count: feedbackSent - revisions, label: _alloS2T("session_modal.ui.leave_time_for_learners_to_act", "Leave time for learners to act on feedback that has not yet produced a recorded revision.") });
+  if (unmatchedCount > 0) nextMoves.push({ code: 'resolve-codenames', count: unmatchedCount, label: _alloS2T("session_modal.ui.resolve_unmatched_codenames_before_using_thi", "Resolve unmatched codenames before using this session longitudinally.") });
   if (nextMoves.length === 0 && (activities.length > 0 || participantsWithRecordedResponse > 0)) {
-    nextMoves.push({ code: 'review-evidence', count: participantsWithRecordedResponse, label: 'Review the recorded participation evidence when choosing the next lesson step.' });
+    nextMoves.push({ code: 'review-evidence', count: participantsWithRecordedResponse, label: _alloS2T("session_modal.ui.review_the_recorded_participation_evidence_w", "Review the recorded participation evidence when choosing the next lesson step.") });
   }
   return {
     schemaVersion: 2,
@@ -470,7 +483,7 @@ function SessionModal({
   t,
   toggleSessionMode,
   warnLog,
-}) {
+}) { if (typeof t === 'function') _alloS2PropT = t; 
   const appId = activeSessionAppId || rawAppId;
   const noop = () => null;
   const win = typeof window !== 'undefined' ? window : null;
@@ -693,7 +706,7 @@ function SessionModal({
       const qr = window.qrcode(0, 'M');
       qr.addData(liveJoinUrl);
       qr.make();
-      return qr.createSvgTag({ cellSize: 5, margin: 20, scalable: true, title: 'AlloFlow student join QR' });
+      return qr.createSvgTag({ cellSize: 5, margin: 20, scalable: true, title: _alloS2T("session_modal.ui.alloflow_student_join_qr", "AlloFlow student join QR") });
     };
     makeQrSvg()
       .then(svg => {
@@ -752,8 +765,8 @@ function SessionModal({
   return (
     <div className={`fixed inset-0 bg-black/80 z-[260] flex items-center justify-center animate-in fade-in duration-200 motion-reduce:animate-none ${isProjectionMode ? 'p-0' : 'p-4'}`} role="presentation" onClick={handleSetShowSessionModalToFalse}>
       <div ref={dialogRef} tabIndex={-1} className={`allo-docsuite bg-white shadow-2xl text-center w-full overflow-y-auto relative animate-in zoom-in-95 duration-200 motion-reduce:animate-none ${isProjectionMode ? 'h-screen max-w-none rounded-none p-6 sm:p-10' : 'max-h-[90vh] max-w-md rounded-2xl p-5 sm:p-8'}`} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="alloflow-session-modal-title" aria-describedby="alloflow-session-modal-description">
-        {!isLocalOnly && liveJoinUrl && !isCanvasManagedBackend && <button type="button" aria-pressed={isProjectionMode} onClick={() => setIsProjectionMode(value => !value)} className="absolute top-4 left-4 z-10 min-h-11 flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 shadow-sm hover:border-indigo-400" aria-label={isProjectionMode ? 'Exit projection mode' : 'Open projection mode'}>
-          {isProjectionMode ? <Minimize size={16} aria-hidden="true"/> : <Maximize size={16} aria-hidden="true"/>} <span className="hidden sm:inline">{isProjectionMode ? 'Exit projection mode' : 'Open projection mode'}</span>
+        {!isLocalOnly && liveJoinUrl && !isCanvasManagedBackend && <button type="button" aria-pressed={isProjectionMode} onClick={() => setIsProjectionMode(value => !value)} className="absolute top-4 left-4 z-10 min-h-11 flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 shadow-sm hover:border-indigo-400" aria-label={isProjectionMode ? _alloS2T("session_modal.ui.exit_projection_mode", "Exit projection mode") : _alloS2T("session_modal.ui.open_projection_mode", "Open projection mode")}>
+          {isProjectionMode ? <Minimize size={16} aria-hidden="true"/> : <Maximize size={16} aria-hidden="true"/>} <span className="hidden sm:inline">{isProjectionMode ? _alloS2T("session_modal.ui.exit_projection_mode", "Exit projection mode") : _alloS2T("session_modal.ui.open_projection_mode", "Open projection mode")}</span>
         </button>}
         <button type="button" onClick={closeModal} className="absolute top-4 right-4 min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none" aria-label={tr('common.close', 'Close')}><X size={24} aria-hidden="true"/></button>
         <div className="flex justify-center mb-4">
@@ -761,14 +774,14 @@ function SessionModal({
             <Wifi size={48} className="text-green-600 animate-pulse motion-reduce:animate-none" />
           </div>
         </div>
-        <h2 id="alloflow-session-modal-title" className="text-2xl font-black text-slate-800 mb-2">{isLocalOnly ? 'Local preview' : isMailboxSession ? 'Class Mailbox live session' : tr('session.live_title', 'Live Session')}</h2>
+        <h2 id="alloflow-session-modal-title" className="text-2xl font-black text-slate-800 mb-2">{isLocalOnly ? _alloS2T("session_modal.ui.local_preview", "Local preview") : isMailboxSession ? _alloS2T("session_modal.ui.class_mailbox_live_session", "Class Mailbox live session") : tr('session.live_title', 'Live Session')}</h2>
         {isProjectionMode && (
           <div data-session-projection-count="true" role="status" aria-live="polite" aria-atomic="true" className="mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-4 py-1.5 text-sm font-black text-emerald-900">
             <Users size={16} aria-hidden="true" />
             <span>{connectedStudentCount === 1 ? tr('session.projection_one_joined', '1 student joined') : tr('session.projection_many_joined', '{count} students joined', { count: connectedStudentCount })}</span>
           </div>
         )}
-        <p id="alloflow-session-modal-description" className="text-slate-600 mb-6 font-medium">{isLocalOnly ? 'Firebase did not create a shareable session. This preview stays on the teacher device.' : isMailboxSession ? 'Students join through your Class Mailbox without accounts.' : tr('session.live_instruction', 'Share this code with students to join.')}</p>
+        <p id="alloflow-session-modal-description" className="text-slate-600 mb-6 font-medium">{isLocalOnly ? _alloS2T("session_modal.ui.firebase_did_not_create_a_shareable", "Firebase did not create a shareable session. This preview stays on the teacher device.") : isMailboxSession ? _alloS2T("session_modal.ui.students_join_through_your_class_mailbox", "Students join through your Class Mailbox without accounts.") : tr('session.live_instruction', 'Share this code with students to join.')}</p>
         <button
           type="button"
           data-session-copy="code"
@@ -786,17 +799,17 @@ function SessionModal({
         </button>
         {liveJoinUrl && !isCanvasManagedBackend && (
           <div className={`bg-cyan-50 rounded-xl border border-cyan-200 text-left ${isProjectionMode ? 'mx-auto max-w-5xl p-5 mb-3' : 'p-4 mb-6'}`}>
-            <p className="text-xs text-cyan-700 font-bold uppercase tracking-wider mb-2 text-center">{isMailboxSession ? 'Class Mailbox QR join' : 'Student QR join'}</p>
+            <p className="text-xs text-cyan-700 font-bold uppercase tracking-wider mb-2 text-center">{isMailboxSession ? _alloS2T("session_modal.ui.class_mailbox_qr_join", "Class Mailbox QR join") : _alloS2T("session_modal.ui.student_qr_join", "Student QR join")}</p>
             <div className="flex justify-center mb-3">
               <div className={`bg-white border border-cyan-200 rounded-lg p-2 flex items-center justify-center shadow-sm ${isProjectionMode ? 'w-[min(52vh,72vw)] h-[min(52vh,72vw)]' : 'w-40 h-40'}`}>
                 {liveQrSvg
-                  ? <div className="w-full h-full [&_svg]:w-full [&_svg]:h-full" role="img" aria-label="AlloFlow student join QR" dangerouslySetInnerHTML={{ __html: liveQrSvg }} />
-                  : <span className="text-xs font-bold text-cyan-700 text-center">{liveQrError ? 'Copy link below' : qrStatusText}</span>}
+                  ? <div className="w-full h-full [&_svg]:w-full [&_svg]:h-full" role="img" aria-label={_alloS2T("session_modal.ui.alloflow_student_join_qr", "AlloFlow student join QR")} dangerouslySetInnerHTML={{ __html: liveQrSvg }} />
+                  : <span className="text-xs font-bold text-cyan-700 text-center">{liveQrError ? _alloS2T("session_modal.ui.copy_link_below", "Copy link below") : qrStatusText}</span>}
               </div>
             </div>
-            <ul className="mb-3 grid grid-cols-1 gap-2 text-xs sm:grid-cols-3" aria-label="Live session readiness">
-              <li className="flex items-center justify-center gap-1.5 rounded-lg bg-white px-2 py-2 font-bold text-emerald-800"><CheckCircle2 size={14} aria-hidden="true"/> Session active</li>
-              <li className="flex items-center justify-center gap-1.5 rounded-lg bg-white px-2 py-2 font-bold text-emerald-800"><CheckCircle2 size={14} aria-hidden="true"/> Student link ready</li>
+            <ul className="mb-3 grid grid-cols-1 gap-2 text-xs sm:grid-cols-3" aria-label={_alloS2T("session_modal.ui.live_session_readiness", "Live session readiness")}>
+              <li className="flex items-center justify-center gap-1.5 rounded-lg bg-white px-2 py-2 font-bold text-emerald-800"><CheckCircle2 size={14} aria-hidden="true"/> {_alloS2T("session_modal.ui.session_active", "Session active")}</li>
+              <li className="flex items-center justify-center gap-1.5 rounded-lg bg-white px-2 py-2 font-bold text-emerald-800"><CheckCircle2 size={14} aria-hidden="true"/> {_alloS2T("session_modal.ui.student_link_ready", "Student link ready")}</li>
               <li className="flex items-center justify-center gap-1.5 rounded-lg bg-white px-2 py-2 font-bold text-emerald-800">{liveQrSvg && <CheckCircle2 size={14} aria-hidden="true"/>} <span role="status" aria-live="polite" aria-atomic="true">{qrStatusText}</span></li>
             </ul>
             <button type="button"
@@ -806,7 +819,7 @@ function SessionModal({
             >
               {copiedTarget === 'join' ? (<>✓ {tr('session.join_link_copied', 'Student join link copied')}</>) : (<>{tr('mailbox.copy_link', 'Copy link')} <Copy size={12} aria-hidden="true"/></>)}
             </button>
-            <input aria-label="Selectable student join link" readOnly value={liveJoinUrl} onFocus={event => event.target.select()} className="mt-2 min-h-11 w-full rounded-lg border border-cyan-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:ring-2 focus:ring-cyan-500" />
+            <input aria-label={_alloS2T("session_modal.ui.selectable_student_join_link", "Selectable student join link")} readOnly value={liveJoinUrl} onFocus={event => event.target.select()} className="mt-2 min-h-11 w-full rounded-lg border border-cyan-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:ring-2 focus:ring-cyan-500" />
             <div className={`mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 ${isProjectionMode ? 'hidden' : ''}`}>
               <button type="button" onClick={testStudentJoin} className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-2 py-2 text-xs font-bold text-emerald-900 hover:border-emerald-500">
                 {tr('share_collect.test_as_student', 'Test as student')} <ExternalLink size={12} aria-hidden="true"/>
@@ -815,35 +828,35 @@ function SessionModal({
                 {tr('share_collect.print_qr', 'Print QR')} <Printer size={12} aria-hidden="true"/>
               </button>
             </div>
-            <p className="text-xs text-cyan-800 mt-2 text-center"><span role="status" aria-live="polite" aria-atomic="true">{connectedStudentCount > 0 ? connectedStudentCount + ' student' + (connectedStudentCount === 1 ? '' : 's') + ' connected. ' : ''}</span>{isMailboxSession ? `Ready to scan. This QR uses the mailbox session secret, requires no Firebase sign-in, and expires when the teacher ends the session. ${studentAiLabel}.` : `Ready to scan. ${effectiveAiPolicy === 'student-byok' ? 'Students may connect their own AI provider for this tab.' : 'AI generation stays off.'} The link stops working when the session ends.`}</p>
+            <p className="text-xs text-cyan-800 mt-2 text-center"><span role="status" aria-live="polite" aria-atomic="true">{connectedStudentCount > 0 ? connectedStudentCount + ' student' + (connectedStudentCount === 1 ? '' : 's') + (" " + _alloS2T("session_modal.ui.connected", "connected.") + " ") : ''}</span>{isMailboxSession ? _alloS2T("session_modal.ui.ready_to_scan_this_qr_uses", "Ready to scan. This QR uses the mailbox session secret, requires no Firebase sign-in, and expires when the teacher ends the session. {v1}.", { v1: studentAiLabel }) : _alloS2T("session_modal.ui.ready_to_scan_the_link_stops", "Ready to scan. {v1} The link stops working when the session ends.", { v1: effectiveAiPolicy === 'student-byok' ? 'Students may connect their own AI provider for this tab.' : 'AI generation stays off.' })}</p>
           </div>
         )}
         {!liveJoinUrl && !isCanvasManagedBackend && (
           <div className="mb-6 bg-amber-50 p-3 rounded-xl border border-amber-200 text-left">
-            <p className="text-xs text-amber-800 font-bold uppercase tracking-wider mb-1 text-center">{isLocalOnly ? 'Local preview only' : 'Student QR unavailable'}</p>
-            <p className="text-xs text-amber-900 text-center">{isLocalOnly ? 'This code was not saved to Firebase, so students cannot join it. Reload, start a new live session, and share only when a QR appears.' : 'This host is not configured as a student join path. Use the class code, local network link, or a student app URL.'}</p>
+            <p className="text-xs text-amber-800 font-bold uppercase tracking-wider mb-1 text-center">{isLocalOnly ? _alloS2T("session_modal.ui.local_preview_only", "Local preview only") : _alloS2T("session_modal.ui.student_qr_unavailable", "Student QR unavailable")}</p>
+            <p className="text-xs text-amber-900 text-center">{isLocalOnly ? _alloS2T("session_modal.ui.this_code_was_not_saved_to", "This code was not saved to Firebase, so students cannot join it. Reload, start a new live session, and share only when a QR appears.") : _alloS2T("session_modal.ui.this_host_is_not_configured_as", "This host is not configured as a student join path. Use the class code, local network link, or a student app URL.")}</p>
           </div>
         )}
         {isCanvasManagedBackend && (
           <div className="mb-6 bg-amber-50 p-3 rounded-xl border border-amber-200 text-left">
-            <p className="text-xs text-amber-800 font-bold uppercase tracking-wider mb-1 text-center">Scanned QR will not work from this backend</p>
-            <p className="text-xs text-amber-900">This session runs on the Firebase project Gemini Canvas provides. Its rules refuse student devices that are not already signed in to Canvas, so a scanned QR would fail on the phone even though the session started correctly here. Two paths do work:</p>
+            <p className="text-xs text-amber-800 font-bold uppercase tracking-wider mb-1 text-center">{_alloS2T("session_modal.ui.scanned_qr_will_not_work_from", "Scanned QR will not work from this backend")}</p>
+            <p className="text-xs text-amber-900">{_alloS2T("session_modal.ui.this_session_runs_on_the_firebase", "This session runs on the Firebase project Gemini Canvas provides. Its rules refuse student devices that are not already signed in to Canvas, so a scanned QR would fail on the phone even though the session started correctly here. Two paths do work:")}</p>
             <ul className="mt-2 space-y-1.5 text-xs text-amber-900">
-              <li><b>No student accounts:</b> end this session and start a <b>Class Mailbox QR session</b> instead. Students scan and join with no accounts at all.</li>
-              <li><b>Students who have Gemini access:</b> share your Canvas link as usual, and give them the class code above to join from inside Canvas.</li>
+              <li><b>{_alloS2T("session_modal.ui.no_student_accounts", "No student accounts:")}</b> {_alloS2T("session_modal.ui.end_this_session_and_start_a", "end this session and start a")} <b>{_alloS2T("session_modal.ui.class_mailbox_qr_session", "Class Mailbox QR session")}</b> {_alloS2T("session_modal.ui.instead_students_scan_and_join_with", "instead. Students scan and join with no accounts at all.")}</li>
+              <li><b>{_alloS2T("session_modal.ui.students_who_have_gemini_access", "Students who have Gemini access:")}</b> {_alloS2T("session_modal.ui.share_your_canvas_link_as_usual", "share your Canvas link as usual, and give them the class code above to join from inside Canvas.")}</li>
             </ul>
             {liveJoinUrl && (
               <details className="mt-2">
-                <summary className="cursor-pointer text-xs font-bold text-amber-800">Show the standard join link anyway (for troubleshooting)</summary>
-                <input aria-label="Selectable standard join link" readOnly value={liveJoinUrl} onFocus={event => event.target.select()} className="mt-2 min-h-11 w-full rounded-lg border border-amber-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:ring-2 focus:ring-amber-500" />
-                <p className="mt-1 text-xs text-amber-800">Expect a permission error on the student device. If it joins successfully, the managed rules have changed — worth reporting.</p>
+                <summary className="cursor-pointer text-xs font-bold text-amber-800">{_alloS2T("session_modal.ui.show_the_standard_join_link_anyway", "Show the standard join link anyway (for troubleshooting)")}</summary>
+                <input aria-label={_alloS2T("session_modal.ui.selectable_standard_join_link", "Selectable standard join link")} readOnly value={liveJoinUrl} onFocus={event => event.target.select()} className="mt-2 min-h-11 w-full rounded-lg border border-amber-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:ring-2 focus:ring-amber-500" />
+                <p className="mt-1 text-xs text-amber-800">{_alloS2T("session_modal.ui.expect_a_permission_error_on_the", "Expect a permission error on the student device. If it joins successfully, the managed rules have changed — worth reporting.")}</p>
               </details>
             )}
           </div>
         )}
         {!isProjectionMode && lanJoinUrl && (
           <div className="mb-6 bg-emerald-50 p-3 rounded-xl border border-emerald-200">
-            <p className="text-xs text-emerald-700 font-bold uppercase tracking-wider mb-1">Local network join link</p>
+            <p className="text-xs text-emerald-700 font-bold uppercase tracking-wider mb-1">{_alloS2T("session_modal.ui.local_network_join_link", "Local network join link")}</p>
             <button type="button"
               data-session-copy="lan"
               aria-label={`${t('common.copy')} ${lanJoinUrl}`}

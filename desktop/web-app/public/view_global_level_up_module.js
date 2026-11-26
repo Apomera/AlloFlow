@@ -183,7 +183,7 @@ function GlobalLevelUpModal({
             style: { width: `${xpPercent}%` }
           }
         )
-      ), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-xs font-mono font-bold text-indigo-800 mt-1.5 gap-2" }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement(AnimatedNumber, { value: xpValue }), " ", t("common.xp")), /* @__PURE__ */ React.createElement("span", null, xpMax, " ", t("common.xp"))), /* @__PURE__ */ React.createElement("p", { "data-testid": "global-level-up-remaining", className: "mt-2 text-xs font-semibold text-indigo-900" }, xpRemaining > 0 ? `${xpRemaining} ${t("common.xp")} to next milestone` : "Next milestone reached!")), /* @__PURE__ */ React.createElement(
+      ), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-xs font-mono font-bold text-indigo-800 mt-1.5 gap-2" }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement(AnimatedNumber, { value: xpValue }), " ", t("common.xp")), /* @__PURE__ */ React.createElement("span", null, xpMax, " ", t("common.xp"))), /* @__PURE__ */ React.createElement("p", { "data-testid": "global-level-up-remaining", className: "mt-2 text-xs font-semibold text-indigo-900" }, xpRemaining > 0 ? t("feedback.xp_to_next_milestone", { amount: xpRemaining, xp: t("common.xp") || "XP" }) || `${xpRemaining} ${t("common.xp") || "XP"} to next milestone` : t("feedback.next_milestone_reached") || "Next milestone reached!")), /* @__PURE__ */ React.createElement(
         "button",
         {
           ref: continueButtonRef,

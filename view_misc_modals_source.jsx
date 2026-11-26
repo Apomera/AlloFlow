@@ -1,3 +1,16 @@
+var _alloS2PropT = null;
+function _alloS2T(key, fallback, params) {
+  var fn = (typeof _alloS2PropT === 'function' ? _alloS2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 // view_misc_modals_source.jsx — 4-modal cluster (Round 5 Tier B)
 //
 // Bundles four small modals into a single CDN module:
@@ -282,8 +295,8 @@ function AllobotLessonRevision({ revision, operationId, tx, disabled, styles, on
     ...(action === 'undo' ? { undoToken: revision.undoToken, ...(revision.mode === 'select' ? { resourceIds: selection, instruction } : {}), followupText: followup } : {}), ...values });
   const humanLabel = value => String(value || '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase()
     .replace(/(^|:\s*)([a-z])/g, (_, prefix, first) => prefix + first.toUpperCase());
-  const FIELD_LABELS = { question: 'Question', expectedAnswer: 'Expected answer', correctAnswer: 'Correct answer', options: 'Answer choices',
-    def: 'Definition', definition: 'Definition', text: 'Prompt', tier: 'Vocabulary category' };
+  const FIELD_LABELS = { question: _alloS2T("misc_modals.ui.question", "Question"), expectedAnswer: _alloS2T("misc_modals.ui.expected_answer", "Expected answer"), correctAnswer: _alloS2T("misc_modals.ui.correct_answer", "Correct answer"), options: _alloS2T("misc_modals.ui.answer_choices", "Answer choices"),
+    def: _alloS2T("misc_modals.ui.definition", "Definition"), definition: _alloS2T("misc_modals.ui.definition", "Definition"), text: 'Prompt', tier: _alloS2T("misc_modals.ui.vocabulary_category", "Vocabulary category") };
   const RESPONSE_TYPES = { mcq: 'Multiple choice', 'short-answer': 'Written response', shortAnswer: 'Written response' };
   const fieldLabel = key => (_vmHasOwn.call(FIELD_LABELS, key) ? FIELD_LABELS[key] : humanLabel(key));
   const display = (value, depth = 0, seen = new WeakSet()) => {
@@ -448,7 +461,7 @@ function AlloCommandFields({ fields, params, tx, disabled, styles, onApply, onDi
 }
 
 // ── UDLGuideModal (UDL Guide Modal) — gate: showUDLGuide ──
-function UDLGuideModal(props) {
+function UDLGuideModal(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   // The Talk control reflects the live voice-loop state.
   const [chatMenuOpen, setChatMenuOpen] = React.useState(false);
   const [voicePaused, setVoicePaused] = React.useState(false);
@@ -686,7 +699,16 @@ function UDLGuideModal(props) {
       return { ...previous, [id]: dirty };
   });
   const hasUnappliedFields = Object.values(dirtyFields).some(Boolean);
-  const tx = (key, fallback) => { const value = typeof t === 'function' ? t(key, fallback) : null; return value && value !== key ? value : fallback; };
+  const tx = (key, fallback, params) => {
+    const p = (fallback && typeof fallback === 'object') ? fallback : params;
+    const fb = typeof fallback === 'string' ? fallback : undefined;
+    const value = typeof t === 'function' ? (p !== undefined ? t(key, p) : t(key)) : null;
+    let out = (typeof value === 'string' && value.trim() && value !== key) ? value : (fb !== undefined ? fb : key);
+    if (p && typeof p === 'object' && typeof out === 'string') {
+      Object.keys(p).forEach((name) => { out = out.split('{' + name + '}').join(String(p[name])); });
+    }
+    return out;
+  };
   const latestOperation = [...(udlMessages || [])].reverse().find(message => message.operationKind);
   const activeOperation = latestOperation && latestOperation.operationStatus !== 'closed' ? latestOperation : null;
   const revisionOwnsComposer = activeOperation?.operationKind === 'lesson-revision'
@@ -778,9 +800,9 @@ function UDLGuideModal(props) {
                         }
                     }}
                     className={`hover:bg-white/20 px-2 py-1.5 min-h-[24px] rounded transition-colors mr-1 flex items-center gap-1 text-xs font-bold border ${alloVoiceActive ? (voicePaused ? 'bg-amber-400 text-indigo-900 border-amber-500' : 'bg-red-600 text-white border-red-400 motion-safe:animate-pulse') : 'border-white/40'}`}
-                    title={alloVoiceActive ? (voicePaused ? t('chat_guide.talk_stop_paused_tooltip', 'Stop the paused AlloBot voice session') : t('chat_guide.talk_stop_tooltip', 'Stop AlloBot command listening')) : t('chat_guide.talk_start_tooltip', 'Start AlloBot command listening')}
+                    title={alloVoiceActive ? (voicePaused ? tx('chat_guide.talk_stop_paused_tooltip', 'Stop the paused AlloBot voice session') : tx('chat_guide.talk_stop_tooltip', 'Stop AlloBot command listening')) : tx('chat_guide.talk_start_tooltip', 'Start AlloBot command listening')}
                 >
-                    <Headphones size={12}/> {alloVoiceActive ? (voicePaused ? t('chat_guide.talk_paused', 'Paused') : (t('chat_guide.talk_on') || 'Listening')) : (t('chat_guide.talk') || 'Talk')}
+                    <Headphones size={12}/> {alloVoiceActive ? (voicePaused ? tx('chat_guide.talk_paused', 'Paused') : (t('chat_guide.talk_on') || 'Listening')) : (t('chat_guide.talk') || 'Talk')}
                 </button>
                 {/* Momentary pause stops AlloBot's command listener and any
                     legacy dictation session. It deliberately does not claim
@@ -798,9 +820,9 @@ function UDLGuideModal(props) {
                         else { loop.pause(); setVoicePaused(true); }
                     }}
                     className={`hover:bg-white/20 px-2 py-1.5 min-h-[24px] rounded transition-colors mr-1 flex items-center gap-1 text-xs font-bold border ${voicePaused ? 'bg-amber-400 text-indigo-900 border-amber-500' : 'border-white/40'}`}
-                    title={voicePaused ? t('chat_guide.resume_tooltip', 'Resume AlloBot command listening') : t('chat_guide.pause_tooltip', 'Pause AlloBot command listening and release its microphone session')}
+                    title={voicePaused ? tx('chat_guide.resume_tooltip', 'Resume AlloBot command listening') : tx('chat_guide.pause_tooltip', 'Pause AlloBot command listening and release its microphone session')}
                 >
-                    {voicePaused ? (t('chat_guide.resume', 'Resume')) : (t('chat_guide.pause', 'Pause'))}
+                    {voicePaused ? (tx('chat_guide.resume', 'Resume')) : (tx('chat_guide.pause', 'Pause'))}
                 </button>
                 )}
                 {/* Everything secondary lives behind one menu so the header
@@ -812,10 +834,10 @@ function UDLGuideModal(props) {
                         data-help-key="chat_more"
                         aria-haspopup="true"
                         aria-expanded={chatMenuOpen ? 'true' : 'false'}
-                        aria-label={t('chat_guide.more_actions', 'More chat options')}
+                        aria-label={tx('chat_guide.more_actions', 'More chat options')}
                         onClick={() => setChatMenuOpen(v => !v)}
                         className="inline-flex items-center justify-center min-w-[24px] min-h-[24px] hover:bg-white/20 p-1 rounded transition-colors mr-1"
-                        title={t('chat_guide.more_actions', 'More chat options')}
+                        title={tx('chat_guide.more_actions', 'More chat options')}
                     >
                         <ChevronDown size={18}/>
                     </button>
@@ -842,8 +864,8 @@ function UDLGuideModal(props) {
                                 className="flex w-full min-h-11 items-start gap-2 rounded-lg px-2 py-2 text-left text-xs hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                                 <Eye size={14} className="mt-0.5 shrink-0" aria-hidden="true"/>
                                 <span>
-                                    <span className="font-bold">{t('chat_guide.show_me', 'Point things out on screen')}</span>
-                                    <span className="block text-xs text-slate-600">{isShowMeMode ? t('common.on', 'On') : t('common.off', 'Off')} — {t('chat_guide.show_me_desc', 'Asking “where is…” always points, with or without this.')}</span>
+                                    <span className="font-bold">{tx('chat_guide.show_me', 'Point things out on screen')}</span>
+                                    <span className="block text-xs text-slate-600">{isShowMeMode ? tx('common.on', 'On') : tx('common.off', 'Off')} — {tx('chat_guide.show_me_desc', 'Asking “where is…” always points, with or without this.')}</span>
                                 </span>
                             </button>
                             {props.canReviseLesson === true && <button role="menuitem" type="button"
@@ -857,7 +879,7 @@ function UDLGuideModal(props) {
                                 onClick={() => { saveFullChat(); setChatMenuOpen(false); }}
                                 className="flex w-full min-h-11 items-start gap-2 rounded-lg px-2 py-2 text-left text-xs hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                                 <Save size={14} className="mt-0.5 shrink-0" aria-hidden="true"/>
-                                <span className="font-bold">{t('chat_guide.save_chat', 'Save this chat')}</span>
+                                <span className="font-bold">{tx('chat_guide.save_chat', 'Save this chat')}</span>
                             </button>
                         </div>
                     )}
@@ -1004,11 +1026,11 @@ function UDLGuideModal(props) {
                         handleDeleteLessonTemplate(tpl.id);
                       }}
                       onBlur={() => { if (confirmDeleteTemplateId === tpl.id) setConfirmDeleteTemplateId(''); }}
-                      aria-label={`${confirmDeleteTemplateId === tpl.id ? 'Confirm delete template' : (t('blueprint.template_delete') || 'Delete template')}: ${tpl.name}`}
-                      title={confirmDeleteTemplateId === tpl.id ? 'Click again to delete template' : (t('blueprint.template_delete') || 'Delete template')}
+                      aria-label={`${confirmDeleteTemplateId === tpl.id ? _alloS2T("misc_modals.ui.confirm_delete_template", "Confirm delete template") : (t('blueprint.template_delete') || 'Delete template')}: ${tpl.name}`}
+                      title={confirmDeleteTemplateId === tpl.id ? _alloS2T("misc_modals.ui.click_again_to_delete_template", "Click again to delete template") : (t('blueprint.template_delete') || 'Delete template')}
                       className={`inline-flex items-center justify-center min-w-11 min-h-11 text-xs px-2 py-1.5 rounded border ${confirmDeleteTemplateId === tpl.id ? 'border-rose-500 bg-rose-50 text-rose-800 font-bold' : 'border-slate-300 text-slate-700 hover:bg-slate-100'}`}
                     >
-                      {confirmDeleteTemplateId === tpl.id ? 'Delete?' : '×'}
+                      {confirmDeleteTemplateId === tpl.id ? _alloS2T("misc_modals.ui.delete", "Delete?") : '×'}
                     </button>
                   </li>
                 ))}
@@ -1052,11 +1074,11 @@ function UDLGuideModal(props) {
                         handleDeleteArchivedPlan(rec.id);
                       }}
                       onBlur={() => { if (confirmDeleteArchiveId === rec.id) setConfirmDeleteArchiveId(''); }}
-                      aria-label={`${confirmDeleteArchiveId === rec.id ? 'Confirm delete archived plan' : (t('blueprint.archive_delete') || 'Delete archived plan')}: ${rec.name}`}
-                      title={confirmDeleteArchiveId === rec.id ? 'Click again to delete archived plan' : (t('blueprint.archive_delete') || 'Delete archived plan')}
+                      aria-label={`${confirmDeleteArchiveId === rec.id ? _alloS2T("misc_modals.ui.confirm_delete_archived_plan", "Confirm delete archived plan") : (t('blueprint.archive_delete') || 'Delete archived plan')}: ${rec.name}`}
+                      title={confirmDeleteArchiveId === rec.id ? _alloS2T("misc_modals.ui.click_again_to_delete_archived_plan", "Click again to delete archived plan") : (t('blueprint.archive_delete') || 'Delete archived plan')}
                       className={`inline-flex items-center justify-center min-w-11 min-h-11 text-xs px-2 py-1.5 rounded border ${confirmDeleteArchiveId === rec.id ? 'border-rose-500 bg-rose-50 text-rose-800 font-bold' : 'border-slate-300 text-slate-700 hover:bg-slate-100'}`}
                     >
-                      {confirmDeleteArchiveId === rec.id ? 'Delete?' : '×'}
+                      {confirmDeleteArchiveId === rec.id ? _alloS2T("misc_modals.ui.delete", "Delete?") : '×'}
                     </button>
                   </li>
                 ))}
@@ -1441,7 +1463,7 @@ function UDLGuideModal(props) {
 // probe belongs with AI/runtime troubleshooting, rather than the educator
 // tool directory, because it tests browser capabilities that affect AI,
 // files, storage, and pop-up workflows.
-function PlatformDiagnosticsSection(props) {
+function PlatformDiagnosticsSection(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   const { t, onCloseModal } = props;
   const [platProbe, setPlatProbe] = React.useState(null);
   const [probeRunning, setProbeRunning] = React.useState(false);
@@ -1537,11 +1559,11 @@ function PlatformDiagnosticsSection(props) {
 
       try {
         const idb = await new Promise((resolve) => {
-          const to = setTimeout(() => resolve({ status: 'fail', detail: 'open timed out (3s)' }), 3000);
+          const to = setTimeout(() => resolve({ status: 'fail', detail: _alloS2T("misc_modals.ui.open_timed_out_3s", "open timed out (3s)") }), 3000);
           try {
             const req = indexedDB.open('allo_platform_probe', 1);
             req.onupgradeneeded = () => { try { req.result.createObjectStore('kv'); } catch (_) {} };
-            req.onerror = () => { clearTimeout(to); resolve({ status: 'fail', detail: 'open error: ' + (req.error && req.error.message) }); };
+            req.onerror = () => { clearTimeout(to); resolve({ status: 'fail', detail: (_alloS2T("misc_modals.ui.open_error", "open error:") + " ") + (req.error && req.error.message) }); };
             req.onsuccess = () => {
               try {
                 const db = req.result;
@@ -1557,12 +1579,12 @@ function PlatformDiagnosticsSection(props) {
                     resolve({
                       status: 'pass',
                       detail: prior
-                        ? ('works; marker from a previous run found (' + String(prior).slice(0, 19) + ') — persisted')
-                        : 'works this session; no prior marker — first probe here, or wiped between sessions. Re-run in a new session to confirm.'
+                        ? (_alloS2T("misc_modals.ui.works_marker_from_a_previous_run", "works; marker from a previous run found (") + String(prior).slice(0, 19) + _alloS2T("misc_modals.ui.persisted", ") — persisted"))
+                        : _alloS2T("misc_modals.ui.works_this_session_no_prior_marker", "works this session; no prior marker — first probe here, or wiped between sessions. Re-run in a new session to confirm.")
                     });
                   };
                 };
-                get.onerror = () => { clearTimeout(to); resolve({ status: 'fail', detail: 'read failed' }); };
+                get.onerror = () => { clearTimeout(to); resolve({ status: 'fail', detail: _alloS2T("misc_modals.ui.read_failed", "read failed") }); };
               } catch (e) { clearTimeout(to); resolve({ status: 'fail', detail: e.message }); }
             };
           } catch (e) { clearTimeout(to); resolve({ status: 'fail', detail: e.message }); }
@@ -1599,7 +1621,7 @@ function PlatformDiagnosticsSection(props) {
 
       try {
         const ta = document.createElement('textarea');
-        ta.setAttribute('aria-label', 'Clipboard fallback text');
+        ta.setAttribute('aria-label', _alloS2T("misc_modals.ui.clipboard_fallback_text", "Clipboard fallback text"));
         ta.value = 'AlloFlow platform probe';
         document.body.appendChild(ta);
         ta.select();
@@ -1658,12 +1680,12 @@ function PlatformDiagnosticsSection(props) {
       rows: [
         ...((previous && previous.rows) || []).filter((row) => row.name !== 'Dialogs (live test)'),
         {
-          name: 'Dialogs (live test)',
+          name: _alloS2T("misc_modals.ui.dialogs_live_test", "Dialogs (live test)"),
           status: value === true ? 'pass' : (value === false ? 'warn' : 'fail'),
           detail: value === true
-            ? 'confirm() returned true after OK — dialogs work'
+            ? _alloS2T("misc_modals.ui.confirm_returned_true_after_ok_dialogs", "confirm() returned true after OK — dialogs work")
             : (value === false
-              ? 'confirm() returned FALSE — either Cancel was clicked or the sandbox suppressed the dialog'
+              ? _alloS2T("misc_modals.ui.confirm_returned_false_either_cancel_was", "confirm() returned FALSE — either Cancel was clicked or the sandbox suppressed the dialog")
               : String(value))
         }
       ]
@@ -1687,7 +1709,7 @@ function PlatformDiagnosticsSection(props) {
     } catch (_) {}
     try {
       const ta = document.createElement('textarea');
-      ta.setAttribute('aria-label', 'Clipboard fallback text');
+      ta.setAttribute('aria-label', _alloS2T("misc_modals.ui.clipboard_fallback_text", "Clipboard fallback text"));
       ta.value = text;
       document.body.appendChild(ta);
       ta.select();
@@ -1702,12 +1724,12 @@ function PlatformDiagnosticsSection(props) {
         <div className="bg-violet-100 p-1.5 rounded-lg"><Cpu size={14} className="text-violet-600"/></div>
         <div>
           <h4 id="ai-platform-diagnostics-title" className="text-xs font-black text-slate-700 uppercase tracking-wider">{t('platform_diag.header') || 'Platform & Browser Diagnostics'}</h4>
-          <p className="text-xs text-slate-600 mt-0.5">Check capabilities that affect AI, files, storage, and pop-up workflows.</p>
+          <p className="text-xs text-slate-600 mt-0.5">{_alloS2T("misc_modals.ui.check_capabilities_that_affect_ai_files", "Check capabilities that affect AI, files, storage, and pop-up workflows.")}</p>
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={runPlatformProbe} disabled={probeRunning} className="bg-violet-600 text-white border-2 border-violet-600 px-3 py-2 rounded-xl font-bold text-xs hover:bg-violet-700 disabled:opacity-60">
-          🔬 {probeRunning ? 'Running platform check…' : (t('platform_diag.run') || 'Run platform check')}
+          🔬 {probeRunning ? _alloS2T("misc_modals.ui.running_platform_check", "Running platform check…") : (t('platform_diag.run') || 'Run platform check')}
         </button>
         <button type="button" data-help-ignore="true" data-a11y-ignore="diagnostic-confirm" onClick={runDialogProbe} className="bg-white text-violet-700 border-2 border-violet-200 px-3 py-2 rounded-xl font-bold text-xs hover:bg-violet-50">
           🧪 {t('platform_diag.dialog') || 'Test dialog'}
@@ -1723,7 +1745,7 @@ function PlatformDiagnosticsSection(props) {
           💾 {t('platform_diag.storage_probe') || 'Test device storage'}
         </button>
       </div>
-      <p className="text-xs text-slate-600 mt-2">Use this when a feature behaves differently across environments. Copy the report and include it when asking for help.</p>
+      <p className="text-xs text-slate-600 mt-2">{_alloS2T("misc_modals.ui.use_this_when_a_feature_behaves", "Use this when a feature behaves differently across environments. Copy the report and include it when asking for help.")}</p>
       <p className="text-xs text-slate-600 mt-1">{t('platform_diag.storage_probe_hint') || 'Test device storage only checks whether this browser can keep data. To see, restore, or erase your saved resource packs, use Local storage and downloads above.'}</p>
       {platProbe && (
         <>
@@ -1745,7 +1767,7 @@ function PlatformDiagnosticsSection(props) {
               ))}
             </ul>
           </div>
-          <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">Platform check complete. {platProbe.rows.length} results available.</div>
+          <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{_alloS2T("misc_modals.ui.platform_check_complete", "Platform check complete.")} {platProbe.rows.length} {_alloS2T("misc_modals.ui.results_available", "results available.")}</div>
         </>
       )}
     </section>
@@ -1768,7 +1790,7 @@ function PlatformDiagnosticsSection(props) {
 //      that's actually in their catalog (no fat-fingered 404s). Overrides
 //      persist to localStorage.alloflow_ai_config.models and the app
 //      applies them on next page load.
-function ModelDiagnosticsSection(props) {
+function ModelDiagnosticsSection(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   const { t, _isCanvasEnv, GEMINI_MODELS } = props;
   const [catalog, setCatalog] = useState([]);
   const [catalogError, setCatalogError] = useState(null);
@@ -2048,11 +2070,11 @@ function ModelDiagnosticsSection(props) {
 // Outer gate stays hookless (the registered export and its early return are
 // the long-standing contract); the body below mounts only while the modal is
 // open, so hooks are legal there and hook order is stable for its lifetime.
-function AIBackendModal(props) {
+function AIBackendModal(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   if (!(props.showAIBackendModal && !props._isCanvasEnv)) return null;
   return <AIBackendModalBody {...props} />;
 }
-function AIBackendModalBody(props) {
+function AIBackendModalBody(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   const {
     _isCanvasEnv, ai,
     setShowAIBackendModal, showAIBackendModal, t,
@@ -2598,11 +2620,11 @@ function AIBackendModalBody(props) {
     setTimeout(refreshEngineStrip, 0);
   };
   const GUIDED_BACKEND_LABELS = {
-    gemini: 'Google Gemini', 'alloflow-local': t('ai_backend.guided_backend_private_label') || 'the built-in private AI',
-    lmstudio: 'LM Studio', ollama: 'Ollama', localai: 'LocalAI', custom: t('ai_backend.guided_backend_custom_label') || 'your custom endpoint'
+    gemini: _alloS2T("misc_modals.ui.google_gemini", "Google Gemini"), 'alloflow-local': t('ai_backend.guided_backend_private_label') || 'the built-in private AI',
+    lmstudio: _alloS2T("misc_modals.ui.lm_studio", "LM Studio"), ollama: 'Ollama', localai: 'LocalAI', custom: t('ai_backend.guided_backend_custom_label') || 'your custom endpoint'
   };
   const GUIDED_CONNECT_APPS = [
-    { id: 'lmstudio', title: 'LM Studio', body: t('ai_backend.guided_connect_lmstudio_body') || 'Desktop app with a friendly model browser.', keyProps: { 'data-help-key': 'ai_backend_guided_connect_lmstudio' }, link: 'https://lmstudio.ai', steps: [t('ai_backend.guided_connect_lmstudio_step1') || 'Install LM Studio from lmstudio.ai (free).', t('ai_backend.guided_connect_lmstudio_step2') || 'Use its search to download a model — "Qwen 2.5 7B Instruct" is a good start.', t('ai_backend.guided_connect_lmstudio_step3') || 'Open the Developer / Local Server tab, turn on Enable CORS (for browser use), and press Start.', t('ai_backend.guided_connect_lmstudio_step4') || 'Press Test Connection below.'] },
+    { id: 'lmstudio', title: _alloS2T("misc_modals.ui.lm_studio", "LM Studio"), body: t('ai_backend.guided_connect_lmstudio_body') || 'Desktop app with a friendly model browser.', keyProps: { 'data-help-key': 'ai_backend_guided_connect_lmstudio' }, link: 'https://lmstudio.ai', steps: [t('ai_backend.guided_connect_lmstudio_step1') || 'Install LM Studio from lmstudio.ai (free).', t('ai_backend.guided_connect_lmstudio_step2') || 'Use its search to download a model — "Qwen 2.5 7B Instruct" is a good start.', t('ai_backend.guided_connect_lmstudio_step3') || 'Open the Developer / Local Server tab, turn on Enable CORS (for browser use), and press Start.', t('ai_backend.guided_connect_lmstudio_step4') || 'Press Test Connection below.'] },
     { id: 'ollama', title: 'Ollama', body: t('ai_backend.guided_connect_ollama_body') || 'Lightweight command-line runner.', keyProps: { 'data-help-key': 'ai_backend_guided_connect_ollama' }, link: 'https://ollama.com', steps: [t('ai_backend.guided_connect_ollama_step1') || 'Install Ollama from ollama.com (free).', t('ai_backend.guided_connect_ollama_step2') || 'In a terminal, run: ollama run llama3.2 (or ollama pull qwen2.5)', t('ai_backend.guided_connect_ollama_step3') || 'Leave it running. If using AlloFlow in a web browser, set OLLAMA_ORIGINS=* and restart Ollama so the browser can connect.', t('ai_backend.guided_connect_ollama_step4') || 'Press Test Connection below.'] },
     { id: 'localai', title: 'LocalAI', body: t('ai_backend.guided_connect_localai_body') || 'Self-hosted server (advanced).', keyProps: { 'data-help-key': 'ai_backend_guided_connect_localai' }, link: 'https://localai.io', steps: [t('ai_backend.guided_connect_localai_step1') || 'Follow the LocalAI install guide at localai.io.', t('ai_backend.guided_connect_localai_step2') || 'Start the server with at least one text model.', t('ai_backend.guided_connect_localai_step3') || 'Press Test Connection below.'] },
     { id: 'custom', title: t('ai_backend.guided_connect_custom_title') || 'Custom endpoint', body: t('ai_backend.guided_connect_custom_body') || 'Any OpenAI-compatible server.', keyProps: { 'data-help-key': 'ai_backend_guided_connect_custom' }, link: '', steps: [t('ai_backend.guided_connect_custom_step1') || 'Enter your server address below.', t('ai_backend.guided_connect_custom_step2') || 'Add an API key only if your server requires one.', t('ai_backend.guided_connect_custom_step3') || 'Press Test Connection below.'] },
@@ -2624,7 +2646,7 @@ function AIBackendModalBody(props) {
     setConfigRevision((revision) => revision + 1);
     const status = document.getElementById('ai-backend-status');
     if (status) {
-      status.textContent = 'Gemini cloud-services key forgotten on this device.';
+      status.textContent = _alloS2T("misc_modals.ui.gemini_cloud_services_key_forgotten_on", "Gemini cloud-services key forgotten on this device.");
       status.className = 'text-xs font-bold mt-2 text-emerald-800 bg-emerald-50 p-2.5 rounded-xl border border-emerald-100';
     }
   };
@@ -2737,7 +2759,7 @@ function AIBackendModalBody(props) {
             onBlur={() => { if (confirmForgetCloudKey) setConfirmForgetCloudKey(false); }}
             className={`mt-2 min-h-11 rounded-lg border px-3 py-2 text-xs font-bold ${confirmForgetCloudKey ? 'border-rose-500 bg-rose-50 text-rose-800 hover:bg-rose-100' : 'border-slate-300 bg-white text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-800'}`}
           >
-            {confirmForgetCloudKey ? 'Confirm forget saved Gemini key' : 'Forget saved Gemini key'}
+            {confirmForgetCloudKey ? _alloS2T("misc_modals.ui.confirm_forget_saved_gemini_key", "Confirm forget saved Gemini key") : _alloS2T("misc_modals.ui.forget_saved_gemini_key", "Forget saved Gemini key")}
           </button>
         )}
     </div>
@@ -2747,8 +2769,7 @@ function AIBackendModalBody(props) {
     if (isStudentAiSetup || String(cfg.backend || 'gemini') === 'gemini') return null;
     return (
       <div id="ai-backend-gemini-services-section" tabIndex={-1} className="rounded-xl border-2 border-sky-100 bg-sky-50/70 p-3">
-        <label htmlFor="ai-backend-gemini-services-key" className="block text-xs font-bold text-sky-900 uppercase tracking-wider mb-1.5">
-          Gemini cloud-services key <span className="normal-case font-normal text-sky-800">(optional)</span>
+        <label htmlFor="ai-backend-gemini-services-key" className="block text-xs font-bold text-sky-900 uppercase tracking-wider mb-1.5">{_alloS2T("misc_modals.ui.gemini_cloud_services_key", "Gemini cloud-services key")} <span className="normal-case font-normal text-sky-800">{_alloS2T("misc_modals.ui.optional", "(optional)")}</span>
         </label>
         <input
           data-help-key="ai_backend_gemini_services_key_input"
@@ -2756,7 +2777,7 @@ function AIBackendModalBody(props) {
           aria-describedby="ai-backend-gemini-services-help"
           type="password"
           autoComplete="off"
-          placeholder="Gemini API key..."
+          placeholder={_alloS2T("misc_modals.ui.gemini_api_key", "Gemini API key...")}
           key={'gemini-cloud-services-key-' + configRevision}
           defaultValue={cfg.geminiApiKey || ''}
           onChange={(event) => {
@@ -2779,10 +2800,9 @@ function AIBackendModalBody(props) {
           onBlur={() => { if (confirmForgetCloudKey) setConfirmForgetCloudKey(false); }}
           className={`mt-2 min-h-11 rounded-lg border px-3 py-2 text-xs font-bold ${confirmForgetCloudKey ? 'border-rose-500 bg-rose-50 text-rose-800 hover:bg-rose-100' : 'border-sky-300 bg-white text-sky-900 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-800'}`}
         >
-          {confirmForgetCloudKey ? 'Confirm forget saved Gemini key' : 'Forget saved Gemini key'}
+          {confirmForgetCloudKey ? _alloS2T("misc_modals.ui.confirm_forget_saved_gemini_key", "Confirm forget saved Gemini key") : _alloS2T("misc_modals.ui.forget_saved_gemini_key", "Forget saved Gemini key")}
         </button>
-        <p id="ai-backend-gemini-services-help" className="mt-1 text-xs leading-relaxed text-sky-900">
-          Used only for Gemini cloud features you explicitly select, including Gemini voice transcription. Your primary text AI remains {(_vmHasOwn.call(GUIDED_BACKEND_LABELS, String(cfg.backend || '')) ? GUIDED_BACKEND_LABELS[String(cfg.backend || '')] : String(cfg.backend || 'the selected backend'))}.
+        <p id="ai-backend-gemini-services-help" className="mt-1 text-xs leading-relaxed text-sky-900">{_alloS2T("misc_modals.ui.used_only_for_gemini_cloud_features", "Used only for Gemini cloud features you explicitly select, including Gemini voice transcription. Your primary text AI remains")} {(_vmHasOwn.call(GUIDED_BACKEND_LABELS, String(cfg.backend || '')) ? GUIDED_BACKEND_LABELS[String(cfg.backend || '')] : String(cfg.backend || 'the selected backend'))}.
         </p>
       </div>
     );
@@ -3168,19 +3188,19 @@ function AIBackendModalBody(props) {
                         onChange={(e) => applyBackendChoice(e.target.value, { showStatus: true })}
                         className="w-full p-2.5 border-2 border-slate-200 rounded-xl focus:border-violet-500 focus:ring-4 focus:ring-violet-500/20 outline-none text-sm font-bold text-slate-700 bg-white cursor-pointer"
                     >
-                        <option value="gemini">✨ Gemini (Google) — Default</option>
+                        <option value="gemini">{_alloS2T("misc_modals.ui.gemini_google_default", "✨ Gemini (Google) — Default")}</option>
                         {!isStudentAiSetup && <>
-                        <option value="alloflow-local">🏫 AlloFlow Built-in Engine (this computer — no account)</option>
-                        <option value="lmstudio">LM Studio (Local)</option>
-                        <option value="localai">🖥️ LocalAI (Self-Hosted GPU)</option>
-                        <option value="ollama">🦙 Ollama (Local)</option>
+                        <option value="alloflow-local">{_alloS2T("misc_modals.ui.alloflow_built_in_engine_this_computer", "🏫 AlloFlow Built-in Engine (this computer — no account)")}</option>
+                        <option value="lmstudio">{_alloS2T("misc_modals.ui.lm_studio_local", "LM Studio (Local)")}</option>
+                        <option value="localai">{_alloS2T("misc_modals.ui.localai_self_hosted_gpu", "🖥️ LocalAI (Self-Hosted GPU)")}</option>
+                        <option value="ollama">{_alloS2T("misc_modals.ui.ollama_local", "🦙 Ollama (Local)")}</option>
                         </>}
                         <option value="openai">🤖 OpenAI</option>
                         {!isStudentAiSetup && <>
-                        <option value="claude">🧠 Claude (Anthropic)</option>
-                        <option value="onnx-npu">🧠 On-Device NPU (Snapdragon)</option>
+                        <option value="claude">{_alloS2T("misc_modals.ui.claude_anthropic", "🧠 Claude (Anthropic)")}</option>
+                        <option value="onnx-npu">{_alloS2T("misc_modals.ui.on_device_npu_snapdragon", "🧠 On-Device NPU (Snapdragon)")}</option>
                         </>}
-                        <option value="custom">⚙️ Custom Endpoint</option>
+                        <option value="custom">{_alloS2T("misc_modals.ui.custom_endpoint", "⚙️ Custom Endpoint")}</option>
                     </select>
                 </div>
                 {renderUrlField()}
@@ -3234,8 +3254,8 @@ function AIBackendModalBody(props) {
                             btn.setAttribute('aria-disabled', 'true');
                             btn.setAttribute('aria-busy', 'true');
                             lockedControls.forEach(control => { control.disabled = true; });
-                            btn.textContent = '⏳ Testing...';
-                            if (status) { status.textContent = 'Testing AI connection...'; status.className = 'text-xs font-bold mt-2 text-slate-700 bg-slate-50 p-2.5 rounded-xl border border-slate-200'; }
+                            btn.textContent = _alloS2T("misc_modals.ui.testing", "⏳ Testing...");
+                            if (status) { status.textContent = _alloS2T("misc_modals.ui.testing_ai_connection", "Testing AI connection..."); status.className = 'text-xs font-bold mt-2 text-slate-700 bg-slate-50 p-2.5 rounded-xl border border-slate-200'; }
                             try {
                                 const testedConfig = readAIBackendConfig();
                                 const testedFingerprint = fingerprintAIBackendConfig(testedConfig);
@@ -3286,7 +3306,7 @@ function AIBackendModalBody(props) {
                                     const _localMetaSuffix = result.localModelProfile
                                         ? (' (ctx ' + Number(result.localModelProfile.contextWindow || 4096) + (result.capabilities?.vision ? ', vision' : '') + ')')
                                         : '';
-                                    if (status) { status.textContent = 'Connected! ' + result.modelCount + ' model(s) available' + _localMetaSuffix + (firstModel && cfg.models?.default !== firstModel ? '. Verified model selected.' : ''); status.className = 'text-xs font-bold mt-2 text-green-800 bg-green-50 p-2.5 rounded-xl border border-green-100'; }
+                                    if (status) { status.textContent = (_alloS2T("misc_modals.ui.connected", "Connected!") + " ") + result.modelCount + (" " + _alloS2T("misc_modals.ui.model_s_available", "model(s) available")) + _localMetaSuffix + (firstModel && cfg.models?.default !== firstModel ? _alloS2T("misc_modals.ui.verified_model_selected", ". Verified model selected.") : ''); status.className = 'text-xs font-bold mt-2 text-green-800 bg-green-50 p-2.5 rounded-xl border border-green-100'; }
                                     if (modelSelect && result.models?.length > 0) {
                                         populateModelSelect(modelSelect, 'Auto (server default)', result.models, refreshedCfg.models?.default || '');
                                     }
@@ -3300,23 +3320,21 @@ function AIBackendModalBody(props) {
                                     const _safeErr = typeof window !== 'undefined' && typeof window.__alloRedactSecrets === 'function'
                                         ? window.__alloRedactSecrets(result.error)
                                         : String(result.error || '').replace(/AIza[0-9A-Za-z_-]{20,}/g, '[redacted-key]').replace(/\bsk-(?:ant-|proj-|live-|test-)?[0-9A-Za-z_-]{16,}/g, '[redacted-key]').replace(/([?&#](?:key|api_?key|token|access_token|auth|allo_mbp|allo_pack)=)[^&\s#'"]+/gi, '$1[redacted]');
-                                    if (status) { status.textContent = '❌ Failed: ' + _safeErr; status.className = 'text-xs font-bold mt-2 text-red-800 bg-red-50 p-2.5 rounded-xl border border-red-100'; }
+                                    if (status) { status.textContent = (_alloS2T("misc_modals.ui.failed", "❌ Failed:") + " ") + _safeErr; status.className = 'text-xs font-bold mt-2 text-red-800 bg-red-50 p-2.5 rounded-xl border border-red-100'; }
                                 }
                             } catch (err) {
                                 const _safeCatch = typeof window !== 'undefined' && typeof window.__alloRedactSecrets === 'function'
                                     ? window.__alloRedactSecrets(err && err.message ? err.message : err)
                                     : String(err && err.message ? err.message : err || '').replace(/AIza[0-9A-Za-z_-]{20,}/g, '[redacted-key]').replace(/\bsk-(?:ant-|proj-|live-|test-)?[0-9A-Za-z_-]{16,}/g, '[redacted-key]').replace(/([?&#](?:key|api_?key|token|access_token|auth|allo_mbp|allo_pack)=)[^&\s#'"]+/gi, '$1[redacted]');
-                                if (status) { status.textContent = '❌ Error: ' + _safeCatch; status.className = 'text-xs font-bold mt-2 text-red-800 bg-red-50 p-2.5 rounded-xl border border-red-100'; }
+                                if (status) { status.textContent = (_alloS2T("misc_modals.ui.error", "❌ Error:") + " ") + _safeCatch; status.className = 'text-xs font-bold mt-2 text-red-800 bg-red-50 p-2.5 rounded-xl border border-red-100'; }
                             }
                             lockedControls.forEach(control => { control.disabled = false; });
                             btn.removeAttribute('aria-disabled');
                             btn.removeAttribute('aria-busy');
-                            btn.textContent = '🔌 Test Connection';
+                            btn.textContent = _alloS2T("misc_modals.ui.test_connection", "🔌 Test Connection");
                         }}
                         className="flex-1 min-h-11 bg-violet-700 text-white px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-violet-800 transition-all motion-reduce:transition-none shadow-lg shadow-violet-200 active:scale-95 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2"
-                    >
-                        🔌 Test Connection
-                    </button>
+                    >{_alloS2T("misc_modals.ui.test_connection", "🔌 Test Connection")}</button>
                     {advancedOpen && <button type="button"
                         onClick={() => {
                             clearAIBackendConfig();
@@ -3340,11 +3358,11 @@ function AIBackendModalBody(props) {
                             if (mv) mv.value = '';
                             if (tt) tt.value = 'auto';
                             if (ig) ig.value = 'auto';
-                            if (s) { s.textContent = isStudentAiSetup ? 'Disconnected. The session key was erased.' : '🔄 Reset to defaults — reload page to apply'; s.className = 'text-xs font-bold mt-2 text-amber-800 bg-amber-50 p-2.5 rounded-xl border border-amber-100'; }
+                            if (s) { s.textContent = isStudentAiSetup ? _alloS2T("misc_modals.ui.disconnected_the_session_key_was_erased", "Disconnected. The session key was erased.") : _alloS2T("misc_modals.ui.reset_to_defaults_reload_page_to", "🔄 Reset to defaults — reload page to apply"); s.className = 'text-xs font-bold mt-2 text-amber-800 bg-amber-50 p-2.5 rounded-xl border border-amber-100'; }
                         }}
                         className="min-h-11 bg-slate-200 text-slate-800 px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-300 transition-all motion-reduce:transition-none active:scale-95 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700 focus-visible:ring-offset-2"
                     >
-                        {isStudentAiSetup ? 'Disconnect & erase key' : '↩ Reset'}
+                        {isStudentAiSetup ? _alloS2T("misc_modals.ui.disconnect_erase_key", "Disconnect & erase key") : _alloS2T("misc_modals.ui.reset", "↩ Reset")}
                     </button>}
                 </div>
                 <div id="ai-backend-status" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -3422,11 +3440,11 @@ function AIBackendModalBody(props) {
                                 {readAIBackendConfig().models?.vision ? <option value={readAIBackendConfig().models.vision}>{readAIBackendConfig().models.vision}</option> : null}
                             </select>
                         </div>
-                        <p className="text-xs text-slate-700 italic"><span aria-hidden="true">💡 </span>Click "Test Connection" above to auto-populate available models from your backend.</p>
+                        <p className="text-xs text-slate-700 italic"><span aria-hidden="true">💡 </span>{_alloS2T("misc_modals.ui.click_test_connection_above_to_auto", "Click \"Test Connection\" above to auto-populate available models from your backend.")}</p>
                         {!isStudentAiSetup && ['ollama', 'localai', 'lmstudio', 'alloflow-local', 'onnx-npu', 'custom'].includes(String(readAIBackendConfig().backend || 'gemini')) && (
                           <div id="ai-backend-local-options" className="mt-2 rounded-xl border-2 border-indigo-100 bg-indigo-50/50 p-3 space-y-2.5">
                               <div className="flex items-center justify-between gap-2">
-                                  <span className="text-xs font-black text-indigo-900 uppercase tracking-wider">Local Model Tools</span>
+                                  <span className="text-xs font-black text-indigo-900 uppercase tracking-wider">{_alloS2T("misc_modals.ui.local_model_tools", "Local Model Tools")}</span>
                                   <button
                                       type="button"
                                       id="ai-backend-local-probe-btn"
@@ -3435,8 +3453,8 @@ function AIBackendModalBody(props) {
                                           const probeOut = document.getElementById('ai-backend-local-probe-result');
                                           if (!probeBtn || probeBtn.disabled) return;
                                           probeBtn.disabled = true;
-                                          probeBtn.textContent = '⏳ Checking...';
-                                          if (probeOut) probeOut.textContent = 'Running 3 quick local capability checks (text, JSON, nested JSON)...';
+                                          probeBtn.textContent = _alloS2T("misc_modals.ui.checking", "⏳ Checking...");
+                                          if (probeOut) probeOut.textContent = _alloS2T("misc_modals.ui.running_3_quick_local_capability_checks", "Running 3 quick local capability checks (text, JSON, nested JSON)...");
                                           try {
                                               const provider = createAIProviderFromSettings(readAIBackendConfig());
                                               if (!provider || typeof provider.probeLocalCapabilities !== 'function') {
@@ -3451,19 +3469,17 @@ function AIBackendModalBody(props) {
                                               if (probeOut) {
                                                   const detailLines = (probe.tests || []).map((item) => (item.ok ? '✓ ' : '✗ ') + item.label + ' (' + item.latencyMs + ' ms)');
                                                   const ctxNote = probe.localModelProfile ? (' · ctx ' + probe.localModelProfile.contextWindow) : '';
-                                                  probeOut.textContent = (probe.summary || 'Check finished.') + ctxNote + (detailLines.length ? ' — ' + detailLines.join(' | ') : '');
+                                                  probeOut.textContent = (probe.summary || _alloS2T("misc_modals.ui.check_finished", "Check finished.")) + ctxNote + (detailLines.length ? ' — ' + detailLines.join(' | ') : '');
                                               }
                                           } catch (err) {
-                                              if (probeOut) probeOut.textContent = 'Check failed: ' + (err && err.message ? err.message : String(err));
+                                              if (probeOut) probeOut.textContent = (_alloS2T("misc_modals.ui.check_failed", "Check failed:") + " ") + (err && err.message ? err.message : String(err));
                                           } finally {
                                               probeBtn.disabled = false;
-                                              probeBtn.textContent = 'Run local model check';
+                                              probeBtn.textContent = _alloS2T("misc_modals.ui.run_local_model_check", "Run local model check");
                                           }
                                       }}
                                       className="min-h-9 rounded-lg bg-indigo-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-60"
-                                  >
-                                      Run local model check
-                                  </button>
+                                  >{_alloS2T("misc_modals.ui.run_local_model_check", "Run local model check")}</button>
                               </div>
                               <p id="ai-backend-local-probe-result" role="status" aria-live="polite" className="text-xs text-indigo-900 leading-relaxed">
                                   {(() => {
@@ -3488,8 +3504,7 @@ function AIBackendModalBody(props) {
                                       }}
                                   />
                                   <span className="text-xs text-indigo-950 leading-relaxed">
-                                      <strong>Constrained JSON schema decoding</strong> (llama.cpp / LM Studio / Ollama). Enforces exact output keys for 11 supported local resources (glossary, FAQ, brainstorm, lesson plan, visual organizer, sentence frames, timeline, concept sort, adventure, persona, simulation guide).
-                                  </span>
+                                      <strong>{_alloS2T("misc_modals.ui.constrained_json_schema_decoding", "Constrained JSON schema decoding")}</strong> {_alloS2T("misc_modals.ui.llama_cpp_lm_studio_ollama_enforces", "(llama.cpp / LM Studio / Ollama). Enforces exact output keys for 11 supported local resources (glossary, FAQ, brainstorm, lesson plan, visual organizer, sentence frames, timeline, concept sort, adventure, persona, simulation guide).")}</span>
                               </label>
                           </div>
                         )}
@@ -3500,7 +3515,7 @@ function AIBackendModalBody(props) {
                 <div className="pt-3 border-t-2 border-violet-50">
                     <div className="flex items-center gap-2 mb-3">
                         <div className="bg-emerald-100 p-1.5 rounded-lg" aria-hidden="true"><Headphones size={14} className="text-emerald-600" aria-hidden="true"/></div>
-                        <h4 className="text-xs font-black text-slate-700 uppercase tracking-wider">Text-to-Speech</h4>
+                        <h4 className="text-xs font-black text-slate-700 uppercase tracking-wider">{_alloS2T("misc_modals.ui.text_to_speech", "Text-to-Speech")}</h4>
                     </div>
                     <select
                         data-help-key="ai_backend_tts_provider_select"
@@ -3513,20 +3528,17 @@ function AIBackendModalBody(props) {
                         }}
                         className="w-full min-h-11 p-2 border-2 border-slate-200 rounded-xl focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/20 outline-none text-xs font-bold text-slate-700 bg-white cursor-pointer"
                     >
-                        <option value="auto">🔄 Auto (match backend)</option>
-                        <option value="gemini">✨ Gemini Cloud TTS</option>
-                        <option value="local">🖥️ Local TTS (Kokoro → Edge TTS cascade)</option>
-                        <option value="browser">🌐 Browser Built-in (speechSynthesis)</option>
-                        <option value="off">🔇 Off (disable narration)</option>
+                        <option value="auto">{_alloS2T("misc_modals.ui.auto_match_backend", "🔄 Auto (match backend)")}</option>
+                        <option value="gemini">{_alloS2T("misc_modals.ui.gemini_cloud_tts", "✨ Gemini Cloud TTS")}</option>
+                        <option value="local">{_alloS2T("misc_modals.ui.local_tts_kokoro_edge_tts_cascade", "🖥️ Local TTS (Kokoro → Edge TTS cascade)")}</option>
+                        <option value="browser">{_alloS2T("misc_modals.ui.browser_built_in_speechsynthesis", "🌐 Browser Built-in (speechSynthesis)")}</option>
+                        <option value="off">{_alloS2T("misc_modals.ui.off_disable_narration", "🔇 Off (disable narration)")}</option>
                     </select>
                     <div className="mt-2 bg-emerald-50 p-2 rounded-lg border border-emerald-100">
                         <p className="text-xs text-emerald-800 font-medium leading-relaxed">
-                            <strong>Auto:</strong> Gemini voices for cloud backends, Edge TTS voices for local backends.
-                            Narrator voice selection is in the header bar (🎧 button).
-                        </p>
+                            <strong>{_alloS2T("misc_modals.ui.auto", "Auto:")}</strong> {_alloS2T("misc_modals.ui.gemini_voices_for_cloud_backends_edge", "Gemini voices for cloud backends, Edge TTS voices for local backends. Narrator voice selection is in the header bar (🎧 button).")}</p>
                         <p className="text-[11px] text-emerald-800 mt-1">
-                            <strong>{t('ai_backend.local_cascade_label') || 'Local cascade:'}</strong> Kokoro (:8880, 8 langs) → Edge TTS (:5500, 40+ langs) → Browser fallback
-                        </p>
+                            <strong>{t('ai_backend.local_cascade_label') || 'Local cascade:'}</strong> {_alloS2T("misc_modals.ui.kokoro_8880_8_langs_edge_tts", "Kokoro (:8880, 8 langs) → Edge TTS (:5500, 40+ langs) → Browser fallback")}</p>
                     </div>
                 </div>
 
@@ -3546,20 +3558,18 @@ function AIBackendModalBody(props) {
                         }}
                         className="w-full min-h-11 p-2 border-2 border-slate-200 rounded-xl focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 outline-none text-xs font-bold text-slate-700 bg-white cursor-pointer"
                     >
-                        <option value="auto">🔄 Auto (match backend)</option>
-                        <option value="sd-local">🏫 SD-Turbo (this computer — no account)</option>
-                        <option value="sana">🎨 SANA-Sprint (Local GPU — token required)</option>
-                        <option value="imagen">🎨 Imagen 4.0 (Google Cloud)</option>
-                        <option value="flux">🖼️ FLUX (Local — port 7860)</option>
-                        <option value="off">🚫 Off (disable image generation)</option>
+                        <option value="auto">{_alloS2T("misc_modals.ui.auto_match_backend", "🔄 Auto (match backend)")}</option>
+                        <option value="sd-local">{_alloS2T("misc_modals.ui.sd_turbo_this_computer_no_account", "🏫 SD-Turbo (this computer — no account)")}</option>
+                        <option value="sana">{_alloS2T("misc_modals.ui.sana_sprint_local_gpu_token_required", "🎨 SANA-Sprint (Local GPU — token required)")}</option>
+                        <option value="imagen">{_alloS2T("misc_modals.ui.imagen_4_0_google_cloud", "🎨 Imagen 4.0 (Google Cloud)")}</option>
+                        <option value="flux">{_alloS2T("misc_modals.ui.flux_local_port_7860", "🖼️ FLUX (Local — port 7860)")}</option>
+                        <option value="off">{_alloS2T("misc_modals.ui.off_disable_image_generation", "🚫 Off (disable image generation)")}</option>
                     </select>
                     <div className="mt-2 bg-amber-50 p-2 rounded-lg border border-amber-100">
                         <p className="text-xs text-amber-900 font-medium leading-relaxed">
-                            <strong>Imagen:</strong> Google Cloud (requires Blaze plan). High quality, fast.
-                        </p>
+                            <strong>{_alloS2T("misc_modals.ui.imagen", "Imagen:")}</strong> {_alloS2T("misc_modals.ui.google_cloud_requires_blaze_plan_high", "Google Cloud (requires Blaze plan). High quality, fast.")}</p>
                         <p className="text-[11px] text-amber-800 mt-1">
-                            <strong>SANA-Sprint / FLUX:</strong> Self-hosted local GPU image servers (managed in Desktop Command Center or at localhost:7860). No cloud dependency.
-                        </p>
+                            <strong>{_alloS2T("misc_modals.ui.sana_sprint_flux", "SANA-Sprint / FLUX:")}</strong> {_alloS2T("misc_modals.ui.self_hosted_local_gpu_image_servers", "Self-hosted local GPU image servers (managed in Desktop Command Center or at localhost:7860). No cloud dependency.")}</p>
                     </div>
                 </div>
 
@@ -3608,7 +3618,7 @@ function AIBackendModalBody(props) {
                 {/* ─── Active Config Summary ─── */}
                 <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">
                     <p className="text-xs text-slate-700 font-medium leading-relaxed">
-                        <strong className="text-slate-800">Active:</strong>{' '}
+                        <strong className="text-slate-800">{_alloS2T("misc_modals.ui.active", "Active:")}</strong>{' '}
                         {(() => { try { const c = readAIBackendConfig(); return c.backend ? (c.backend.charAt(0).toUpperCase() + c.backend.slice(1)) + (c.baseUrl ? ' → ' + c.baseUrl : '') : 'Gemini (default)'; } catch { return 'Gemini (default)'; } })()}
                     </p>
                     {!isStudentAiSetup && <p className="text-xs text-slate-700 font-medium mt-1"><span aria-hidden="true">⚡ </span>{t('ai_backend.reload_after_change') || 'Reload page after changing backend to apply.'}</p>}

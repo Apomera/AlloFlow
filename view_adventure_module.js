@@ -2067,7 +2067,9 @@ function AdventureFluencyPractice(props) {
       }
       var passageMetadata = typeof fluency.createFluencyPassageMetadata === 'function' ? fluency.createFluencyPassageMetadata(captured.text, {
         passageId: 'adventure-' + String(captured.sceneId || captured.turnCount || Date.now()),
-        title: 'Adventure scene ' + String(captured.turnCount || ''),
+        title: (t('adventure.scene_title', {
+          turn: String(captured.turnCount || '')
+        }) || 'Adventure scene {turn}').replace('{turn}', String(captured.turnCount || '')).trim(),
         grade: props.gradeLevel,
         language: captured.language,
         calibrated: false
@@ -3263,7 +3265,11 @@ function AdventureView(props) {
     "aria-valuemin": 0,
     "aria-valuemax": 100,
     "aria-valuenow": energyValue,
-    "aria-valuetext": `${adventureInputMode === 'system' ? 'Stability' : 'Energy'}: ${energyValue} of 100 (${energyValue < 20 ? 'Low' : energyValue < 50 ? 'Moderate' : 'Strong'})`
+    "aria-valuetext": (t('adventure.meter_valuetext', {
+      meter: adventureInputMode === 'system' ? t('adventure.stability') || 'Stability' : t('adventure.energy') || 'Energy',
+      value: energyValue,
+      level: energyValue < 20 ? t('adventure.level_low') || 'Low' : energyValue < 50 ? t('adventure.level_moderate') || 'Moderate' : t('adventure.level_strong') || 'Strong'
+    }) || '{meter}: {value} of 100 ({level})').replace('{meter}', adventureInputMode === 'system' ? t('adventure.stability') || 'Stability' : t('adventure.energy') || 'Energy').replace('{value}', String(energyValue)).replace('{level}', energyValue < 20 ? t('adventure.level_low') || 'Low' : energyValue < 50 ? t('adventure.level_moderate') || 'Moderate' : t('adventure.level_strong') || 'Strong')
   }, /*#__PURE__*/React.createElement("div", {
     "aria-hidden": "true",
     className: `h-full transition-all duration-500 motion-reduce:transition-none ${adventureInputMode === 'system' ? theme === 'contrast' ? 'bg-yellow-300' : 'bg-amber-500' : adventureState.energy < 20 || adventureEffects.energy < 0 ? 'bg-red-500 animate-pulse motion-reduce:animate-none' : theme === 'contrast' ? 'bg-yellow-300' : 'bg-amber-500'}`,
@@ -3684,7 +3690,7 @@ function AdventureView(props) {
     role: "status",
     "aria-live": "polite",
     className: "absolute left-3 bottom-3 bg-slate-950/80 text-white text-xs font-bold px-3 py-2 rounded-full shadow-lg backdrop-blur-sm"
-  }, adventureState.imagePolishStage === 'matching' ? 'Matching your cast…' : 'Polishing scene details…'), /*#__PURE__*/React.createElement("div", {
+  }, adventureState.imagePolishStage === 'matching' ? t('adventure.matching_cast') || 'Matching your cast…' : t('adventure.polishing_scene') || 'Polishing scene details…'), /*#__PURE__*/React.createElement("div", {
     "aria-hidden": "true",
     className: "absolute top-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded-full opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity motion-reduce:transition-none backdrop-blur-sm"
   }, /*#__PURE__*/React.createElement(Sparkles, {
@@ -3823,7 +3829,7 @@ function AdventureView(props) {
     role: "status",
     "aria-live": "polite",
     className: "absolute left-1/2 top-5 -translate-x-1/2 z-20 bg-black/75 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg backdrop-blur-sm"
-  }, adventureState.imagePolishStage === 'matching' ? 'Matching your cast…' : 'Polishing scene details…'), theme !== 'contrast' && /*#__PURE__*/React.createElement("div", {
+  }, adventureState.imagePolishStage === 'matching' ? t('adventure.matching_cast') || 'Matching your cast…' : t('adventure.polishing_scene') || 'Polishing scene details…'), theme !== 'contrast' && /*#__PURE__*/React.createElement("div", {
     "aria-hidden": "true",
     className: "absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent opacity-90 pointer-events-none"
   }), /*#__PURE__*/React.createElement("div", {
@@ -3858,7 +3864,11 @@ function AdventureView(props) {
     "aria-valuemin": 0,
     "aria-valuemax": 100,
     "aria-valuenow": energyValue,
-    "aria-valuetext": `${adventureInputMode === 'system' ? 'Stability' : 'Energy'}: ${energyValue} of 100 (${energyValue < 20 ? 'Low' : energyValue < 50 ? 'Moderate' : 'Strong'})`
+    "aria-valuetext": (t('adventure.meter_valuetext', {
+      meter: adventureInputMode === 'system' ? t('adventure.stability') || 'Stability' : t('adventure.energy') || 'Energy',
+      value: energyValue,
+      level: energyValue < 20 ? t('adventure.level_low') || 'Low' : energyValue < 50 ? t('adventure.level_moderate') || 'Moderate' : t('adventure.level_strong') || 'Strong'
+    }) || '{meter}: {value} of 100 ({level})').replace('{meter}', adventureInputMode === 'system' ? t('adventure.stability') || 'Stability' : t('adventure.energy') || 'Energy').replace('{value}', String(energyValue)).replace('{level}', energyValue < 20 ? t('adventure.level_low') || 'Low' : energyValue < 50 ? t('adventure.level_moderate') || 'Moderate' : t('adventure.level_strong') || 'Strong')
   }, /*#__PURE__*/React.createElement("div", {
     "aria-hidden": "true",
     className: `h-full transition-all duration-500 motion-reduce:transition-none ${adventureInputMode === 'system' ? 'bg-gradient-to-r from-amber-400 to-amber-600' : 'bg-gradient-to-r from-yellow-400 to-orange-500'}`,

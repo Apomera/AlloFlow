@@ -193,8 +193,8 @@ function GlobalLevelUpModal({
             </div>
             <p data-testid="global-level-up-remaining" className="mt-2 text-xs font-semibold text-indigo-900">
               {xpRemaining > 0
-                ? `${xpRemaining} ${t('common.xp')} to next milestone`
-                : 'Next milestone reached!'}
+                ? (t('feedback.xp_to_next_milestone', { amount: xpRemaining, xp: t('common.xp') || 'XP' }) || `${xpRemaining} ${t('common.xp') || 'XP'} to next milestone`)
+                : (t('feedback.next_milestone_reached') || 'Next milestone reached!')}
             </p>
           </div>
           <button

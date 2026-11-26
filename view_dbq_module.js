@@ -892,7 +892,7 @@ function DbqView(props) {
     "aria-valuemin": 0,
     "aria-valuemax": progress.total || 1,
     "aria-valuenow": progress.answered,
-    "aria-valuetext": `${progress.answered} of ${progress.total} items completed`
+    "aria-valuetext": dbqT(t, 'dbq.items_completed_valuetext', '{answered} of {total} items completed').replace('{answered}', String(progress.answered)).replace('{total}', String(progress.total))
   }, /*#__PURE__*/React.createElement("div", {
     className: "h-full bg-amber-500 rounded-full transition-all duration-500 motion-reduce:transition-none",
     style: {
@@ -1200,7 +1200,7 @@ function DbqView(props) {
       "aria-valuemin": 0,
       "aria-valuemax": 100,
       "aria-valuenow": pct,
-      "aria-valuetext": `${pct}% complete (${completed} of ${steps.length} steps)`
+      "aria-valuetext": dbqT(t, 'dbq.steps_progress_valuetext', '{pct}% complete ({completed} of {total} steps)').replace('{pct}', String(pct)).replace('{completed}', String(completed)).replace('{total}', String(steps.length))
     }, /*#__PURE__*/React.createElement("div", {
       className: "h-full rounded-full transition-all duration-500 motion-reduce:transition-none",
       style: {

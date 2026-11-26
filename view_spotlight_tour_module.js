@@ -664,7 +664,7 @@ function SpotlightTourView(props) {
       onOpenInTour();
     },
     className: `min-h-9 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 ${isContrast ? 'border-yellow-400 bg-yellow-400 text-black hover:bg-yellow-300 focus-visible:ring-yellow-300' : isDark ? 'border-indigo-400/60 bg-indigo-950/80 text-indigo-200 hover:bg-indigo-900 hover:text-white focus-visible:ring-white' : 'border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100 hover:text-indigo-950 focus-visible:ring-indigo-700'}`
-  }, /*#__PURE__*/React.createElement("span", null, "View in Guided Tour"), /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement("span", null, _label('tour.view_in_guided_tour', 'View in Guided Tour')), /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
   }, "→")), /*#__PURE__*/React.createElement("span", {
     role: "status",
@@ -679,9 +679,9 @@ function SpotlightTourView(props) {
     className: `ml-auto inline-flex items-center gap-1.5 shrink-0 ${isContrast ? 'text-yellow-300' : isDark ? 'text-slate-300' : 'text-slate-600'}`
   }, canReadAloud && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("kbd", {
     className: `px-1.5 py-0.5 rounded border text-[11px] font-mono ${isContrast ? 'bg-black border-yellow-400 text-yellow-300' : isDark ? 'bg-white/10 border-white/20 text-slate-100' : 'bg-slate-100 border-slate-300 text-slate-800'}`
-  }, "R"), /*#__PURE__*/React.createElement("span", null, "read ·")), /*#__PURE__*/React.createElement("kbd", {
+  }, "R"), /*#__PURE__*/React.createElement("span", null, _label('tour.shortcut_read', 'read'), " ·")), /*#__PURE__*/React.createElement("kbd", {
     className: `px-1.5 py-0.5 rounded border text-[11px] font-mono ${isContrast ? 'bg-black border-yellow-400 text-yellow-300' : isDark ? 'bg-white/10 border-white/20 text-slate-100' : 'bg-slate-100 border-slate-300 text-slate-800'}`
-  }, "Esc"), /*#__PURE__*/React.createElement("span", null, "close"))), /*#__PURE__*/React.createElement("svg", {
+  }, "Esc"), /*#__PURE__*/React.createElement("span", null, _label('tour.shortcut_close', 'close')))), /*#__PURE__*/React.createElement("svg", {
     className: "absolute w-8 h-8 pointer-events-none filter drop-shadow opacity-95",
     "aria-hidden": "true",
     style: spotlightDock === 'below' ? {

@@ -740,7 +740,7 @@ function MathView(props) {
     return /*#__PURE__*/React.createElement("div", {
       role: "status",
       "aria-live": "polite"
-    }, isProcessing ? 'Preparing math content...' : 'No math activity is ready. Generate one or select one from history.');
+    }, isProcessing ? tr('math.preparing_content', 'Preparing math content...') : tr('math.no_activity_ready', 'No math activity is ready. Generate one or select one from history.'));
   }
   var mathTitle = _mathScalarText(generatedContent.data.title, 2000);
   var mathMeta = _mathScalarText(generatedContent.meta, 2000);
@@ -964,9 +964,9 @@ function MathView(props) {
     ensureAccessibleMathInput().then(mathInput => {
       if (!mathInput || typeof mathInput.promptEquation !== 'function') throw new Error('Accessible math input did not initialize');
       return mathInput.promptEquation({
-        title: options.title || 'Enter math',
+        title: options.title || tr('math.enter_math', 'Enter math'),
         initialLatex: options.initialLatex || '',
-        insertLabel: options.insertLabel || 'Insert math',
+        insertLabel: options.insertLabel || tr('math.insert_math', 'Insert math'),
         onSpeak: playSpokenMath
       });
     }).then(result => {
@@ -985,7 +985,7 @@ function MathView(props) {
       }
     });
   };
-  var mathKeyboardButton = (onClick, label = 'Open accessible math keyboard', disabled = false) => /*#__PURE__*/React.createElement("button", {
+  var mathKeyboardButton = (onClick, label = tr('math.keyboard_open_aria', 'Open accessible math keyboard'), disabled = false) => /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-math-input-launch": "math-work",
     "aria-label": label,
@@ -995,7 +995,7 @@ function MathView(props) {
     className: "mt-2 inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-300 disabled:cursor-not-allowed disabled:opacity-50"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, "⌨"), " Math keyboard");
+  }, "⌨"), " ", tr('math.keyboard_btn', 'Math keyboard'));
   var resourceCheckResults = _mathSafeShallowCopy(mathCheckResults[mathResourceId]);
   var resourceStudentResponses = _mathSafeShallowCopy(studentResponses[mathResourceId]);
   var getMathCheckResult = problemKey => {
@@ -1424,7 +1424,9 @@ function MathView(props) {
     className: "flex min-h-[44px] items-center gap-2 px-3 py-1.5 bg-blue-50 text-blue-700 font-bold rounded-lg border border-blue-600 hover:bg-blue-100 transition-all text-sm mb-2 disabled:cursor-not-allowed disabled:opacity-50"
   }, /*#__PURE__*/React.createElement("span", {
     className: "text-lg"
-  }, "📂"), " Open Visual Support (", problem.manipulativeSupport.tool, ")"));
+  }, "📂"), " ", tr('math.open_visual_support', 'Open Visual Support ({tool})', {
+    tool: problem.manipulativeSupport.tool
+  })));
   var renderMathManipulativeResponse = problem => {
     var response = problem.manipulativeResponse;
     var displayTool = response?.state?.mode && response.state.mode !== 'blocks' ? workspaceAdapter?.activityOptions?.find(option => option.id === response.tool + ':' + response.state.mode)?.label || response.tool : response?.tool;
@@ -1434,19 +1436,23 @@ function MathView(props) {
       className: "bg-emerald-50 bg-opacity-50 p-4 rounded-xl border border-emerald-200"
     }, /*#__PURE__*/React.createElement("p", {
       className: "text-sm text-emerald-800 font-bold mb-3 flex items-center gap-2"
-    }, "🧩 Solve this problem using the ", displayTool, " manipulative instead of typing."), /*#__PURE__*/React.createElement("div", {
+    }, "🧩 ", tr('math.solve_with_manipulative', 'Solve this problem using the {tool} manipulative instead of typing.', {
+      tool: displayTool
+    })), /*#__PURE__*/React.createElement("div", {
       className: "flex flex-wrap gap-2"
     }, /*#__PURE__*/React.createElement("button", {
       type: "button",
       disabled: !canOpenStemLab,
       onClick: () => openMathManipulativeResponse(problem),
       className: "min-h-[44px] px-4 py-2 bg-white text-emerald-700 font-bold rounded-lg border border-emerald-300 hover:bg-emerald-100 transition-all text-sm shadow-sm flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
-    }, "Open ", displayTool), /*#__PURE__*/React.createElement("button", {
+    }, tr('math.open_manipulative_tool', 'Open {tool}', {
+      tool: displayTool
+    })), /*#__PURE__*/React.createElement("button", {
       type: "button",
       disabled: !canHandleStudentInput,
       onClick: () => checkMathManipulativeResponse(problem),
       className: "min-h-[44px] px-4 py-2 bg-emerald-700 text-white font-bold rounded-lg hover:bg-emerald-700 transition-all text-sm shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
-    }, "Check My Manipulative")), typeof resourceStudentResponses[problem.__viewKey] === 'string' && resourceStudentResponses[problem.__viewKey] && /*#__PURE__*/React.createElement("div", {
+    }, tr('math.check_my_manipulative', 'Check My Manipulative'))), typeof resourceStudentResponses[problem.__viewKey] === 'string' && resourceStudentResponses[problem.__viewKey] && /*#__PURE__*/React.createElement("div", {
       role: "status",
       "aria-live": "polite",
       className: `mt-3 text-sm font-bold ${resourceStudentResponses[problem.__viewKey].startsWith('(Manipulative: CORRECT') ? 'text-green-700' : 'text-red-600'}`
@@ -1511,7 +1517,7 @@ function MathView(props) {
     className: "flex min-h-[44px] items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-emerald-700 to-teal-700 text-white shadow-md hover:from-emerald-800 hover:to-teal-800 transition-all disabled:cursor-not-allowed disabled:opacity-50"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, "📊"), " Submit Assessment"), /*#__PURE__*/React.createElement("button", {
+  }, "📊"), " ", tr('math.submit_assessment', 'Submit Assessment')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "aria-label": t('common.copy') || 'Copy math problems',
     disabled: !canCopyToClipboard,
@@ -1533,7 +1539,7 @@ function MathView(props) {
     size: 14
   })))), /*#__PURE__*/React.createElement("h2", {
     className: "text-2xl md:text-3xl font-bold text-indigo-900 font-serif leading-tight"
-  }, mathTitle || 'Math Practice'), Number(generatedContent.data.preparation?.requested) > 0 && (() => {
+  }, mathTitle || tr('math.default_title', 'Math Practice')), Number(generatedContent.data.preparation?.requested) > 0 && (() => {
     const requested = Number(generatedContent.data.preparation.requested);
     const reviewCount = mathProblems.filter(problem => problem._verification?.reviewRequired).length;
     const verifiedCount = mathProblems.filter(problem => problem._verification?.verified && !problem._verification?.reviewRequired).length;
@@ -1624,7 +1630,7 @@ function MathView(props) {
     className: "w-full h-auto flex justify-center bg-slate-50 rounded-lg border border-slate-100 p-4 overflow-x-auto svg-container focus:outline-none focus:ring-2 focus:ring-indigo-300",
     role: "img",
     tabIndex: 0,
-    "aria-label": mathGraphAlt || 'Visual diagram for this problem',
+    "aria-label": mathGraphAlt || tr('math.visual_diagram_alt', 'Visual diagram for this problem'),
     dangerouslySetInnerHTML: {
       __html: graphHtml
     },
@@ -1632,7 +1638,9 @@ function MathView(props) {
   })), mathProblems.map((problem, pIdx) => /*#__PURE__*/React.createElement("section", {
     id: `math-problem-${pIdx}`,
     key: problem.__viewKey,
-    "aria-label": `Problem ${pIdx + 1}`,
+    "aria-label": tr('math.problem_number', 'Problem {n}', {
+      n: pIdx + 1
+    }),
     className: "space-y-4 border-b border-slate-100 pb-8 last:border-0 scroll-mt-4",
     "data-help-key": "math_problem"
   }, /*#__PURE__*/React.createElement("div", {
@@ -1672,17 +1680,21 @@ function MathView(props) {
     },
     placeholder: t('common.placeholder_enter_problem_question') || 'Enter problem question...'
   }), mathKeyboardButton(() => openAccessibleMathInput({
-    title: `Add math to problem ${pIdx + 1}`,
+    title: tr('math.add_math_to_problem', 'Add math to problem {n}', {
+      n: pIdx + 1
+    }),
     contextKey: mathAccessibleContextKey('problem-question', problem.__viewKey),
     onInsert: (result, currentValue) => handleMathProblemEdit(pIdx, 'question', appendInlineMath(currentValue, result.latex), null, problem.__viewKey, mathResourceId)
   }), tr('math.keyboard_problem_aria', 'Open accessible math keyboard for this problem'), !canHandleMathProblemEdit), /*#__PURE__*/React.createElement("p", {
     id: `math-edit-hint-${_mathStableHash(mathResourceId + '|' + problem.__viewKey)}`,
     className: "mt-1 text-xs text-slate-600"
-  }, "Press Ctrl+Enter or Command+Enter to finish editing.")) : /*#__PURE__*/React.createElement("h3", {
+  }, tr('math.edit_shortcut_hint', 'Press Ctrl+Enter or Command+Enter to finish editing.'))) : /*#__PURE__*/React.createElement("h3", {
     className: "text-lg font-medium text-slate-800 font-serif"
   }, /*#__PURE__*/React.createElement("span", {
     className: "sr-only"
-  }, `Problem ${pIdx + 1}: `), formatInlineText(formatMathQuestion(problem), false)), problem._verification?.reviewRequired && /*#__PURE__*/React.createElement("div", {
+  }, tr('math.problem_number_colon', 'Problem {n}: ', {
+    n: pIdx + 1
+  })), formatInlineText(formatMathQuestion(problem), false)), problem._verification?.reviewRequired && /*#__PURE__*/React.createElement("div", {
     role: "alert",
     className: "mt-2 rounded-lg border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950"
   }, _mathT(t, 'math.verification_review_notice', 'This problem needs teacher review. Automatic checks could not confirm this question and answer. Check the question, answer key, and solution steps before using it for assessment.'), isTeacherMode && !mathSelfGradeMode && problem.question && problem.answer && ['unsupported_verification', 'answer_needs_review'].includes(problem._verification.reason) && /*#__PURE__*/React.createElement("button", {
@@ -1709,11 +1721,11 @@ function MathView(props) {
   }, "🔊"), /*#__PURE__*/React.createElement("span", null, _mathT(t, 'common.listen', 'Listen'))), isTeacherMode && !mathSelfGradeMode && /*#__PURE__*/React.createElement("button", {
     id: mathEditButtonId(problem.__viewKey),
     type: "button",
-    "aria-label": isMathEditing(pIdx, problem.__viewKey, mathResourceId) ? "Save edits" : "Edit problem",
+    "aria-label": isMathEditing(pIdx, problem.__viewKey, mathResourceId) ? tr('math.save_edits', 'Save edits') : tr('math.edit_problem', 'Edit problem'),
     onClick: () => toggleMathEdit(pIdx, problem.__viewKey, mathResourceId),
     disabled: !canToggleMathEdit,
     className: `min-h-[44px] min-w-[44px] shrink-0 p-1.5 rounded-lg transition-all disabled:cursor-not-allowed disabled:opacity-50 ${isMathEditing(pIdx, problem.__viewKey, mathResourceId) ? 'bg-green-100 text-green-700 hover:bg-green-200' : 'text-slate-600 hover:text-amber-600 hover:bg-amber-50'}`,
-    title: isMathEditing(pIdx, problem.__viewKey, mathResourceId) ? "Done editing" : "Edit this problem"
+    title: isMathEditing(pIdx, problem.__viewKey, mathResourceId) ? tr('math.done_editing', 'Done editing') : tr('math.edit_this_problem', 'Edit this problem')
   }, isMathEditing(pIdx, problem.__viewKey, mathResourceId) ? /*#__PURE__*/React.createElement(CheckCircle2, {
     "aria-hidden": "true",
     size: 16
@@ -1729,7 +1741,9 @@ function MathView(props) {
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: mathSelfAnswerInputId(problem.__viewKey),
     className: "block text-sm font-bold text-emerald-800"
-  }, 'Your answer for problem ' + (pIdx + 1)), /*#__PURE__*/React.createElement("input", {
+  }, tr('math.your_answer_for_problem', 'Your answer for problem {n}', {
+    n: pIdx + 1
+  })), /*#__PURE__*/React.createElement("input", {
     id: mathSelfAnswerInputId(problem.__viewKey),
     type: "text",
     value: _mathScalarText(mathStudentAnswers[problem.__viewKey]),
@@ -1741,7 +1755,9 @@ function MathView(props) {
     className: "w-full min-h-[44px] rounded-xl border border-emerald-300 bg-white px-3 py-2 text-lg font-serif text-slate-800 outline-none focus:ring-2 focus:ring-emerald-300",
     autoComplete: "off"
   }), mathKeyboardButton(() => openAccessibleMathInput({
-    title: `Enter answer for problem ${pIdx + 1}`,
+    title: tr('math.enter_answer_for_problem', 'Enter answer for problem {n}', {
+      n: pIdx + 1
+    }),
     contextKey: mathAccessibleContextKey('self-answer', problem.__viewKey),
     onInsert: (result, currentValue, isContextCurrent) => setMathStudentAnswers(previous => isContextCurrent() ? {
       ..._mathPlainRecord(previous),
@@ -1769,7 +1785,9 @@ function MathView(props) {
     disabled: !canHandleStudentInput,
     "data-help-key": "math_student_work"
   }), mathKeyboardButton(() => openAccessibleMathInput({
-    title: `Add math to work for problem ${pIdx + 1}`,
+    title: tr('math.add_math_to_work', 'Add math to work for problem {n}', {
+      n: pIdx + 1
+    }),
     contextKey: mathAccessibleContextKey('teacher-work', problem.__viewKey),
     onInsert: (result, currentValue) => {
       const responseInput = typeof document !== 'undefined' ? document.getElementById(mathResponseInputId(problem.__viewKey)) : null;
@@ -1801,7 +1819,10 @@ function MathView(props) {
     disabled: !canHandleMathProblemEdit,
     placeholder: t('common.placeholder_step_explanation')
   }), mathKeyboardButton(() => openAccessibleMathInput({
-    title: `Add math to explanation ${idx + 1} for problem ${pIdx + 1}`,
+    title: tr('math.add_math_to_explanation', 'Add math to explanation {step} for problem {n}', {
+      step: idx + 1,
+      n: pIdx + 1
+    }),
     contextKey: mathAccessibleContextKey('step-explanation-' + idx, problem.__viewKey),
     onInsert: (result, currentValue) => handleMathProblemEdit(pIdx, 'step_explanation', appendInlineMath(currentValue, result.latex), idx, problem.__viewKey, mathResourceId)
   }), tr('math.keyboard_explanation_aria', 'Open accessible math keyboard for explanation {n} of problem {p}', {
@@ -1823,10 +1844,13 @@ function MathView(props) {
     disabled: !canHandleMathProblemEdit,
     placeholder: t('common.placeholder_latex_expression_optional')
   }), mathKeyboardButton(() => openAccessibleMathInput({
-    title: `Edit expression ${idx + 1} for problem ${pIdx + 1}`,
+    title: tr('math.edit_expression_for_problem', 'Edit expression {step} for problem {n}', {
+      step: idx + 1,
+      n: pIdx + 1
+    }),
     contextKey: mathAccessibleContextKey('step-latex-' + idx, problem.__viewKey),
     initialLatex: step.latex || '',
-    insertLabel: 'Use as step expression',
+    insertLabel: tr('math.use_as_step_expression', 'Use as step expression'),
     onInsert: result => handleMathProblemEdit(pIdx, 'step_latex', result.latex, idx, problem.__viewKey, mathResourceId)
   }), tr('math.keyboard_expression_aria', 'Open accessible math keyboard for expression {n} of problem {p}', {
     n: idx + 1,
@@ -1876,10 +1900,12 @@ function MathView(props) {
     disabled: !canHandleMathProblemEdit,
     placeholder: t('common.placeholder_enter_answer')
   }), mathKeyboardButton(() => openAccessibleMathInput({
-    title: `Edit answer for problem ${pIdx + 1}`,
+    title: tr('math.edit_answer_for_problem', 'Edit answer for problem {n}', {
+      n: pIdx + 1
+    }),
     contextKey: mathAccessibleContextKey('teacher-answer', problem.__viewKey),
     initialLatex: problem.answer || '',
-    insertLabel: 'Use as answer key',
+    insertLabel: tr('math.use_as_answer_key', 'Use as answer key'),
     onInsert: result => handleMathProblemEdit(pIdx, 'answer', result.latex, null, problem.__viewKey, mathResourceId)
   }), tr('math.keyboard_answer_key_aria', 'Open accessible math keyboard for answer key {p}', {
     p: pIdx + 1
@@ -1944,7 +1970,9 @@ function MathView(props) {
     onChange: e => handleStudentInput(mathResourceId, problem.__viewKey, e.target.value),
     disabled: !canHandleStudentInput || isMathResponseLocked(problem.__viewKey)
   }), mathKeyboardButton(() => openAccessibleMathInput({
-    title: `Add math to work for problem ${pIdx + 1}`,
+    title: tr('math.add_math_to_work', 'Add math to work for problem {n}', {
+      n: pIdx + 1
+    }),
     contextKey: mathAccessibleContextKey('student-work', problem.__viewKey),
     onInsert: (result, currentValue) => {
       const responseInput = typeof document !== 'undefined' ? document.getElementById(mathResponseInputId(problem.__viewKey)) : null;
@@ -2211,7 +2239,7 @@ function MathView(props) {
     "aria-hidden": "true",
     size: 14,
     className: "animate-spin motion-reduce:animate-none"
-  }), " Editing...") : "✏️ Apply")), /*#__PURE__*/React.createElement("div", {
+  }), " ", tr('math.editing_status', 'Editing...')) : tr('math.apply_edit_btn', '✏️ Apply'))), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap gap-1 mt-2"
   }, ["Make easier", "Make harder", "Add word problems", "Add more problems", "Change theme", "Simplify steps"].map(suggestion => /*#__PURE__*/React.createElement("button", {
     key: suggestion,

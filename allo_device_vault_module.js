@@ -16,6 +16,19 @@
 (function () {
   'use strict';
 
+var _alloS2PropT = null;
+function _alloS2T(key, fallback, params) {
+  var fn = (typeof _alloS2PropT === 'function' ? _alloS2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
   var VAULT_VERSION = 2;
   var VAULT_KIND = 'alloflow-recovery-vault';
   var BACKUP_KIND = 'alloflow-recovery-vault-backup';
@@ -746,7 +759,7 @@
     if (!isVaultStore(head.store)) {
       return normalizePlainStore(head.store).snapshots.map(function (snapshot) {
         return Object.assign({}, snapshotMetadata(snapshot), {
-          title: typeof snapshot.title === 'string' ? snapshot.title : 'Untitled workspace',
+          title: typeof snapshot.title === 'string' ? snapshot.title : _alloS2T("device_vault.ui.untitled_workspace", "Untitled workspace"),
           locked: false
         });
       });
@@ -759,7 +772,7 @@
         resourceCount: safeCount(record.resourceCount),
         pinned: record.pinned === true,
         approximateBytes: safeCount(record.approximateBytes),
-        title: 'Encrypted workspace',
+        title: _alloS2T("device_vault.ui.encrypted_workspace", "Encrypted workspace"),
         locked: !this._dek
       };
     }, this);
@@ -768,7 +781,7 @@
     for (var i = 0; i < store.records.length; i += 1) {
       var snapshot = await this._decryptRecord(store, store.records[i], dek);
       if (generation !== this._keyGeneration) fail('VAULT_LOCKED', 'The recovery vault was locked while listing saved work.');
-      base[i].title = typeof snapshot.title === 'string' && snapshot.title ? snapshot.title : 'Untitled workspace';
+      base[i].title = typeof snapshot.title === 'string' && snapshot.title ? snapshot.title : _alloS2T("device_vault.ui.untitled_workspace", "Untitled workspace");
       base[i].locked = false;
     }
     return base;

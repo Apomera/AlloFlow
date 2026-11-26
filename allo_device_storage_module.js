@@ -31,6 +31,19 @@
  */
 (function () {
   'use strict';
+var _alloS2PropT = null;
+function _alloS2T(key, fallback, params) {
+  var fn = (typeof _alloS2PropT === 'function' ? _alloS2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
   if (typeof window !== 'object' || !window) return;
   if (window.AlloModules && typeof window.AlloModules === 'object' && window.AlloModules.DeviceStorageModule) {
     try { if (typeof console !== 'undefined' && console && typeof console.log === 'function') console.log('[CDN] DeviceStorageModule already loaded, skipping'); } catch (_) {}
@@ -718,7 +731,7 @@
         var frame = document.createElement('iframe');
         frame.src = url;
         frame.setAttribute('aria-hidden', 'true');
-        frame.setAttribute('title', 'AlloFlow device storage bridge');
+        frame.setAttribute('title', _alloS2T("device_storage.ui.alloflow_device_storage_bridge", "AlloFlow device storage bridge"));
         frame.style.cssText = HIDDEN_FRAME_CSS;
         document.body.appendChild(frame);
         self.frameEl = frame;
@@ -1428,21 +1441,21 @@
       dialog.style.cssText = 'box-sizing:border-box;width:min(100%,480px);max-height:calc(100vh - 32px);overflow:auto;background:#fff;color:#0f172a;border:2px solid #f59e0b;border-radius:16px;padding:24px;box-shadow:0 24px 70px rgba(0,0,0,.45);font:15px/1.55 system-ui,-apple-system,sans-serif;';
       var title = document.createElement('h2');
       title.id = 'allo-device-storage-confirm-title';
-      title.textContent = 'Erase stored app data?';
+      title.textContent = _alloS2T("device_storage.ui.erase_stored_app_data", "Erase stored app data?");
       title.style.cssText = 'margin:0 0 10px;font-size:20px;line-height:1.3;color:#0f172a;';
       var description = document.createElement('p');
       description.id = 'allo-device-storage-confirm-description';
-      description.textContent = _dsStr(safeInfo.count) + ' record(s) in ' + _dsStr(safeInfo.ns) + ' will be permanently removed from this device. This cannot be undone.';
+      description.textContent = _dsStr(safeInfo.count) + (" " + _alloS2T("device_storage.ui.record_s_in", "record(s) in") + " ") + _dsStr(safeInfo.ns) + (" " + _alloS2T("device_storage.ui.will_be_permanently_removed_from_this", "will be permanently removed from this device. This cannot be undone."));
       description.style.cssText = 'margin:0 0 20px;color:#334155;';
       var actions = document.createElement('div');
       actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;';
       var cancel = document.createElement('button');
       cancel.type = 'button';
-      cancel.textContent = 'Cancel';
+      cancel.textContent = _alloS2T("device_storage.ui.cancel", "Cancel");
       cancel.style.cssText = 'min-height:44px;padding:10px 18px;border:1px solid #64748b;border-radius:10px;background:#fff;color:#1e293b;font:inherit;font-weight:800;cursor:pointer;';
       var erase = document.createElement('button');
       erase.type = 'button';
-      erase.textContent = 'Erase data';
+      erase.textContent = _alloS2T("device_storage.ui.erase_data", "Erase data");
       erase.style.cssText = 'min-height:44px;padding:10px 18px;border:1px solid #991b1b;border-radius:10px;background:#b91c1c;color:#fff;font:inherit;font-weight:800;cursor:pointer;';
       actions.appendChild(cancel);
       actions.appendChild(erase);
@@ -1543,20 +1556,20 @@
     head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;';
     var title = document.createElement('strong');
     title.id = 'allo-device-storage-probe-title';
-    title.textContent = '🔌 Device storage probe';
+    title.textContent = _alloS2T("device_storage.ui.device_storage_probe", "🔌 Device storage probe");
     var x = document.createElement('button');
     x.type = 'button';
     x.textContent = '✕';
-    x.setAttribute('aria-label', 'Close probe panel');
+    x.setAttribute('aria-label', _alloS2T("device_storage.ui.close_probe_panel", "Close probe panel"));
     x.style.cssText = btnCss;
     x.onclick = function () { close(true); };
     head.appendChild(title); head.appendChild(x);
 
     var blurb = document.createElement('p');
     blurb.style.cssText = 'margin:0 0 10px;opacity:.85;';
-    blurb.textContent = 'Tests whether on-device storage survives Canvas reloads. ' +
-      'Run once, then run again in a completely fresh session — the second run gives the verdict. ' +
-      'A small window may flash open; that is the storage bridge.';
+    blurb.textContent = (_alloS2T("device_storage.ui.tests_whether_on_device_storage_survives", "Tests whether on-device storage survives Canvas reloads.") + " ") +
+      (_alloS2T("device_storage.ui.run_once_then_run_again_in", "Run once, then run again in a completely fresh session — the second run gives the verdict.") + " ") +
+      _alloS2T("device_storage.ui.a_small_window_may_flash_open", "A small window may flash open; that is the storage bridge.");
 
     var isProbeBlockedForLearner = function () {
       try {
@@ -1573,14 +1586,14 @@
     row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;';
     var runBtn = document.createElement('button');
     runBtn.type = 'button';
-    runBtn.textContent = '▶ Run probe';
+    runBtn.textContent = _alloS2T("device_storage.ui.run_probe", "▶ Run probe");
     runBtn.style.cssText = btnCss;
     var reviewBtn = document.createElement('button');
     reviewBtn.type = 'button';
-    reviewBtn.textContent = '🔍 Open review page';
+    reviewBtn.textContent = _alloS2T("device_storage.ui.open_review_page", "🔍 Open review page");
     reviewBtn.style.cssText = btnCss;
     reviewBtn.onclick = function () {
-      if (isProbeBlockedForLearner()) { out.textContent = 'Device storage review is disabled in student mode.'; return; }
+      if (isProbeBlockedForLearner()) { out.textContent = _alloS2T("device_storage.ui.device_storage_review_is_disabled_in", "Device storage review is disabled in student mode."); return; }
       try { window.open(state.bridgeUrl, '_blank', 'noopener'); } catch (_) {}
     };
     // The standalone review page sees the FIRST-PARTY bucket only. The iframe
@@ -1589,7 +1602,7 @@
     // transport the app uses.
     var dataBtn = document.createElement('button');
     dataBtn.type = 'button';
-    dataBtn.textContent = '📂 View app data';
+    dataBtn.textContent = _alloS2T("device_storage.ui.view_app_data", "📂 View app data");
     dataBtn.style.cssText = btnCss;
     row.appendChild(runBtn); row.appendChild(reviewBtn); row.appendChild(dataBtn);
 
@@ -1600,21 +1613,21 @@
     var dataLoadSeq = 0;
     dataBtn.onclick = function () {
       if (isProbeBlockedForLearner()) {
-        out.textContent = 'Viewing stored app data is disabled in student mode.';
+        out.textContent = _alloS2T("device_storage.ui.viewing_stored_app_data_is_disabled", "Viewing stored app data is disabled in student mode.");
         return;
       }
       var loadId = ++dataLoadSeq;
-      out.textContent = 'Loading stored data…';
+      out.textContent = _alloS2T("device_storage.ui.loading_stored_data", "Loading stored data…");
       api.ready().then(function () { return api.namespaces(); }).then(function (list) {
         if (loadId !== dataLoadSeq) return;
         out.textContent = '';
         if (!list || !list.length) {
-          out.textContent = 'Nothing stored by the app on this device yet (backend: ' + state.backendName + ').';
+          out.textContent = (_alloS2T("device_storage.ui.nothing_stored_by_the_app_on", "Nothing stored by the app on this device yet (backend:") + " ") + state.backendName + ').';
           return;
         }
         var note = document.createElement('div');
         note.style.cssText = 'opacity:.75;margin-bottom:6px;';
-        note.textContent = 'Backend: ' + state.backendName + ' — data stays on this device.';
+        note.textContent = (_alloS2T("device_storage.ui.backend", "Backend:") + " ") + state.backendName + (" " + _alloS2T("device_storage.ui.data_stays_on_this_device", "— data stays on this device."));
         out.appendChild(note);
         var probeNotice = function (msg) {
           var prev = out.querySelector('[data-allo-probe-alert="1"]');
@@ -1670,17 +1683,17 @@
             var heading = document.createElement('h3');
             heading.id = 'allo-device-storage-code-title';
             overlay.setAttribute('aria-labelledby', heading.id);
-            heading.textContent = 'Educator access code required';
+            heading.textContent = _alloS2T("device_storage.ui.educator_access_code_required", "Educator access code required");
             heading.style.cssText = 'margin:0 0 8px;font-size:16px;';
             var inputLabel = document.createElement('label');
             inputLabel.setAttribute('for', 'allo-device-storage-code-input');
-            inputLabel.textContent = 'Educator access code';
+            inputLabel.textContent = _alloS2T("device_storage.ui.educator_access_code", "Educator access code");
             inputLabel.style.cssText = 'display:block;font-weight:600;margin-bottom:4px;color:#0f172a;';
             var input = document.createElement('input');
             input.id = 'allo-device-storage-code-input';
             input.type = 'password';
             input.autocomplete = 'off';
-            input.placeholder = 'Enter educator access code';
+            input.placeholder = _alloS2T("device_storage.ui.enter_educator_access_code", "Enter educator access code");
             input.style.cssText = 'width:100%;box-sizing:border-box;min-height:44px;padding:8px 10px;border:1px solid #64748b;border-radius:8px;margin-bottom:8px;font:inherit;color:#0f172a;background:#fff;';
             var err = document.createElement('div');
             err.setAttribute('role', 'alert');
@@ -1689,11 +1702,11 @@
             row.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;';
             var cancel = document.createElement('button');
             cancel.type = 'button';
-            cancel.textContent = 'Cancel';
+            cancel.textContent = _alloS2T("device_storage.ui.cancel", "Cancel");
             cancel.style.cssText = 'min-height:44px;padding:10px 14px;border:1px solid #475569;border-radius:8px;background:#fff;color:#0f172a;font-weight:600;cursor:pointer;';
             var submit = document.createElement('button');
             submit.type = 'submit';
-            submit.textContent = 'Verify';
+            submit.textContent = _alloS2T("device_storage.ui.verify", "Verify");
             submit.style.cssText = 'min-height:44px;padding:10px 14px;border:0;border-radius:8px;background:#1d4ed8;color:#fff;font-weight:700;cursor:pointer;';
             row.appendChild(cancel);
             row.appendChild(submit);
@@ -1751,12 +1764,12 @@
                 if (finished) return;
                 submit.disabled = false;
                 if (res && res.ok) { finish(true); return; }
-                err.textContent = res && res.reason === 'backoff' ? 'Too many attempts. Wait before trying again.' : 'Incorrect access code.';
+                err.textContent = res && res.reason === 'backoff' ? _alloS2T("device_storage.ui.too_many_attempts_wait_before_trying", "Too many attempts. Wait before trying again.") : _alloS2T("device_storage.ui.incorrect_access_code", "Incorrect access code.");
                 if (input.isConnected) input.focus();
               }, function () {
                 if (finished) return;
                 submit.disabled = false;
-                err.textContent = 'Could not verify access code.';
+                err.textContent = _alloS2T("device_storage.ui.could_not_verify_access_code", "Could not verify access code.");
               });
             };
             try { input.focus(); } catch (_) {}
@@ -1772,10 +1785,10 @@
           line.style.cssText = 'display:flex;align-items:center;gap:8px;margin:3px 0;';
           var label = document.createElement('span');
           label.style.cssText = 'flex:1;';
-          label.textContent = info.ns + ' — ' + info.count + ' record(s), ~' + info.bytes + ' B';
+          label.textContent = info.ns + ' — ' + info.count + (" " + _alloS2T("device_storage.ui.record_s", "record(s), ~")) + info.bytes + ' B';
           var exp = document.createElement('button');
           exp.type = 'button';
-          exp.textContent = 'Export';
+          exp.textContent = _alloS2T("device_storage.ui.export", "Export");
           exp.style.cssText = btnCss + 'padding:2px 8px;';
           exp.onclick = function () {
             if (isProbeBlockedForLearner()) { probeNotice('Export is disabled in student mode.'); return; }
@@ -1792,7 +1805,7 @@
           };
           var del = document.createElement('button');
           del.type = 'button';
-          del.textContent = 'Erase';
+          del.textContent = _alloS2T("device_storage.ui.erase", "Erase");
           del.style.cssText = btnCss + 'padding:2px 10px;' + (dark ? 'background:#7f1d1d;color:#fecaca;border-color:#f87171;' : 'background:#fef2f2;color:#991b1b;border-color:#b91c1c;');
           del.onclick = function () {
             if (isProbeBlockedForLearner()) { probeNotice('Erasing stored data is disabled in student mode.'); return; }
@@ -1813,29 +1826,29 @@
         });
       }).catch(function (e) {
         if (loadId !== dataLoadSeq) return;
-        out.textContent = 'Could not load stored data: ' + ((e && (e.code || e.message)) || _dsStr(e));
+        out.textContent = (_alloS2T("device_storage.ui.could_not_load_stored_data", "Could not load stored data:") + " ") + ((e && (e.code || e.message)) || _dsStr(e));
       });
     };
 
     runBtn.onclick = function () {
       if (isProbeBlockedForLearner()) {
-        out.textContent = 'Device storage review is disabled in student mode.';
+        out.textContent = _alloS2T("device_storage.ui.device_storage_review_is_disabled_in", "Device storage review is disabled in student mode.");
         return;
       }
       runBtn.disabled = true;
-      runBtn.textContent = '… probing (up to ~15s)';
+      runBtn.textContent = _alloS2T("device_storage.ui.probing_up_to_15s", "… probing (up to ~15s)");
       out.textContent = '';
       api.probe().then(function (res) {
         out.textContent =
-          'POPUP channel:  ' + res.summary.popup + '\n\n' +
-          'IFRAME channel: ' + res.summary.iframe + '\n\n' +
-          '(popup needs the click you just made; iframe needs no gesture — ' +
-          'if the iframe persists, features can save silently)';
+          (_alloS2T("device_storage.ui.popup_channel", "POPUP channel:") + "  ") + res.summary.popup + '\n\n' +
+          (_alloS2T("device_storage.ui.iframe_channel", "IFRAME channel:") + " ") + res.summary.iframe + '\n\n' +
+          (_alloS2T("device_storage.ui.popup_needs_the_click_you_just", "(popup needs the click you just made; iframe needs no gesture —") + " ") +
+          _alloS2T("device_storage.ui.if_the_iframe_persists_features_can", "if the iframe persists, features can save silently)");
       }, function (err) {
-        out.textContent = 'Probe failed: ' + ((err && (err.code || err.message)) || _dsStr(err));
+        out.textContent = (_alloS2T("device_storage.ui.probe_failed", "Probe failed:") + " ") + ((err && (err.code || err.message)) || _dsStr(err));
       }).then(function () {
         runBtn.disabled = false;
-        runBtn.textContent = '▶ Run probe again';
+        runBtn.textContent = _alloS2T("device_storage.ui.run_probe_again", "▶ Run probe again");
       });
     };
 

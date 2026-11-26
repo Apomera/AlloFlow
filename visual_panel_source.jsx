@@ -1,3 +1,16 @@
+var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 // HTML sanitizer — delegates to window.sanitizeHtml if AlloFlowANTI.txt's version is loaded;
 // falls back to strict HTML entity escaping when running standalone.
 function sanitizeHtml(html) {
@@ -253,7 +266,7 @@ async function encodeFramesToGif(framesBase64, width, height, fps = 3) {
     return 'data:image/gif;base64,' + btoa(binary);
 }
 
-async function generateVisualPlan(concept, gradeLevel, studentLanguage, artStyle = "", customInstructions = "", signal = null, deps = {}) {
+async function generateVisualPlan(concept, gradeLevel, studentLanguage, artStyle = "", customInstructions = "", signal = null, deps = {}) { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
   const { callGemini, cleanJson, warnLog = function () {} } = deps || {};
   if (!_vpAiUsable('text', callGemini)) {
       return { layout: 'single', title: String(concept || ''), panels: [{ id: 'single', role: '', imagenPrompt: '', caption: String(concept || ''), labels: [], imageUrl: null, failed: false }] };
@@ -321,7 +334,7 @@ Notes on the schema: "type" defaults to "image" if omitted — only specify it a
   // (GIF pauses briefly), and a missing motionPrompt downgrades to static.
 
 
-async function generateAnimatedPanel(panel, targetWidth = 400, targetQual = 0.8, artStyle = "", signal = null, deps = {}) {
+async function generateAnimatedPanel(panel, targetWidth = 400, targetQual = 0.8, artStyle = "", signal = null, deps = {}) { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
   const { callGemini, callGeminiImageEdit, callImagen, warnLog = function () {} } = deps || {};
   if (!_vpAiUsable('images', callImagen)) {
       return { ...panel, imageUrl: null, failed: false };
@@ -403,7 +416,7 @@ async function generateAnimatedPanel(panel, targetWidth = 400, targetQual = 0.8,
   // ── Visual-panel user-driven mutations (animate/regen-frame/delete-frame) ──
 
 
-async function executeVisualPlan(plan, targetWidth = 400, targetQual = 0.8, artStyle = "", signal = null, deps = {}) {
+async function executeVisualPlan(plan, targetWidth = 400, targetQual = 0.8, artStyle = "", signal = null, deps = {}) { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
   const safeDeps = deps || {};
   if ((typeof window !== 'undefined' && window.AlloImageGeneration?.isEnabled() === false) || !_vpAiUsable('images', safeDeps.callImagen)) {
       return { ...plan, panels: (plan?.panels || []).map(panel => ({ ...panel, imageUrl: null, failed: false })) };
@@ -533,7 +546,7 @@ function _vpGradeLabelsLocally(keys, answers, isFillBlank, t) {
   };
 }
 
-const VisualPanelGrid = React.memo(({ visualPlan, onRefinePanel, onAnimatePanel, onRegenerateFrame, onDeleteFrame, onDuplicateFrame, onReorderFrame, onSetPanelFps, onUpdateLabel, onUpdatePanel, language, onSpeak, t = (k) => k, initialAnnotations, onAnnotationsChange, isTeacherMode, onChallengeSubmit, callGemini, readOnlyDrawings, onRetryFailed }) => {
+const VisualPanelGrid = React.memo(({ visualPlan, onRefinePanel, onAnimatePanel, onRegenerateFrame, onDeleteFrame, onDuplicateFrame, onReorderFrame, onSetPanelFps, onUpdateLabel, onUpdatePanel, language, onSpeak, t = (k) => k, initialAnnotations, onAnnotationsChange, isTeacherMode, onChallengeSubmit, callGemini, readOnlyDrawings, onRetryFailed }) => { if (typeof t === 'function') _alloW2PropT = t; 
     const [labelsHidden, setLabelsHidden] = React.useState(false);
     const [answerKeyRevealed, setAnswerKeyRevealed] = React.useState(false);
     const [confirmClearDrawings, setConfirmClearDrawings] = React.useState(false);
@@ -1792,7 +1805,7 @@ Return ONLY valid JSON:
         const allPoints = [...aiLabels, ...teacherLabels];
         if (allPoints.length === 0) return null;
         return (
-            <svg className="visual-leader-line" viewBox="0 0 100 100" preserveAspectRatio="none" role="group" aria-label="Movable label leader-line anchors" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 2 }}>
+            <svg className="visual-leader-line" viewBox="0 0 100 100" preserveAspectRatio="none" role="group" aria-label={_alloW2T("visual_panel.ui.movable_label_leader_line_anchors", "Movable label leader-line anchors")} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 2 }}>
                 {allPoints.map((pt, idx) => {
                     const tx = pt.anchorX !== null && pt.anchorX !== undefined ? pt.anchorX : 50;
                     const ty = pt.anchorY !== null && pt.anchorY !== undefined ? pt.anchorY : 50;
@@ -1808,7 +1821,7 @@ Return ONLY valid JSON:
                                     onPointerDown={(e) => handleAnchorMouseDown(panelIdx, pt.key, pt.type, e)}
                                     onMouseDown={(e) => handleAnchorMouseDown(panelIdx, pt.key, pt.type, e)}
                                     onKeyDown={(e) => handleAnchorKeyDown(panelIdx, pt.key, pt.type, tx, ty, e)}
-                                    tabIndex="0" role="button" aria-label="Move leader-line anchor with arrow keys; hold Shift for a larger step"
+                                    tabIndex="0" role="button" aria-label={_alloW2T("visual_panel.ui.move_leader_line_anchor_with_arrow", "Move leader-line anchor with arrow keys; hold Shift for a larger step")}
                                     onMouseEnter={(e) => { e.target.setAttribute('opacity', '0.9'); e.target.setAttribute('r', '2.2'); }}
                                     onMouseLeave={(e) => { e.target.setAttribute('opacity', '0'); e.target.setAttribute('r', '1.8'); }}
                             />
@@ -1910,7 +1923,7 @@ Return ONLY valid JSON:
     if (!hasVisualPanels) return null;
     return (
         <div>
-            <p id="visual-label-move-instructions" className="sr-only">Use arrow keys to move labels and leader-line anchors. Hold Shift for a larger step.</p>
+            <p id="visual-label-move-instructions" className="sr-only">{_alloW2T("visual_panel.ui.use_arrow_keys_to_move_labels", "Use arrow keys to move labels and leader-line anchors. Hold Shift for a larger step.")}</p>
             <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{labelMoveStatus}</div>
             <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{exportStatus}</div>
             <div className="visual-grid-controls" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', padding: '8px 12px', background: 'linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%)', borderRadius: '10px', border: '1px solid #e2e8f0', marginBottom: '8px', alignItems: 'center' }}>
@@ -1919,10 +1932,10 @@ Return ONLY valid JSON:
                     <button type="button"
                         onClick={() => setLabelsHidden(!labelsHidden)}
                         className={labelsHidden ? 'active' : ''}
-                        title={labelsHidden ? 'Show Labels' : 'Hide Labels (Self-Test)'}
+                        title={labelsHidden ? _alloW2T("visual_panel.ui.show_labels", "Show Labels") : _alloW2T("visual_panel.ui.hide_labels_self_test", "Hide Labels (Self-Test)")}
                         style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', background: labelsHidden ? '#4f46e5' : 'white', color: labelsHidden ? 'white' : '#475569', fontSize: '12px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }}
                     >
-                        {labelsHidden ? '👁️ Show' : '🏷️ Labels'}
+                        {labelsHidden ? _alloW2T("visual_panel.ui.show", "👁️ Show") : _alloW2T("visual_panel.ui.labels", "🏷️ Labels")}
                     </button>
                     <button type="button"
                         aria-label={t('common.add_label')}
@@ -1930,9 +1943,7 @@ Return ONLY valid JSON:
                         className={addingLabelPanel !== null ? 'active' : ''}
                         title={t('common.click_then_click_on_a_panel_to_place_a_label')}
                         style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', background: addingLabelPanel !== null ? '#4f46e5' : 'white', color: addingLabelPanel !== null ? 'white' : '#475569', fontSize: '12px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }}
-                    >
-                        ➕ Add Label
-                    </button>
+                    >{_alloW2T("visual_panel.ui.add_label", "➕ Add Label")}</button>
                 </div>
                 )}
                 <div style={{ width: '1px', height: '20px', background: '#e2e8f0' }} />
@@ -1952,7 +1963,7 @@ Return ONLY valid JSON:
                         const colorName = {'#ef4444':'Red','#f59e0b':'Amber','#22c55e':'Green','#3b82f6':'Blue','#8b5cf6':'Purple','#1e293b':'Dark'}[c] || c;
                         return (
                         <div key={c} onClick={() => setDrawingColor(c)} onKeyDown={(e) => { if (_vpIsImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDrawingColor(c); } }}
-                            role="radio" aria-checked={drawingColor === c} aria-label={`${colorName} drawing color`} tabIndex={0}
+                            role="radio" aria-checked={drawingColor === c} aria-label={_alloW2T("visual_panel.ui.drawing_color", "{v1} drawing color", { v1: colorName })} tabIndex={0}
                             title={colorName} style={{ width: 24, height: 24, borderRadius: '50%', background: c, border: drawingColor === c ? '2px solid #1e293b' : '2px solid transparent', cursor: 'pointer', transition: 'transform 0.15s', transform: drawingColor === c ? 'scale(1.2)' : 'scale(1)' }} />
                     ); })}
                 </div>
@@ -1966,10 +1977,10 @@ Return ONLY valid JSON:
                         setDrawings({});
                     }}
                     onBlur={() => { if (confirmClearDrawings) setConfirmClearDrawings(false); }}
-                    title={confirmClearDrawings ? 'Click again to clear drawings (Undo available)' : t('common.clear_drawings')}
-                    aria-label={confirmClearDrawings ? 'Confirm clear all drawings' : t('common.clear_all_drawings')}
+                    title={confirmClearDrawings ? _alloW2T("visual_panel.ui.click_again_to_clear_drawings_undo", "Click again to clear drawings (Undo available)") : t('common.clear_drawings')}
+                    aria-label={confirmClearDrawings ? _alloW2T("visual_panel.ui.confirm_clear_all_drawings", "Confirm clear all drawings") : t('common.clear_all_drawings')}
                     style={{ padding: '4px 8px', borderRadius: '6px', border: confirmClearDrawings ? '1px solid #dc2626' : '1px solid #fecaca', background: confirmClearDrawings ? '#dc2626' : '#fff1f2', color: confirmClearDrawings ? 'white' : '#b91c1c', cursor: 'pointer', fontSize: '12px', fontWeight: 600, marginLeft: 'auto' }}
-                >{confirmClearDrawings ? 'Confirm clear?' : '🗑️ Clear'}</button>
+                >{confirmClearDrawings ? _alloW2T("visual_panel.ui.confirm_clear", "Confirm clear?") : _alloW2T("visual_panel.ui.clear", "🗑️ Clear")}</button>
                 <div style={{ width: "1px", height: "20px", background: "#e2e8f0" }} />
                 {!isStudentChallenge && (
                     <button type="button"
@@ -1982,9 +1993,7 @@ Return ONLY valid JSON:
                         title={t('common.download_all_panels_as_png_images')}
                         aria-label={t('common.export_all_panels_as_png_images')}
                         style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #cbd5e1", background: "white", color: "#475569", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}
-                    >
-                        📸 Export All
-                    </button>
+                    >{_alloW2T("visual_panel.ui.export_all", "📸 Export All")}</button>
                 )}
                 {isTeacherMode && !isStudentChallenge && (
                     challengeMode ? (
@@ -1994,15 +2003,13 @@ Return ONLY valid JSON:
                                 title={t('common.deactivate_label_challenge')}
                                 style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #16a34a", background: "#15803d", color: "white", fontSize: "12px", fontWeight: 700, cursor: "pointer" }}
                             >
-                                🏆 {challengeType === 'fill-blank' ? 'Fill-in-Blank' : 'From Scratch'} ✓
+                                🏆 {challengeType === 'fill-blank' ? _alloW2T("visual_panel.ui.fill_in_blank", "Fill-in-Blank") : _alloW2T("visual_panel.ui.from_scratch", "From Scratch")} ✓
                             </button>
                             <button type="button"
                                 onClick={() => setChallengeType(challengeType === 'fill-blank' ? 'scratch' : 'fill-blank')}
                                 title={t('common.switch_challenge_mode')}
                                 style={{ display: "flex", alignItems: "center", gap: "3px", padding: "5px 10px", borderRadius: "6px", border: "1px solid #d1d5db", background: "white", color: "#475569", fontSize: "11px", fontWeight: 600, cursor: "pointer" }}
-                            >
-                                🔄 Switch
-                            </button>
+                            >{_alloW2T("visual_panel.ui.switch", "🔄 Switch")}</button>
                         </div>
                     ) : (
                         <div style={{ display: "flex", gap: "4px", alignItems: "center" }}>
@@ -2010,17 +2017,13 @@ Return ONLY valid JSON:
                                 onClick={() => handleToggleChallenge('fill-blank')}
                                 title={t('common.students_fill_in_blank_labels_at_existing_position')}
                                 style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #86efac", background: "#f0fdf4", color: "#15803d", fontSize: "12px", fontWeight: 700, cursor: "pointer" }}
-                            >
-                                🔤 Fill-in-Blank
-                            </button>
+                            >{_alloW2T("visual_panel.ui.fill_in_blank_2", "🔤 Fill-in-Blank")}</button>
                             <button type="button"
                                 onClick={() => handleToggleChallenge('scratch')}
                                 title={t('common.students_place_labels_from_scratch')}
                                 aria-label={t('common.set_label_challenge_mode_from_scratch')}
                                 style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #93c5fd", background: "#eff6ff", color: "#1d4ed8", fontSize: "12px", fontWeight: 700, cursor: "pointer" }}
-                            >
-                                🎯 From Scratch
-                            </button>
+                            >{_alloW2T("visual_panel.ui.from_scratch_2", "🎯 From Scratch")}</button>
                         </div>
                     )
                 )}
@@ -2029,54 +2032,49 @@ Return ONLY valid JSON:
                         {!isFillBlank && (
                             <button type="button"
                                 onClick={() => setAddingLabelPanel(addingLabelPanel !== null ? null : -1)}
-                                aria-label={addingLabelPanel !== null ? "Cancel adding label" : "Add a label to the diagram"}
+                                aria-label={addingLabelPanel !== null ? _alloW2T("visual_panel.ui.cancel_adding_label", "Cancel adding label") : _alloW2T("visual_panel.ui.add_a_label_to_the_diagram", "Add a label to the diagram")}
                                 aria-pressed={addingLabelPanel !== null}
                                 style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: addingLabelPanel !== null ? "1px solid #4f46e5" : "1px solid #cbd5e1", background: addingLabelPanel !== null ? "#4f46e5" : "white", color: addingLabelPanel !== null ? "white" : "#475569", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}
-                            >
-                                ➕ Add Label
-                            </button>
+                            >{_alloW2T("visual_panel.ui.add_label", "➕ Add Label")}</button>
                         )}
                         <button type="button"
                             onClick={handleChallengeSubmit}
                             disabled={isAnalyzing || (isFillBlank ? Object.values(fillBlankAnswers).filter(v => v && v.trim()).length === 0 : Object.keys(studentLabels).length === 0)}
                             style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #4f46e5", background: "#4f46e5", color: "white", fontSize: "12px", fontWeight: 700, cursor: isAnalyzing ? "wait" : "pointer", opacity: (isFillBlank ? Object.values(fillBlankAnswers).filter(v => v && v.trim()).length === 0 : Object.keys(studentLabels).length === 0) ? 0.5 : 1 }}
                         >
-                            {isAnalyzing ? "⏳ Analyzing..." : "✅ Submit Answers"}
+                            {isAnalyzing ? _alloW2T("visual_panel.ui.analyzing", "⏳ Analyzing...") : _alloW2T("visual_panel.ui.submit_answers", "✅ Submit Answers")}
                         </button>
                         <span style={{ fontSize: "11px", color: "#6366f1", fontWeight: 600 }}>
                             {isFillBlank
-                                ? `${Object.values(fillBlankAnswers).filter(v => v && v.trim()).length} answer${Object.values(fillBlankAnswers).filter(v => v && v.trim()).length !== 1 ? 's' : ''} filled`
-                                : `${Object.values(studentLabels).flat().length} label${Object.values(studentLabels).flat().length !== 1 ? 's' : ''} placed`}
+                                ? _alloW2T("visual_panel.ui.answer_filled", "{v1} answer{v2} filled", { v1: Object.values(fillBlankAnswers).filter(v => v && v.trim()).length, v2: Object.values(fillBlankAnswers).filter(v => v && v.trim()).length !== 1 ? 's' : '' })
+                                : _alloW2T("visual_panel.ui.label_placed", "{v1} label{v2} placed", { v1: Object.values(studentLabels).flat().length, v2: Object.values(studentLabels).flat().length !== 1 ? 's' : '' })}
                         </span>
                     </div>
                 )}
                 {challengeSubmitted && (
                     <div style={{ display: "flex", gap: "4px", alignItems: "center" }}>
-                        <button type="button" onClick={() => setShowComparison(!showComparison)} aria-label={showComparison ? "Hide label comparison results" : "Show label comparison results"} aria-expanded={showComparison} style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #6366f1", background: showComparison ? "#4f46e5" : "#eef2ff", color: showComparison ? "white" : "#4f46e5", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
-                            {showComparison ? "📋 Hide Comparison" : "📋 Show Comparison"}
+                        <button type="button" onClick={() => setShowComparison(!showComparison)} aria-label={showComparison ? _alloW2T("visual_panel.ui.hide_label_comparison_results", "Hide label comparison results") : _alloW2T("visual_panel.ui.show_label_comparison_results", "Show label comparison results")} aria-expanded={showComparison} style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #6366f1", background: showComparison ? "#4f46e5" : "#eef2ff", color: showComparison ? "white" : "#4f46e5", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
+                            {showComparison ? _alloW2T("visual_panel.ui.hide_comparison", "📋 Hide Comparison") : _alloW2T("visual_panel.ui.show_comparison", "📋 Show Comparison")}
                         </button>
-                        <button type="button" onClick={handleResetChallenge} aria-label={t('common.reset_the_challenge_and_try_again')} style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #f59e0b", background: "#fffbeb", color: "#b45309", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
-                            🔄 Try Again
-                        </button>
-                        <span role="status" aria-live="polite" aria-atomic="true" aria-label={`Your score is ${challengeResult?.score || 0} percent`} style={{ fontSize: "13px", fontWeight: 800, color: challengeResult?.score >= 80 ? "#16a34a" : challengeResult?.score >= 50 ? "#f59e0b" : "#ef4444" }}>
-                            Score: {challengeResult?.score || 0}%
+                        <button type="button" onClick={handleResetChallenge} aria-label={t('common.reset_the_challenge_and_try_again')} style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #f59e0b", background: "#fffbeb", color: "#b45309", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>{_alloW2T("visual_panel.ui.try_again", "🔄 Try Again")}</button>
+                        <span role="status" aria-live="polite" aria-atomic="true" aria-label={_alloW2T("visual_panel.ui.your_score_is_percent", "Your score is {v1} percent", { v1: challengeResult?.score || 0 })} style={{ fontSize: "13px", fontWeight: 800, color: challengeResult?.score >= 80 ? "#16a34a" : challengeResult?.score >= 50 ? "#f59e0b" : "#ef4444" }}>{_alloW2T("visual_panel.ui.score", "Score:")} {challengeResult?.score || 0}%
                         </span>
                     </div>
                 )}
             </div>
             {visualPlan.title && <div style={{ textAlign: 'center', margin: '0 0 10px 0', padding: '8px 16px', background: 'linear-gradient(135deg, #eef2ff 0%, #e0e7ff 50%, #c7d2fe 100%)', borderRadius: '10px', border: '1px solid rgba(99,102,241,0.2)' }}>
                 <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#312e81', margin: 0, letterSpacing: '0.02em', fontFamily: "'Inter','Segoe UI',system-ui,sans-serif" }}>{visualPlan.title}</h3>
-                {visualPlan.layout && <span style={{ fontSize: '11px', color: '#6366f1', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{visualPlan.layout.replace('-', ' ')} view</span>}
+                {visualPlan.layout && <span style={{ fontSize: '11px', color: '#6366f1', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{visualPlan.layout.replace('-', ' ')} {_alloW2T("visual_panel.ui.view", "view")}</span>}
             </div>}
             {isStudentChallenge && !challengeSubmitted && (
                 <div style={{ textAlign: "center", padding: "10px 16px", background: isFillBlank ? "linear-gradient(135deg, #dcfce7 0%, #d1fae5 100%)" : "linear-gradient(135deg, #dbeafe 0%, #e0e7ff 100%)", borderRadius: "10px", border: isFillBlank ? "1px solid #86efac" : "1px solid #93c5fd", marginBottom: "8px" }}>
-                    <div role="status" aria-live="polite" aria-atomic="true" style={{ fontSize: "14px", fontWeight: 700, color: isFillBlank ? "#166534" : "#1e40af" }}>🏆 Label Challenge: {isFillBlank ? 'Fill in the Blanks' : 'Label from Scratch'}</div>
+                    <div role="status" aria-live="polite" aria-atomic="true" style={{ fontSize: "14px", fontWeight: 700, color: isFillBlank ? "#166534" : "#1e40af" }}>{_alloW2T("visual_panel.ui.label_challenge", "🏆 Label Challenge:")} {isFillBlank ? _alloW2T("visual_panel.ui.fill_in_the_blanks", "Fill in the Blanks") : _alloW2T("visual_panel.ui.label_from_scratch", "Label from Scratch")}</div>
                     <div style={{ fontSize: "12px", color: isFillBlank ? "#16a34a" : "#3b82f6", marginTop: "2px" }}>
                         {isFillBlank
                             ? (_vpAiUsable('text', callGemini)
-                                ? "Type the correct label in each blank field. Use your own words — synonyms and paraphrases are accepted!"
-                                : "Type the matching label in each blank field (exact or near-exact spelling).")
-                            : 'Click "➕ Add Label" then click on the diagram to place labels. Edit text by typing in the label.'}
+                                ? _alloW2T("visual_panel.ui.type_the_correct_label_in_each", "Type the correct label in each blank field. Use your own words — synonyms and paraphrases are accepted!")
+                                : _alloW2T("visual_panel.ui.type_the_matching_label_in_each", "Type the matching label in each blank field (exact or near-exact spelling)."))
+                            : _alloW2T("visual_panel.ui.click_add_label_then_click_on", "Click \"➕ Add Label\" then click on the diagram to place labels. Edit text by typing in the label.")}
                     </div>
                 </div>
             )}
@@ -2088,14 +2086,14 @@ Return ONLY valid JSON:
             <div className={`visual-panel-grid layout-${visualPlan.layout || 'single'}`} data-labels-hidden={labelsHidden ? 'true' : undefined}>
                 {orderedPanels.map((panel, panelIdx) => (
                     <React.Fragment key={panel.id || panelIdx}>
-                        <figure className="visual-panel" style={{ position: "relative" }} aria-label={`Diagram panel ${panelIdx + 1}${panel.role ? ': ' + panel.role : ''}`}>
+                        <figure className="visual-panel" style={{ position: "relative" }} aria-label={_alloW2T("visual_panel.ui.diagram_panel", "Diagram panel {v1}{v2}", { v1: panelIdx + 1, v2: panel.role ? ': ' + panel.role : '' })}>
                             {panel.role && (
                                 <span className="visual-panel-role" style={{ display: "block", textAlign: "center", fontWeight: 800 }}>
-                                    {panel.role === 'before' ? '⬅️ Before' :
-                                     panel.role === 'after' ? '➡️ After' :
-                                     panel.role === 'step' ? `Step ${panelIdx + 1}` :
+                                    {panel.role === 'before' ? _alloW2T("visual_panel.ui.before", "⬅️ Before") :
+                                     panel.role === 'after' ? _alloW2T("visual_panel.ui.after", "➡️ After") :
+                                     panel.role === 'step' ? _alloW2T("visual_panel.ui.step", "Step {v1}", { v1: panelIdx + 1 }) :
                                      panel.role === 'left' || panel.role === 'right' ?
-                                       (panel.title || (panel.caption && panel.caption.match(/\*\*(.+?)\*\*/) ? panel.caption.match(/\*\*(.+?)\*\*/)[1] : (panel.caption ? panel.caption.replace(/\*\*(.+?)\*\*/g, '$1').split(/\s+/).slice(0, 4).join(' ') : `Panel ${panelIdx + 1}`))) :
+                                       (panel.title || (panel.caption && panel.caption.match(/\*\*(.+?)\*\*/) ? panel.caption.match(/\*\*(.+?)\*\*/)[1] : (panel.caption ? panel.caption.replace(/\*\*(.+?)\*\*/g, '$1').split(/\s+/).slice(0, 4).join(' ') : _alloW2T("visual_panel.ui.panel", "Panel {v1}", { v1: panelIdx + 1 })))) :
                                      panel.role}
                                 </span>
                             )}
@@ -2105,10 +2103,10 @@ Return ONLY valid JSON:
                                     type="button"
                                     className="visual-panel-add-label-target"
                                     onClick={(e) => isStudentChallenge ? handleAddStudentLabel(panelIdx, e) : handleAddUserLabel(panelIdx, e)}
-                                    aria-label={`Place a new label in diagram panel ${panelIdx + 1}. Keyboard activation places it in the center; pointer activation uses the selected location.`}
+                                    aria-label={_alloW2T("visual_panel.ui.place_a_new_label_in_diagram", "Place a new label in diagram panel {v1}. Keyboard activation places it in the center; pointer activation uses the selected location.", { v1: panelIdx + 1 })}
                                     style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 8, border: '3px dashed #4f46e5', background: 'rgba(238,242,255,0.12)', cursor: 'crosshair' }}
                                 >
-                                    <span className="sr-only">Place new label</span>
+                                    <span className="sr-only">{_alloW2T("visual_panel.ui.place_new_label", "Place new label")}</span>
                                 </button>
                             )}
                             {placingLabel && placingLabel.panelIdx === panelIdx && (
@@ -2192,16 +2190,16 @@ Return ONLY valid JSON:
                                     const altTextMod = typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.AltText : null;
                                     return (
                                         <>
-                                            {safeImgSrc && <img src={safeImgSrc} alt={panel.decorative ? '' : (((!overrideUrl || !panelDescriptionStale(panel, overrideUrl, altTextMod)) && panel.alt) || panel.caption || `Panel ${panelIdx + 1}`)} role={panel.decorative ? 'presentation' : undefined} loading="lazy" style={{ width: '100%', display: 'block', maxHeight: '320px', objectFit: 'contain', background: '#f8fafc' }} />}
+                                            {safeImgSrc && <img src={safeImgSrc} alt={panel.decorative ? '' : (((!overrideUrl || !panelDescriptionStale(panel, overrideUrl, altTextMod)) && panel.alt) || panel.caption || _alloW2T("visual_panel.ui.panel", "Panel {v1}", { v1: panelIdx + 1 }))} role={panel.decorative ? 'presentation' : undefined} loading="lazy" style={{ width: '100%', display: 'block', maxHeight: '320px', objectFit: 'contain', background: '#f8fafc' }} />}
                                             {renderAltField(panel, panelIdx)}
                                         </>
                                     );
                                 })()
                             ) : panel.failed ? (
                                 <div data-panel-failed="true" style={{ minHeight: 120, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 12, background: '#fef2f2', color: '#7f1d1d', textAlign: 'center' }}>
-                                    <p role="status" style={{ margin: 0, fontSize: 13, fontWeight: 600 }}>{ts('visuals.panel_failed') || 'This picture could not be made.'}</p>
+                                    <p role="status" style={{ margin: 0, fontSize: 13, fontWeight: 600 }}>{ts('visuals.panel_failed') || _alloW2T("visual_panel.ui.this_picture_could_not_be_made", "This picture could not be made.")}</p>
                                     {isTeacherMode && typeof onRetryFailed === 'function' && (
-                                        <button type="button" onClick={(e) => { e.stopPropagation(); onRetryFailed(); }} style={{ minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1px solid #b91c1c', background: 'white', color: '#7f1d1d', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>{ts('visuals.panel_failed_retry') || 'Make the pictures again'}</button>
+                                        <button type="button" onClick={(e) => { e.stopPropagation(); onRetryFailed(); }} style={{ minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1px solid #b91c1c', background: 'white', color: '#7f1d1d', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>{ts('visuals.panel_failed_retry') || _alloW2T("visual_panel.ui.make_the_pictures_again", "Make the pictures again")}</button>
                                     )}
                                 </div>
                             ) : (
@@ -2225,18 +2223,18 @@ Return ONLY valid JSON:
                                         key={labelIdx}
                                         className="visual-label"
                                         style={{...pos, display: 'flex', alignItems: 'center', gap: '4px', background: showFillInput ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.92)', backdropFilter: 'blur(8px)', padding: '6px 14px', borderRadius: '8px', border: showFillInput ? '2px solid #86efac' : '2px solid rgba(99,102,241,0.5)', boxShadow: showFillInput ? '0 2px 12px rgba(22,163,74,0.2)' : '0 2px 12px rgba(99,102,241,0.2)', fontWeight: 800, fontSize: '13px', color: '#1e1b4b', cursor: showFillInput ? 'text' : 'grab', userSelect: 'none', touchAction: 'none', fontFamily: "'Inter','Segoe UI',system-ui,sans-serif"}}
-                                        title={showFillInput ? "Type the correct label" : "Label controls"}
+                                        title={showFillInput ? _alloW2T("visual_panel.ui.type_the_correct_label", "Type the correct label") : _alloW2T("visual_panel.ui.label_controls", "Label controls")}
                                         role="group"
-                                        aria-label={showFillInput ? `Blank label ${labelIdx + 1} — type your answer` : `Label ${labelText} controls`}
+                                        aria-label={showFillInput ? _alloW2T("visual_panel.ui.blank_label_type_your_answer", "Blank label {v1} — type your answer", { v1: labelIdx + 1 }) : _alloW2T("visual_panel.ui.label_controls_2", "Label {v1} controls", { v1: labelText })}
                                     >
                                         {showFillInput ? (
                                             <input
                                                 autoFocus={false}
-                                                placeholder={"Label " + (labelIdx + 1) + "..."}
+                                                placeholder={(_alloW2T("visual_panel.ui.label", "Label") + " ") + (labelIdx + 1) + "..."}
                                                 value={fillBlankAnswers[panelIdx + '-' + labelIdx] || ''}
                                                 onChange={(e) => { if (crisisAlert) setCrisisAlert(''); setFillBlankAnswers(prev => ({...prev, [panelIdx + '-' + labelIdx]: e.target.value})); }}
                                                 onMouseDown={(e) => e.stopPropagation()}
-                                                aria-label={`Label ${labelIdx + 1} on panel ${panelIdx + 1} — type your answer`}
+                                                aria-label={_alloW2T("visual_panel.ui.label_on_panel_type_your_answer", "Label {v1} on panel {v2} — type your answer", { v1: labelIdx + 1, v2: panelIdx + 1 })}
                                                 style={{ border: 'none', background: 'transparent', fontWeight: 700, fontSize: '13px', color: '#166534', width: Math.max(80, (fillBlankAnswers[panelIdx + '-' + labelIdx] || '').length * 9) + 'px', fontFamily: "'Inter','Segoe UI',system-ui,sans-serif" }}
                                                 disabled={challengeSubmitted}
                                             />
@@ -2247,7 +2245,7 @@ Return ONLY valid JSON:
                                                 onMouseDown={(e) => e.stopPropagation()}
                                                 onBlur={(e) => handleLabelChange(panelIdx, labelIdx, e.target.value)}
                                                 onKeyDown={(e) => { if (_vpIsImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') handleLabelChange(panelIdx, labelIdx, e.target.value); }}
-                                                aria-label={`Edit label ${labelIdx + 1} on panel ${panelIdx + 1}`}
+                                                aria-label={_alloW2T("visual_panel.ui.edit_label_on_panel", "Edit label {v1} on panel {v2}", { v1: labelIdx + 1, v2: panelIdx + 1 })}
                                             />
                                         ) : (
                                             <button
@@ -2259,7 +2257,7 @@ Return ONLY valid JSON:
                                                 onDoubleClick={() => handleLabelClick(panelIdx, labelIdx)}
                                                 aria-describedby="visual-label-move-instructions"
                                                 aria-keyshortcuts="Enter ArrowUp ArrowDown ArrowLeft ArrowRight"
-                                                aria-label={`Label: ${labelText}. Press Enter to edit; use arrow keys to move.`}
+                                                aria-label={_alloW2T("visual_panel.ui.label_press_enter_to_edit_use", "Label: {v1}. Press Enter to edit; use arrow keys to move.", { v1: labelText })}
                                                 style={{ border: 'none', background: 'transparent', color: 'inherit', font: 'inherit', fontWeight: 'inherit', padding: '4px', minHeight: '32px', cursor: 'grab', touchAction: 'none' }}
                                             >
                                                 <span style={{ pointerEvents: 'none' }}>{labelText}</span>
@@ -2271,7 +2269,7 @@ Return ONLY valid JSON:
                                             className="label-delete-btn"
                                             onMouseDown={(e) => e.stopPropagation()}
                                             onClick={(e) => { e.stopPropagation(); onUpdateLabel(panelIdx, labelIdx, null); }}
-                                            aria-label={`Remove label ${label.text || label} from panel ${panelIdx + 1}`}
+                                            aria-label={_alloW2T("visual_panel.ui.remove_label_from_panel", "Remove label {v1} from panel {v2}", { v1: label.text || label, v2: panelIdx + 1 })}
                                             style={{ cursor: 'pointer', fontSize: '14px', lineHeight: 1, color: '#b91c1c', marginLeft: '6px', padding: 0, minWidth: '32px', minHeight: '32px', border: '1px solid #fecaca', borderRadius: '6px', background: '#fff1f2' }}
                                             title={t('common.remove_label')}
                                         >✕</button>}
@@ -2286,8 +2284,8 @@ Return ONLY valid JSON:
                                     key={`user-${uLabel.id}`}
                                     className="visual-label"
                                     style={{ position: 'absolute', display: 'flex', alignItems: 'center', gap: '4px', left: `${uLabel.x}%`, top: `${uLabel.y}%`, borderColor: isUserFillBlank ? '#86efac' : '#8b5cf6', background: isUserFillBlank ? 'rgba(255,255,255,0.95)' : 'rgba(245,243,255,0.95)', zIndex: 4, padding: '4px 10px', borderRadius: '8px', border: isUserFillBlank ? '2px solid #86efac' : '2px solid rgba(139,92,246,0.5)', boxShadow: isUserFillBlank ? '0 2px 12px rgba(22,163,74,0.2)' : '0 2px 8px rgba(139,92,246,0.15)', fontSize: '13px', fontWeight: 700, color: '#1e1b4b', cursor: isUserFillBlank ? 'text' : 'grab', userSelect: 'none', touchAction: 'none' }}
-                                    role="group" aria-label={isUserFillBlank ? 'Fill in this label' : uLabel.text + ' label controls'}
-                                    title={isUserFillBlank ? "Type the correct label" : "Label controls"}
+                                    role="group" aria-label={isUserFillBlank ? _alloW2T("visual_panel.ui.fill_in_this_label", "Fill in this label") : uLabel.text + (" " + _alloW2T("visual_panel.ui.label_controls_3", "label controls"))}
+                                    title={isUserFillBlank ? _alloW2T("visual_panel.ui.type_the_correct_label", "Type the correct label") : _alloW2T("visual_panel.ui.label_controls", "Label controls")}
                                 >
                                     {isUserFillBlank ? (
                                         <input
@@ -2296,7 +2294,7 @@ Return ONLY valid JSON:
                                             value={fillBlankAnswers[fillKey] || ''}
                                             onChange={(e) => setFillBlankAnswers(prev => ({...prev, [fillKey]: e.target.value}))}
                                             onMouseDown={(e) => e.stopPropagation()}
-                                            aria-label={`Teacher label ${uIdx + 1} on panel ${panelIdx + 1} — type your answer`}
+                                            aria-label={_alloW2T("visual_panel.ui.teacher_label_on_panel_type_your", "Teacher label {v1} on panel {v2} — type your answer", { v1: uIdx + 1, v2: panelIdx + 1 })}
                                             style={{ border: 'none', background: 'transparent', fontWeight: 700, fontSize: '13px', color: '#166534', width: Math.max(80, (fillBlankAnswers[fillKey] || '').length * 9) + 'px', fontFamily: "'Inter','Segoe UI',system-ui,sans-serif" }}
                                             disabled={challengeSubmitted}
                                         />
@@ -2307,7 +2305,7 @@ Return ONLY valid JSON:
                                             onMouseDown={(e) => e.stopPropagation()}
                                             onBlur={(e) => { handleUserLabelTextChange(panelIdx, uLabel.id, e.target.value); setEditingLabel(null); }}
                                             onKeyDown={(e) => { if (_vpIsImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') e.target.blur(); }}
-                                            aria-label={`Edit user label on panel ${panelIdx + 1}`}
+                                            aria-label={_alloW2T("visual_panel.ui.edit_user_label_on_panel", "Edit user label on panel {v1}", { v1: panelIdx + 1 })}
                                             style={{ cursor: 'text', border: 'none', background: 'transparent', fontWeight: 700, fontSize: '13px', color: '#1e1b4b', width: Math.max(50, uLabel.text.length * 9) + 'px', fontFamily: "'Inter','Segoe UI',system-ui,sans-serif" }}
                                         />
                                     ) : (
@@ -2320,7 +2318,7 @@ Return ONLY valid JSON:
                                             onDoubleClick={() => setEditingLabel({ panelIdx, labelIdx: `user-${uLabel.id}` })}
                                             aria-describedby="visual-label-move-instructions"
                                             aria-keyshortcuts="Enter ArrowUp ArrowDown ArrowLeft ArrowRight"
-                                            aria-label={uLabel.text + '. Press Enter to edit; use arrow keys to move.'}
+                                            aria-label={uLabel.text + _alloW2T("visual_panel.ui.press_enter_to_edit_use_arrow", ". Press Enter to edit; use arrow keys to move.")}
                                             style={{ border: 'none', background: 'transparent', color: 'inherit', font: 'inherit', fontWeight: 'inherit', padding: '4px', minHeight: '32px', cursor: 'grab', touchAction: 'none' }}
                                         >
                                             <span style={{ pointerEvents: 'none' }}>{uLabel.text}</span>
@@ -2332,7 +2330,7 @@ Return ONLY valid JSON:
                                         className="label-delete-btn"
                                         onMouseDown={(e) => e.stopPropagation()}
                                         onClick={(e) => { e.stopPropagation(); handleDeleteUserLabel(panelIdx, uLabel.id); }}
-                                        aria-label={`Remove label ${uLabel.text} from panel ${panelIdx + 1}`}
+                                        aria-label={_alloW2T("visual_panel.ui.remove_label_from_panel", "Remove label {v1} from panel {v2}", { v1: uLabel.text, v2: panelIdx + 1 })}
                                         style={{ cursor: 'pointer', fontSize: '14px', lineHeight: 1, color: '#b91c1c', padding: 0, marginLeft: '4px', minWidth: '32px', minHeight: '32px', border: '1px solid #fecaca', borderRadius: '6px', background: '#fff1f2' }}
                                         title={t('common.delete_label')}
                                     >✕</button>}
@@ -2355,12 +2353,12 @@ Return ONLY valid JSON:
                                         padding: "4px 10px", borderRadius: "8px", fontSize: "13px", fontWeight: 700, color: "#1e1b4b" }}
                                 >
                                     {!challengeSubmitted && (
-                                        <button type="button" className="label-delete-btn" onClick={() => handleDeleteStudentLabel(panelIdx, sLabel.id)} aria-label={`Remove student label from panel ${panelIdx + 1}`} style={{ background: "#fff1f2", border: "1px solid #fecaca", borderRadius: "6px", cursor: "pointer", fontSize: "14px", padding: 0, color: "#b91c1c", minWidth: "32px", minHeight: "32px" }}>✕</button>
+                                        <button type="button" className="label-delete-btn" onClick={() => handleDeleteStudentLabel(panelIdx, sLabel.id)} aria-label={_alloW2T("visual_panel.ui.remove_student_label_from_panel", "Remove student label from panel {v1}", { v1: panelIdx + 1 })} style={{ background: "#fff1f2", border: "1px solid #fecaca", borderRadius: "6px", cursor: "pointer", fontSize: "14px", padding: 0, color: "#b91c1c", minWidth: "32px", minHeight: "32px" }}>✕</button>
                                     )}
                                     {!challengeSubmitted ? (
                                         <input type="text" value={sLabel.text}
                                             onChange={(e) => handleStudentLabelTextChange(panelIdx, sLabel.id, e.target.value)}
-                                            aria-label={`Student label on panel ${panelIdx + 1}`}
+                                            aria-label={_alloW2T("visual_panel.ui.student_label_on_panel", "Student label on panel {v1}", { v1: panelIdx + 1 })}
                                             style={{ background: "transparent", border: "none", fontWeight: 700, fontSize: "13px", color: "#1e1b4b", width: Math.max(60, sLabel.text.length * 9) + "px", textAlign: "center" }} />
                                     ) : (
                                         <span>{sLabel.text}</span>
@@ -2375,7 +2373,7 @@ Return ONLY valid JSON:
                                 <button type="button"
                                     aria-label={t('common.refine_this_panel')}
                                     onClick={() => setRefiningPanelIdx(refiningPanelIdx === panelIdx ? null : panelIdx)}
-                                    title={'Refine this panel'}
+                                    title={_alloW2T("visual_panel.ui.refine_this_panel", "Refine this panel")}
                                 >
                                     ✏️
                                 </button>
@@ -2465,7 +2463,7 @@ Return ONLY valid JSON:
                                         defaultValue={captionOverrides[panelIdx] || panel.caption || ''}
                                         onBlur={(e) => { pushVisualSnapshot(); setCaptionOverrides(prev => ({...prev, [panelIdx]: e.target.value})); setEditingCaptionIdx(null); }}
                                         onKeyDown={(e) => { if (_vpIsImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.target.blur(); }}}
-                                        aria-label={`Edit caption for panel ${panelIdx + 1}`}
+                                        aria-label={_alloW2T("visual_panel.ui.edit_caption_for_panel", "Edit caption for panel {v1}", { v1: panelIdx + 1 })}
                                         style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid #c7d2fe', fontSize: '12px', fontFamily: "'Inter','Segoe UI',system-ui,sans-serif", resize: 'vertical', minHeight: '40px', textAlign: 'center', color: '#334155', lineHeight: 1.4 }}
                                     />
                                 </div>
@@ -2487,7 +2485,7 @@ Return ONLY valid JSON:
                                             className="no-print"
                                             onClick={(e) => { e.stopPropagation(); if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); setSpeakingCaptionIdx(null); setEditingCaptionIdx(panelIdx); }}
                                             onKeyDown={(e) => { if (_vpIsImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); setSpeakingCaptionIdx(null); setEditingCaptionIdx(panelIdx); } }}
-                                            aria-label={`Edit caption for panel ${panelIdx + 1}`}
+                                            aria-label={_alloW2T("visual_panel.ui.edit_caption_for_panel", "Edit caption for panel {v1}", { v1: panelIdx + 1 })}
                                             title={t('common.edit') || 'Edit caption'}
                                             style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: '32px', minWidth: '44px', padding: '2px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#ffffff', color: '#334155', fontSize: '11px', fontWeight: 600, cursor: 'pointer' }}
                                         >
@@ -2503,10 +2501,10 @@ Return ONLY valid JSON:
                                 <input
                                     value={refineInput}
                                     onChange={(e) => setRefineInput(e.target.value)}
-                                    placeholder={`Describe changes for Panel ${panelIdx + 1}...`}
+                                    placeholder={_alloW2T("visual_panel.ui.describe_changes_for_panel", "Describe changes for Panel {v1}...", { v1: panelIdx + 1 })}
                                     onKeyDown={(e) => { if (_vpIsImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') handleRefineSubmit(panelIdx); }}
                                     autoFocus
-                                    aria-label={`Describe changes for Panel ${panelIdx + 1}`}
+                                    aria-label={_alloW2T("visual_panel.ui.describe_changes_for_panel_2", "Describe changes for Panel {v1}", { v1: panelIdx + 1 })}
                                     style={{ flex: 1, padding: '6px 10px', borderRadius: 6, border: '1px solid #c7d2fe', fontSize: 12, fontFamily: "'Inter','Segoe UI',system-ui,sans-serif", }}
                                 />
                                 <button type="button"
@@ -2598,7 +2596,7 @@ Return ONLY valid JSON:
                                                         background: 'white', position: 'relative'
                                                     }}
                                                 >
-                                                    {src && <img src={src} alt={`Frame ${fIdx + 1}`} style={{ display: 'block', width: 56, height: 56, objectFit: 'cover' }} />}
+                                                    {src && <img src={src} alt={_alloW2T("visual_panel.ui.frame", "Frame {v1}", { v1: fIdx + 1 })} style={{ display: 'block', width: 56, height: 56, objectFit: 'cover' }} />}
                                                     <span style={{ position: 'absolute', bottom: 1, left: 2, fontSize: 9, fontWeight: 700, color: 'white', textShadow: '0 1px 2px rgba(0,0,0,0.6)' }}>{isAnchor ? '⚓' : (fIdx + 1)}</span>
                                                 </button>
                                                 {!isAnchor && onDeleteFrame && (

@@ -22,11 +22,13 @@ describe('Concept Pictionary WCAG 2.2 timed-round controls', () => {
 
   it('exposes an announced toggle and a frozen, reduced-motion countdown', () => {
     expect(source).toContain('aria-pressed={!!activeRoundMeta.isPaused}');
-    expect(source).toContain("activeRoundMeta.isPaused ? 'Resume timer' : 'Pause timer'");
+    expect(source).toContain('Resume timer');
+    expect(source).toContain('Pause timer');
     expect(source).toContain('role="timer" aria-live="off"');
-    expect(source).toContain('Timer paused at ${secs} seconds');
+    expect(source).toContain('Timer paused at {v1} seconds');
     expect(source).toContain('motion-reduce:transition-none');
-    expect(source).toContain("'Round paused' : 'Round live'");
+    expect(source).toContain('Round paused');
+    expect(source).toContain('Round live');
   });
 
   it('blocks drawing, undo, and guessing consistently while paused', () => {

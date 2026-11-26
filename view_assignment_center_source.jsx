@@ -608,7 +608,7 @@ function AssignmentCenterModal({
                           {tx('share_collect.add_question', '+ Add question')}
                         </button>
                       )}
-                      <span className="text-xs font-semibold text-slate-600">{safeSurveyItems.length}/12 questions</span>
+                      <span className="text-xs font-semibold text-slate-600">{tx('share_collect.survey_question_count', '{count}/12 questions', { count: safeSurveyItems.length })}</span>
                     </div>
                     {!surveyHasNamedQuestion && (
                       <p role="status" aria-live="polite" className="mt-2 text-xs font-bold text-amber-800">
@@ -786,7 +786,7 @@ function AssignmentCenterModal({
           )}
           {normalizedRowQuery && (
             <p role="status" aria-live="polite" className="mt-1.5 text-xs font-semibold text-indigo-900">
-              Showing {displayedRows.length} of {safeVisibleRows.length} assignments
+              {tx('share_collect.showing_assignments_count', 'Showing {shown} of {total} assignments', { shown: displayedRows.length, total: safeVisibleRows.length })}
             </p>
           )}
         </div>

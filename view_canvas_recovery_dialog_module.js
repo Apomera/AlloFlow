@@ -6,10 +6,30 @@ var React = window.React;
 if (!React) { console.error('[CanvasRecoveryDialogView] React not found on window'); return; }
 window.AlloModules = window.AlloModules || {};
 if (window.AlloModules.CanvasRecoveryDialogView) return;
+var _alloS2PropT = null;
+function _alloS2T(key, fallback, params) {
+  var fn = (typeof _alloS2PropT === 'function' ? _alloS2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try {
+      val = params !== undefined ? fn(key, params) : fn(key);
+    } catch (_) {
+      val = null;
+    }
+  }
+  var out = typeof val === 'string' && val.trim() && val !== key ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) {
+      out = out.split('{' + name + '}').join(String(params[name]));
+    });
+  }
+  return out;
+}
 // Auto-extracted cold-path view source. Edit this file, then rebuild its CDN module.
 
 // Extracted from AlloFlowANTI.txt (canvas-recovery-dialog).
 function CanvasRecoveryDialogView(props) {
+  if (props && typeof props.t === 'function') _alloS2PropT = props.t;
   const {
     ALLO_WORKSPACE_RECOVERY,
     RefreshCw,
@@ -380,7 +400,7 @@ function CanvasRecoveryDialogView(props) {
   }, t('storage.checking_canvas_note') || 'This can take a few seconds in Gemini Canvas.')) : canvasRecoveryDialogMode === 'vault-locked' ? typeof renderCanvasRecoveryLockedScreen === 'function' ? renderCanvasRecoveryLockedScreen() : null : canvasRecoveryDialogMode === 'error' ? /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
     role: "alert",
     className: "rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-800"
-  }, canvasRecoveryError || 'Saved work could not be checked on this device.'), /*#__PURE__*/React.createElement("div", {
+  }, canvasRecoveryError || _alloS2T("canvas_recovery.ui.saved_work_could_not_be_checked", "Saved work could not be checked on this device.")), /*#__PURE__*/React.createElement("div", {
     className: "mt-4 grid gap-3 sm:grid-cols-2"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -388,14 +408,14 @@ function CanvasRecoveryDialogView(props) {
     disabled: Boolean(canvasRecoveryBusyId),
     onClick: needsStorageApproval ? () => void approveAndRetryCanvasRecoveryStorage() : retryCanvasRecoveryStorage,
     className: `min-h-12 rounded-xl bg-indigo-700 px-4 py-3 font-black text-white hover:bg-indigo-800 disabled:opacity-60 ${_focusRing}`
-  }, canvasRecoveryBusyId === 'storage-retry' ? 'Checking…' : needsStorageApproval ? 'Open device storage' : 'Retry device recovery'), /*#__PURE__*/React.createElement("button", {
+  }, canvasRecoveryBusyId === 'storage-retry' ? _alloS2T("canvas_recovery.ui.checking", "Checking…") : needsStorageApproval ? _alloS2T("canvas_recovery.ui.open_device_storage", "Open device storage") : _alloS2T("canvas_recovery.ui.retry_device_recovery", "Retry device recovery")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     disabled: Boolean(canvasRecoveryBusyId),
     onClick: continueWithoutCanvasRecovery,
     className: `min-h-12 rounded-xl border-2 border-slate-300 px-4 py-3 font-black text-slate-800 hover:bg-slate-100 disabled:opacity-60 ${_focusRing}`
   }, t('storage.work_without_recovery') || 'Work without device recovery')), /*#__PURE__*/React.createElement("p", {
     className: "mt-4 text-xs leading-relaxed text-slate-600"
-  }, needsStorageApproval ? 'Gemini Canvas requires a brief device-storage approval window. Continuing leaves unknown saved data untouched and recovery saving paused.' : 'Continuing leaves unknown saved data untouched. AlloFlow will retry reading it before any later device write.')) : canvasRecoveryDialogMode === 'choice' ? (() => {
+  }, needsStorageApproval ? _alloS2T("canvas_recovery.ui.gemini_canvas_requires_a_brief_device", "Gemini Canvas requires a brief device-storage approval window. Continuing leaves unknown saved data untouched and recovery saving paused.") : _alloS2T("canvas_recovery.ui.continuing_leaves_unknown_saved_data_untouch", "Continuing leaves unknown saved data untouched. AlloFlow will retry reading it before any later device write."))) : canvasRecoveryDialogMode === 'choice' ? (() => {
     const latest = safeRecoverySnapshots[0];
     if (!latest) return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
       className: "rounded-xl bg-slate-50 p-4 text-sm text-slate-700"
@@ -425,7 +445,7 @@ function CanvasRecoveryDialogView(props) {
       disabled: Boolean(canvasRecoveryBusyId),
       onClick: () => restoreCanvasWorkspaceSnapshot(latest),
       className: `min-h-12 rounded-xl bg-indigo-700 px-4 py-3 font-black text-white hover:bg-indigo-800 disabled:opacity-60 ${_focusRing}`
-    }, canvasRecoveryBusyId === latest.id ? 'Restoring…' : 'Continue previous work'), /*#__PURE__*/React.createElement("button", {
+    }, canvasRecoveryBusyId === latest.id ? _alloS2T("canvas_recovery.ui.restoring", "Restoring…") : _alloS2T("canvas_recovery.ui.continue_previous_work", "Continue previous work")), /*#__PURE__*/React.createElement("button", {
       type: "button",
       disabled: Boolean(canvasRecoveryBusyId),
       onClick: startFreshCanvasWorkspace,
@@ -451,7 +471,7 @@ function CanvasRecoveryDialogView(props) {
       used: _alloFormatWorkspaceBytes(ALLO_WORKSPACE_RECOVERY.totalBytes(canvasRecoveryStore))
     }) || 'AlloFlow keeps up to ' + choiceRetention.maxSnapshots + ' recent device workspaces under the ' + choiceRetention.effectivePolicyId + ' policy (' + _alloFormatWorkspaceBytes(ALLO_WORKSPACE_RECOVERY.totalBytes(canvasRecoveryStore)) + ' used). Saving beyond that removes the oldest, so export anything you want to keep for good.'), /*#__PURE__*/React.createElement("p", {
       className: "mt-5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950"
-    }, safeVaultState.enabled ? 'Shared computer? Protected workspace contents are unreadable after you lock this tab or reload. They remain visible while this tab is unlocked.' : 'Shared computer? Saved work can be opened by another person using this browser profile. Enable optional protection or export and erase important work.'));
+    }, safeVaultState.enabled ? _alloS2T("canvas_recovery.ui.shared_computer_protected_workspace_contents", "Shared computer? Protected workspace contents are unreadable after you lock this tab or reload. They remain visible while this tab is unlocked.") : _alloS2T("canvas_recovery.ui.shared_computer_saved_work_can_be", "Shared computer? Saved work can be opened by another person using this browser profile. Enable optional protection or export and erase important work.")));
   })() : /*#__PURE__*/React.createElement(React.Fragment, null, typeof renderCanvasRecoveryProtectionSection === 'function' ? renderCanvasRecoveryProtectionSection() : null, typeof renderEducatorAccessCodeSection === 'function' ? renderEducatorAccessCodeSection() : null, (() => {
     const retention = ALLO_WORKSPACE_RECOVERY.retentionStatus(canvasRecoveryStore);
     const policyOptions = [{
@@ -496,21 +516,21 @@ function CanvasRecoveryDialogView(props) {
       disabled: safeStorageInventory.loading,
       onClick: () => void refreshStorageManagerInventory(),
       className: `min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-60 ${_focusRing}`
-    }, safeStorageInventory.loading || safeModelStatus.loading ? 'Refreshing…' : 'Refresh status')), /*#__PURE__*/React.createElement("div", {
+    }, safeStorageInventory.loading || safeModelStatus.loading ? _alloS2T("canvas_recovery.ui.refreshing", "Refreshing…") : _alloS2T("canvas_recovery.ui.refresh_status", "Refresh status"))), /*#__PURE__*/React.createElement("div", {
       className: "mt-4 grid gap-3 sm:grid-cols-3"
     }, /*#__PURE__*/React.createElement("div", {
       className: "rounded-xl bg-slate-50 p-3"
     }, /*#__PURE__*/React.createElement("div", {
       className: "text-xs font-black uppercase tracking-wide text-slate-600"
-    }, isCanvas ? 'Durable device total' : 'Browser-reported total'), /*#__PURE__*/React.createElement("div", {
+    }, isCanvas ? _alloS2T("canvas_recovery.ui.durable_device_total", "Durable device total") : _alloS2T("canvas_recovery.ui.browser_reported_total", "Browser-reported total")), /*#__PURE__*/React.createElement("div", {
       className: "mt-1 font-black text-slate-900"
-    }, Number.isFinite(physicalFacts.usage) ? _alloFormatWorkspaceBytes(physicalFacts.usage) + (Number.isFinite(physicalFacts.quota) && physicalFacts.quota > 0 ? ' of ' + _alloFormatWorkspaceBytes(physicalFacts.quota) : '') : 'Unavailable')), /*#__PURE__*/React.createElement("div", {
+    }, Number.isFinite(physicalFacts.usage) ? _alloFormatWorkspaceBytes(physicalFacts.usage) + (Number.isFinite(physicalFacts.quota) && physicalFacts.quota > 0 ? ' of ' + _alloFormatWorkspaceBytes(physicalFacts.quota) : '') : _alloS2T("canvas_recovery.ui.unavailable", "Unavailable"))), /*#__PURE__*/React.createElement("div", {
       className: "rounded-xl bg-slate-50 p-3"
     }, /*#__PURE__*/React.createElement("div", {
       className: "text-xs font-black uppercase tracking-wide text-slate-600"
     }, t('storage.persistence_label') || 'Persistence'), /*#__PURE__*/React.createElement("div", {
       className: "mt-1 font-black text-slate-900"
-    }, persistence === true ? 'Protected from automatic eviction' : persistence === false ? 'Best effort' : 'Status unavailable')), /*#__PURE__*/React.createElement("div", {
+    }, persistence === true ? _alloS2T("canvas_recovery.ui.protected_from_automatic_eviction", "Protected from automatic eviction") : persistence === false ? _alloS2T("canvas_recovery.ui.best_effort", "Best effort") : _alloS2T("canvas_recovery.ui.status_unavailable", "Status unavailable"))), /*#__PURE__*/React.createElement("div", {
       className: "rounded-xl bg-slate-50 p-3"
     }, /*#__PURE__*/React.createElement("div", {
       className: "flex items-center justify-between gap-2"
@@ -518,7 +538,7 @@ function CanvasRecoveryDialogView(props) {
       className: "text-xs font-black uppercase tracking-wide text-slate-600"
     }, t('storage.recovery_workspaces_label') || 'Recovery workspaces'), capacityNearLimit && /*#__PURE__*/React.createElement("span", {
       className: "rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-black text-amber-900"
-    }, retention.overTarget ? 'Over target' : 'At target')), /*#__PURE__*/React.createElement("div", {
+    }, retention.overTarget ? _alloS2T("canvas_recovery.ui.over_target", "Over target") : _alloS2T("canvas_recovery.ui.at_target", "At target"))), /*#__PURE__*/React.createElement("div", {
       className: "mt-1 font-black text-slate-900"
     }, t('storage.recovery_target', {
       count: retention.count,
@@ -526,11 +546,15 @@ function CanvasRecoveryDialogView(props) {
       bytes: _alloFormatWorkspaceBytes(retention.bytes)
     }) || retention.count + ' / ' + retention.maxSnapshots + ' target · ' + _alloFormatWorkspaceBytes(retention.bytes)), /*#__PURE__*/React.createElement("div", {
       role: "progressbar",
-      "aria-label": "Recovery workspace target capacity",
+      "aria-label": _alloS2T("canvas_recovery.ui.recovery_workspace_target_capacity", "Recovery workspace target capacity"),
       "aria-valuemin": 0,
       "aria-valuemax": capacityMax,
       "aria-valuenow": Math.min(capacityCurrent, capacityMax),
-      "aria-valuetext": `${capacityCurrent} of ${capacityMax} target workspaces (${capacityPct}%)`,
+      "aria-valuetext": _alloS2T("canvas_recovery.ui.of_target_workspaces", "{v1} of {v2} target workspaces ({v3}%)", {
+        v1: capacityCurrent,
+        v2: capacityMax,
+        v3: capacityPct
+      }),
       className: "mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200"
     }, /*#__PURE__*/React.createElement("div", {
       className: `h-full rounded-full transition-all motion-reduce:transition-none ${capacityNearLimit ? 'bg-amber-600' : 'bg-indigo-600'}`,
@@ -710,7 +734,7 @@ function CanvasRecoveryDialogView(props) {
     className: "rounded-full bg-emerald-200 px-2.5 py-1 text-emerald-950"
   }, safePdfCacheEntries.length || 1, " remediation", (safePdfCacheEntries.length || 1) === 1 ? '' : 's'), safeRecoverySnapshots.some(snapshot => snapshot?.workspace?.builderDraft) && /*#__PURE__*/React.createElement("span", {
     className: "rounded-full bg-indigo-100 px-2.5 py-1 text-indigo-900"
-  }, safeRecoverySnapshots.filter(snapshot => snapshot?.workspace?.builderDraft).length, " Document Hub draft", safeRecoverySnapshots.filter(snapshot => snapshot?.workspace?.builderDraft).length === 1 ? '' : 's'))), /*#__PURE__*/React.createElement("div", {
+  }, safeRecoverySnapshots.filter(snapshot => snapshot?.workspace?.builderDraft).length, " ", _alloS2T("canvas_recovery.ui.document_hub_draft", "Document Hub draft"), safeRecoverySnapshots.filter(snapshot => snapshot?.workspace?.builderDraft).length === 1 ? '' : 's'))), /*#__PURE__*/React.createElement("div", {
     className: "mt-3 space-y-2"
   }, safePdfCacheEntries.map(entry => {
     const isActive = entry.storageKey === pdfActiveRemediationStorageKey && Boolean(pdfFixResult || safeLastPdfAudit);
@@ -727,11 +751,18 @@ function CanvasRecoveryDialogView(props) {
       className: "break-words text-sm font-black text-slate-900"
     }, entry.documentName), isActive && /*#__PURE__*/React.createElement("span", {
       className: "rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-black uppercase tracking-wide text-emerald-900"
-    }, "Current")), /*#__PURE__*/React.createElement("p", {
+    }, _alloS2T("canvas_recovery.ui.current", "Current"))), /*#__PURE__*/React.createElement("p", {
       className: "mt-1 text-xs text-slate-600"
-    }, _formatSavedDate(entry.savedAt, 'Saved on this device'), entry.pageCount ? ` · ${entry.pageCount} page${entry.pageCount === 1 ? '' : 's'}` : '', entry.approximateBytes > 0 ? ' · ~' + _alloFormatWorkspaceBytes(entry.approximateBytes) : ''), /*#__PURE__*/React.createElement("p", {
+    }, _formatSavedDate(entry.savedAt, 'Saved on this device'), entry.pageCount ? " " + _alloS2T("canvas_recovery.ui.page", "· {v1} page{v2}", {
+      v1: entry.pageCount,
+      v2: entry.pageCount === 1 ? '' : 's'
+    }) : '', entry.approximateBytes > 0 ? ' · ~' + _alloFormatWorkspaceBytes(entry.approximateBytes) : ''), /*#__PURE__*/React.createElement("p", {
       className: "mt-1 text-xs font-semibold text-emerald-900"
-    }, Number.isFinite(entry.beforeScore) ? `Audit ${entry.beforeScore}/100` : 'Audit score unavailable', Number.isFinite(entry.afterScore) ? ` → remediation ${entry.afterScore}/100` : ' · verification required')), /*#__PURE__*/React.createElement("div", {
+    }, Number.isFinite(entry.beforeScore) ? _alloS2T("canvas_recovery.ui.audit_100", "Audit {v1}/100", {
+      v1: entry.beforeScore
+    }) : _alloS2T("canvas_recovery.ui.audit_score_unavailable", "Audit score unavailable"), Number.isFinite(entry.afterScore) ? " " + _alloS2T("canvas_recovery.ui.remediation_100", "→ remediation {v1}/100", {
+      v1: entry.afterScore
+    }) : " " + _alloS2T("canvas_recovery.ui.verification_required", "· verification required"))), /*#__PURE__*/React.createElement("div", {
       className: "flex flex-wrap gap-2"
     }, /*#__PURE__*/React.createElement("button", {
       type: "button",
@@ -754,20 +785,20 @@ function CanvasRecoveryDialogView(props) {
     }, t('storage.remediation_delete') || 'Delete'))), pdfRemediationDeleteConfirm === entry.storageKey && /*#__PURE__*/React.createElement("p", {
       role: "alert",
       className: "mt-2 text-xs font-semibold text-red-800"
-    }, "Delete this remediation from this device? Exported files and other local documents will not be affected."));
+    }, _alloS2T("canvas_recovery.ui.delete_this_remediation_from_this_device", "Delete this remediation from this device? Exported files and other local documents will not be affected.")));
   }), safePdfCacheEntries.length === 0 && (pdfFixResult || safeLastPdfAudit) && /*#__PURE__*/React.createElement("div", {
     className: "rounded-xl border border-emerald-200 bg-white p-3"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-sm font-black text-slate-900"
-  }, "Current remediation"), /*#__PURE__*/React.createElement("p", {
+  }, _alloS2T("canvas_recovery.ui.current_remediation", "Current remediation")), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-xs text-slate-600"
-  }, "Available in this session; device-cache storage may be unavailable or still updating."), /*#__PURE__*/React.createElement("button", {
+  }, _alloS2T("canvas_recovery.ui.available_in_this_session_device_cache", "Available in this session; device-cache storage may be unavailable or still updating.")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => openCachedPdfRemediation(true),
     className: `mt-2 min-h-11 rounded-lg bg-emerald-700 px-3 py-2 text-sm font-bold text-white hover:bg-emerald-800 ${_focusRing}`
-  }, "Resume")), safePdfCacheEntries.length === 0 && !pdfFixResult && !safeLastPdfAudit && safeRecoverySnapshots.some(snapshot => snapshot?.workspace?.builderDraft) && /*#__PURE__*/React.createElement("div", {
+  }, _alloS2T("canvas_recovery.ui.resume", "Resume"))), safePdfCacheEntries.length === 0 && !pdfFixResult && !safeLastPdfAudit && safeRecoverySnapshots.some(snapshot => snapshot?.workspace?.builderDraft) && /*#__PURE__*/React.createElement("div", {
     className: "rounded-xl border border-indigo-200 bg-white p-3 text-xs leading-relaxed text-slate-700"
-  }, "Document Hub drafts are stored with their saved workspaces below. Choose ", /*#__PURE__*/React.createElement("strong", null, "Open document"), " to restore that workspace and continue editing its draft.")), safePdfCacheEntries.length > 1 && pdfRemediationDeleteConfirm !== 'all' && /*#__PURE__*/React.createElement("button", {
+  }, _alloS2T("canvas_recovery.ui.document_hub_drafts_are_stored_with", "Document Hub drafts are stored with their saved workspaces below. Choose"), " ", /*#__PURE__*/React.createElement("strong", null, _alloS2T("canvas_recovery.ui.open_document", "Open document")), " ", _alloS2T("canvas_recovery.ui.to_restore_that_workspace_and_continue", "to restore that workspace and continue editing its draft."))), safePdfCacheEntries.length > 1 && pdfRemediationDeleteConfirm !== 'all' && /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => setPdfRemediationDeleteConfirm('all'),
     className: `mt-3 min-h-11 rounded-lg border border-red-300 bg-white px-3 py-2 text-sm font-bold text-red-800 hover:bg-red-50 ${_focusRing}`
@@ -782,7 +813,7 @@ function CanvasRecoveryDialogView(props) {
     type: "button",
     onClick: deleteCachedPdfRemediation,
     className: `min-h-11 rounded-lg bg-red-700 px-3 py-2 text-sm font-black text-white hover:bg-red-800 ${_focusRing}`
-  }, "Delete all remediations"), /*#__PURE__*/React.createElement("button", {
+  }, _alloS2T("canvas_recovery.ui.delete_all_remediations", "Delete all remediations")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => setPdfRemediationDeleteConfirm(null),
     className: `min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-800 hover:bg-slate-100 ${_focusRing}`
@@ -790,7 +821,7 @@ function CanvasRecoveryDialogView(props) {
     const retention = ALLO_WORKSPACE_RECOVERY.retentionStatus(canvasRecoveryStore);
     return /*#__PURE__*/React.createElement("p", {
       className: "mb-3 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-700"
-    }, "Using ", /*#__PURE__*/React.createElement("strong", null, _alloFormatWorkspaceBytes(retention.bytes)), " across ", retention.count, " saved", retention.count === 1 ? ' workspace' : ' workspaces', "; ", retention.pinnedCount, " pinned. The ", retention.effectivePolicyId, " target is ", retention.maxSnapshots, " workspaces / ", _alloFormatWorkspaceBytes(retention.maxTotalBytes), ". Oldest unpinned work is removed first.");
+    }, _alloS2T("canvas_recovery.ui.using", "Using"), " ", /*#__PURE__*/React.createElement("strong", null, _alloFormatWorkspaceBytes(retention.bytes)), " across ", retention.count, " saved", retention.count === 1 ? ' workspace' : ' workspaces', "; ", retention.pinnedCount, " ", _alloS2T("canvas_recovery.ui.pinned_the", "pinned. The"), " ", retention.effectivePolicyId, " ", _alloS2T("canvas_recovery.ui.target_is", "target is"), " ", retention.maxSnapshots, " ", _alloS2T("canvas_recovery.ui.workspaces", "workspaces /"), " ", _alloFormatWorkspaceBytes(retention.maxTotalBytes), _alloS2T("canvas_recovery.ui.oldest_unpinned_work_is_removed_first", ". Oldest unpinned work is removed first."));
   })(), (() => {
     const allSnapshots = Array.isArray(canvasRecoveryStore?.snapshots) ? canvasRecoveryStore.snapshots : [];
     const showWorkspaceFilter = allSnapshots.length >= 4;
@@ -809,13 +840,13 @@ function CanvasRecoveryDialogView(props) {
     return /*#__PURE__*/React.createElement(React.Fragment, null, showWorkspaceFilter && /*#__PURE__*/React.createElement("div", {
       className: "mb-3 rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2.5",
       role: "search",
-      "aria-label": "Filter saved workspaces"
+      "aria-label": _alloS2T("canvas_recovery.ui.filter_saved_workspaces", "Filter saved workspaces")
     }, /*#__PURE__*/React.createElement("div", {
       className: "flex items-center gap-2"
     }, /*#__PURE__*/React.createElement("label", {
       htmlFor: "canvas-recovery-workspace-search",
       className: "sr-only"
-    }, "Search saved workspaces"), /*#__PURE__*/React.createElement("input", {
+    }, _alloS2T("canvas_recovery.ui.search_saved_workspaces", "Search saved workspaces")), /*#__PURE__*/React.createElement("input", {
       id: "canvas-recovery-workspace-search",
       type: "search",
       value: snapshotQuery,
@@ -828,15 +859,15 @@ function CanvasRecoveryDialogView(props) {
           setSnapshotQuery('');
         }
       },
-      placeholder: "Search saved workspaces by title\u2026",
+      placeholder: _alloS2T("canvas_recovery.ui.search_saved_workspaces_by_title", "Search saved workspaces by title…"),
       className: "w-full min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-600"
     }), snapshotQuery && /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: () => setSnapshotQuery(''),
       className: `min-h-11 shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 ${_focusRing}`
-    }, "Clear")), (pinnedCount > 0 || draftCount > 0) && /*#__PURE__*/React.createElement("div", {
+    }, _alloS2T("canvas_recovery.ui.clear", "Clear"))), (pinnedCount > 0 || draftCount > 0) && /*#__PURE__*/React.createElement("div", {
       role: "group",
-      "aria-label": "Filter saved workspaces by type",
+      "aria-label": _alloS2T("canvas_recovery.ui.filter_saved_workspaces_by_type", "Filter saved workspaces by type"),
       className: "flex flex-wrap gap-1.5"
     }, /*#__PURE__*/React.createElement("button", {
       type: "button",
@@ -844,38 +875,38 @@ function CanvasRecoveryDialogView(props) {
       "aria-pressed": activeFilter === 'all',
       onClick: () => setSnapshotFilter('all'),
       className: `min-h-11 rounded-full border px-3 py-1.5 text-xs font-bold ${_focusRing} ${activeFilter === 'all' ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'}`
-    }, "All (", allSnapshots.length, ")"), pinnedCount > 0 && /*#__PURE__*/React.createElement("button", {
+    }, _alloS2T("canvas_recovery.ui.all", "All ("), allSnapshots.length, ")"), pinnedCount > 0 && /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-recovery-filter": "pinned",
       "aria-pressed": activeFilter === 'pinned',
       onClick: () => setSnapshotFilter('pinned'),
       className: `min-h-11 rounded-full border px-3 py-1.5 text-xs font-bold ${_focusRing} ${activeFilter === 'pinned' ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'}`
-    }, "Pinned (", pinnedCount, ")"), draftCount > 0 && /*#__PURE__*/React.createElement("button", {
+    }, _alloS2T("canvas_recovery.ui.pinned", "Pinned ("), pinnedCount, ")"), draftCount > 0 && /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-recovery-filter": "drafts",
       "aria-pressed": activeFilter === 'drafts',
       onClick: () => setSnapshotFilter('drafts'),
       className: `min-h-11 rounded-full border px-3 py-1.5 text-xs font-bold ${_focusRing} ${activeFilter === 'drafts' ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'}`
-    }, "Document Hub drafts (", draftCount, ")")), isFiltered && /*#__PURE__*/React.createElement("p", {
+    }, _alloS2T("canvas_recovery.ui.document_hub_drafts", "Document Hub drafts ("), draftCount, ")")), isFiltered && /*#__PURE__*/React.createElement("p", {
       role: "status",
       "aria-live": "polite",
       className: "text-xs font-medium text-slate-600"
-    }, "Showing ", visibleSnapshots.length, " of ", allSnapshots.length, " saved workspaces")), /*#__PURE__*/React.createElement("div", {
+    }, _alloS2T("canvas_recovery.ui.showing", "Showing"), " ", visibleSnapshots.length, " of ", allSnapshots.length, " ", _alloS2T("canvas_recovery.ui.saved_workspaces", "saved workspaces"))), /*#__PURE__*/React.createElement("div", {
       className: "space-y-3"
     }, allSnapshots.length === 0 && /*#__PURE__*/React.createElement("p", {
       className: "rounded-xl bg-slate-50 p-4 text-sm text-slate-700"
-    }, "No recovery workspaces are listed. Other saved work may still be available in Device storage."), allSnapshots.length > 0 && visibleSnapshots.length === 0 && /*#__PURE__*/React.createElement("div", {
+    }, _alloS2T("canvas_recovery.ui.no_recovery_workspaces_are_listed_other", "No recovery workspaces are listed. Other saved work may still be available in Device storage.")), allSnapshots.length > 0 && visibleSnapshots.length === 0 && /*#__PURE__*/React.createElement("div", {
       className: "rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-center"
     }, /*#__PURE__*/React.createElement("p", {
       className: "text-sm font-bold text-slate-800"
-    }, "No saved workspaces match your current filter."), /*#__PURE__*/React.createElement("button", {
+    }, _alloS2T("canvas_recovery.ui.no_saved_workspaces_match_your_current", "No saved workspaces match your current filter.")), /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: () => {
         setSnapshotQuery('');
         setSnapshotFilter('all');
       },
       className: `mt-3 min-h-11 rounded-lg bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 ${_focusRing}`
-    }, "Reset filters")), visibleSnapshots.map((snapshot, index) => /*#__PURE__*/React.createElement("div", {
+    }, _alloS2T("canvas_recovery.ui.reset_filters", "Reset filters"))), visibleSnapshots.map((snapshot, index) => /*#__PURE__*/React.createElement("div", {
       key: snapshot.id,
       className: "rounded-2xl border border-slate-200 p-4"
     }, /*#__PURE__*/React.createElement("div", {
@@ -884,15 +915,15 @@ function CanvasRecoveryDialogView(props) {
       className: "flex flex-wrap items-center gap-2 font-black text-slate-900"
     }, /*#__PURE__*/React.createElement("span", null, snapshot.title), snapshot.pinned && /*#__PURE__*/React.createElement("span", {
       className: "rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-black uppercase tracking-wide text-indigo-800"
-    }, "Pinned"), snapshot.resourceCount === 0 && /*#__PURE__*/React.createElement("span", {
+    }, _alloS2T("canvas_recovery.ui.pinned_2", "Pinned")), snapshot.resourceCount === 0 && /*#__PURE__*/React.createElement("span", {
       className: "rounded-full bg-slate-100 px-2 py-0.5 text-xs font-black uppercase tracking-wide text-slate-700"
-    }, "Draft only"), snapshot?.workspace?.builderDraft && /*#__PURE__*/React.createElement("span", {
+    }, _alloS2T("canvas_recovery.ui.draft_only", "Draft only")), snapshot?.workspace?.builderDraft && /*#__PURE__*/React.createElement("span", {
       className: "rounded-full bg-violet-100 px-2 py-0.5 text-xs font-black uppercase tracking-wide text-violet-900"
-    }, "Document Hub draft")), /*#__PURE__*/React.createElement("div", {
+    }, _alloS2T("canvas_recovery.ui.document_hub_draft", "Document Hub draft"))), /*#__PURE__*/React.createElement("div", {
       className: "mt-1 text-xs text-slate-600"
     }, snapshot.resourceCount, " ", snapshot.resourceCount === 1 ? 'resource' : 'resources', " \xB7 ", _formatSavedDate(snapshot.savedAt, 'Saved on this device'), snapshot.approximateBytes > 0 && ' · ' + _alloFormatWorkspaceBytes(snapshot.approximateBytes)), /*#__PURE__*/React.createElement("div", {
       className: 'mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-bold ' + (snapshot.assetPolicy === 'full' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900')
-    }, snapshot.assetPolicy === 'full' ? 'Resource pack saved with supported media' : 'Resource history and settings saved; omissions recorded')), /*#__PURE__*/React.createElement("div", {
+    }, snapshot.assetPolicy === 'full' ? _alloS2T("canvas_recovery.ui.resource_pack_saved_with_supported_media", "Resource pack saved with supported media") : _alloS2T("canvas_recovery.ui.resource_history_and_settings_saved_omission", "Resource history and settings saved; omissions recorded"))), /*#__PURE__*/React.createElement("div", {
       className: "flex flex-wrap gap-2"
     }, snapshot?.workspace?.builderDraft && /*#__PURE__*/React.createElement("button", {
       type: "button",
@@ -900,29 +931,29 @@ function CanvasRecoveryDialogView(props) {
       disabled: Boolean(canvasRecoveryBusyId),
       onClick: () => void openCanvasDocumentHubDraft(snapshot),
       className: `min-h-11 rounded-lg bg-violet-700 px-3 py-2 text-sm font-bold text-white hover:bg-violet-800 disabled:opacity-60 ${_focusRing}`
-    }, "Open document"), /*#__PURE__*/React.createElement("button", {
+    }, _alloS2T("canvas_recovery.ui.open_document", "Open document")), /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-recovery-autofocus": index === 0 && !snapshot?.workspace?.builderDraft ? 'true' : undefined,
       disabled: Boolean(canvasRecoveryBusyId),
       onClick: () => restoreCanvasWorkspaceSnapshot(snapshot),
       className: `min-h-11 rounded-lg bg-indigo-700 px-3 py-2 text-sm font-bold text-white hover:bg-indigo-800 disabled:opacity-60 ${_focusRing}`
-    }, "Restore"), /*#__PURE__*/React.createElement("button", {
+    }, _alloS2T("canvas_recovery.ui.restore", "Restore")), /*#__PURE__*/React.createElement("button", {
       type: "button",
       "aria-pressed": snapshot.pinned === true,
       disabled: Boolean(canvasRecoveryBusyId),
       onClick: () => void setCanvasRecoverySnapshotPinned(snapshot.id, !snapshot.pinned),
       className: `min-h-11 rounded-lg border border-indigo-300 px-3 py-2 text-sm font-bold text-indigo-800 hover:bg-indigo-50 disabled:opacity-60 ${_focusRing}`
-    }, snapshot.pinned ? 'Unpin' : 'Pin'), canvasRecoveryRemoveMediaId === snapshot.id ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
+    }, snapshot.pinned ? _alloS2T("canvas_recovery.ui.unpin", "Unpin") : _alloS2T("canvas_recovery.ui.pin", "Pin")), canvasRecoveryRemoveMediaId === snapshot.id ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
       type: "button",
       disabled: Boolean(canvasRecoveryBusyId),
       onClick: () => void removeCanvasRecoverySnapshotMedia(snapshot.id),
       className: `min-h-11 rounded-lg bg-amber-700 px-3 py-2 text-sm font-bold text-white hover:bg-amber-800 disabled:opacity-60 ${_focusRing}`
-    }, "Confirm remove media"), /*#__PURE__*/React.createElement("button", {
+    }, _alloS2T("canvas_recovery.ui.confirm_remove_media", "Confirm remove media")), /*#__PURE__*/React.createElement("button", {
       type: "button",
       disabled: Boolean(canvasRecoveryBusyId),
       onClick: () => setCanvasRecoveryRemoveMediaId(null),
       className: `min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 ${_focusRing}`
-    }, "Cancel")) : /*#__PURE__*/React.createElement("button", {
+    }, _alloS2T("canvas_recovery.ui.cancel", "Cancel"))) : /*#__PURE__*/React.createElement("button", {
       type: "button",
       disabled: Boolean(canvasRecoveryBusyId),
       onClick: () => {
@@ -930,43 +961,43 @@ function CanvasRecoveryDialogView(props) {
         setCanvasRecoveryRemoveMediaId(snapshot.id);
       },
       className: `min-h-11 rounded-lg border border-amber-300 px-3 py-2 text-sm font-bold text-amber-800 hover:bg-amber-50 ${_focusRing}`
-    }, "Remove embedded media"), /*#__PURE__*/React.createElement("button", {
+    }, _alloS2T("canvas_recovery.ui.remove_embedded_media", "Remove embedded media")), /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: () => exportCanvasRecoverySnapshot(snapshot),
       className: `min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 ${_focusRing}`
-    }, safeVaultState.enabled ? 'Export readable copy' : 'Export'), canvasRecoveryEraseId === snapshot.id ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
+    }, safeVaultState.enabled ? _alloS2T("canvas_recovery.ui.export_readable_copy", "Export readable copy") : _alloS2T("canvas_recovery.ui.export", "Export")), canvasRecoveryEraseId === snapshot.id ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-recovery-confirm": snapshot.id,
       disabled: Boolean(canvasRecoveryBusyId),
       onClick: () => eraseCanvasRecoverySnapshot(snapshot.id),
       className: `min-h-11 rounded-lg bg-red-700 px-3 py-2 text-sm font-bold text-white hover:bg-red-800 disabled:opacity-60 ${_focusRing}`
-    }, "Confirm erase"), /*#__PURE__*/React.createElement("button", {
+    }, _alloS2T("canvas_recovery.ui.confirm_erase", "Confirm erase")), /*#__PURE__*/React.createElement("button", {
       type: "button",
       disabled: Boolean(canvasRecoveryBusyId),
       onClick: () => setCanvasRecoveryEraseId(null),
       className: `min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 ${_focusRing}`
-    }, "Cancel")) : /*#__PURE__*/React.createElement("button", {
+    }, _alloS2T("canvas_recovery.ui.cancel", "Cancel"))) : /*#__PURE__*/React.createElement("button", {
       type: "button",
       disabled: Boolean(canvasRecoveryBusyId),
       onClick: () => requestCanvasRecoveryErase(snapshot.id),
       className: `min-h-11 rounded-lg border border-red-300 px-3 py-2 text-sm font-bold text-red-700 hover:bg-red-50 ${_focusRing}`
-    }, "Erase workspace")))))));
+    }, _alloS2T("canvas_recovery.ui.erase_workspace", "Erase workspace"))))))));
   })(), /*#__PURE__*/React.createElement("div", {
     className: "mt-5 flex flex-col gap-3 sm:flex-row"
   }, !canvasRecoveryDecisionMade ? /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => setCanvasRecoveryDialogMode('choice'),
     className: `min-h-11 flex-1 rounded-xl border border-slate-300 px-4 py-3 font-bold text-slate-700 hover:bg-slate-100 ${_focusRing}`
-  }, "Back") : /*#__PURE__*/React.createElement("button", {
+  }, _alloS2T("canvas_recovery.ui.back", "Back")) : /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => closeCanvasRecoveryDialog(null),
     className: `min-h-11 flex-1 rounded-xl border border-slate-300 px-4 py-3 font-bold text-slate-700 hover:bg-slate-100 ${_focusRing}`
-  }, "Close"), isCanvas && /*#__PURE__*/React.createElement("button", {
+  }, _alloS2T("canvas_recovery.ui.close", "Close")), isCanvas && /*#__PURE__*/React.createElement("button", {
     type: "button",
     disabled: Boolean(canvasRecoveryBusyId),
     onClick: () => canvasRecoveryImportInputRef?.current?.click(),
     className: `min-h-11 flex-1 rounded-xl bg-indigo-50 px-4 py-3 text-center font-bold text-indigo-800 hover:bg-indigo-100 disabled:opacity-60 ${_focusRing}`
-  }, "Import project file"))), isCanvas && /*#__PURE__*/React.createElement("input", {
+  }, _alloS2T("canvas_recovery.ui.import_project_file", "Import project file")))), isCanvas && /*#__PURE__*/React.createElement("input", {
     ref: canvasRecoveryImportInputRef,
     type: "file",
     accept: ".json,application/json",

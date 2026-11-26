@@ -1,7 +1,22 @@
 /* Portable audio and editable PowerPoint export for shared word practice. */
 (function (root) {
   'use strict';
-  const getCore = () => root.AlloWordPracticeCore;
+  
+var _alloF2TFn = null;
+function _alloF2T(key, english, params) {
+  var fn = typeof _alloF2TFn === 'function'
+    ? _alloF2TFn
+    : (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var value = '';
+  try { value = fn ? fn(key, params) : ''; } catch (_) { value = ''; }
+  var out = (typeof value === 'string' && value && value !== key) ? value : english;
+  if (params && typeof params === 'object') {
+    return String(out).replace(/\{([^{}]+)\}/g, function (m, k) { return params[k] !== undefined && params[k] !== null ? String(params[k]) : m; });
+  }
+  return out;
+}
+
+const getCore = () => root.AlloWordPracticeCore;
   function checkAbort(context) {
     if (context && context.signal && context.signal.aborted) {
       const error = new Error('Word practice preparation was cancelled.'); error.name = 'AbortError'; throw error;
@@ -2094,26 +2109,26 @@
   const WS_ACT_KEY_NOTICE = 'For the teacher \u2014 keep apart from the student copy';
   const WS_ACT_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
   const WS_ACT_META = {
-    mapping: { label: 'Sound Mapping', directions: 'Say each word and write the letter or letters for each sound in the boxes.' },
-    missing_letter: { label: 'Missing Letter', directions: 'Circle the missing letter and write it in the box.' },
-    word_scramble: { label: 'Word Scramble', directions: 'Unscramble the letter tiles and write the word on the line.' },
-    counting: { label: 'Sound Counting', directions: 'Say each word slowly. Circle the number of sounds you hear.' },
-    isolation: { label: 'Find Sounds', directions: 'Listen for the sound asked in each prompt and circle the matching sound.' },
-    segmentation: { label: 'Break It Down', directions: 'Tap one circle for each sound in the word. Then write the sounds or word on the line.' },
-    blending: { label: 'Blend Sounds', directions: 'Put the separated sounds together. Write the blended word on the line or circle the matching word.' },
-    rhyming: { label: 'Rhyme Time', directions: 'Read or look at the word. Circle the choice that rhymes with it.' },
-    word_families: { label: 'Word Families', directions: 'Circle the words that belong to the word family, then write more words in the same family.' },
-    sound_sort: { label: 'Sound Sort', directions: 'Sort the words from the word bank into the matching sound columns below.' },
-    letter_tracing: { label: 'Letter Trace', directions: 'Trace each guide letter along the lines, then practice writing it beside the guides.' },
-    orthography: { label: 'Sight & Spell', directions: 'Listen as your teacher reads each word aloud. Write each word on its line.' },
-    spelling_bee: { label: 'Spelling Bee', directions: 'Listen carefully as your teacher reads each word aloud. Spell each word on its line.' },
-    syllable_counting: { label: 'Syllable Counting', directions: 'Say each word and scoop or clap the syllables. Circle how many syllables you hear.' },
-    syllable_blending: { label: 'Syllable Blending', directions: 'Blend the word parts together. Write the whole word on the line or circle the match.' },
-    manipulation: { label: 'Sound Switch', directions: 'Follow each sound-change prompt. Write the new word on the line or circle the match.' },
-    decoding: { label: 'Word Reading', directions: 'Read each word aloud. Check the box when you read it and circle its matching picture if shown.' },
-    read_sentence: { label: 'Read a Sentence', directions: 'Read each sentence aloud. Circle the word that fits best and write it in the blank.' },
-    read_passage: { label: 'Read a Story', directions: 'Read the passage aloud and check a box each time you read it. Then answer the question below.' },
-    sentence_match: { label: 'Sentence Match', directions: 'Read the sentence and number the pictures or words in order.' },
+    mapping: { get label() { return _alloF2T("word_practice.ui.sound_mapping", "Sound Mapping"); }, get directions() { return _alloF2T("word_practice.ui.say_each_word_and_write_the", "Say each word and write the letter or letters for each sound in the boxes."); } },
+    missing_letter: { get label() { return _alloF2T("word_practice.ui.missing_letter", "Missing Letter"); }, get directions() { return _alloF2T("word_practice.ui.circle_the_missing_letter_and_write", "Circle the missing letter and write it in the box."); } },
+    word_scramble: { get label() { return _alloF2T("word_practice.ui.word_scramble", "Word Scramble"); }, get directions() { return _alloF2T("word_practice.ui.unscramble_the_letter_tiles_and_write", "Unscramble the letter tiles and write the word on the line."); } },
+    counting: { get label() { return _alloF2T("word_practice.ui.sound_counting", "Sound Counting"); }, get directions() { return _alloF2T("word_practice.ui.say_each_word_slowly_circle_the", "Say each word slowly. Circle the number of sounds you hear."); } },
+    isolation: { get label() { return _alloF2T("word_practice.ui.find_sounds", "Find Sounds"); }, get directions() { return _alloF2T("word_practice.ui.listen_for_the_sound_asked_in", "Listen for the sound asked in each prompt and circle the matching sound."); } },
+    segmentation: { get label() { return _alloF2T("word_practice.ui.break_it_down", "Break It Down"); }, get directions() { return _alloF2T("word_practice.ui.tap_one_circle_for_each_sound", "Tap one circle for each sound in the word. Then write the sounds or word on the line."); } },
+    blending: { get label() { return _alloF2T("word_practice.ui.blend_sounds", "Blend Sounds"); }, get directions() { return _alloF2T("word_practice.ui.put_the_separated_sounds_together_write", "Put the separated sounds together. Write the blended word on the line or circle the matching word."); } },
+    rhyming: { get label() { return _alloF2T("word_practice.ui.rhyme_time", "Rhyme Time"); }, get directions() { return _alloF2T("word_practice.ui.read_or_look_at_the_word", "Read or look at the word. Circle the choice that rhymes with it."); } },
+    word_families: { get label() { return _alloF2T("word_practice.ui.word_families", "Word Families"); }, get directions() { return _alloF2T("word_practice.ui.circle_the_words_that_belong_to", "Circle the words that belong to the word family, then write more words in the same family."); } },
+    sound_sort: { get label() { return _alloF2T("word_practice.ui.sound_sort", "Sound Sort"); }, get directions() { return _alloF2T("word_practice.ui.sort_the_words_from_the_word", "Sort the words from the word bank into the matching sound columns below."); } },
+    letter_tracing: { get label() { return _alloF2T("word_practice.ui.letter_trace", "Letter Trace"); }, get directions() { return _alloF2T("word_practice.ui.trace_each_guide_letter_along_the", "Trace each guide letter along the lines, then practice writing it beside the guides."); } },
+    orthography: { get label() { return _alloF2T("word_practice.ui.sight_spell", "Sight & Spell"); }, get directions() { return _alloF2T("word_practice.ui.listen_as_your_teacher_reads_each", "Listen as your teacher reads each word aloud. Write each word on its line."); } },
+    spelling_bee: { get label() { return _alloF2T("word_practice.ui.spelling_bee", "Spelling Bee"); }, get directions() { return _alloF2T("word_practice.ui.listen_carefully_as_your_teacher_reads", "Listen carefully as your teacher reads each word aloud. Spell each word on its line."); } },
+    syllable_counting: { get label() { return _alloF2T("word_practice.ui.syllable_counting", "Syllable Counting"); }, get directions() { return _alloF2T("word_practice.ui.say_each_word_and_scoop_or", "Say each word and scoop or clap the syllables. Circle how many syllables you hear."); } },
+    syllable_blending: { get label() { return _alloF2T("word_practice.ui.syllable_blending", "Syllable Blending"); }, get directions() { return _alloF2T("word_practice.ui.blend_the_word_parts_together_write", "Blend the word parts together. Write the whole word on the line or circle the match."); } },
+    manipulation: { get label() { return _alloF2T("word_practice.ui.sound_switch", "Sound Switch"); }, get directions() { return _alloF2T("word_practice.ui.follow_each_sound_change_prompt_write", "Follow each sound-change prompt. Write the new word on the line or circle the match."); } },
+    decoding: { get label() { return _alloF2T("word_practice.ui.word_reading", "Word Reading"); }, get directions() { return _alloF2T("word_practice.ui.read_each_word_aloud_check_the", "Read each word aloud. Check the box when you read it and circle its matching picture if shown."); } },
+    read_sentence: { get label() { return _alloF2T("word_practice.ui.read_a_sentence", "Read a Sentence"); }, get directions() { return _alloF2T("word_practice.ui.read_each_sentence_aloud_circle_the", "Read each sentence aloud. Circle the word that fits best and write it in the blank."); } },
+    read_passage: { get label() { return _alloF2T("word_practice.ui.read_a_story", "Read a Story"); }, get directions() { return _alloF2T("word_practice.ui.read_the_passage_aloud_and_check", "Read the passage aloud and check a box each time you read it. Then answer the question below."); } },
+    sentence_match: { get label() { return _alloF2T("word_practice.ui.sentence_match", "Sentence Match"); }, get directions() { return _alloF2T("word_practice.ui.read_the_sentence_and_number_the", "Read the sentence and number the pictures or words in order."); } },
   };
   const WS_ACT_NO_SYL = { missing_letter: 1, word_scramble: 1, letter_tracing: 1, mapping: 1, syllable_counting: 1 };
   const WS_ACT_FRIENDLY_SOUND = { oo_short: 'short oo', dh: 'th (this)', zh: 'zh', schwa: 'uh' };

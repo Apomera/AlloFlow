@@ -1,3 +1,16 @@
+let _alloW2DTFn = null;
+function _alloW2DT(key, english, params) {
+  const fn = typeof _alloW2DTFn === 'function'
+    ? _alloW2DTFn
+    : (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  let value = '';
+  try { value = fn ? fn(key, params) : ''; } catch (_) { value = ''; }
+  const out = (typeof value === 'string' && value && value !== key) ? value : english;
+  if (params && typeof params === 'object') {
+    return String(out).replace(/\{([^{}]+)\}/g, (m, k) => (params[k] !== undefined && params[k] !== null ? String(params[k]) : m));
+  }
+  return out;
+}
 // WCAG 2.4.3: Focus management — save/restore focus on modal open/close.
 // Added in commit ba27e92 to module.js only; back-ported here to close source/module drift.
 // Actually USED in teacher by the Escape-to-close handler (vs dead code in games/visual_panel/story_forge).
@@ -34,7 +47,7 @@ function _alloTeacherRunConfirmed(message, opts, onConfirmed, onCancelled) {
 function _teacherAiDoor(t, kind) {
   try { return typeof window !== 'undefined' && typeof window.__alloAiSetupDoorway === 'function' ? window.__alloAiSetupDoorway(kind || 'text', t) : null; } catch (_) { return null; }
 }
-function TeacherAiSetupNotice({ t, className }) {
+function TeacherAiSetupNotice({ t, className }) { if (typeof t === 'function') _alloW2DTFn = t;
   var N = typeof window !== 'undefined' && typeof window.AlloAiSetupNotice === 'function' ? window.AlloAiSetupNotice : null;
   return N && _teacherAiDoor(t)?.disabled ? <div className={className}><N t={t} /></div> : null;
 }
@@ -78,16 +91,16 @@ function alloTeacherStableId(prefix) {
 }
 
 var ALLO_TEACHER_READING_THEME_OPTIONS = [
-  { id: 'default', label: 'Default' },
-  { id: 'warm', label: 'Warm' },
-  { id: 'sepia', label: 'Sepia' },
-  { id: 'dark', label: 'Dark' },
-  { id: 'highContrast', label: 'Contrast' },
-  { id: 'blue', label: 'Blue' },
-  { id: 'green', label: 'Green' },
-  { id: 'rose', label: 'Rose' },
-  { id: 'dyslexia', label: 'Easy Read' },
-  { id: 'dim', label: 'Dim' }
+  { id: 'default', get label() { return _alloW2DT('teacher.ui.theme_default', 'Default'); } },
+  { id: 'warm', get label() { return _alloW2DT('teacher.ui.theme_warm', 'Warm'); } },
+  { id: 'sepia', get label() { return _alloW2DT('teacher.ui.theme_sepia', 'Sepia'); } },
+  { id: 'dark', get label() { return _alloW2DT('teacher.ui.theme_dark', 'Dark'); } },
+  { id: 'highContrast', get label() { return _alloW2DT('teacher.ui.theme_high_contrast', 'Contrast'); } },
+  { id: 'blue', get label() { return _alloW2DT('teacher.ui.theme_blue', 'Blue'); } },
+  { id: 'green', get label() { return _alloW2DT('teacher.ui.theme_green', 'Green'); } },
+  { id: 'rose', get label() { return _alloW2DT('teacher.ui.theme_rose', 'Rose'); } },
+  { id: 'dyslexia', get label() { return _alloW2DT('teacher.ui.theme_easy_read', 'Easy Read'); } },
+  { id: 'dim', get label() { return _alloW2DT('teacher.ui.theme_dim', 'Dim'); } }
 ];
 var ALLO_TEACHER_READING_THEME_IDS = ALLO_TEACHER_READING_THEME_OPTIONS.map(function(option) { return option.id; });
 
@@ -1416,7 +1429,7 @@ const filterRosterSessionHistory = (sessions, focusValue = 'all', activityKindVa
   });
 };
 
-const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, onApplyGroup, onSyncToSession, onBatchGenerate, activeSessionCode, t, isParentMode, isIndependentMode, onOpenSubmissionInbox, onOpenSeatingChart, followUpResources = [], onOpenFollowUpResource, onPrepareFollowUpAssignment, onSendFollowUpToLiveSession, batchOpenRequest = 0, rosterStorageError = '' }) => {
+const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, onApplyGroup, onSyncToSession, onBatchGenerate, activeSessionCode, t, isParentMode, isIndependentMode, onOpenSubmissionInbox, onOpenSeatingChart, followUpResources = [], onOpenFollowUpResource, onPrepareFollowUpAssignment, onSendFollowUpToLiveSession, batchOpenRequest = 0, rosterStorageError = '' }) => { if (typeof t === 'function') _alloW2DTFn = t;
   const [newGroupName, setNewGroupName] = useState('');
   const [newGroupColor, setNewGroupColor] = useState('#4F46E5');
   const [groupNameError, setGroupNameError] = useState('');
@@ -1817,7 +1830,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
       let syncResult = { ok: false, message: 'Roster replacement cancelled. Nothing changed.' };
       _alloTeacherRunConfirmed(
         replaceRosterMessage(prepared.groupsCount, prepared.studentsCount, sourceNote),
-        { title: 'Replace current roster?', confirmText: 'Replace roster', cancelText: 'Keep current roster', tone: 'warning' },
+        { title: _alloW2DT("teacher.ui.replace_current_roster", "Replace current roster?"), confirmText: _alloW2DT("teacher.ui.replace_roster", "Replace roster"), cancelText: _alloW2DT("teacher.ui.keep_current_roster", "Keep current roster"), tone: 'warning' },
         () => { syncResult = commitImportedRoster(prepared); },
         () => {
           const message = 'Roster replacement cancelled. Nothing changed.';
@@ -1922,7 +1935,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
     if (!linkedSyncKey || !rosterKey?.classId) return;
     _alloTeacherRunConfirmed(
       'Save this class’s Google Classroom sync key? Anyone with this file and access to the Classroom class could match codenames to students. Keep it private like a password, and load it only on your own devices.',
-      { title: 'Save Google Classroom sync key?', confirmText: 'Save sync key', cancelText: 'Cancel', tone: 'warning' },
+      { title: _alloW2DT("teacher.ui.save_google_classroom_sync_key", "Save Google Classroom sync key?"), confirmText: _alloW2DT("teacher.ui.save_sync_key", "Save sync key"), cancelText: _alloW2DT("teacher.ui.cancel", "Cancel"), tone: 'warning' },
       () => {
         let url = null;
         try {
@@ -1957,7 +1970,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
     if (!rosterKey?.classId) return;
     _alloTeacherRunConfirmed(
       'Unlink this class from Google Classroom on this device? The roster stays as it is. Later Classroom reads cannot update it unless you load its saved sync key.',
-      { title: 'Unlink Google Classroom?', confirmText: 'Unlink class', cancelText: 'Keep linked', tone: 'warning' },
+      { title: _alloW2DT("teacher.ui.unlink_google_classroom", "Unlink Google Classroom?"), confirmText: _alloW2DT("teacher.ui.unlink_class", "Unlink class"), cancelText: _alloW2DT("teacher.ui.keep_linked", "Keep linked"), tone: 'warning' },
       () => {
         setClassroomSyncKeys(store => alloSetClassroomSyncKey(store, rosterKey.classId, ''));
         announceRoster('This class is no longer linked to Google Classroom on this device.', 'success');
@@ -1979,15 +1992,15 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
           onChange={event => setLabelDraft(event.target.value)}
           onBlur={() => commitPrivateLabel(codename)}
           onKeyDown={event => { if (!event || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Enter') { event.preventDefault(); commitPrivateLabel(codename); } else if (event.key === 'Escape') { event.preventDefault(); setEditingLabelFor(null); setLabelDraft(''); } }}
-          aria-label={'Private label for ' + codename + ' (this device only)'}
+          aria-label={(_alloW2DT("teacher.ui.private_label_for", "Private label for") + " ") + codename + (" " + _alloW2DT("teacher.ui.this_device_only", "(this device only)"))}
           className={`min-h-9 w-28 rounded-lg border px-2 text-xs focus:outline-none focus:ring-2 ${tone === 'amber' ? 'border-amber-300 focus:ring-amber-300 text-amber-900' : 'border-indigo-300 focus:ring-indigo-300 text-indigo-900'}`} />
       );
     }
     return (
-      <button type="button" onClick={() => beginPrivateLabelEdit(codename)} title="Private label: stays on this device, never exported or shared"
-        aria-label={(label ? 'Edit private label for ' : 'Add private label for ') + codename}
+      <button type="button" onClick={() => beginPrivateLabelEdit(codename)} title={_alloW2DT("teacher.ui.private_label_stays_on_this_device", "Private label: stays on this device, never exported or shared")}
+        aria-label={(label ? (_alloW2DT("teacher.ui.edit_private_label_for", "Edit private label for") + " ") : (_alloW2DT("teacher.ui.add_private_label_for", "Add private label for") + " ")) + codename}
         className={`min-h-9 rounded-lg border border-dashed px-2 text-xs font-semibold ${tone === 'amber' ? 'border-amber-300 text-amber-900 hover:bg-amber-100' : 'border-indigo-300 text-indigo-900 hover:bg-indigo-100'}`}>
-        {label || '+ label'}
+        {label || _alloW2DT("teacher.ui.label", "+ label")}
       </button>
     );
   };
@@ -1995,7 +2008,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
     if (!rosterImportUndo?.roster) return;
     _alloTeacherRunConfirmed(
       'Restore the roster that was open before the last import? Any changes made since that import will be replaced.',
-      { title: 'Restore previous roster?', confirmText: 'Restore roster', cancelText: 'Keep current roster', tone: 'warning' },
+      { title: _alloW2DT("teacher.ui.restore_previous_roster", "Restore previous roster?"), confirmText: _alloW2DT("teacher.ui.restore_roster", "Restore roster"), cancelText: _alloW2DT("teacher.ui.keep_current_roster", "Keep current roster"), tone: 'warning' },
       () => {
         const previous = rosterImportUndo;
         setRosterKey(previous.roster);
@@ -2045,7 +2058,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
     }
     _alloTeacherRunConfirmed(
       'Download class and learner IDs with codenames for authorized School Store review? These are pseudonymous identifiers, not anonymous data. Check that codenames contain no real names. This file does not link students, authorize access, or award points.',
-      { title: 'Download School Store review file?', confirmText: 'Download review file', cancelText: 'Cancel', tone: 'warning' },
+      { title: _alloW2DT("teacher.ui.download_school_store_review_file", "Download School Store review file?"), confirmText: _alloW2DT("teacher.ui.download_review_file", "Download review file"), cancelText: _alloW2DT("teacher.ui.cancel", "Cancel"), tone: 'warning' },
       () => {
         let cleanup;
         try {
@@ -2212,7 +2225,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
     const goalNotice = affectedGoals ? ` ${affectedGoals} active group goal${affectedGoals === 1 ? '' : 's'} will also be removed.` : '';
     _alloTeacherRunConfirmed(
       `Delete “${group?.name || 'this group'}”? ${affected} student${affected === 1 ? '' : 's'} will remain in the roster as Unassigned.${goalNotice}`,
-      { title: 'Delete group?', confirmText: 'Delete group', cancelText: 'Keep group', tone: 'warning' },
+      { title: _alloW2DT("teacher.ui.delete_group", "Delete group?"), confirmText: _alloW2DT("teacher.ui.delete_group_2", "Delete group"), cancelText: _alloW2DT("teacher.ui.keep_group", "Keep group"), tone: 'warning' },
       () => {
         setRosterKey(prev => alloEnsureTeacherRosterIdentity(alloRemoveTeacherGroupReferences(prev, gId)));
         setNewStudentGroup(current => current === gId ? '' : current);
@@ -2256,7 +2269,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
     const duplicate = Object.keys(students).some(name => alloNormalizeRosterCodenameKey(name) === normalizedCodename);
     if (duplicate) {
       announceRoster('That codename is already in this roster. Generate another one.', 'warning');
-      if (window.AlloFlowUX) window.AlloFlowUX.toast('That codename is already in this roster. Generate another one.', 'warn');
+      if (window.AlloFlowUX) window.AlloFlowUX.toast(_alloW2DT("teacher.ui.that_codename_is_already_in_this", "That codename is already in this roster. Generate another one."), 'warn');
       randomizeRosterName();
       return;
     }
@@ -2274,7 +2287,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
   const handleRemoveStudent = (name) => {
     _alloTeacherRunConfirmed(
       `Delete ${name} from the roster? This removes the codename and its linked preferences, individual progress, participant lists, and seating references. De-identified class activity totals and teacher notes remain. Assessment Center records are kept and can be removed separately in its Records manager.`,
-      { title: 'Delete codename from roster?', confirmText: 'Delete codename', cancelText: 'Keep codename', tone: 'warning' },
+      { title: _alloW2DT("teacher.ui.delete_codename_from_roster", "Delete codename from roster?"), confirmText: _alloW2DT("teacher.ui.delete_codename", "Delete codename"), cancelText: _alloW2DT("teacher.ui.keep_codename", "Keep codename"), tone: 'warning' },
       () => {
         alloPurgeRemovedStudentLocalStores({
           codename: name,
@@ -2411,7 +2424,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
         <button type="button" onClick={() => handleUpdateGroupProfile(gId, field, !value)}
           aria-pressed={!!value}
           className={`px-3 py-1 rounded-full text-xs font-bold transition-all motion-reduce:transition-none ${value ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-600'}`}>
-          {value ? 'On' : 'Off'}
+          {value ? _alloW2DT("teacher.ui.on", "On") : _alloW2DT("teacher.ui.off", "Off")}
         </button>
       ) : (
         <input type="text" value={value || ''} maxLength={field === 'leveledTextCustomInstructions' ? 500 : 120} onChange={e => handleUpdateGroupProfile(gId, field, e.target.value)}
@@ -2437,45 +2450,39 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
         </div>
         <div className="flex flex-wrap gap-2 px-4 sm:px-5 py-3 border-b border-slate-50 bg-slate-50/50">
           <button type="button" onClick={() => rosterUpdateFileRef.current?.click()} disabled={!rosterKey?.classId} className="px-3 py-1.5 bg-indigo-700 text-white rounded-lg text-xs font-bold hover:bg-indigo-800 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40">
-            <Upload size={14} /> Update roster safely
-          </button>
+            <Upload size={14} /> {_alloW2DT("teacher.ui.update_roster_safely", "Update roster safely")}</button>
           <button type="button" onClick={() => fileInputRef.current?.click()} className="px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-bold hover:bg-indigo-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5">
-            <Upload size={14} /> Import / replace roster
-          </button>
-          {privateLabelsAllowed && <button type="button" onClick={openClassroomHelper} className="px-3 py-1.5 bg-blue-50 text-blue-800 rounded-lg text-xs font-bold hover:bg-blue-100 transition-colors motion-reduce:transition-none" title={linkedSyncKey ? 'Reads the linked Google Classroom class again. Returning students keep their codenames; you review every change before it applies.' : 'Opens the Google Classroom roster helper in a new tab. It can send the codename-only roster straight back here and link the class for later syncs.'}>{linkedSyncKey ? 'Sync with Google Classroom' : 'Google Classroom setup'}</button>}
+            <Upload size={14} /> {_alloW2DT("teacher.ui.import_replace_roster", "Import / replace roster")}</button>
+          {privateLabelsAllowed && <button type="button" onClick={openClassroomHelper} className="px-3 py-1.5 bg-blue-50 text-blue-800 rounded-lg text-xs font-bold hover:bg-blue-100 transition-colors motion-reduce:transition-none" title={linkedSyncKey ? _alloW2DT("teacher.ui.reads_the_linked_google_classroom_class", "Reads the linked Google Classroom class again. Returning students keep their codenames; you review every change before it applies.") : _alloW2DT("teacher.ui.opens_the_google_classroom_roster_helper", "Opens the Google Classroom roster helper in a new tab. It can send the codename-only roster straight back here and link the class for later syncs.")}>{linkedSyncKey ? _alloW2DT("teacher.ui.sync_with_google_classroom", "Sync with Google Classroom") : _alloW2DT("teacher.ui.google_classroom_setup", "Google Classroom setup")}</button>}
           {privateLabelsAllowed && rosterKey?.classId && <span className="w-full flex flex-wrap items-center gap-2 text-xs text-slate-700">
             {linkedSyncKey ? <>
-              <span className="font-bold text-blue-900">Linked to Google Classroom on this device.</span>
-              <button type="button" onClick={handleSaveSyncKey} className="underline font-bold text-blue-900">Save sync key</button>
-              <button type="button" onClick={handleUnlinkClassroom} className="underline font-bold text-red-800">Unlink</button>
-            </> : <button type="button" onClick={() => syncKeyFileRef.current?.click()} className="underline font-bold text-blue-900" title="Linked this class on another device? Load the sync key you saved there.">Load sync key</button>}
-            <input ref={syncKeyFileRef} type="file" accept=".json,application/json" onChange={handleLoadSyncKey} className="hidden" aria-label="Choose a Google Classroom sync key file" />
+              <span className="font-bold text-blue-900">{_alloW2DT("teacher.ui.linked_to_google_classroom_on_this", "Linked to Google Classroom on this device.")}</span>
+              <button type="button" onClick={handleSaveSyncKey} className="underline font-bold text-blue-900">{_alloW2DT("teacher.ui.save_sync_key", "Save sync key")}</button>
+              <button type="button" onClick={handleUnlinkClassroom} className="underline font-bold text-red-800">{_alloW2DT("teacher.ui.unlink", "Unlink")}</button>
+            </> : <button type="button" onClick={() => syncKeyFileRef.current?.click()} className="underline font-bold text-blue-900" title={_alloW2DT("teacher.ui.linked_this_class_on_another_device", "Linked this class on another device? Load the sync key you saved there.")}>{_alloW2DT("teacher.ui.load_sync_key", "Load sync key")}</button>}
+            <input ref={syncKeyFileRef} type="file" accept=".json,application/json" onChange={handleLoadSyncKey} className="hidden" aria-label={_alloW2DT("teacher.ui.choose_a_google_classroom_sync_key", "Choose a Google Classroom sync key file")} />
           </span>}
-          {privateLabelsAllowed && classroomHelperBlocked && <a href={ALLO_TEACHER_CLASSROOM_IMPORT_URL} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 bg-blue-50 text-blue-800 rounded-lg text-xs font-bold underline hover:bg-blue-100 transition-colors motion-reduce:transition-none">Open the Classroom helper (download the roster there)</a>}
-          {privateLabelsAllowed && <button type="button" onClick={() => setShowPrivateLabels(value => !value)} aria-pressed={showPrivateLabels} className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none flex items-center gap-1.5 ${showPrivateLabels ? 'bg-slate-800 text-white hover:bg-slate-900' : 'bg-slate-100 text-slate-800 hover:bg-slate-200'}`} title="Your own note beside each codename, kept only in this browser. Hidden again every time the roster closes.">
+          {privateLabelsAllowed && classroomHelperBlocked && <a href={ALLO_TEACHER_CLASSROOM_IMPORT_URL} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 bg-blue-50 text-blue-800 rounded-lg text-xs font-bold underline hover:bg-blue-100 transition-colors motion-reduce:transition-none">{_alloW2DT("teacher.ui.open_the_classroom_helper_download_the", "Open the Classroom helper (download the roster there)")}</a>}
+          {privateLabelsAllowed && <button type="button" onClick={() => setShowPrivateLabels(value => !value)} aria-pressed={showPrivateLabels} className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none flex items-center gap-1.5 ${showPrivateLabels ? 'bg-slate-800 text-white hover:bg-slate-900' : 'bg-slate-100 text-slate-800 hover:bg-slate-200'}`} title={_alloW2DT("teacher.ui.your_own_note_beside_each_codename", "Your own note beside each codename, kept only in this browser. Hidden again every time the roster closes.")}>
             <Eye size={14} /> {showPrivateLabels ? (t('roster.hide_private_labels') || 'Hide my private labels') : (t('roster.show_private_labels') || 'Show my private labels')}
           </button>}
-          {privateLabelsAllowed && showPrivateLabels && <p className="w-full text-xs text-slate-700" role="note">Private labels stay in this browser only. They are never exported, printed, shared to a live session, sent to the Store, or given to an AI. Hide them before projecting.{Object.keys(classPrivateLabels).length > 0 && <> <button type="button" onClick={() => _alloTeacherRunConfirmed('Delete every private label for this class from this browser?', { title: 'Clear private labels?', confirmText: 'Clear private labels', cancelText: 'Keep private labels', tone: 'warning' }, () => setPrivateLabels(store => alloClearTeacherPrivateLabels(store, privateLabelClassKey)))} className="underline font-bold text-red-800">Clear private labels for this class</button></>}</p>}
+          {privateLabelsAllowed && showPrivateLabels && <p className="w-full text-xs text-slate-700" role="note">{_alloW2DT("teacher.ui.private_labels_stay_in_this_browser", "Private labels stay in this browser only. They are never exported, printed, shared to a live session, sent to the Store, or given to an AI. Hide them before projecting.")}{Object.keys(classPrivateLabels).length > 0 && <> <button type="button" onClick={() => _alloTeacherRunConfirmed('Delete every private label for this class from this browser?', { title: _alloW2DT("teacher.ui.clear_private_labels", "Clear private labels?"), confirmText: _alloW2DT("teacher.ui.clear_private_labels_2", "Clear private labels"), cancelText: _alloW2DT("teacher.ui.keep_private_labels", "Keep private labels"), tone: 'warning' }, () => setPrivateLabels(store => alloClearTeacherPrivateLabels(store, privateLabelClassKey)))} className="underline font-bold text-red-800">{_alloW2DT("teacher.ui.clear_private_labels_for_this_class", "Clear private labels for this class")}</button></>}</p>}
           <button type="button" onClick={handleExport} disabled={!rosterKey} className="px-3 py-1.5 bg-green-50 text-green-700 rounded-lg text-xs font-bold hover:bg-green-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40">
             <Download size={14} /> {t('roster.export') || 'Export JSON'}
           </button>
-          {!isParentMode && !isIndependentMode && <button type="button" onClick={() => setCicoOpen(true)} disabled={!rosterKey?.classId || !Object.keys(rosterKey?.learnerIds || {}).length} className="px-3 py-1.5 bg-emerald-50 text-emerald-800 rounded-lg text-xs font-bold hover:bg-emerald-100 transition-colors motion-reduce:transition-none disabled:opacity-50 flex items-center gap-1"><Award size={14} /> Daily check-in cards</button>}
+          {!isParentMode && !isIndependentMode && <button type="button" onClick={() => setCicoOpen(true)} disabled={!rosterKey?.classId || !Object.keys(rosterKey?.learnerIds || {}).length} className="px-3 py-1.5 bg-emerald-50 text-emerald-800 rounded-lg text-xs font-bold hover:bg-emerald-100 transition-colors motion-reduce:transition-none disabled:opacity-50 flex items-center gap-1"><Award size={14} /> {_alloW2DT("teacher.ui.daily_check_in_cards", "Daily check-in cards")}</button>}
           {!isParentMode && !isIndependentMode && <button type="button" onClick={handleStoreRosterExport} disabled={!rosterKey?.classId || !Object.keys(rosterKey?.students || {}).length} aria-describedby="roster-store-export-note" className="px-3 py-1.5 min-h-[44px] bg-purple-50 text-purple-800 rounded-lg text-xs font-bold hover:bg-purple-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40">
-            <Download size={14} /> Store review file
-          </button>}
+            <Download size={14} /> {_alloW2DT("teacher.ui.store_review_file", "Store review file")}</button>}
           <button type="button" onClick={handlePrintRosterWorksheet} disabled={!Object.keys(rosterKey?.students || {}).length} className="px-3 py-1.5 bg-cyan-50 text-cyan-800 rounded-lg text-xs font-bold hover:bg-cyan-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40">
-            <Printer size={14} /> Print worksheet
-          </button>
-          {!isParentMode && !isIndependentMode && <p id="roster-store-export-note" className="w-full text-xs text-slate-600">Store review shares only class/learner IDs and codenames. An authorized Store administrator must review each match; no learning records or points are transferred.</p>}
-          <button type="button" onClick={() => setShowPrintOptions(value => !value)} aria-expanded={showPrintOptions} aria-controls="roster-print-options" className="px-3 py-1.5 rounded-lg border border-cyan-200 bg-white text-xs font-bold text-cyan-900 hover:bg-cyan-50 transition-colors motion-reduce:transition-none">
-            Worksheet options
-          </button>
+            <Printer size={14} /> {_alloW2DT("teacher.ui.print_worksheet", "Print worksheet")}</button>
+          {!isParentMode && !isIndependentMode && <p id="roster-store-export-note" className="w-full text-xs text-slate-600">{_alloW2DT("teacher.ui.store_review_shares_only_class_learner", "Store review shares only class/learner IDs and codenames. An authorized Store administrator must review each match; no learning records or points are transferred.")}</p>}
+          <button type="button" onClick={() => setShowPrintOptions(value => !value)} aria-expanded={showPrintOptions} aria-controls="roster-print-options" className="px-3 py-1.5 rounded-lg border border-cyan-200 bg-white text-xs font-bold text-cyan-900 hover:bg-cyan-50 transition-colors motion-reduce:transition-none">{_alloW2DT("teacher.ui.worksheet_options", "Worksheet options")}</button>
           <button type="button"
             onClick={requestOfflineSubmissionSetup}
             disabled={!rosterKey}
             title={rosterKey?.submissionKey?.publicJwk
-              ? 'Offline submissions are active for this class. Click to regenerate (invalidates the existing key).'
-              : 'Generate a class keypair so students can save HTML worksheets back to you.'}
+              ? _alloW2DT("teacher.ui.offline_submissions_are_active_for_this", "Offline submissions are active for this class. Click to regenerate (invalidates the existing key).")
+              : _alloW2DT("teacher.ui.generate_a_class_keypair_so_students", "Generate a class keypair so students can save HTML worksheets back to you.")}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40 ${
               rosterKey?.submissionKey?.publicJwk
                 ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border border-emerald-300'
@@ -2492,8 +2499,8 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
               onClick={onOpenSubmissionInbox}
               disabled={!rosterKey?.submissionKey?.publicJwk}
               title={rosterKey?.submissionKey?.publicJwk
-                ? 'Open the submission inbox to decrypt and review student-submitted HTML files.'
-                : 'Set up offline submissions first to use the inbox.'}
+                ? _alloW2DT("teacher.ui.open_the_submission_inbox_to_decrypt", "Open the submission inbox to decrypt and review student-submitted HTML files.")
+                : _alloW2DT("teacher.ui.set_up_offline_submissions_first_to", "Set up offline submissions first to use the inbox.")}
               className="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-bold hover:bg-emerald-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40"
             >
               📥 {t('roster.import_submissions') || 'Import submissions'}
@@ -2503,7 +2510,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
             <button type="button"
               onClick={onOpenSeatingChart}
               disabled={!rosterKey || Object.keys(rosterKey?.students || {}).length === 0}
-              title="Design your classroom map, encode seating needs as constraints, and auto-arrange. Everything stays on this device inside the roster."
+              title={_alloW2DT("teacher.ui.design_your_classroom_map_encode_seating", "Design your classroom map, encode seating needs as constraints, and auto-arrange. Everything stays on this device inside the roster.")}
               className="px-3 py-1.5 bg-sky-50 text-sky-700 rounded-lg text-xs font-bold hover:bg-sky-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40"
             >
               🪑 {t('roster.seating_chart') || 'Seating Chart'}
@@ -2513,12 +2520,12 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
             <Layers size={14} /> {t('roster.batch_generate') || 'Differentiate by Group'}
           </button>
           {activeSessionCode && (
-            <button type="button" onClick={onSyncToSession} disabled={!rosterKey || groupIds.length === 0} title="Update this live session's group choices and differentiation settings from the roster." className="px-3 py-1.5 bg-purple-50 text-purple-700 rounded-lg text-xs font-bold hover:bg-purple-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40 ml-auto">
+            <button type="button" onClick={onSyncToSession} disabled={!rosterKey || groupIds.length === 0} title={_alloW2DT("teacher.ui.update_this_live_sessions_group_choices", "Update this live session's group choices and differentiation settings from the roster.")} className="px-3 py-1.5 bg-purple-50 text-purple-700 rounded-lg text-xs font-bold hover:bg-purple-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40 ml-auto">
               <RefreshCw size={14} /> {t('roster.sync_session') || 'Sync to Live Session'}
             </button>
           )}
           <input ref={fileInputRef} type="file" accept=".json" onChange={handleImport} className="hidden" aria-label={t('roster.import') || 'Import roster JSON'} />
-          <input ref={rosterUpdateFileRef} type="file" accept=".json,application/json" onChange={handleRosterUpdateFile} className="hidden" aria-label="Choose same-class roster update JSON" />
+          <input ref={rosterUpdateFileRef} type="file" accept=".json,application/json" onChange={handleRosterUpdateFile} className="hidden" aria-label={_alloW2DT("teacher.ui.choose_same_class_roster_update_json", "Choose same-class roster update JSON")} />
         </div>
         <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-5 space-y-3 custom-scrollbar min-w-0">
           <div className="grid grid-cols-1 gap-2 mb-2 sm:grid-cols-[1fr_auto]">
@@ -2530,11 +2537,11 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                 className="min-w-0 flex-1 px-3 py-1.5 rounded-lg border border-slate-400 text-sm font-normal normal-case tracking-normal focus:ring-2 focus:ring-indigo-400 focus:outline-none" />
             </label>
             <label className="flex items-center gap-2 text-xs font-bold text-slate-600">
-              <span className="shrink-0">Reading default:</span>
+              <span className="shrink-0">{_alloW2DT("teacher.ui.reading_default", "Reading default:")}</span>
               <select
                 value={alloNormalizeTeacherReadingTheme(rosterKey?.readingThemeDefault, 'default')}
                 onChange={event => setRosterKey(previous => ({ ...alloEnsureTeacherRosterIdentity(previous || { groups: {}, students: {} }), readingThemeDefault: alloNormalizeTeacherReadingTheme(event.target.value, 'default') }))}
-                aria-label="Class reading theme default"
+                aria-label={_alloW2DT("teacher.ui.class_reading_theme_default", "Class reading theme default")}
                 className="min-h-9 rounded-lg border border-slate-400 bg-white px-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400"
               >
                 {ALLO_TEACHER_READING_THEME_OPTIONS.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
@@ -2542,14 +2549,14 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
             </label>
           </div>
           <details className="rounded-xl border border-indigo-100 bg-indigo-50/60 px-3 py-2 text-xs text-slate-700">
-            <summary className="cursor-pointer font-bold text-indigo-800">How does this roster connect to AlloFlow?</summary>
+            <summary className="cursor-pointer font-bold text-indigo-800">{_alloW2DT("teacher.ui.how_does_this_roster_connect_to", "How does this roster connect to AlloFlow?")}</summary>
             <ul className="mt-2 ml-4 list-disc space-y-1">
-              <li>Use codenames only. Never enter student names or other identifying information in the digital roster.</li>
-              <li>Groups provide reusable differentiation settings and can be synced to an active live session.</li>
-              <li>Matching codenames are assigned to their roster group automatically when students join.</li>
-              <li>Reading favorites and the last selected reading theme follow a matched learner; personal choices override group and class suggestions.</li>
-              <li>The same codenames help identify imported student submissions.</li>
-              <li>This roster is stored on this device. Export a JSON backup before changing devices or clearing browser data.</li>
+              <li>{_alloW2DT("teacher.ui.use_codenames_only_never_enter_student", "Use codenames only. Never enter student names or other identifying information in the digital roster.")}</li>
+              <li>{_alloW2DT("teacher.ui.groups_provide_reusable_differentiation_sett", "Groups provide reusable differentiation settings and can be synced to an active live session.")}</li>
+              <li>{_alloW2DT("teacher.ui.matching_codenames_are_assigned_to_their", "Matching codenames are assigned to their roster group automatically when students join.")}</li>
+              <li>{_alloW2DT("teacher.ui.reading_favorites_and_the_last_selected", "Reading favorites and the last selected reading theme follow a matched learner; personal choices override group and class suggestions.")}</li>
+              <li>{_alloW2DT("teacher.ui.the_same_codenames_help_identify_imported", "The same codenames help identify imported student submissions.")}</li>
+              <li>{_alloW2DT("teacher.ui.this_roster_is_stored_on_this", "This roster is stored on this device. Export a JSON backup before changing devices or clearing browser data.")}</li>
             </ul>
           </details>
           {showEducatorAccessPrompt && (
@@ -2583,11 +2590,11 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
           )}
           {pendingHandoff && (
             <section ref={pendingHandoffCardRef} tabIndex={-1} aria-labelledby="classroom-handoff-title" className="rounded-xl border-2 border-blue-400 bg-blue-50 p-4 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <h3 id="classroom-handoff-title" className="text-sm font-black text-blue-950">Roster from Google Classroom</h3>
-              <p className="mt-1 text-xs text-blue-950">{replaceRosterMessage(pendingHandoff.groupsCount, pendingHandoff.studentsCount, 'Google Classroom')}{pendingHandoff.mode === 'link' ? ' This class will also be linked to Google Classroom on this device, so later syncs keep every codename.' : ''}</p>
+              <h3 id="classroom-handoff-title" className="text-sm font-black text-blue-950">{_alloW2DT("teacher.ui.roster_from_google_classroom", "Roster from Google Classroom")}</h3>
+              <p className="mt-1 text-xs text-blue-950">{replaceRosterMessage(pendingHandoff.groupsCount, pendingHandoff.studentsCount, 'Google Classroom')}{pendingHandoff.mode === 'link' ? (" " + _alloW2DT("teacher.ui.this_class_will_also_be_linked", "This class will also be linked to Google Classroom on this device, so later syncs keep every codename.")) : ''}</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" onClick={() => cancelPendingHandoff()} className="min-h-10 rounded-lg border border-blue-300 bg-white px-3 text-xs font-bold text-blue-900 hover:bg-blue-100">Cancel</button>
-                <button type="button" onClick={confirmPendingHandoff} className="min-h-10 rounded-lg bg-blue-700 px-3 text-xs font-bold text-white hover:bg-blue-800">Replace roster</button>
+                <button type="button" onClick={() => cancelPendingHandoff()} className="min-h-10 rounded-lg border border-blue-300 bg-white px-3 text-xs font-bold text-blue-900 hover:bg-blue-100">{_alloW2DT("teacher.ui.cancel", "Cancel")}</button>
+                <button type="button" onClick={confirmPendingHandoff} className="min-h-10 rounded-lg bg-blue-700 px-3 text-xs font-bold text-white hover:bg-blue-800">{_alloW2DT("teacher.ui.replace_roster", "Replace roster")}</button>
               </div>
             </section>
           )}
@@ -2601,28 +2608,28 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
           )}
           {rosterUpdatePreview && (
             <section ref={rosterUpdatePreviewRef} tabIndex={-1} className="rounded-xl border-2 border-indigo-300 bg-indigo-50 p-4 focus:outline-none focus:ring-2 focus:ring-indigo-500" aria-labelledby="roster-update-preview-title">
-              <h3 id="roster-update-preview-title" className="text-sm font-black text-indigo-950">Review roster update</h3>
-              <p className="mt-1 text-xs text-indigo-950">{rosterUpdatePreview.matchedCount} existing identities match. Current groups, learner IDs, codenames, preferences, history, seating, goals and submission keys stay in place. New codenames start unassigned.</p>
-              <p className="mt-2 text-xs font-bold text-slate-800">Add {rosterUpdatePreview.additions.length} codenames</p>
+              <h3 id="roster-update-preview-title" className="text-sm font-black text-indigo-950">{_alloW2DT("teacher.ui.review_roster_update", "Review roster update")}</h3>
+              <p className="mt-1 text-xs text-indigo-950">{rosterUpdatePreview.matchedCount} {_alloW2DT("teacher.ui.existing_identities_match_current_groups_lea", "existing identities match. Current groups, learner IDs, codenames, preferences, history, seating, goals and submission keys stay in place. New codenames start unassigned.")}</p>
+              <p className="mt-2 text-xs font-bold text-slate-800">{_alloW2DT("teacher.ui.add", "Add")} {rosterUpdatePreview.additions.length} {_alloW2DT("teacher.ui.codenames", "codenames")}</p>
               {rosterUpdatePreview.additions.length > 0 && <ul className="mt-1 max-h-32 overflow-y-auto list-disc pl-5 text-xs text-slate-800">{rosterUpdatePreview.additions.map(entry => <li key={entry.learnerId}><span className="font-bold">{entry.codename}</span><span className="block break-all font-mono">{entry.learnerId}</span></li>)}</ul>}
-              {rosterUpdatePreview.matches.length > 0 && <details className="mt-2 text-xs text-slate-800"><summary className="cursor-pointer font-bold">Review {rosterUpdatePreview.matchedCount} unchanged identity bindings</summary><ul className="mt-1 max-h-32 overflow-y-auto list-disc pl-5">{rosterUpdatePreview.matches.map(entry => <li key={entry.learnerId}><span className="font-bold">{entry.codename}</span><span className="block break-all font-mono">{entry.learnerId}</span></li>)}</ul></details>}
-              <p className="mt-2 text-xs font-bold text-amber-950">Absent from this file: {rosterUpdatePreview.retainedAbsences.length}. Keep these codenames and all their work for teacher review.</p>
+              {rosterUpdatePreview.matches.length > 0 && <details className="mt-2 text-xs text-slate-800"><summary className="cursor-pointer font-bold">{_alloW2DT("teacher.ui.review", "Review")} {rosterUpdatePreview.matchedCount} {_alloW2DT("teacher.ui.unchanged_identity_bindings", "unchanged identity bindings")}</summary><ul className="mt-1 max-h-32 overflow-y-auto list-disc pl-5">{rosterUpdatePreview.matches.map(entry => <li key={entry.learnerId}><span className="font-bold">{entry.codename}</span><span className="block break-all font-mono">{entry.learnerId}</span></li>)}</ul></details>}
+              <p className="mt-2 text-xs font-bold text-amber-950">{_alloW2DT("teacher.ui.absent_from_this_file", "Absent from this file:")} {rosterUpdatePreview.retainedAbsences.length}{_alloW2DT("teacher.ui.keep_these_codenames_and_all_their", ". Keep these codenames and all their work for teacher review.")}</p>
               {rosterUpdatePreview.retainedAbsences.length > 0 && <ul className="mt-1 max-h-32 overflow-y-auto list-disc pl-5 text-xs text-amber-950">{rosterUpdatePreview.retainedAbsences.map(entry => <li key={entry.learnerId}>{entry.codename}</li>)}</ul>}
-              {rosterUpdatePreview.conflicts.length > 0 && <div role="alert" className="mt-3 rounded-lg border border-red-300 bg-red-50 p-3 text-xs text-red-950"><p className="font-bold">Update blocked: resolve these identity conflicts in the source file.</p><ul className="mt-1 max-h-40 overflow-y-auto list-disc pl-5">{rosterUpdatePreview.conflicts.map((conflict, index) => <li key={conflict.code + index}>{conflict.codename ? conflict.codename + ': ' : ''}{conflict.message}</li>)}</ul></div>}
-              <p className="mt-3 text-xs text-slate-700">Use a version 4 AlloFlow export for this same class with reviewed stable learner IDs. A Google Classroom sync of a linked class reproduces the same learner IDs; an unlinked Classroom download has new IDs and cannot refresh an existing class. Imported settings and history are ignored by this update.</p>
-              {rosterUpdatePreview.canApply && <label className="mt-3 flex items-start gap-2 text-xs font-bold text-indigo-950"><input type="checkbox" checked={rosterUpdateAcknowledged} onChange={event => setRosterUpdateAcknowledged(event.target.checked)} className="mt-0.5" /><span>I reviewed these exact codename and learner ID bindings and approve the additions. Absent learners will stay in the roster.</span></label>}
+              {rosterUpdatePreview.conflicts.length > 0 && <div role="alert" className="mt-3 rounded-lg border border-red-300 bg-red-50 p-3 text-xs text-red-950"><p className="font-bold">{_alloW2DT("teacher.ui.update_blocked_resolve_these_identity_confli", "Update blocked: resolve these identity conflicts in the source file.")}</p><ul className="mt-1 max-h-40 overflow-y-auto list-disc pl-5">{rosterUpdatePreview.conflicts.map((conflict, index) => <li key={conflict.code + index}>{conflict.codename ? conflict.codename + ': ' : ''}{conflict.message}</li>)}</ul></div>}
+              <p className="mt-3 text-xs text-slate-700">{_alloW2DT("teacher.ui.use_a_version_4_alloflow_export", "Use a version 4 AlloFlow export for this same class with reviewed stable learner IDs. A Google Classroom sync of a linked class reproduces the same learner IDs; an unlinked Classroom download has new IDs and cannot refresh an existing class. Imported settings and history are ignored by this update.")}</p>
+              {rosterUpdatePreview.canApply && <label className="mt-3 flex items-start gap-2 text-xs font-bold text-indigo-950"><input type="checkbox" checked={rosterUpdateAcknowledged} onChange={event => setRosterUpdateAcknowledged(event.target.checked)} className="mt-0.5" /><span>{_alloW2DT("teacher.ui.i_reviewed_these_exact_codename_and", "I reviewed these exact codename and learner ID bindings and approve the additions. Absent learners will stay in the roster.")}</span></label>}
               <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" onClick={cancelRosterUpdate} className="min-h-10 rounded-lg border border-indigo-300 bg-white px-3 text-xs font-bold text-indigo-900 hover:bg-indigo-100">Cancel update</button>
-                <button type="button" onClick={confirmRosterUpdate} disabled={!rosterUpdatePreview.canApply || !rosterUpdateAcknowledged || !!rosterUpdateCompletion} className="min-h-10 rounded-lg bg-indigo-700 px-3 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-40">Confirm safe update</button>
+                <button type="button" onClick={cancelRosterUpdate} className="min-h-10 rounded-lg border border-indigo-300 bg-white px-3 text-xs font-bold text-indigo-900 hover:bg-indigo-100">{_alloW2DT("teacher.ui.cancel_update", "Cancel update")}</button>
+                <button type="button" onClick={confirmRosterUpdate} disabled={!rosterUpdatePreview.canApply || !rosterUpdateAcknowledged || !!rosterUpdateCompletion} className="min-h-10 rounded-lg bg-indigo-700 px-3 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-40">{_alloW2DT("teacher.ui.confirm_safe_update", "Confirm safe update")}</button>
               </div>
             </section>
           )}
           {rosterImportUndo && (
-            <section className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2" aria-label="Roster import recovery">
-              <p className="text-xs font-bold text-amber-950">The pre-import roster ({rosterImportUndo.groupCount} groups, {rosterImportUndo.studentCount} codenames) is available until another import, dismissal, or page reload. It is kept in memory only.</p>
+            <section className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2" aria-label={_alloW2DT("teacher.ui.roster_import_recovery", "Roster import recovery")}>
+              <p className="text-xs font-bold text-amber-950">{_alloW2DT("teacher.ui.the_pre_import_roster", "The pre-import roster (")}{rosterImportUndo.groupCount} {_alloW2DT("teacher.ui.groups", "groups,")} {rosterImportUndo.studentCount} {_alloW2DT("teacher.ui.codenames_is_available_until_another_import", "codenames) is available until another import, dismissal, or page reload. It is kept in memory only.")}</p>
               <div className="mt-2 flex flex-wrap gap-2">
-                <button type="button" onClick={handleRestoreRosterImport} className="min-h-10 rounded-lg bg-amber-800 px-3 text-xs font-bold text-white hover:bg-amber-900">Restore previous roster</button>
-                <button type="button" onClick={() => { setRosterImportUndo(null); announceRoster('Previous roster recovery dismissed.'); }} className="min-h-10 rounded-lg border border-amber-400 bg-white px-3 text-xs font-bold text-amber-900 hover:bg-amber-100">Dismiss</button>
+                <button type="button" onClick={handleRestoreRosterImport} className="min-h-10 rounded-lg bg-amber-800 px-3 text-xs font-bold text-white hover:bg-amber-900">{_alloW2DT("teacher.ui.restore_previous_roster_2", "Restore previous roster")}</button>
+                <button type="button" onClick={() => { setRosterImportUndo(null); announceRoster('Previous roster recovery dismissed.'); }} className="min-h-10 rounded-lg border border-amber-400 bg-white px-3 text-xs font-bold text-amber-900 hover:bg-amber-100">{_alloW2DT("teacher.ui.dismiss", "Dismiss")}</button>
               </div>
             </section>
           )}
@@ -2630,59 +2637,55 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
             <section id="roster-print-options" className="rounded-xl border-2 border-cyan-200 bg-cyan-50/70 p-4" aria-labelledby="roster-print-options-title">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 id="roster-print-options-title" className="text-sm font-black text-cyan-950">Print worksheet options</h3>
-                  <p className="mt-1 text-xs text-cyan-900">Choose the blank-column layout before opening the print dialog.</p>
+                  <h3 id="roster-print-options-title" className="text-sm font-black text-cyan-950">{_alloW2DT("teacher.ui.print_worksheet_options", "Print worksheet options")}</h3>
+                  <p className="mt-1 text-xs text-cyan-900">{_alloW2DT("teacher.ui.choose_the_blank_column_layout_before", "Choose the blank-column layout before opening the print dialog.")}</p>
                 </div>
-                <button type="button" onClick={() => setShowPrintOptions(false)} className="min-h-9 min-w-9 rounded-full hover:bg-cyan-100" aria-label="Close worksheet options"><X size={16} className="mx-auto" /></button>
+                <button type="button" onClick={() => setShowPrintOptions(false)} className="min-h-9 min-w-9 rounded-full hover:bg-cyan-100" aria-label={_alloW2DT("teacher.ui.close_worksheet_options", "Close worksheet options")}><X size={16} className="mx-auto" /></button>
               </div>
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <label className="text-xs font-bold text-cyan-950">Location column
-                  <select value={printLocationPosition} onChange={event => setPrintLocationPosition(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-900">
-                    <option value="after-name">After student name</option>
-                    <option value="before-name">Before student name</option>
-                    <option value="hidden">Do not print location</option>
+                <label className="text-xs font-bold text-cyan-950">{_alloW2DT("teacher.ui.location_column", "Location column")}<select value={printLocationPosition} onChange={event => setPrintLocationPosition(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-900">
+                    <option value="after-name">{_alloW2DT("teacher.ui.after_student_name", "After student name")}</option>
+                    <option value="before-name">{_alloW2DT("teacher.ui.before_student_name", "Before student name")}</option>
+                    <option value="hidden">{_alloW2DT("teacher.ui.do_not_print_location", "Do not print location")}</option>
                   </select>
                 </label>
-                <label className="text-xs font-bold text-cyan-950">Writing space
-                  <select value={printRowSize} onChange={event => setPrintRowSize(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-900">
-                    <option value="compact">Compact · 8 mm</option>
-                    <option value="standard">Standard · 12 mm</option>
-                    <option value="large">Large · 16 mm</option>
+                <label className="text-xs font-bold text-cyan-950">{_alloW2DT("teacher.ui.writing_space", "Writing space")}<select value={printRowSize} onChange={event => setPrintRowSize(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-900">
+                    <option value="compact">{_alloW2DT("teacher.ui.compact_8_mm", "Compact · 8 mm")}</option>
+                    <option value="standard">{_alloW2DT("teacher.ui.standard_12_mm", "Standard · 12 mm")}</option>
+                    <option value="large">{_alloW2DT("teacher.ui.large_16_mm", "Large · 16 mm")}</option>
                   </select>
                 </label>
-                <label className="text-xs font-bold text-cyan-950">Order
-                  <select value={printSortBy} onChange={event => setPrintSortBy(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-900">
-                    <option value="codename">Codename</option>
-                    <option value="group">Group, then codename (prints group labels)</option>
+                <label className="text-xs font-bold text-cyan-950">{_alloW2DT("teacher.ui.order", "Order")}<select value={printSortBy} onChange={event => setPrintSortBy(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-900">
+                    <option value="codename">{_alloW2DT("teacher.ui.codename", "Codename")}</option>
+                    <option value="group">{_alloW2DT("teacher.ui.group_then_codename_prints_group_labels", "Group, then codename (prints group labels)")}</option>
                   </select>
                 </label>
               </div>
               <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-xs text-cyan-900">These options are temporary. Names and locations remain handwritten and are never stored in AlloFlow.</p>
-                <button type="button" onClick={handlePrintRosterWorksheet} disabled={!studentCodenames.length} className="min-h-10 shrink-0 rounded-lg bg-cyan-800 px-3 text-xs font-bold text-white hover:bg-cyan-900 disabled:opacity-40"><Printer size={14} className="mr-1 inline" /> Print with these options</button>
+                <p className="text-xs text-cyan-900">{_alloW2DT("teacher.ui.these_options_are_temporary_names_and", "These options are temporary. Names and locations remain handwritten and are never stored in AlloFlow.")}</p>
+                <button type="button" onClick={handlePrintRosterWorksheet} disabled={!studentCodenames.length} className="min-h-10 shrink-0 rounded-lg bg-cyan-800 px-3 text-xs font-bold text-white hover:bg-cyan-900 disabled:opacity-40"><Printer size={14} className="mr-1 inline" /> {_alloW2DT("teacher.ui.print_with_these_options", "Print with these options")}</button>
               </div>
             </section>
           )}
           {showBatchConfig && (
             <section className="rounded-xl border-2 border-amber-300 bg-amber-50 p-4" aria-labelledby="roster-batch-title">
-              <div className="flex items-start justify-between gap-3"><div><h3 id="roster-batch-title" className="text-sm font-black text-amber-950">Differentiate by group</h3><p className="mt-1 text-xs text-amber-900">Create the selected resource types for every roster group.</p></div><button type="button" onClick={() => setShowBatchConfig(false)} className="min-h-9 min-w-9 rounded-full hover:bg-amber-100" aria-label="Close batch configuration"><X size={16} className="mx-auto" /></button></div>
+              <div className="flex items-start justify-between gap-3"><div><h3 id="roster-batch-title" className="text-sm font-black text-amber-950">{_alloW2DT("teacher.ui.differentiate_by_group", "Differentiate by group")}</h3><p className="mt-1 text-xs text-amber-900">{_alloW2DT("teacher.ui.create_the_selected_resource_types_for", "Create the selected resource types for every roster group.")}</p></div><button type="button" onClick={() => setShowBatchConfig(false)} className="min-h-9 min-w-9 rounded-full hover:bg-amber-100" aria-label={_alloW2DT("teacher.ui.close_batch_configuration", "Close batch configuration")}><X size={16} className="mx-auto" /></button></div>
               <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">{Object.keys(batchTypes).map(type => <label key={type} className="flex min-h-10 items-center gap-2 rounded-lg border border-amber-300 bg-white px-3 text-xs font-bold text-amber-950"><input type="checkbox" checked={!!batchTypes[type]} onChange={event => setBatchTypes(previous => ({ ...previous, [type]: event.target.checked }))} /> {type.replace(/-/g, ' ')}</label>)}</div>
               {batchStatus && <p role="alert" className="mt-2 text-xs font-bold text-red-700">{batchStatus}</p>}
-              <div className="mt-3 flex flex-col-reverse sm:flex-row sm:justify-end gap-2"><button type="button" onClick={() => setShowBatchConfig(false)} className="min-h-11 rounded-lg border border-slate-400 px-4 text-sm font-bold">Cancel</button><button type="button" onClick={handleRunBatchGenerate} disabled={!!_teacherAiDoor(t)?.disabled} className="min-h-11 rounded-lg bg-amber-700 px-4 text-sm font-bold text-white disabled:opacity-50">Generate for {groupIds.length} group{groupIds.length === 1 ? '' : 's'}</button></div>
+              <div className="mt-3 flex flex-col-reverse sm:flex-row sm:justify-end gap-2"><button type="button" onClick={() => setShowBatchConfig(false)} className="min-h-11 rounded-lg border border-slate-400 px-4 text-sm font-bold">{_alloW2DT("teacher.ui.cancel", "Cancel")}</button><button type="button" onClick={handleRunBatchGenerate} disabled={!!_teacherAiDoor(t)?.disabled} className="min-h-11 rounded-lg bg-amber-700 px-4 text-sm font-bold text-white disabled:opacity-50">{_alloW2DT("teacher.ui.generate_for", "Generate for")} {groupIds.length} {_alloW2DT("teacher.ui.group", "group")}{groupIds.length === 1 ? '' : 's'}</button></div>
             </section>
           )}
           {(studentCodenames.length > 10 || normalizedStudentQuery) && (
-            <section className="rounded-xl border border-slate-300 bg-white p-3" aria-label="Find a roster codename">
+            <section className="rounded-xl border border-slate-300 bg-white p-3" aria-label={_alloW2DT("teacher.ui.find_a_roster_codename", "Find a roster codename")}>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-                <label htmlFor="roster-student-search" className="flex-1 text-xs font-bold text-slate-700">Find codename
-                  <input id="roster-student-search" type="search" value={rosterStudentQuery} maxLength={80} aria-describedby="roster-student-search-status" onChange={event => setRosterStudentQuery(event.target.value)} placeholder="Search codenames…" className="mt-1 min-h-10 w-full rounded-lg border border-slate-400 px-3 text-sm font-normal text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                <label htmlFor="roster-student-search" className="flex-1 text-xs font-bold text-slate-700">{_alloW2DT("teacher.ui.find_codename", "Find codename")}<input id="roster-student-search" type="search" value={rosterStudentQuery} maxLength={80} aria-describedby="roster-student-search-status" onChange={event => setRosterStudentQuery(event.target.value)} placeholder={_alloW2DT("teacher.ui.search_codenames", "Search codenames…")} className="mt-1 min-h-10 w-full rounded-lg border border-slate-400 px-3 text-sm font-normal text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
                 </label>
-                {normalizedStudentQuery && <button type="button" onClick={() => setRosterStudentQuery('')} className="min-h-10 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-bold text-slate-700 hover:bg-slate-100">Clear search</button>}
+                {normalizedStudentQuery && <button type="button" onClick={() => setRosterStudentQuery('')} className="min-h-10 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-bold text-slate-700 hover:bg-slate-100">{_alloW2DT("teacher.ui.clear_search", "Clear search")}</button>}
               </div>
-              <p id="roster-student-search-status" role="status" aria-live="polite" className="mt-2 text-xs text-slate-600">{normalizedStudentQuery ? `${studentMatchCount} of ${studentCodenames.length} codenames match.` : `${studentCodenames.length} codenames available.`}</p>
+              <p id="roster-student-search-status" role="status" aria-live="polite" className="mt-2 text-xs text-slate-600">{normalizedStudentQuery ? _alloW2DT("teacher.ui.of_codenames_match", "{v1} of {v2} codenames match.", { v1: studentMatchCount, v2: studentCodenames.length }) : _alloW2DT("teacher.ui.codenames_available", "{v1} codenames available.", { v1: studentCodenames.length })}</p>
             </section>
           )}
-          {normalizedStudentQuery && studentMatchCount === 0 && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-bold text-amber-900">No codenames match “{rosterStudentQuery.trim()}”.</p>}
+          {normalizedStudentQuery && studentMatchCount === 0 && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-bold text-amber-900">{_alloW2DT("teacher.ui.no_codenames_match", "No codenames match “")}{rosterStudentQuery.trim()}”.</p>}
           {visibleGroupIds.map(gId => {
             const group = groups[gId];
             const gStudents = getStudentsInGroup(gId);
@@ -2696,7 +2699,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                   <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: group.color || '#4F46E5' }} />
                   <div className="flex-1 min-w-0">
                     <div className="font-bold text-sm text-slate-800 truncate">{group.name}</div>
-                    <div className="text-xs text-slate-600">{normalizedStudentQuery ? `${shownStudents.length} of ${gStudents.length} matching` : `${gStudents.length} student${gStudents.length !== 1 ? 's' : ''}`} · {group.profile?.gradeLevel || '—'} · {group.profile?.leveledTextLanguage || '—'}</div>
+                    <div className="text-xs text-slate-600">{normalizedStudentQuery ? _alloW2DT("teacher.ui.of_matching", "{v1} of {v2} matching", { v1: shownStudents.length, v2: gStudents.length }) : `${gStudents.length} student${gStudents.length !== 1 ? 's' : ''}`} · {group.profile?.gradeLevel || '—'} · {group.profile?.leveledTextLanguage || '—'}</div>
                   </div>
                   <ChevronDown size={16} className={`text-slate-600 transition-transform motion-reduce:transition-none ${isExpanded ? 'rotate-180' : ''}`} />
                 </button>
@@ -2724,7 +2727,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                       <ProfileField label={t('roster.dok') || 'DOK Level'} value={group.profile?.dokLevel} field="dokLevel" gId={gId} type="select" options={['1', '2', '3', '4']} />
                       <ProfileField label={t('roster.tts_speed') || 'TTS Speed'} value={group.profile?.ttsSpeed} field="ttsSpeed" gId={gId} type="range" />
                       <ProfileField label={t('roster.karaoke') || 'Karaoke'} value={group.profile?.karaokeMode} field="karaokeMode" gId={gId} type="toggle" />
-                      <ProfileField label="Reading theme" value={group.profile?.readingThemeDefault} field="readingThemeDefault" gId={gId} type="select" options={ALLO_TEACHER_READING_THEME_OPTIONS} />
+                      <ProfileField label={_alloW2DT("teacher.ui.reading_theme", "Reading theme")} value={group.profile?.readingThemeDefault} field="readingThemeDefault" gId={gId} type="select" options={ALLO_TEACHER_READING_THEME_OPTIONS} />
                       <ProfileField label={t('roster.simplify') || 'Simplify'} value={group.profile?.simplifyLevel} field="simplifyLevel" gId={gId} type="select" options={['basic', 'intermediate', 'advanced']} />
                       <ProfileField label={t('roster.custom') || 'Custom Instr.'} value={group.profile?.leveledTextCustomInstructions} field="leveledTextCustomInstructions" gId={gId} />
                     </div>
@@ -2736,17 +2739,15 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                             {name}
                             {renderPrivateLabel(name, 'indigo')}
                             {rosterKey?.progressHistory?.[name]?.length > 0 && (
-                              <span className="text-xs bg-indigo-100 text-indigo-600 px-1 py-0.5 rounded-full font-mono" title={`${rosterKey.progressHistory[name].length} sessions`}>
+                              <span className="text-xs bg-indigo-100 text-indigo-600 px-1 py-0.5 rounded-full font-mono" title={_alloW2DT("teacher.ui.sessions", "{v1} sessions", { v1: rosterKey.progressHistory[name].length })}>
                                 {rosterKey.progressHistory[name].length}s
                               </span>
                             )}
-                            <select value={students[name] || ''} onChange={event => handleMoveStudent(name, event.target.value)} aria-label={'Move ' + name + ' to group'} className="min-h-9 max-w-[10rem] rounded-lg border border-indigo-300 bg-white px-2 text-xs text-indigo-900"><option value="">Unassigned</option>{groupIds.map(id => <option key={id} value={id}>{groups[id].name}</option>)}</select>
-                            <button type="button" onClick={() => setReadingPreferencesStudent(name)} className="w-9 h-9 inline-flex items-center justify-center rounded-full hover:bg-indigo-100 hover:text-indigo-900 transition-colors motion-reduce:transition-none" aria-label={'Edit reading preferences for ' + name} title="Reading preferences">
+                            <select value={students[name] || ''} onChange={event => handleMoveStudent(name, event.target.value)} aria-label={(_alloW2DT("teacher.ui.move", "Move") + " ") + name + ' to group'} className="min-h-9 max-w-[10rem] rounded-lg border border-indigo-300 bg-white px-2 text-xs text-indigo-900"><option value="">{_alloW2DT("teacher.ui.unassigned", "Unassigned")}</option>{groupIds.map(id => <option key={id} value={id}>{groups[id].name}</option>)}</select>
+                            <button type="button" onClick={() => setReadingPreferencesStudent(name)} className="w-9 h-9 inline-flex items-center justify-center rounded-full hover:bg-indigo-100 hover:text-indigo-900 transition-colors motion-reduce:transition-none" aria-label={(_alloW2DT("teacher.ui.edit_reading_preferences_for", "Edit reading preferences for") + " ") + name} title={_alloW2DT("teacher.ui.reading_preferences", "Reading preferences")}>
                               <span aria-hidden="true">★</span>
                             </button>
-                            <button type="button" onClick={() => handleRemoveStudent(name)} className="min-h-9 rounded-lg border border-red-200 bg-white px-2 text-red-700 hover:bg-red-50 transition-colors motion-reduce:transition-none" aria-label={'Delete ' + name + ' from roster'}>
-                              Delete
-                            </button>
+                            <button type="button" onClick={() => handleRemoveStudent(name)} className="min-h-9 rounded-lg border border-red-200 bg-white px-2 text-red-700 hover:bg-red-50 transition-colors motion-reduce:transition-none" aria-label={(_alloW2DT("teacher.ui.delete", "Delete") + " ") + name + (" " + _alloW2DT("teacher.ui.from_roster", "from roster"))}>{_alloW2DT("teacher.ui.delete", "Delete")}</button>
                           </span>
                         ))}
                         {shownStudents.length === 0 && <span className="text-xs text-slate-600 italic">{normalizedStudentQuery ? 'No matching codenames' : (t('roster.no_students') || 'No students assigned')}</span>}
@@ -2780,20 +2781,20 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                   aria-pressed={newGroupColor === c} />
               ))}
             </div>
-            <button type="button" onClick={handleAddGroup} disabled={!newGroupName.trim() || groupIds.length >= ALLO_ROSTER_MAX_GROUPS} title={groupIds.length >= ALLO_ROSTER_MAX_GROUPS ? 'Maximum ' + ALLO_ROSTER_MAX_GROUPS + ' groups reached' : undefined}
+            <button type="button" onClick={handleAddGroup} disabled={!newGroupName.trim() || groupIds.length >= ALLO_ROSTER_MAX_GROUPS} title={groupIds.length >= ALLO_ROSTER_MAX_GROUPS ? (_alloW2DT("teacher.ui.maximum", "Maximum") + " ") + ALLO_ROSTER_MAX_GROUPS + (" " + _alloW2DT("teacher.ui.groups_reached", "groups reached")) : undefined}
               className="px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700 transition-colors motion-reduce:transition-none disabled:opacity-40 flex items-center gap-1">
               <Plus size={14} /> {t('roster.add_group') || 'Add'}
             </button>
           </div>
           {groupNameError && <p role="alert" className="text-xs font-bold text-red-700">{groupNameError}</p>}
-          {groupIds.length >= ALLO_ROSTER_MAX_GROUPS && <p role="status" className="text-xs font-bold text-amber-800">Group limit reached ({ALLO_ROSTER_MAX_GROUPS}). Delete an unused group to add another.</p>}
+          {groupIds.length >= ALLO_ROSTER_MAX_GROUPS && <p role="status" className="text-xs font-bold text-amber-800">{_alloW2DT("teacher.ui.group_limit_reached", "Group limit reached (")}{ALLO_ROSTER_MAX_GROUPS}{_alloW2DT("teacher.ui.delete_an_unused_group_to_add", "). Delete an unused group to add another.")}</p>}
            <div className="mt-4 pt-4 border-t border-slate-100">
              <div className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                <Users size={14} /> {t('roster.manage_students') || 'Manage Students'}
                <span className="ml-auto text-xs font-medium normal-case tracking-normal text-slate-600">{studentCodenames.length}/{ALLO_ROSTER_MAX_STUDENTS}</span>
              </div>
              <div className="flex flex-col gap-2">
-               <p className="text-xs text-slate-700">Add a codename only. Use the printable worksheet for a private handwritten name and location mapping.</p>
+               <p className="text-xs text-slate-700">{_alloW2DT("teacher.ui.add_a_codename_only_use_the", "Add a codename only. Use the printable worksheet for a private handwritten name and location mapping.")}</p>
                <div className="flex flex-col sm:flex-row gap-2 sm:items-center min-w-0">
                  <div className="flex-1 flex flex-col gap-1.5">
                      <div className="flex flex-col sm:flex-row gap-1.5 sm:items-center min-w-0">
@@ -2820,17 +2821,17 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                    <option value="">{t('roster.unassigned') || 'Unassigned'}</option>
                    {groupIds.map(gId => <option key={gId} value={gId}>{groups[gId].name}</option>)}
                  </select>
-                 <button type="button" onClick={handleAddStudent} disabled={!rosterAdjIsValid || !rosterAnimalIsValid || studentCodenames.length >= ALLO_ROSTER_MAX_STUDENTS} title={studentCodenames.length >= ALLO_ROSTER_MAX_STUDENTS ? 'Maximum ' + ALLO_ROSTER_MAX_STUDENTS + ' codenames reached' : undefined}
+                 <button type="button" onClick={handleAddStudent} disabled={!rosterAdjIsValid || !rosterAnimalIsValid || studentCodenames.length >= ALLO_ROSTER_MAX_STUDENTS} title={studentCodenames.length >= ALLO_ROSTER_MAX_STUDENTS ? (_alloW2DT("teacher.ui.maximum", "Maximum") + " ") + ALLO_ROSTER_MAX_STUDENTS + (" " + _alloW2DT("teacher.ui.codenames_reached", "codenames reached")) : undefined}
                    className="w-full sm:w-auto min-h-10 px-3 py-1.5 bg-teal-700 text-white rounded-lg text-xs font-bold hover:bg-teal-800 transition-colors motion-reduce:transition-none disabled:opacity-40 flex items-center justify-center gap-1">
                    <Plus size={14} /> {t('roster.add_student') || 'Add'}
                  </button>
                </div>
                {rosterAdjIsValid && rosterAnimalIsValid && (
                  <div className="text-xs text-teal-600 font-medium pl-1">
-                   <span>Codename: <strong>{rosterAdj} {rosterAnimal}</strong></span>
+                   <span>{_alloW2DT("teacher.ui.codename_2", "Codename:")} <strong>{rosterAdj} {rosterAnimal}</strong></span>
                  </div>
                )}
-               {studentCodenames.length >= ALLO_ROSTER_MAX_STUDENTS && <p role="status" className="text-xs font-bold text-amber-800">Codename limit reached ({ALLO_ROSTER_MAX_STUDENTS}). Delete an unused codename to add another.</p>}
+               {studentCodenames.length >= ALLO_ROSTER_MAX_STUDENTS && <p role="status" className="text-xs font-bold text-amber-800">{_alloW2DT("teacher.ui.codename_limit_reached", "Codename limit reached (")}{ALLO_ROSTER_MAX_STUDENTS}{_alloW2DT("teacher.ui.delete_an_unused_codename_to_add", "). Delete an unused codename to add another.")}</p>}
              </div>
            </div>
           {visibleUnassigned.length > 0 && (
@@ -2842,22 +2843,20 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                     {name}
                     {renderPrivateLabel(name, 'amber')}
                     {rosterKey?.progressHistory?.[name]?.length > 0 && (
-                      <span className="text-xs bg-amber-100 text-amber-800 px-1 py-0.5 rounded-full font-mono ml-0.5" title={`${rosterKey.progressHistory[name].length} sessions`}>
+                      <span className="text-xs bg-amber-100 text-amber-800 px-1 py-0.5 rounded-full font-mono ml-0.5" title={_alloW2DT("teacher.ui.sessions", "{v1} sessions", { v1: rosterKey.progressHistory[name].length })}>
                         {rosterKey.progressHistory[name].length}s
                       </span>
                     )}
                     <select onChange={e => handleMoveStudent(name, e.target.value)} value={students[name] || ''}
-                      aria-label={'Move ' + name + ' to group'}
+                      aria-label={(_alloW2DT("teacher.ui.move", "Move") + " ") + name + ' to group'}
                       className="min-h-9 max-w-[10rem] rounded-lg border border-amber-300 bg-white px-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-300 cursor-pointer text-amber-800 ml-1">
-                      <option value="">Unassigned</option>
+                      <option value="">{_alloW2DT("teacher.ui.unassigned", "Unassigned")}</option>
                       {groupIds.map(gId => <option key={gId} value={gId}>{groups[gId].name}</option>)}
                     </select>
-                    <button type="button" onClick={() => setReadingPreferencesStudent(name)} className="w-9 h-9 inline-flex items-center justify-center rounded-full hover:bg-amber-100 hover:text-amber-950 transition-colors motion-reduce:transition-none" aria-label={'Edit reading preferences for ' + name} title="Reading preferences">
+                    <button type="button" onClick={() => setReadingPreferencesStudent(name)} className="w-9 h-9 inline-flex items-center justify-center rounded-full hover:bg-amber-100 hover:text-amber-950 transition-colors motion-reduce:transition-none" aria-label={(_alloW2DT("teacher.ui.edit_reading_preferences_for", "Edit reading preferences for") + " ") + name} title={_alloW2DT("teacher.ui.reading_preferences", "Reading preferences")}>
                       <span aria-hidden="true">★</span>
                     </button>
-                    <button type="button" onClick={() => handleRemoveStudent(name)} className="min-h-9 rounded-lg border border-red-200 px-2 text-red-700 hover:bg-red-50 transition-colors motion-reduce:transition-none" aria-label={'Delete ' + name + ' from roster'}>
-                      Delete
-                    </button>
+                    <button type="button" onClick={() => handleRemoveStudent(name)} className="min-h-9 rounded-lg border border-red-200 px-2 text-red-700 hover:bg-red-50 transition-colors motion-reduce:transition-none" aria-label={(_alloW2DT("teacher.ui.delete", "Delete") + " ") + name + (" " + _alloW2DT("teacher.ui.from_roster", "from roster"))}>{_alloW2DT("teacher.ui.delete", "Delete")}</button>
                   </span>
                 ))}
               </div>
@@ -2874,22 +2873,21 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
               <section className="rounded-xl border-2 border-violet-200 bg-violet-50/70 p-4" aria-labelledby="roster-reading-preferences-title">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h3 id="roster-reading-preferences-title" className="text-sm font-black text-violet-950">Reading preferences · {readingPreferencesStudent}</h3>
-                    <p className="mt-1 text-xs text-violet-800">Use neutral preferences only. The learner can privately change these choices at any time.</p>
+                    <h3 id="roster-reading-preferences-title" className="text-sm font-black text-violet-950">{_alloW2DT("teacher.ui.reading_preferences_2", "Reading preferences ·")} {readingPreferencesStudent}</h3>
+                    <p className="mt-1 text-xs text-violet-800">{_alloW2DT("teacher.ui.use_neutral_preferences_only_the_learner", "Use neutral preferences only. The learner can privately change these choices at any time.")}</p>
                   </div>
-                  <button type="button" onClick={() => setReadingPreferencesStudent(null)} className="min-h-9 min-w-9 inline-flex items-center justify-center rounded-full bg-white text-violet-800 hover:bg-violet-100 focus:outline-none focus:ring-2 focus:ring-violet-500" aria-label="Close reading preferences">
+                  <button type="button" onClick={() => setReadingPreferencesStudent(null)} className="min-h-9 min-w-9 inline-flex items-center justify-center rounded-full bg-white text-violet-800 hover:bg-violet-100 focus:outline-none focus:ring-2 focus:ring-violet-500" aria-label={_alloW2DT("teacher.ui.close_reading_preferences", "Close reading preferences")}>
                     <X size={14} />
                   </button>
                 </div>
-                <label className="mt-3 block text-xs font-bold text-violet-950">Preferred reading theme
-                  <select value={preference.readingTheme || ''} onChange={event => handleSetLearnerReadingTheme(readingPreferencesStudent, event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-violet-300 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500">
-                    <option value="">Use group/class default ({fallbackLabel})</option>
+                <label className="mt-3 block text-xs font-bold text-violet-950">{_alloW2DT("teacher.ui.preferred_reading_theme", "Preferred reading theme")}<select value={preference.readingTheme || ''} onChange={event => handleSetLearnerReadingTheme(readingPreferencesStudent, event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-violet-300 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    <option value="">{_alloW2DT("teacher.ui.use_group_class_default", "Use group/class default (")}{fallbackLabel})</option>
                     {ALLO_TEACHER_READING_THEME_OPTIONS.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
                   </select>
                 </label>
                 <fieldset className="mt-3">
-                  <legend className="text-xs font-bold text-violet-950">Favorite themes</legend>
-                  <p className="mt-0.5 text-xs text-violet-800">Favorites appear first in this learner's reading-theme picker.</p>
+                  <legend className="text-xs font-bold text-violet-950">{_alloW2DT("teacher.ui.favorite_themes", "Favorite themes")}</legend>
+                  <p className="mt-0.5 text-xs text-violet-800">{_alloW2DT("teacher.ui.favorites_appear_first_in_this_learners", "Favorites appear first in this learner's reading-theme picker.")}</p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {ALLO_TEACHER_READING_THEME_OPTIONS.map(option => {
                       const selected = favorites.includes(option.id);
@@ -2898,63 +2896,60 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                   </div>
                 </fieldset>
                 <div className="mt-3 flex items-center justify-between gap-3 border-t border-violet-200 pt-3">
-                  <span className="text-xs text-violet-800">Choice priority: learner → saved preference → group → class → device.</span>
-                  <button type="button" onClick={() => handleResetLearnerReadingPreference(readingPreferencesStudent)} className="min-h-9 shrink-0 rounded-lg border border-violet-300 bg-white px-3 text-xs font-bold text-violet-900 hover:bg-violet-100">Reset to defaults</button>
+                  <span className="text-xs text-violet-800">{_alloW2DT("teacher.ui.choice_priority_learner_saved_preference_gro", "Choice priority: learner → saved preference → group → class → device.")}</span>
+                  <button type="button" onClick={() => handleResetLearnerReadingPreference(readingPreferencesStudent)} className="min-h-9 shrink-0 rounded-lg border border-violet-300 bg-white px-3 text-xs font-bold text-violet-900 hover:bg-violet-100">{_alloW2DT("teacher.ui.reset_to_defaults", "Reset to defaults")}</button>
                 </div>
               </section>
             );
           })()}
           {Array.isArray(rosterKey?.sessionHistory) && rosterKey.sessionHistory.length > 0 && (
             <details className="rounded-xl border border-cyan-200 bg-cyan-50/60 p-3">
-              <summary className="cursor-pointer font-bold text-sm text-cyan-900">Saved session history ({rosterKey.sessionHistory.length})</summary>
-              <div role="group" className="mt-3 rounded-lg border border-cyan-100 bg-white p-2" aria-label="Saved session history filters">
+              <summary className="cursor-pointer font-bold text-sm text-cyan-900">{_alloW2DT("teacher.ui.saved_session_history", "Saved session history (")}{rosterKey.sessionHistory.length})</summary>
+              <div role="group" className="mt-3 rounded-lg border border-cyan-100 bg-white p-2" aria-label={_alloW2DT("teacher.ui.saved_session_history_filters", "Saved session history filters")}>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <label className="text-xs font-bold text-cyan-900">Focus
-                    <select value={sessionHistoryFocus} onChange={event => setSessionHistoryFocus(event.target.value)} className="mt-1 min-h-9 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-800" aria-label="Filter saved sessions by follow-up focus">
-                      <option value="all">All saved sessions</option>
-                      <option value="follow_up">Needs follow-up</option>
-                      <option value="revision">Revision opportunities</option>
-                      <option value="celebrate">Celebrate progress</option>
-                      <option value="planned">Has follow-up plan</option>
+                  <label className="text-xs font-bold text-cyan-900">{_alloW2DT("teacher.ui.focus", "Focus")}<select value={sessionHistoryFocus} onChange={event => setSessionHistoryFocus(event.target.value)} className="mt-1 min-h-9 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-800" aria-label={_alloW2DT("teacher.ui.filter_saved_sessions_by_follow_up", "Filter saved sessions by follow-up focus")}>
+                      <option value="all">{_alloW2DT("teacher.ui.all_saved_sessions", "All saved sessions")}</option>
+                      <option value="follow_up">{_alloW2DT("teacher.ui.needs_follow_up", "Needs follow-up")}</option>
+                      <option value="revision">{_alloW2DT("teacher.ui.revision_opportunities", "Revision opportunities")}</option>
+                      <option value="celebrate">{_alloW2DT("teacher.ui.celebrate_progress", "Celebrate progress")}</option>
+                      <option value="planned">{_alloW2DT("teacher.ui.has_follow_up_plan", "Has follow-up plan")}</option>
                     </select>
                   </label>
-                  <label className="text-xs font-bold text-cyan-900">Activity
-                    <select value={sessionHistoryActivityKind} onChange={event => setSessionHistoryActivityKind(event.target.value)} className="mt-1 min-h-9 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-800" aria-label="Filter saved sessions by activity type">
-                      <option value="all">All activity types</option>
+                  <label className="text-xs font-bold text-cyan-900">{_alloW2DT("teacher.ui.activity", "Activity")}<select value={sessionHistoryActivityKind} onChange={event => setSessionHistoryActivityKind(event.target.value)} className="mt-1 min-h-9 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-800" aria-label={_alloW2DT("teacher.ui.filter_saved_sessions_by_activity_type", "Filter saved sessions by activity type")}>
+                      <option value="all">{_alloW2DT("teacher.ui.all_activity_types", "All activity types")}</option>
                       {sessionActivityKinds.map(kind => <option key={kind} value={kind}>{kind.replace(/_/g, ' ')}</option>)}
                     </select>
                   </label>
                 </div>
               </div>
               <div className="mt-3 space-y-2">
-                {filteredSessionHistory.length === 0 && <p className="rounded-lg border border-cyan-100 bg-white p-3 text-xs text-slate-600">No saved sessions match these filters.</p>}
+                {filteredSessionHistory.length === 0 && <p className="rounded-lg border border-cyan-100 bg-white p-3 text-xs text-slate-600">{_alloW2DT("teacher.ui.no_saved_sessions_match_these_filters", "No saved sessions match these filters.")}</p>}
                 {filteredSessionHistory.slice(0, 10).map(session => (
                   <details key={session.id} className="rounded-lg border border-cyan-100 bg-white p-2">
                     <summary className="cursor-pointer text-xs font-bold text-slate-700 flex flex-wrap gap-x-2">
-                      <span>{session.endedAt ? new Date(session.endedAt).toLocaleString() : 'Saved session'}</span>
-                      <span className="text-cyan-700">{Object.keys(session.participants || {}).length} present</span>
-                      <span className="text-slate-600">{session.mode === 'mailbox' ? 'Mailbox' : 'Firebase'}</span>
+                      <span>{session.endedAt ? new Date(session.endedAt).toLocaleString() : _alloW2DT("teacher.ui.saved_session", "Saved session")}</span>
+                      <span className="text-cyan-700">{Object.keys(session.participants || {}).length} {_alloW2DT("teacher.ui.present", "present")}</span>
+                      <span className="text-slate-600">{session.mode === 'mailbox' ? _alloW2DT("teacher.ui.mailbox", "Mailbox") : _alloW2DT("teacher.ui.firebase", "Firebase")}</span>
                     </summary>
                     <div className="mt-2 text-xs text-slate-600 space-y-1">
                       <div className="flex justify-end">
-                        <button type="button" onClick={() => downloadRosterSessionEvidenceCsv(session)} className="min-h-9 rounded-lg border border-cyan-300 bg-cyan-50 px-2 py-1 text-xs font-bold text-cyan-900 hover:bg-cyan-100" aria-label="Download this privacy-safe session evidence report as CSV">Download evidence CSV</button>
+                        <button type="button" onClick={() => downloadRosterSessionEvidenceCsv(session)} className="min-h-9 rounded-lg border border-cyan-300 bg-cyan-50 px-2 py-1 text-xs font-bold text-cyan-900 hover:bg-cyan-100" aria-label={_alloW2DT("teacher.ui.download_this_privacy_safe_session_evidence", "Download this privacy-safe session evidence report as CSV")}>{_alloW2DT("teacher.ui.download_evidence_csv", "Download evidence CSV")}</button>
                       </div>
-                      {typeof session.durationMinutes === 'number' && <p>Duration: {session.durationMinutes} min</p>}
+                      {typeof session.durationMinutes === 'number' && <p>{_alloW2DT("teacher.ui.duration", "Duration:")} {session.durationMinutes} {_alloW2DT("teacher.ui.min", "min")}</p>}
                       <div className="rounded-lg border border-violet-100 bg-violet-50/60 p-2" data-session-follow-up-planner={session.id}>
-                        <p className="font-bold text-violet-900">Post-session follow-up</p>
-                        <p className="mt-0.5 text-xs text-violet-700">Local planning only. Nothing is sent or assigned until you choose an action.</p>
-                        <label className="mt-2 block text-xs font-bold text-slate-700">Codename-only private note
-                          <textarea
+                        <p className="font-bold text-violet-900">{_alloW2DT("teacher.ui.post_session_follow_up", "Post-session follow-up")}</p>
+                        <p className="mt-0.5 text-xs text-violet-700">{_alloW2DT("teacher.ui.local_planning_only_nothing_is_sent", "Local planning only. Nothing is sent or assigned until you choose an action.")}</p>
+                        <label className="mt-2 block text-xs font-bold text-slate-700">{_alloW2DT("teacher.ui.codename_only_private_note", "Codename-only private note")}<textarea
                             value={noteDraftFor(session)}
                             onChange={event => setSessionNoteDrafts(previous => ({ ...previous, [session.id]: event.target.value.slice(0, 1000) }))}
                             rows={2}
                             maxLength={1000}
-                            aria-label={'Codename-only follow-up note for session ' + session.id}
+                            aria-label={(_alloW2DT("teacher.ui.codename_only_follow_up_note_for", "Codename-only follow-up note for session") + " ") + session.id}
                             className="mt-1 w-full rounded-lg border border-violet-200 bg-white p-2 text-xs text-slate-800"
                           />
-                          <span className="mt-1 block font-normal text-violet-700">Use codenames only. This note is stored on this device and included in roster backups.</span>
+                          <span className="mt-1 block font-normal text-violet-700">{_alloW2DT("teacher.ui.use_codenames_only_this_note_is", "Use codenames only. This note is stored on this device and included in roster backups.")}</span>
                         </label>
-                        <button type="button" onClick={() => saveSessionNote(session)} className="min-h-9 rounded-lg border border-violet-300 bg-white px-2 text-xs font-bold text-violet-900">Save codename note</button>
+                        <button type="button" onClick={() => saveSessionNote(session)} className="min-h-9 rounded-lg border border-violet-300 bg-white px-2 text-xs font-bold text-violet-900">{_alloW2DT("teacher.ui.save_codename_note", "Save codename note")}</button>
                         {(() => {
                           const draft = planDraftFor(session);
                           const savedPlan = normalizeRosterSessionFollowUpPlan(session.followUpPlan);
@@ -2968,48 +2963,46 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                           const liveActionLabel = savedPlan?.audience === 'cohort' ? 'Assign to current live cohort' : 'Present to current live class';
                           return (
                             <div className="mt-2 border-t border-violet-100 pt-2">
-                              {safeFollowUpResources.length === 0 && <p className="mb-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900">Create or restore a student-safe resource in History to prepare this follow-up. Any saved plan remains available to review or clear.</p>}
+                              {safeFollowUpResources.length === 0 && <p className="mb-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900">{_alloW2DT("teacher.ui.create_or_restore_a_student_safe", "Create or restore a student-safe resource in History to prepare this follow-up. Any saved plan remains available to review or clear.")}</p>}
                               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                                <label className="text-xs font-bold text-slate-700">Existing resource
-                                  <select value={draft.resourceId} disabled={safeFollowUpResources.length === 0 || liveSending} onChange={event => setSessionPlanDrafts(previous => ({ ...previous, [session.id]: { ...draft, resourceId: event.target.value } }))} aria-label={'Choose follow-up resource for session ' + session.id} className="mt-1 min-h-9 w-full rounded-lg border border-violet-200 bg-white px-2 text-xs text-slate-800 disabled:bg-slate-100">
-                                    {safeFollowUpResources.length === 0 && <option value="">No student-safe resources in History</option>}
-                                    {safeFollowUpResources.map(item => <option key={item.id} value={item.id}>{item.title || item.type || 'Untitled resource'}</option>)}
+                                <label className="text-xs font-bold text-slate-700">{_alloW2DT("teacher.ui.existing_resource", "Existing resource")}<select value={draft.resourceId} disabled={safeFollowUpResources.length === 0 || liveSending} onChange={event => setSessionPlanDrafts(previous => ({ ...previous, [session.id]: { ...draft, resourceId: event.target.value } }))} aria-label={(_alloW2DT("teacher.ui.choose_follow_up_resource_for_session", "Choose follow-up resource for session") + " ") + session.id} className="mt-1 min-h-9 w-full rounded-lg border border-violet-200 bg-white px-2 text-xs text-slate-800 disabled:bg-slate-100">
+                                    {safeFollowUpResources.length === 0 && <option value="">{_alloW2DT("teacher.ui.no_student_safe_resources_in_history", "No student-safe resources in History")}</option>}
+                                    {safeFollowUpResources.map(item => <option key={item.id} value={item.id}>{item.title || item.type || _alloW2DT("teacher.ui.untitled_resource", "Untitled resource")}</option>)}
                                   </select>
                                 </label>
-                                <label className="text-xs font-bold text-slate-700">Planned audience
-                                  <select value={draft.audienceKey} disabled={liveSending} onChange={event => setSessionPlanDrafts(previous => ({ ...previous, [session.id]: { ...draft, audienceKey: event.target.value } }))} aria-label={'Choose follow-up audience for session ' + session.id} className="mt-1 min-h-9 w-full rounded-lg border border-violet-200 bg-white px-2 text-xs text-slate-800">
-                                    <option value="class">Whole class</option>
+                                <label className="text-xs font-bold text-slate-700">{_alloW2DT("teacher.ui.planned_audience", "Planned audience")}<select value={draft.audienceKey} disabled={liveSending} onChange={event => setSessionPlanDrafts(previous => ({ ...previous, [session.id]: { ...draft, audienceKey: event.target.value } }))} aria-label={(_alloW2DT("teacher.ui.choose_follow_up_audience_for_session", "Choose follow-up audience for session") + " ") + session.id} className="mt-1 min-h-9 w-full rounded-lg border border-violet-200 bg-white px-2 text-xs text-slate-800">
+                                    <option value="class">{_alloW2DT("teacher.ui.whole_class", "Whole class")}</option>
                                     {supportCohorts.map(cohort => <option key={cohort.code} value={'cohort:' + cohort.code}>{cohort.label} ({cohort.count})</option>)}
                                   </select>
                                 </label>
                               </div>
-                              <p className="mt-2 text-xs text-slate-600">Planned audience is a private distribution reminder. Prepared links are shareable, not recipient-restricted. When a live session is active, the explicit live action below re-resolves current recipients before using the existing class or individual delivery controls.</p>
-                              {planDirty && <p role="status" className="mt-2 text-xs font-bold text-amber-800">Save your plan changes before opening, assigning, or presenting this resource.</p>}
+                              <p className="mt-2 text-xs text-slate-600">{_alloW2DT("teacher.ui.planned_audience_is_a_private_distribution", "Planned audience is a private distribution reminder. Prepared links are shareable, not recipient-restricted. When a live session is active, the explicit live action below re-resolves current recipients before using the existing class or individual delivery controls.")}</p>
+                              {planDirty && <p role="status" className="mt-2 text-xs font-bold text-amber-800">{_alloW2DT("teacher.ui.save_your_plan_changes_before_opening", "Save your plan changes before opening, assigning, or presenting this resource.")}</p>}
                               <div className="mt-2 flex flex-wrap gap-2">
-                                <button type="button" onClick={() => saveSessionPlan(session)} disabled={safeFollowUpResources.length === 0 || liveSending} className="min-h-9 rounded-lg border border-violet-300 bg-violet-100 px-2 text-xs font-bold text-violet-900 disabled:cursor-not-allowed disabled:opacity-50">Save follow-up plan</button>
-                                {savedResource && typeof onOpenFollowUpResource === 'function' && <button type="button" onClick={() => onOpenFollowUpResource(savedResource)} disabled={planDirty || liveSending} className="min-h-9 rounded-lg border border-sky-300 bg-sky-50 px-2 text-xs font-bold text-sky-900 disabled:cursor-not-allowed disabled:opacity-50">Open planned resource</button>}
-                                {savedResource && typeof onPrepareFollowUpAssignment === 'function' && <button type="button" onClick={() => onPrepareFollowUpAssignment(savedResource)} disabled={planDirty || liveSending} className="min-h-9 rounded-lg border border-emerald-300 bg-emerald-50 px-2 text-xs font-bold text-emerald-900 disabled:cursor-not-allowed disabled:opacity-50">Prepare assignment link</button>}
-                                {canSendToLive && <button type="button" onClick={() => sendSessionPlanToLive(session)} disabled={liveActionInFlight} aria-label={liveActionLabel + ' from saved follow-up plan'} className="min-h-9 rounded-lg border border-fuchsia-300 bg-fuchsia-50 px-2 text-xs font-bold text-fuchsia-900 disabled:cursor-not-allowed disabled:opacity-50">{liveSending ? (savedPlan.audience === 'cohort' ? 'Assigning…' : 'Presenting…') : liveActionLabel}</button>}
-                                {savedPlan && <button type="button" onClick={() => setSessionPlanStatus(session, savedPlan.status === 'completed' ? 'planned' : 'completed')} disabled={planDirty || liveSending} className="min-h-9 rounded-lg border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50">{savedPlan.status === 'completed' ? 'Reopen plan' : 'Mark complete'}</button>}
-                                {savedPlan && <button type="button" onClick={() => clearSessionPlan(session)} disabled={liveSending} className="min-h-9 rounded-lg border border-rose-200 bg-white px-2 text-xs font-bold text-rose-700 disabled:cursor-not-allowed disabled:opacity-50">Clear plan</button>}
+                                <button type="button" onClick={() => saveSessionPlan(session)} disabled={safeFollowUpResources.length === 0 || liveSending} className="min-h-9 rounded-lg border border-violet-300 bg-violet-100 px-2 text-xs font-bold text-violet-900 disabled:cursor-not-allowed disabled:opacity-50">{_alloW2DT("teacher.ui.save_follow_up_plan", "Save follow-up plan")}</button>
+                                {savedResource && typeof onOpenFollowUpResource === 'function' && <button type="button" onClick={() => onOpenFollowUpResource(savedResource)} disabled={planDirty || liveSending} className="min-h-9 rounded-lg border border-sky-300 bg-sky-50 px-2 text-xs font-bold text-sky-900 disabled:cursor-not-allowed disabled:opacity-50">{_alloW2DT("teacher.ui.open_planned_resource", "Open planned resource")}</button>}
+                                {savedResource && typeof onPrepareFollowUpAssignment === 'function' && <button type="button" onClick={() => onPrepareFollowUpAssignment(savedResource)} disabled={planDirty || liveSending} className="min-h-9 rounded-lg border border-emerald-300 bg-emerald-50 px-2 text-xs font-bold text-emerald-900 disabled:cursor-not-allowed disabled:opacity-50">{_alloW2DT("teacher.ui.prepare_assignment_link", "Prepare assignment link")}</button>}
+                                {canSendToLive && <button type="button" onClick={() => sendSessionPlanToLive(session)} disabled={liveActionInFlight} aria-label={liveActionLabel + (" " + _alloW2DT("teacher.ui.from_saved_follow_up_plan", "from saved follow-up plan"))} className="min-h-9 rounded-lg border border-fuchsia-300 bg-fuchsia-50 px-2 text-xs font-bold text-fuchsia-900 disabled:cursor-not-allowed disabled:opacity-50">{liveSending ? (savedPlan.audience === 'cohort' ? _alloW2DT("teacher.ui.assigning", "Assigning…") : _alloW2DT("teacher.ui.presenting", "Presenting…")) : liveActionLabel}</button>}
+                                {savedPlan && <button type="button" onClick={() => setSessionPlanStatus(session, savedPlan.status === 'completed' ? 'planned' : 'completed')} disabled={planDirty || liveSending} className="min-h-9 rounded-lg border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50">{savedPlan.status === 'completed' ? _alloW2DT("teacher.ui.reopen_plan", "Reopen plan") : _alloW2DT("teacher.ui.mark_complete", "Mark complete")}</button>}
+                                {savedPlan && <button type="button" onClick={() => clearSessionPlan(session)} disabled={liveSending} className="min-h-9 rounded-lg border border-rose-200 bg-white px-2 text-xs font-bold text-rose-700 disabled:cursor-not-allowed disabled:opacity-50">{_alloW2DT("teacher.ui.clear_plan", "Clear plan")}</button>}
                               </div>
-                              {savedPlan && <p className="mt-2 text-xs text-violet-800"><span className="font-bold">{savedPlan.status === 'completed' ? 'Completed' : 'Planned'}:</span> {savedPlan.resourceTitle} · {savedPlan.cohortLabel}{!savedResource ? ' · resource no longer available in History' : ''}</p>}
+                              {savedPlan && <p className="mt-2 text-xs text-violet-800"><span className="font-bold">{savedPlan.status === 'completed' ? _alloW2DT("teacher.ui.completed", "Completed") : _alloW2DT("teacher.ui.planned", "Planned")}:</span> {savedPlan.resourceTitle} · {savedPlan.cohortLabel}{!savedResource ? (" " + _alloW2DT("teacher.ui.resource_no_longer_available_in_history", "· resource no longer available in History")) : ''}</p>}
                             </div>
                           );
                         })()}
                         {sessionPlannerStatus[session.id] && <p role="status" aria-live="polite" className="mt-2 text-xs font-bold text-violet-800">{sessionPlannerStatus[session.id]}</p>}
                       </div>
                       {Array.isArray(session.liveActivities) && session.liveActivities.length > 0 && (
-                        <p><span className="font-bold">Live activity evidence:</span> {session.liveActivities.length} activit{session.liveActivities.length === 1 ? 'y' : 'ies'} · {session.liveActivities.reduce((sum, activity) => sum + (activity.submitted || 0), 0)} submissions · {session.liveActivities.reduce((sum, activity) => sum + (activity.revised || 0), 0)} revisions</p>
+                        <p><span className="font-bold">{_alloW2DT("teacher.ui.live_activity_evidence", "Live activity evidence:")}</span> {session.liveActivities.length} {_alloW2DT("teacher.ui.activit", "activit")}{session.liveActivities.length === 1 ? 'y' : 'ies'} · {session.liveActivities.reduce((sum, activity) => sum + (activity.submitted || 0), 0)} {_alloW2DT("teacher.ui.submissions", "submissions ·")} {session.liveActivities.reduce((sum, activity) => sum + (activity.revised || 0), 0)} {_alloW2DT("teacher.ui.revisions", "revisions")}</p>
                       )}
                       {session.organizerActivity && (
-                        <p><span className="font-bold">Visual organizer:</span> {String(session.organizerActivity.type || 'organizer').replace(/3d$/i, ' 3D')} · {session.organizerActivity.statusCounts?.complete || 0} complete · {session.organizerActivity.statusCounts?.attempted || 0} attempted · {(session.organizerActivity.followUpCodenames || []).length} launch follow-up</p>
+                        <p><span className="font-bold">{_alloW2DT("teacher.ui.visual_organizer", "Visual organizer:")}</span> {String(session.organizerActivity.type || 'organizer').replace(/3d$/i, ' 3D')} · {session.organizerActivity.statusCounts?.complete || 0} {_alloW2DT("teacher.ui.complete", "complete ·")} {session.organizerActivity.statusCounts?.attempted || 0} {_alloW2DT("teacher.ui.attempted", "attempted ·")} {(session.organizerActivity.followUpCodenames || []).length} {_alloW2DT("teacher.ui.launch_follow_up", "launch follow-up")}</p>
                       )}
                       {session.insightBrief && (
                         <div className="rounded-lg border border-indigo-100 bg-indigo-50/70 p-2">
-                          <p><span className="font-bold text-indigo-900">Insight brief:</span> {session.insightBrief.activityCount || 0} activities · {session.insightBrief.submissions || 0} submissions · {session.insightBrief.revisions || 0} revisions · {(session.insightBrief.followUpCodenames || []).length} follow-up</p>
+                          <p><span className="font-bold text-indigo-900">{_alloW2DT("teacher.ui.insight_brief", "Insight brief:")}</span> {session.insightBrief.activityCount || 0} {_alloW2DT("teacher.ui.activities", "activities ·")} {session.insightBrief.submissions || 0} {_alloW2DT("teacher.ui.submissions", "submissions ·")} {session.insightBrief.revisions || 0} {_alloW2DT("teacher.ui.revisions_2", "revisions ·")} {(session.insightBrief.followUpCodenames || []).length} follow-up</p>
                           {Array.isArray(session.insightBrief.evidenceCohorts) && session.insightBrief.evidenceCohorts.length > 0 && (
-                            <div role="group" className="mt-2 space-y-1" aria-label="Saved evidence cohorts">
+                            <div role="group" className="mt-2 space-y-1" aria-label={_alloW2DT("teacher.ui.saved_evidence_cohorts", "Saved evidence cohorts")}>
                               {session.insightBrief.evidenceCohorts.map(cohort => (
                                 <details key={cohort.code} className={'rounded border p-1.5 ' + (cohort.intent === 'celebrate' ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50')}>
                                   <summary className="cursor-pointer font-bold text-slate-700">{cohort.label} - {cohort.count}</summary>
@@ -3020,7 +3013,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                             </div>
                           )}
                           {Array.isArray(session.insightBrief.groups) && session.insightBrief.groups.some(group => group.followUpCount > 0) && (
-                            <p><span className="font-bold">Group patterns:</span> {session.insightBrief.groups.filter(group => group.followUpCount > 0).map(group => `${groups[group.groupId]?.name || group.groupId}: ${group.followUpCount} follow-up`).join(' · ')}</p>
+                            <p><span className="font-bold">{_alloW2DT("teacher.ui.group_patterns", "Group patterns:")}</span> {session.insightBrief.groups.filter(group => group.followUpCount > 0).map(group => `${groups[group.groupId]?.name || group.groupId}: ${group.followUpCount} follow-up`).join(' · ')}</p>
                           )}
                           {Array.isArray(session.insightBrief.nextMoves) && session.insightBrief.nextMoves.length > 0 && (
                             <ul className="mt-1 list-disc pl-4">
@@ -3030,24 +3023,24 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                         </div>
                       )}
                       {Array.isArray(session.classGoals) && session.classGoals.length > 0 && (
-                        <p><span className="font-bold">Class Goals met:</span> {session.classGoals.map(goal => `${goal.label} (${goal.mode === 'independent' ? goal.delivered + ' students' : '+' + goal.tokens + ' each, ' + goal.delivered + ' students'})`).join(' · ')}</p>
+                        <p><span className="font-bold">{_alloW2DT("teacher.ui.class_goals_met", "Class Goals met:")}</span> {session.classGoals.map(goal => `${goal.label} (${goal.mode === 'independent' ? goal.delivered + ' students' : '+' + goal.tokens + ' each, ' + goal.delivered + ' students'})`).join(' · ')}</p>
                       )}
                       {Object.entries(session.participants || {}).map(([codename, record]) => (
-                        <p key={codename}><span className="font-bold">{codename}</span>: {record.responseCount || 0} quiz response{record.responseCount === 1 ? '' : 's'}{record.liveActivityCount ? ` · ${record.liveSubmissionCount || 0}/${record.liveActivityCount} activity submissions` : ''}{record.liveRevisionCount ? ` · ${record.liveRevisionCount} revision${record.liveRevisionCount === 1 ? '' : 's'}` : ''}{record.organizer ? ` · organizer ${record.organizer.status}${record.organizer.total ? ` ${record.organizer.correct}/${record.organizer.total}` : ''}` : ''}{record.groupId ? ` · group ${record.groupId}` : ''}</p>
+                        <p key={codename}><span className="font-bold">{codename}</span>: {record.responseCount || 0} {_alloW2DT("teacher.ui.quiz_response", "quiz response")}{record.responseCount === 1 ? '' : 's'}{record.liveActivityCount ? (" " + _alloW2DT("teacher.ui.activity_submissions", "· {v1}/{v2} activity submissions", { v1: record.liveSubmissionCount || 0, v2: record.liveActivityCount })) : ''}{record.liveRevisionCount ? (" " + _alloW2DT("teacher.ui.revision", "· {v1} revision{v2}", { v1: record.liveRevisionCount, v2: record.liveRevisionCount === 1 ? '' : 's' })) : ''}{record.organizer ? (" " + _alloW2DT("teacher.ui.organizer", "· organizer {v1}{v2}", { v1: record.organizer.status, v2: record.organizer.total ? ` ${record.organizer.correct}/${record.organizer.total}` : '' })) : ''}{record.groupId ? (" " + _alloW2DT("teacher.ui.group_2", "· group {v1}", { v1: record.groupId })) : ''}</p>
                       ))}
-                      {Number(session.unmatchedCount || 0) > 0 && <p className="text-rose-700"><span className="font-bold">Unmatched entries:</span> {session.unmatchedCount} (typed values were not retained)</p>}
+                      {Number(session.unmatchedCount || 0) > 0 && <p className="text-rose-700"><span className="font-bold">{_alloW2DT("teacher.ui.unmatched_entries", "Unmatched entries:")}</span> {session.unmatchedCount} {_alloW2DT("teacher.ui.typed_values_were_not_retained", "(typed values were not retained)")}</p>}
                     </div>
                   </details>
                 ))}
-                {filteredSessionHistory.length > 10 && <p className="text-xs text-cyan-800">Showing the 10 most recent matching sessions of {filteredSessionHistory.length}. Export JSON for the complete retained history.</p>}
+                {filteredSessionHistory.length > 10 && <p className="text-xs text-cyan-800">{_alloW2DT("teacher.ui.showing_the_10_most_recent_matching", "Showing the 10 most recent matching sessions of")} {filteredSessionHistory.length}{_alloW2DT("teacher.ui.export_json_for_the_complete_retained", ". Export JSON for the complete retained history.")}</p>}
               </div>
             </details>
           )}          {rosterKey && (
             <div className="flex flex-wrap gap-3 pt-3 border-t border-slate-100 text-xs text-slate-600 font-medium">
-              <span>{groupIds.length} group{groupIds.length !== 1 ? 's' : ''}</span>
-              <span>{Object.keys(students).length} student{Object.keys(students).length !== 1 ? 's' : ''}</span>
-              <span>{getUnassigned().length} unassigned</span>
-              {rosterStorageError ? <span role="alert" className="sm:ml-auto flex items-center gap-1 font-bold text-red-700"><AlertTriangle size={12} /> {rosterStorageError}</span> : <span className="sm:ml-auto flex items-center gap-1"><ShieldCheck size={10} className="text-green-500" /> Saved on this device · codenames only</span>}
+              <span>{groupIds.length} {_alloW2DT("teacher.ui.group", "group")}{groupIds.length !== 1 ? 's' : ''}</span>
+              <span>{Object.keys(students).length} {_alloW2DT("teacher.ui.student", "student")}{Object.keys(students).length !== 1 ? 's' : ''}</span>
+              <span>{getUnassigned().length} {_alloW2DT("teacher.ui.unassigned_2", "unassigned")}</span>
+              {rosterStorageError ? <span role="alert" className="sm:ml-auto flex items-center gap-1 font-bold text-red-700"><AlertTriangle size={12} /> {rosterStorageError}</span> : <span className="sm:ml-auto flex items-center gap-1"><ShieldCheck size={10} className="text-green-500" /> {_alloW2DT("teacher.ui.saved_on_this_device_codenames_only", "Saved on this device · codenames only")}</span>}
             </div>
           )}
         </div>
@@ -3067,13 +3060,13 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
               }}
               className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
               <h3 id="offline-submission-dialog-title" className="text-lg font-black text-slate-900">
-                {submissionDialog.kind === 'confirm' ? 'Replace the class submission key?' : submissionDialog.kind === 'error' ? 'Offline submission setup failed' : 'Offline submissions are ready'}
+                {submissionDialog.kind === 'confirm' ? _alloW2DT("teacher.ui.replace_the_class_submission_key", "Replace the class submission key?") : submissionDialog.kind === 'error' ? _alloW2DT("teacher.ui.offline_submission_setup_failed", "Offline submission setup failed") : _alloW2DT("teacher.ui.offline_submissions_are_ready", "Offline submissions are ready")}
               </h3>
               <div id="offline-submission-dialog-description" className="mt-3 space-y-3 text-sm text-slate-700">
-                {submissionDialog.kind === 'confirm' ? (<><p>This class already has offline submissions set up.</p><p>Generating a new key invalidates the old key. Student files saved with the old key will no longer be decryptable.</p></>) : submissionDialog.kind === 'error' ? (<><p>{submissionDialog.message}</p><p>No class key was changed. Close this message and try again when you are ready.</p></>) : (<><p>Save the downloaded class-key file in a safe place, such as your class Google Drive folder. You cannot open student submissions without it.</p><p>AlloFlow does not keep a copy. Lost keys and their encrypted submissions cannot be recovered.</p></>)}
+                {submissionDialog.kind === 'confirm' ? (<><p>{_alloW2DT("teacher.ui.this_class_already_has_offline_submissions", "This class already has offline submissions set up.")}</p><p>{_alloW2DT("teacher.ui.generating_a_new_key_invalidates_the", "Generating a new key invalidates the old key. Student files saved with the old key will no longer be decryptable.")}</p></>) : submissionDialog.kind === 'error' ? (<><p>{submissionDialog.message}</p><p>{_alloW2DT("teacher.ui.no_class_key_was_changed_close", "No class key was changed. Close this message and try again when you are ready.")}</p></>) : (<><p>{_alloW2DT("teacher.ui.save_the_downloaded_class_key_file", "Save the downloaded class-key file in a safe place, such as your class Google Drive folder. You cannot open student submissions without it.")}</p><p>{_alloW2DT("teacher.ui.alloflow_does_not_keep_a_copy", "AlloFlow does not keep a copy. Lost keys and their encrypted submissions cannot be recovered.")}</p></>)}
               </div>
               <div className="mt-6 flex flex-wrap justify-end gap-3">
-                {submissionDialog.kind === 'confirm' ? (<><button type="button" data-safe-default="true" onClick={closeSubmissionDialog} className="min-h-11 rounded-lg border border-slate-400 px-4 py-2 font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">Keep existing key</button><button type="button" onClick={handleSetupOfflineSubmissions} className="min-h-11 rounded-lg bg-red-700 px-4 py-2 font-bold text-white focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">Replace key</button></>) : (<button type="button" onClick={closeSubmissionDialog} className="min-h-11 rounded-lg bg-indigo-700 px-4 py-2 font-bold text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">{submissionDialog.kind === 'error' ? 'Close' : 'Done'}</button>)}
+                {submissionDialog.kind === 'confirm' ? (<><button type="button" data-safe-default="true" onClick={closeSubmissionDialog} className="min-h-11 rounded-lg border border-slate-400 px-4 py-2 font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">{_alloW2DT("teacher.ui.keep_existing_key", "Keep existing key")}</button><button type="button" onClick={handleSetupOfflineSubmissions} className="min-h-11 rounded-lg bg-red-700 px-4 py-2 font-bold text-white focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">{_alloW2DT("teacher.ui.replace_key", "Replace key")}</button></>) : (<button type="button" onClick={closeSubmissionDialog} className="min-h-11 rounded-lg bg-indigo-700 px-4 py-2 font-bold text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">{submissionDialog.kind === 'error' ? _alloW2DT("teacher.ui.close", "Close") : _alloW2DT("teacher.ui.done", "Done")}</button>)}
               </div>
             </div>
           </div>
@@ -3218,7 +3211,7 @@ const ConfettiEffect = ({ isActive }) => {
   );
 };
 // @section ESCAPE_ROOM — Escape Room student overlay
-const StudentConceptQuestOverlay = React.memo(({ sessionData, user, activeSessionCode, targetAppId, t, playSound }) => {
+const StudentConceptQuestOverlay = React.memo(({ sessionData, user, activeSessionCode, targetAppId, t, playSound }) => { if (typeof t === 'function') _alloW2DTFn = t;
   // Challenge text uses the Assess view's light markdown when it is loaded; plain text otherwise.
   const _cqLiveMd = () => {
     const shared = window.AlloModules && window.AlloModules.QuizView && window.AlloModules.QuizView.markdown;
@@ -3507,7 +3500,7 @@ function alloLiveSequenceIndices(puzzle) {
 }
 function alloLiveFieldKey(value) { return encodeURIComponent(String(value)).replace(/\./g, '%2E'); }
 
-const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeSessionCode, targetAppId, t, playSound, setIsEscapeTimerRunning }) => {
+const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeSessionCode, targetAppId, t, playSound, setIsEscapeTimerRunning }) => { if (typeof t === 'function') _alloW2DTFn = t;
   // Quiz text uses the Assess view's light markdown when it is loaded; plain text otherwise.
   const _quizLiveMd = () => {
     const shared = window.AlloModules && window.AlloModules.QuizView && window.AlloModules.QuizView.markdown;
@@ -3965,7 +3958,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
             {isSubmitting && <p role="status" className="text-purple-200 mb-3">{t('common.saving', { defaultValue: 'Saving…' })}</p>}
             {hintSupport.steps.length > 0 && <div className="mb-4">
               {hintSupport.level > 0 && <div role="status" data-live-puzzle-support-level={hintSupport.level} className="p-3 bg-yellow-500/20 border border-yellow-500/40 rounded-lg text-yellow-200 text-sm">
-                <p>Support steps used: {hintSupport.level}. Support use is separate from whether the puzzle is solved.</p>
+                <p>{_alloW2DT("teacher.ui.support_steps_used", "Support steps used:")} {hintSupport.level}{_alloW2DT("teacher.ui.support_use_is_separate_from_whether", ". Support use is separate from whether the puzzle is solved.")}</p>
                 {hintSupport.steps.slice(0,hintSupport.level).map((step,index)=><p key={index} className="mt-2">{index+1}. {_quizLiveMd().inline(step)}</p>)}
               </div>}
               {hintSupport.level < hintSupport.steps.length && <button type="button"
@@ -4323,7 +4316,7 @@ const StudentEscapeRoomOverlay = React.memo(props => (
 ));
 
 // @section ESCAPE_ROOM_TEACHER — Escape Room teacher controls
-const ClassicEscapeRoomTeacherControls = React.memo(({ sessionData, activeSessionCode, appId, t, addToast }) => {
+const ClassicEscapeRoomTeacherControls = React.memo(({ sessionData, activeSessionCode, appId, t, addToast }) => { if (typeof t === 'function') _alloW2DTFn = t;
   const escapeState = sessionData?.escapeRoomState || {};
   const timeRemaining = useLiveEscapeSeconds(escapeState);
   const [controlBusy, setControlBusy] = useState(false);
@@ -4747,7 +4740,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
     const addConfidencePatternRule = (pattern) => {
       const seed = [currentQuestionIndex].concat(_gradableIdxs.filter(i => i !== currentQuestionIndex).slice(0, 1));
       if (seed.length < 2) {
-        if (typeof window !== 'undefined' && window.AlloFlowUX) window.AlloFlowUX.toast('Confidence rules need at least 2 gradable questions in this quiz.', 'info');
+        if (typeof window !== 'undefined' && window.AlloFlowUX) window.AlloFlowUX.toast(_alloW2DT("teacher.ui.confidence_rules_need_at_least_2", "Confidence rules need at least 2 gradable questions in this quiz."), 'info');
         return;
       }
       const firstGroup = (groupEntriesForRouting[0] && groupEntriesForRouting[0][0]) || '';
@@ -4931,10 +4924,10 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
     const liveConfidenceBuckets = liveQuestionSummary.confidenceBuckets
       || { calibrated: 0, fragile: 0, confidentWrong: 0, uncertain: 0 };
     const liveConfidenceTiles = [
-      { key: 'calibrated', label: 'Correct + knew it', tone: 'border-emerald-200 bg-emerald-50 text-emerald-900' },
-      { key: 'fragile', label: 'Correct + unsure', tone: 'border-sky-200 bg-sky-50 text-sky-900' },
-      { key: 'confidentWrong', label: 'Confident misconception', tone: 'border-rose-200 bg-rose-50 text-rose-900' },
-      { key: 'uncertain', label: 'Incorrect + unsure', tone: 'border-amber-200 bg-amber-50 text-amber-900' }
+      { key: 'calibrated', label: _alloW2DT("teacher.ui.correct_knew_it", "Correct + knew it"), tone: 'border-emerald-200 bg-emerald-50 text-emerald-900' },
+      { key: 'fragile', label: _alloW2DT("teacher.ui.correct_unsure", "Correct + unsure"), tone: 'border-sky-200 bg-sky-50 text-sky-900' },
+      { key: 'confidentWrong', label: _alloW2DT("teacher.ui.confident_misconception", "Confident misconception"), tone: 'border-rose-200 bg-rose-50 text-rose-900' },
+      { key: 'uncertain', label: _alloW2DT("teacher.ui.incorrect_unsure", "Incorrect + unsure"), tone: 'border-amber-200 bg-amber-50 text-amber-900' }
     ];
     const liveAnswerGuide = quizLiveAggregators
       && typeof quizLiveAggregators.describePresentationCorrectAnswer === 'function'
@@ -4951,11 +4944,11 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
               <section
                 className="mb-4 rounded-xl border border-indigo-200 bg-indigo-50/70 p-3"
                 data-live-confidence-summary="true"
-                aria-label="Confidence check summary"
+                aria-label={_alloW2DT("teacher.ui.confidence_check_summary", "Confidence check summary")}
               >
                 <div className="mb-2 flex items-center justify-between gap-3">
-                  <span className="text-xs font-black uppercase tracking-wider text-indigo-900">Confidence check</span>
-                  <span className="text-xs font-semibold text-indigo-700">Diagnostic only — never changes points</span>
+                  <span className="text-xs font-black uppercase tracking-wider text-indigo-900">{_alloW2DT("teacher.ui.confidence_check", "Confidence check")}</span>
+                  <span className="text-xs font-semibold text-indigo-700">{_alloW2DT("teacher.ui.diagnostic_only_never_changes_points", "Diagnostic only — never changes points")}</span>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   {liveConfidenceTiles.map((tile) => (
@@ -4967,8 +4960,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                 </div>
                 {(liveQuestionSummary.confidenceMissingCount > 0 || liveQuestionSummary.confidenceAwaitingReviewCount > 0) && (
                   <p className="mt-2 text-xs font-medium text-indigo-800">
-                    {liveQuestionSummary.confidenceMissingCount || 0} without confidence · {liveQuestionSummary.confidenceAwaitingReviewCount || 0} awaiting teacher review
-                  </p>
+                    {liveQuestionSummary.confidenceMissingCount || 0} {_alloW2DT("teacher.ui.without_confidence", "without confidence ·")} {liveQuestionSummary.confidenceAwaitingReviewCount || 0} {_alloW2DT("teacher.ui.awaiting_teacher_review", "awaiting teacher review")}</p>
                 )}
               </section>
             )}
@@ -4977,9 +4969,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                   <SimpleBarChart data={detailedStats} color="indigo" />
               </div>
             ) : (
-              <div role="status" className="w-full min-h-24 mb-6 rounded-lg border border-dashed border-slate-300 bg-white flex items-center justify-center px-4 text-center text-xs text-slate-600">
-                Responses are present, but this item has no safe aggregate categories to display.
-              </div>
+              <div role="status" className="w-full min-h-24 mb-6 rounded-lg border border-dashed border-slate-300 bg-white flex items-center justify-center px-4 text-center text-xs text-slate-600">{_alloW2DT("teacher.ui.responses_are_present_but_this_item", "Responses are present, but this item has no safe aggregate categories to display.")}</div>
             )}
             <div className="flex-grow overflow-y-auto pr-1 custom-scrollbar space-y-2">
                 {detailedStats.map((stat, i) => (
@@ -5033,8 +5023,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                     {t('quiz.total_responses')}
                     {unscoredReceiptCount > 0 && (
                       <span className="block mt-1 normal-case tracking-normal font-medium text-amber-700">
-                        {unscoredReceiptCount} submitted, unscored (peer connection unavailable)
-                      </span>
+                        {unscoredReceiptCount} {_alloW2DT("teacher.ui.submitted_unscored_peer_connection_unavailab", "submitted, unscored (peer connection unavailable)")}</span>
                     )}
                 </span>
                 <span className="font-mono font-black text-lg text-indigo-600 bg-indigo-50 px-3 py-0.5 rounded-full border border-indigo-100">
@@ -5462,12 +5451,12 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
     return (
         <div className="bg-white rounded-2xl shadow-xl border border-slate-400 overflow-hidden mb-6 animate-in motion-reduce:animate-none slide-in-from-top-4 duration-500" aria-busy={quizBusy}>
             {quizError && <p role="alert" className="m-3 rounded-lg bg-red-100 p-3 font-bold text-red-900">{quizError}</p>}
-            {quizBusy && <p role="status" className="px-4 py-2 text-indigo-900">Updating the live quiz…</p>}
+            {quizBusy && <p role="status" className="px-4 py-2 text-indigo-900">{_alloW2DT("teacher.ui.updating_the_live_quiz", "Updating the live quiz…")}</p>}
             <div className="bg-indigo-900 text-white p-4 flex justify-between items-center flex-wrap gap-4">
                 <h3 className="font-bold flex items-center gap-2"><MonitorPlay size={20} className="text-teal-700"/> {t('quiz.live_control_center')}</h3>
                 <div className="flex items-center gap-4">
                      <select aria-label={t('common.selection')}
-                        value={mode || 'live-pulse'} disabled={quizBusy || phase === 'answering' || answeredCount > 0} title="Choose a mode before starting an unanswered round." data-help-key="quiz_mode_select"
+                        value={mode || 'live-pulse'} disabled={quizBusy || phase === 'answering' || answeredCount > 0} title={_alloW2DT("teacher.ui.choose_a_mode_before_starting_an", "Choose a mode before starting an unanswered round.")} data-help-key="quiz_mode_select"
                         onChange={handleModeChange}
                         className="bg-indigo-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg border border-indigo-600 focus:outline-none focus:ring-2 focus:ring-teal-400 cursor-pointer"
                      >
@@ -5476,19 +5465,19 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                          <option value="team-showdown">🏆 {t('quiz.modes.team_showdown')}</option>
                      </select>
                      <select
-                        aria-label="Live response policy"
+                        aria-label={_alloW2DT("teacher.ui.live_response_policy", "Live response policy")}
                         data-help-key="quiz_live_scoring_policy_select"
                         value={liveScoringPolicy.confidence ? 'confidence' : 'accuracy'}
                         onChange={handleScoringPolicyChange}
                         disabled={quizBusy || phase === 'answering' || answeredCount > 0}
                         className="bg-indigo-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg border border-indigo-600 focus:outline-none focus:ring-2 focus:ring-teal-400 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
-                        title={phase === 'answering' || answeredCount > 0 ? 'Choose a response policy before students answer.' : 'Choose what students report with each answer.'}
+                        title={phase === 'answering' || answeredCount > 0 ? _alloW2DT("teacher.ui.choose_a_response_policy_before_students", "Choose a response policy before students answer.") : _alloW2DT("teacher.ui.choose_what_students_report_with_each", "Choose what students report with each answer.")}
                      >
-                        <option value="accuracy">Accuracy</option>
-                        <option value="confidence">Accuracy + confidence check</option>
+                        <option value="accuracy">{_alloW2DT("teacher.ui.accuracy", "Accuracy")}</option>
+                        <option value="confidence">{_alloW2DT("teacher.ui.accuracy_confidence_check", "Accuracy + confidence check")}</option>
                      </select>
                      {mode === 'boss-battle' && (
-                         <select aria-label="Battle difficulty"
+                         <select aria-label={_alloW2DT("teacher.ui.battle_difficulty", "Battle difficulty")}
                              value={bossDifficulty}
                              onChange={(e) => handleModeChange({target:{value:'boss-battle'}}, e.target.value)}
                              disabled={quizBusy || (!['lobby', 'idle'].includes(phase) || answeredCount > 0 || (bossStats?.battleLog || []).length > 0)}
@@ -5532,15 +5521,15 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
             </div>
             <div className="border-b border-indigo-100 bg-indigo-50 px-4 py-2 text-xs font-semibold text-indigo-900" data-live-scoring-policy-note="true">
                 {liveScoringPolicy.confidence
-                  ? 'Accuracy scoring plus a confidence check. Confidence never changes points; it is diagnostic only.'
-                  : 'Accuracy uses correctness and configured partial credit only. Response speed never changes points.'}
+                  ? _alloW2DT("teacher.ui.accuracy_scoring_plus_a_confidence_check", "Accuracy scoring plus a confidence check. Confidence never changes points; it is diagnostic only.")
+                  : _alloW2DT("teacher.ui.accuracy_uses_correctness_and_configured_par", "Accuracy uses correctness and configured partial credit only. Response speed never changes points.")}
                 {liveQuestionSummary.unscored && (
-                  <span className="ml-1 font-black text-purple-800">This prompt remains distribution-only.</span>
+                  <span className="ml-1 font-black text-purple-800">{_alloW2DT("teacher.ui.this_prompt_remains_distribution_only", "This prompt remains distribution-only.")}</span>
                 )}
             </div>
             {planCriteria.length > 0 && liveQuizMode !== 'pre-check' && criterionRollup && criterionRollup.byConcept && (
               <div className="border-b border-indigo-100 bg-white px-4 py-2 text-xs" data-live-success-criteria="true">
-                <div className="font-black uppercase tracking-wider text-indigo-700 mb-1">Success criteria (this lesson plan)</div>
+                <div className="font-black uppercase tracking-wider text-indigo-700 mb-1">{_alloW2DT("teacher.ui.success_criteria_this_lesson_plan", "Success criteria (this lesson plan)")}</div>
                 <ul className="space-y-1">
                   {planCriteria.map((c, i) => {
                     if (!c || typeof c !== 'object') return null;
@@ -5550,8 +5539,8 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                       <span className="text-slate-700">{typeof c.statement === 'string' ? c.statement : ''}</span>
                       <span className="font-mono text-xs text-indigo-700 bg-indigo-50 border border-indigo-100 rounded px-1">{c.id}</span>
                       {pct === null
-                        ? <span className="text-xs text-slate-600">no scored answers yet</span>
-                        : <span className={`font-bold ${pct >= 80 ? 'text-emerald-700' : pct >= 60 ? 'text-amber-700' : 'text-rose-700'}`} data-criterion-mastery={c.id}>{`${pct}% met (${s.met}/${s.total})`}</span>}
+                        ? <span className="text-xs text-slate-600">{_alloW2DT("teacher.ui.no_scored_answers_yet", "no scored answers yet")}</span>
+                        : <span className={`font-bold ${pct >= 80 ? 'text-emerald-700' : pct >= 60 ? 'text-amber-700' : 'text-rose-700'}`} data-criterion-mastery={c.id}>{_alloW2DT("teacher.ui.met", "{v1}% met ({v2}/{v3})", { v1: pct, v2: s.met, v3: s.total })}</span>}
                     </li>;
                   })}
                 </ul>
@@ -5619,16 +5608,16 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                             title={t('groups.language_tooltip') || 'Students see quizzes in this language'}
                                         >
                                             <option value="">{t('groups.language_default') || 'English (Default)'}</option>
-                                            <option value="Spanish">Spanish</option>
-                                            <option value="Vietnamese">Vietnamese</option>
-                                            <option value="Mandarin">Mandarin</option>
-                                            <option value="Arabic">Arabic</option>
-                                            <option value="French">French</option>
-                                            <option value="Portuguese">Portuguese</option>
-                                            <option value="Korean">Korean</option>
-                                            <option value="Tagalog">Tagalog</option>
-                                            <option value="Russian">Russian</option>
-                                            <option value="Japanese">Japanese</option>
+                                            <option value="Spanish">{_alloW2DT("teacher.ui.spanish", "Spanish")}</option>
+                                            <option value="Vietnamese">{_alloW2DT("teacher.ui.vietnamese", "Vietnamese")}</option>
+                                            <option value="Mandarin">{_alloW2DT("teacher.ui.mandarin", "Mandarin")}</option>
+                                            <option value="Arabic">{_alloW2DT("teacher.ui.arabic", "Arabic")}</option>
+                                            <option value="French">{_alloW2DT("teacher.ui.french", "French")}</option>
+                                            <option value="Portuguese">{_alloW2DT("teacher.ui.portuguese", "Portuguese")}</option>
+                                            <option value="Korean">{_alloW2DT("teacher.ui.korean", "Korean")}</option>
+                                            <option value="Tagalog">{_alloW2DT("teacher.ui.tagalog", "Tagalog")}</option>
+                                            <option value="Russian">{_alloW2DT("teacher.ui.russian", "Russian")}</option>
+                                            <option value="Japanese">{_alloW2DT("teacher.ui.japanese", "Japanese")}</option>
                                         </select>
                                     </div>
                                     <div className="flex items-center gap-2">
@@ -5641,14 +5630,14 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                         >
                                             <option value="">{t('groups.class_default') || 'Class Default'}</option>
                                             <option value="K">K</option>
-                                            <option value="1st">1st Grade</option>
-                                            <option value="2nd">2nd Grade</option>
-                                            <option value="3rd">3rd Grade</option>
-                                            <option value="4th">4th Grade</option>
-                                            <option value="5th">5th Grade</option>
-                                            <option value="6th">6th Grade</option>
-                                            <option value="7th">7th Grade</option>
-                                            <option value="8th">8th Grade</option>
+                                            <option value="1st">{_alloW2DT("teacher.ui.1st_grade", "1st Grade")}</option>
+                                            <option value="2nd">{_alloW2DT("teacher.ui.2nd_grade", "2nd Grade")}</option>
+                                            <option value="3rd">{_alloW2DT("teacher.ui.3rd_grade", "3rd Grade")}</option>
+                                            <option value="4th">{_alloW2DT("teacher.ui.4th_grade", "4th Grade")}</option>
+                                            <option value="5th">{_alloW2DT("teacher.ui.5th_grade", "5th Grade")}</option>
+                                            <option value="6th">{_alloW2DT("teacher.ui.6th_grade", "6th Grade")}</option>
+                                            <option value="7th">{_alloW2DT("teacher.ui.7th_grade", "7th Grade")}</option>
+                                            <option value="8th">{_alloW2DT("teacher.ui.8th_grade", "8th Grade")}</option>
                                             <option value="9th-12th">9th-12th</option>
                                         </select>
                                     </div>
@@ -5673,11 +5662,11 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                             className="text-xs p-1 rounded border border-slate-400 w-full truncate bg-slate-50"
                                             title={t('groups.tts_speed_tooltip') || 'Text-to-speech playback speed for this group'}
                                         >
-                                            <option value="0.6">0.6x (Very Slow)</option>
-                                            <option value="0.8">0.8x (Slow)</option>
-                                            <option value="1.0">1.0x (Normal)</option>
-                                            <option value="1.2">1.2x (Fast)</option>
-                                            <option value="1.5">1.5x (Very Fast)</option>
+                                            <option value="0.6">{_alloW2DT("teacher.ui.0_6x_very_slow", "0.6x (Very Slow)")}</option>
+                                            <option value="0.8">{_alloW2DT("teacher.ui.0_8x_slow", "0.8x (Slow)")}</option>
+                                            <option value="1.0">{_alloW2DT("teacher.ui.1_0x_normal", "1.0x (Normal)")}</option>
+                                            <option value="1.2">{_alloW2DT("teacher.ui.1_2x_fast", "1.2x (Fast)")}</option>
+                                            <option value="1.5">{_alloW2DT("teacher.ui.1_5x_very_fast", "1.5x (Very Fast)")}</option>
                                         </select>
                                     </div>
                                     <div className="flex items-center gap-2 flex-wrap">
@@ -5713,7 +5702,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                     const groupName = groupId && groups[groupId] ? groups[groupId].name : null;
                                     return (
                                         <div key={uid} className={`relative p-2 rounded border text-xs ${groupName ? 'bg-indigo-50 border-indigo-200' : 'bg-slate-50 border-slate-100'}`}>
-                                            <div className="font-bold truncate" title={student.displayName}>{student.displayName || "Anonymous"}</div>
+                                            <div className="font-bold truncate" title={student.displayName}>{student.displayName || _alloW2DT("teacher.ui.anonymous", "Anonymous")}</div>
                                             <div className={`mt-1 text-xs font-mono truncat ${groupName ? 'text-indigo-600' : 'text-slate-600'}`}>
                                                 {groupName || t('groups.main_class')}
                                             </div>
@@ -5763,8 +5752,8 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                          {mode !== 'live-pulse' && !liveQuestionSummary.gameScorable && (
                            <div role="status" className="mt-3 rounded-lg border border-purple-200 bg-purple-50 px-3 py-2 text-xs font-bold text-purple-900">
                              {liveQuestionSummary.unscored
-                               ? 'Unscored poll — Boss Battle and Team Showdown scoring pause for this round.'
-                               : 'Teacher-review item — game scoring pauses until an evaluative item.'}
+                               ? _alloW2DT("teacher.ui.unscored_poll_boss_battle_and_team", "Unscored poll — Boss Battle and Team Showdown scoring pause for this round.")
+                               : _alloW2DT("teacher.ui.teacher_review_item_game_scoring_pauses", "Teacher-review item — game scoring pauses until an evaluative item.")}
                            </div>
                          )}
                          {Array.isArray(question?.optionImageUrls) && question.optionImageUrls.some(Boolean) && (
@@ -5804,14 +5793,12 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                              aria-expanded={showQuizRoutingPanel}
                          >
                              <span>{showQuizRoutingPanel ? '▾' : '▸'}</span>
-                             <span>📊 Auto-routing rules for this question</span>
-                             <span className="font-normal text-amber-700">({currentRules.length} rule{currentRules.length === 1 ? '' : 's'})</span>
+                             <span>{_alloW2DT("teacher.ui.auto_routing_rules_for_this_question", "📊 Auto-routing rules for this question")}</span>
+                             <span className="font-normal text-amber-700">({currentRules.length} {_alloW2DT("teacher.ui.rule", "rule")}{currentRules.length === 1 ? '' : 's'})</span>
                          </button>
                          {showQuizRoutingPanel && (
                              <div className="mt-2 space-y-2">
-                                 <p className="text-xs text-amber-700 leading-snug">
-                                     When a student answers, auto-assign them to a group. Use this for <strong>choice</strong> (e.g., "Pirate Crew vs Space Crew") or <strong>formative-assessment</strong> routing. Group resources can then be staged per group via the Groups panel above.
-                                 </p>
+                                 <p className="text-xs text-amber-700 leading-snug">{_alloW2DT("teacher.ui.when_a_student_answers_auto_assign", "When a student answers, auto-assign them to a group. Use this for")} <strong>{_alloW2DT("teacher.ui.choice", "choice")}</strong> {_alloW2DT("teacher.ui.e_g_pirate_crew_vs_space", "(e.g., \"Pirate Crew vs Space Crew\") or")} <strong>formative-assessment</strong> {_alloW2DT("teacher.ui.routing_group_resources_can_then_be", "routing. Group resources can then be staged per group via the Groups panel above.")}</p>
                                  {groupEntriesForRouting.length === 0 && (
                                      <p className="text-xs text-red-700 italic">{t('teacher.quiz_routing.no_groups_warning') || 'Create at least one group in the Groups panel above before adding routing rules.'}</p>
                                  )}
@@ -5831,27 +5818,25 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                        return (
                                          <div key={rule.id} className="bg-white border border-sky-200 rounded p-1.5 text-xs space-y-1">
                                            <div className="flex flex-wrap items-center gap-1">
-                                             <span className="px-1 py-0.5 rounded bg-sky-100 text-sky-800 text-xs font-bold uppercase tracking-wide">Confidence</span>
-                                             <span className="text-slate-700">{patternLabel} across {across.map(i => `Q${i + 1}`).join(', ')}</span>
+                                             <span className="px-1 py-0.5 rounded bg-sky-100 text-sky-800 text-xs font-bold uppercase tracking-wide">{_alloW2DT("teacher.ui.confidence", "Confidence")}</span>
+                                             <span className="text-slate-700">{patternLabel} {_alloW2DT("teacher.ui.across", "across")} {across.map(i => `Q${i + 1}`).join(', ')}</span>
                                              <span className="text-slate-600">→</span>
                                              <select
                                                  value={rule.then.groupId || ''}
                                                  onChange={e => updateQuizRoutingRule(rule.id, { then: { groupId: e.target.value } })}
-                                                 aria-label="Destination group"
+                                                 aria-label={_alloW2DT("teacher.ui.destination_group", "Destination group")}
                                                  className="border border-slate-300 rounded px-1 py-0.5 text-xs"
                                              >
-                                               <option value="">— pick group —</option>
+                                               <option value="">{_alloW2DT("teacher.ui.pick_group", "— pick group —")}</option>
                                                {groupEntriesForRouting.map(([gid, g]) => <option key={gid} value={gid}>{g.name || gid}</option>)}
                                              </select>
                                              <button type="button"
                                                  onClick={() => removeQuizRoutingRule(rule.id)}
-                                                 aria-label="Remove confidence rule"
+                                                 aria-label={_alloW2DT("teacher.ui.remove_confidence_rule", "Remove confidence rule")}
                                                  className="ml-auto px-1.5 py-0.5 text-red-700 hover:bg-red-50 rounded border border-red-200"
                                              >✕</button>
                                            </div>
-                                           <div className="text-xs text-slate-600 italic pl-1">
-                                             Screening heuristic, not a measurement: fires only when ≥2 of these items match the pattern (with a confidence report). Use it to start a conversation, not to label a learner.
-                                           </div>
+                                           <div className="text-xs text-slate-600 italic pl-1">{_alloW2DT("teacher.ui.screening_heuristic_not_a_measurement_fires", "Screening heuristic, not a measurement: fires only when ≥2 of these items match the pattern (with a confidence report). Use it to start a conversation, not to label a learner.")}</div>
                                          </div>
                                        );
                                      }
@@ -5860,22 +5845,20 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                        return (
                                          <div key={rule.id} className="bg-white border border-purple-200 rounded p-1.5 text-xs space-y-1">
                                            <div className="flex flex-wrap items-center gap-1">
-                                             <span className="px-1 py-0.5 rounded bg-purple-100 text-purple-800 text-xs font-bold uppercase tracking-wide">Aggregation</span>
+                                             <span className="px-1 py-0.5 rounded bg-purple-100 text-purple-800 text-xs font-bold uppercase tracking-wide">{_alloW2DT("teacher.ui.aggregation", "Aggregation")}</span>
                                              <span className="text-slate-700">
-                                               {String(rule.when.aggregate)} of items {across.map(i => `Q${i + 1}`).join(', ') || '(none)'} {rule.when.predicate} {String(rule.when.value)}
+                                               {String(rule.when.aggregate)} {_alloW2DT("teacher.ui.of_items", "of items")} {across.map(i => `Q${i + 1}`).join(', ') || _alloW2DT("teacher.ui.none", "(none)")} {rule.when.predicate} {String(rule.when.value)}
                                              </span>
                                              {across.length < 2 && (
-                                               <span className="ml-1 text-xs text-red-700 italic">— needs ≥2 items to fire</span>
+                                               <span className="ml-1 text-xs text-red-700 italic">{_alloW2DT("teacher.ui.needs_2_items_to_fire", "— needs ≥2 items to fire")}</span>
                                              )}
                                              <button type="button"
                                                  onClick={() => removeQuizRoutingRule(rule.id)}
-                                                 aria-label="Remove aggregation rule"
+                                                 aria-label={_alloW2DT("teacher.ui.remove_aggregation_rule", "Remove aggregation rule")}
                                                  className="ml-auto px-1.5 py-0.5 text-red-700 hover:bg-red-50 rounded border border-red-200"
                                              >✕</button>
                                            </div>
-                                           <div className="text-xs text-slate-600 italic pl-1">
-                                             Aggregation-rule editing lands in a future update. Pre-authored or AI-generated rules can be deleted but not edited inline yet.
-                                           </div>
+                                           <div className="text-xs text-slate-600 italic pl-1">{_alloW2DT("teacher.ui.aggregation_rule_editing_lands_in_a", "Aggregation-rule editing lands in a future update. Pre-authored or AI-generated rules can be deleted but not edited inline yet.")}</div>
                                          </div>
                                        );
                                      }
@@ -5884,13 +5867,13 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                        <div className="flex flex-wrap items-center gap-1">
                                          <span className="text-slate-600">{t('teacher.quiz_routing.when_answer_label') || 'When answer'}</span>
                                          <select
-                                             aria-label="Predicate"
+                                             aria-label={_alloW2DT("teacher.ui.predicate", "Predicate")}
                                              value={rule.when.predicate}
                                              onChange={(e) => updateQuizRoutingRule(rule.id, { when: { predicate: e.target.value } })}
                                              className="px-1 py-0.5 border border-slate-300 rounded text-xs"
                                          >
-                                             <option value="eq">is</option>
-                                             <option value="in">is one of</option>
+                                             <option value="eq">{_alloW2DT("teacher.ui.is", "is")}</option>
+                                             <option value="in">{_alloW2DT("teacher.ui.is_one_of", "is one of")}</option>
                                          </select>
                                          <select
                                              aria-label={t('teacher.quiz_routing.answer_option_aria') || 'Answer option'}
@@ -5898,19 +5881,19 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                              onChange={(e) => updateQuizRoutingRule(rule.id, { when: { value: e.target.value } })}
                                              className="px-1 py-0.5 border border-slate-300 rounded text-xs"
                                          >
-                                             <option value="">— pick option —</option>
+                                             <option value="">{_alloW2DT("teacher.ui.pick_option", "— pick option —")}</option>
                                              {(question?.options || []).map((opt, oi) => (
                                                  <option key={oi} value={opt}>{String.fromCharCode(65 + oi)}: {_quizLiveMd().plain(opt)}</option>
                                              ))}
                                          </select>
-                                         <span className="text-slate-600">→ assign to</span>
+                                         <span className="text-slate-600">{_alloW2DT("teacher.ui.assign_to", "→ assign to")}</span>
                                          <select
                                              aria-label={t('teacher.quiz_routing.target_group_aria') || 'Target group'}
                                              value={rule.then.groupId || ''}
                                              onChange={(e) => updateQuizRoutingRule(rule.id, { then: { groupId: e.target.value } })}
                                              className="px-1 py-0.5 border border-slate-300 rounded text-xs"
                                          >
-                                             <option value="">— pick group —</option>
+                                             <option value="">{_alloW2DT("teacher.ui.pick_group", "— pick group —")}</option>
                                              {groupEntriesForRouting.map(([gid, g]) => (
                                                  <option key={gid} value={gid}>{g.name || gid}</option>
                                              ))}
@@ -5927,13 +5910,11 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                          <details className="mt-1">
                                            <summary className="text-xs text-slate-600 cursor-pointer hover:text-slate-800">
                                              {hiddenIds.length > 0
-                                               ? `→ Also hide ${hiddenIds.length} resource${hiddenIds.length === 1 ? '' : 's'}`
-                                               : '→ Also hide resources (optional)'}
+                                               ? _alloW2DT("teacher.ui.also_hide_resource", "→ Also hide {v1} resource{v2}", { v1: hiddenIds.length, v2: hiddenIds.length === 1 ? '' : 's' })
+                                               : _alloW2DT("teacher.ui.also_hide_resources_optional", "→ Also hide resources (optional)")}
                                            </summary>
                                            <div className="mt-1 pl-2 pt-1 border-t border-amber-100 space-y-0.5 max-h-32 overflow-y-auto">
-                                             <p className="text-xs text-slate-600 italic mb-1">
-                                               Students whose answer matches this rule won't see the checked resources in their history panel. Other students still see everything.
-                                             </p>
+                                             <p className="text-xs text-slate-600 italic mb-1">{_alloW2DT("teacher.ui.students_whose_answer_matches_this_rule", "Students whose answer matches this rule won't see the checked resources in their history panel. Other students still see everything.")}</p>
                                              {hideableResources.map(item => {
                                                const isChecked = hiddenIds.indexOf(item.id) !== -1;
                                                const label = item.title || (item.data && item.data.title) || item.type || item.id;
@@ -5943,7 +5924,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                                      type="checkbox"
                                                      checked={isChecked}
                                                      onChange={() => toggleQuizRoutingRuleHiddenId(rule.id, item.id)}
-                                                     aria-label={`Hide ${label} from students matching this rule`}
+                                                     aria-label={_alloW2DT("teacher.ui.hide_from_students_matching_this_rule", "Hide {v1} from students matching this rule", { v1: label })}
                                                      className="cursor-pointer"
                                                    />
                                                    <span className="text-slate-600 uppercase text-xs font-bold min-w-[40px]">{item.type}</span>
@@ -5965,35 +5946,34 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                      CBM-style discipline Aaron applies in Word Sounds). */}
                                  {_currentQuestionIsLikert ? (
                                    <div className="rounded border border-purple-200 bg-purple-50 px-2 py-1.5 text-xs text-purple-900 leading-snug">
-                                     <strong className="font-bold">Likert routing:</strong> single-item Likert routing is refused — a single self-report tick is not measurement-reliable. Multi-item aggregation rules (avg / min / max across ≥2 items) are supported by the router and can be pre-authored or AI-generated; in-editor rule creation lands in a future update.
-                                   </div>
+                                     <strong className="font-bold">{_alloW2DT("teacher.ui.likert_routing", "Likert routing:")}</strong> {_alloW2DT("teacher.ui.single_item_likert_routing_is_refused", "single-item Likert routing is refused — a single self-report tick is not measurement-reliable. Multi-item aggregation rules (avg / min / max across ≥2 items) are supported by the router and can be pre-authored or AI-generated; in-editor rule creation lands in a future update.")}</div>
                                  ) : (
                                    <div className="flex flex-wrap gap-1">
                                      <button type="button"
                                          onClick={addQuizRoutingRule}
                                          disabled={groupEntriesForRouting.length === 0}
                                          className={`text-xs font-bold px-2 py-1 rounded border border-dashed ${groupEntriesForRouting.length === 0 ? 'border-slate-300 text-slate-400 cursor-not-allowed' : 'border-amber-500 text-amber-800 hover:bg-amber-100'}`}
-                                     >+ Add rule</button>
+                                     >{_alloW2DT("teacher.ui.add_rule", "+ Add rule")}</button>
                                      <button type="button"
                                          onClick={() => addConfidencePatternRule('fragile')}
                                          disabled={groupEntriesForRouting.length === 0 || _gradableIdxs.length < 2}
-                                         title="Route students who are getting answers right while reporting 'I guessed' (≥2 items) — consolidation support, not a label"
+                                         title={_alloW2DT("teacher.ui.route_students_who_are_getting_answers", "Route students who are getting answers right while reporting 'I guessed' (≥2 items) — consolidation support, not a label")}
                                          className={`text-xs font-bold px-2 py-1 rounded border border-dashed ${(groupEntriesForRouting.length === 0 || _gradableIdxs.length < 2) ? 'border-slate-300 text-slate-400 cursor-not-allowed' : 'border-sky-500 text-sky-800 hover:bg-sky-100'}`}
-                                     >+ 🌱 Fragile-knowledge rule</button>
+                                     >{_alloW2DT("teacher.ui.fragile_knowledge_rule", "+ 🌱 Fragile-knowledge rule")}</button>
                                      <button type="button"
                                          onClick={() => addConfidencePatternRule('confident-wrong')}
                                          disabled={groupEntriesForRouting.length === 0 || _gradableIdxs.length < 2}
-                                         title="Route students who are answering wrong while reporting 'I knew it' (≥2 items) — misconception conference list"
+                                         title={_alloW2DT("teacher.ui.route_students_who_are_answering_wrong", "Route students who are answering wrong while reporting 'I knew it' (≥2 items) — misconception conference list")}
                                          className={`text-xs font-bold px-2 py-1 rounded border border-dashed ${(groupEntriesForRouting.length === 0 || _gradableIdxs.length < 2) ? 'border-slate-300 text-slate-400 cursor-not-allowed' : 'border-sky-500 text-sky-800 hover:bg-sky-100'}`}
-                                     >+ 🧭 Misconception rule</button>
+                                     >{_alloW2DT("teacher.ui.misconception_rule", "+ 🧭 Misconception rule")}</button>
                                    </div>
                                  )}
                              </div>
                          )}
                      </div>
                      <div className="space-y-3 mt-auto">
-                         {phase === 'answering' && <p className="text-sm text-slate-700">Reveal results before moving to another question. Responses stay available until then.</p>}
-                         {bossBattleEnded ? <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-3"><p className="mb-2 text-sm text-indigo-900">Review the battle below. Restart begins at question 1 with full health and a new battle history.</p><button type="button" disabled={quizBusy} onClick={() => handleModeChange({target:{value:'boss-battle'}}, bossStats?.difficulty || 'normal', true)} className="min-h-11 w-full rounded-lg bg-indigo-700 px-4 py-3 font-bold text-white disabled:opacity-50">Restart battle</button></div> : phase === 'answering' ? (
+                         {phase === 'answering' && <p className="text-sm text-slate-700">{_alloW2DT("teacher.ui.reveal_results_before_moving_to_another", "Reveal results before moving to another question. Responses stay available until then.")}</p>}
+                         {bossBattleEnded ? <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-3"><p className="mb-2 text-sm text-indigo-900">{_alloW2DT("teacher.ui.review_the_battle_below_restart_begins", "Review the battle below. Restart begins at question 1 with full health and a new battle history.")}</p><button type="button" disabled={quizBusy} onClick={() => handleModeChange({target:{value:'boss-battle'}}, bossStats?.difficulty || 'normal', true)} className="min-h-11 w-full rounded-lg bg-indigo-700 px-4 py-3 font-bold text-white disabled:opacity-50">{_alloW2DT("teacher.ui.restart_battle", "Restart battle")}</button></div> : phase === 'answering' ? (
                              <button type="button" aria-label={t('quiz.reveal_results')}
                                 onClick={handleRevealResults} disabled={quizBusy} data-help-key="quiz_reveal_btn"
                                 className="w-full py-4 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-indigo-900 font-black text-xl shadow-lg transition-transform motion-reduce:transition-none active:scale-95 flex items-center justify-center gap-2"
@@ -6031,8 +6011,8 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                          scoredAnsweredCount > 0 ? renderAnalytics() : unscoredReceiptCount > 0 ? (
                             <div role="status" className="text-amber-800 flex flex-col items-center gap-2 h-full justify-center text-center max-w-sm">
                                 <Layout size={48} className="opacity-20"/>
-                                <span className="text-sm font-bold">{unscoredReceiptCount} submitted, unscored</span>
-                                <span className="text-xs text-amber-700">Their peer connection was unavailable, so AlloFlow recorded participation without storing answer content.</span>
+                                <span className="text-sm font-bold">{unscoredReceiptCount} {_alloW2DT("teacher.ui.submitted_unscored", "submitted, unscored")}</span>
+                                <span className="text-xs text-amber-700">{_alloW2DT("teacher.ui.their_peer_connection_was_unavailable_so", "Their peer connection was unavailable, so AlloFlow recorded participation without storing answer content.")}</span>
                             </div>
                          ) : (
                             <div className="text-slate-600 italic flex flex-col items-center gap-2 h-full justify-center">
@@ -6044,16 +6024,16 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                          <>
                             {mode === 'boss-battle' && bossStats ? (
                                 <div className="w-full h-full flex flex-col items-center justify-center animate-in motion-reduce:animate-none fade-in zoom-in duration-300 relative">
-                                     {bossBattleEnded && <section aria-label="Battle result" className="mb-5 w-full rounded-xl border border-indigo-300 bg-slate-900 p-5 text-center text-white">
-                                         <h3 className="text-2xl font-black" role="status">{phase === 'boss-defeated' ? 'Class victory!' : phase === 'battle-complete' ? 'Battle complete' : 'A chance to regroup'}</h3>
-                                         <p className="mt-2 text-sm text-slate-200">{bossStats.endReason === 'no-scored-items' ? 'This quiz had no scored battle rounds. Discuss the responses together.' : bossStats.endReason === 'questions-complete' ? 'All questions are complete. The result compares the percentage of health remaining; ties favor the class.' : phase === 'boss-defeated' ? 'The class defeated the monster together.' : 'Review the explanations, discuss a strategy, and try another battle.'}</p>
+                                     {bossBattleEnded && <section aria-label={_alloW2DT("teacher.ui.battle_result", "Battle result")} className="mb-5 w-full rounded-xl border border-indigo-300 bg-slate-900 p-5 text-center text-white">
+                                         <h3 className="text-2xl font-black" role="status">{phase === 'boss-defeated' ? _alloW2DT("teacher.ui.class_victory", "Class victory!") : phase === 'battle-complete' ? _alloW2DT("teacher.ui.battle_complete", "Battle complete") : _alloW2DT("teacher.ui.a_chance_to_regroup", "A chance to regroup")}</h3>
+                                         <p className="mt-2 text-sm text-slate-200">{bossStats.endReason === 'no-scored-items' ? _alloW2DT("teacher.ui.this_quiz_had_no_scored_battle", "This quiz had no scored battle rounds. Discuss the responses together.") : bossStats.endReason === 'questions-complete' ? _alloW2DT("teacher.ui.all_questions_are_complete_the_result", "All questions are complete. The result compares the percentage of health remaining; ties favor the class.") : phase === 'boss-defeated' ? _alloW2DT("teacher.ui.the_class_defeated_the_monster_together", "The class defeated the monster together.") : _alloW2DT("teacher.ui.review_the_explanations_discuss_a_strategy", "Review the explanations, discuss a strategy, and try another battle.")}</p>
                                          {renderBattleDebrief()}
                                      </section>}
                                      <div className={`relative mb-6 ${phase === 'revealed' && bossStats.lastDamage > 0 ? 'animate-shake motion-reduce:animate-none' : ''}`}>
                                          {bossStats.image ? (
                                              <img loading="lazy"
                                                 src={bossStats.image}
-                                                alt="Boss"
+                                                alt={_alloW2DT("teacher.ui.boss", "Boss")}
                                                 className="w-48 h-48 object-contain pixelated drop-shadow-xl"
                                                 style={{ imageRendering: 'pixelated' }}
                                              />
@@ -6070,8 +6050,8 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                      </div>
                                      <h3 className="text-xl font-black text-slate-800 uppercase tracking-widest mb-2">{bossStats.name || t('quiz.boss.default_name')}</h3>
                                      <div className="mb-2 flex flex-wrap items-center justify-center gap-2 text-xs font-bold"><span className="rounded-full bg-red-100 px-2 py-1 text-red-800">{t('concept_quest.boss_phase', { phase: bossPhaseLabel })}</span><span className="rounded-full bg-yellow-100 px-2 py-1 text-yellow-900">{t('concept_quest.boss_mastery_streak', { count: bossStats.masteryStreak || 0 })}</span>{bossStats.lastComboBonus > 0 && <span className="rounded-full bg-purple-100 px-2 py-1 text-purple-800">⚡ {t('concept_quest.boss_combo_bonus', { bonus: bossStats.lastComboBonus })}</span>}</div>
-                                     <p className="mb-3 max-w-sm text-center text-xs text-slate-600">{phase === 'answering' ? 'Reveal results before changing battle health or publishing an event.' : bossBattleEnded ? 'Battle finished. Restart to change health or publish another event.' : 'Correct answers help the class attack. Strong rounds build a combo. Pacing controls apply between questions.'}</p>
-                                     {unscoredReceiptCount > 0 && <p role="status" className="mb-3 max-w-sm rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">{unscoredReceiptCount} participation-only submission(s). These are excluded from damage calculations.</p>}
+                                     <p className="mb-3 max-w-sm text-center text-xs text-slate-600">{phase === 'answering' ? _alloW2DT("teacher.ui.reveal_results_before_changing_battle_health", "Reveal results before changing battle health or publishing an event.") : bossBattleEnded ? _alloW2DT("teacher.ui.battle_finished_restart_to_change_health", "Battle finished. Restart to change health or publish another event.") : _alloW2DT("teacher.ui.correct_answers_help_the_class_attack", "Correct answers help the class attack. Strong rounds build a combo. Pacing controls apply between questions.")}</p>
+                                     {unscoredReceiptCount > 0 && <p role="status" className="mb-3 max-w-sm rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">{unscoredReceiptCount} {_alloW2DT("teacher.ui.participation_only_submission_s_these_are", "participation-only submission(s). These are excluded from damage calculations.")}</p>}
                                      {phase === 'revealed' && bossStats.roundFeedback?.scoringPaused && <p role="status" className="mb-3 max-w-sm rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-950">{bossStats.roundFeedback.explanation}</p>}
                                      <div role="group" className="mb-3 flex flex-wrap justify-center gap-2" aria-label={t('concept_quest.boss_pacing_aria')}><button type="button" disabled={bossPacingLocked} onClick={() => handleBossPacingAdjustment('rally')} className="disabled:opacity-50 disabled:cursor-not-allowed min-h-11 rounded-lg bg-emerald-700 px-3 text-xs font-bold text-white">{t('concept_quest.boss_rally_class_hp')}</button><button type="button" disabled={bossPacingLocked} onClick={() => handleBossPacingAdjustment('soften')} className="disabled:opacity-50 disabled:cursor-not-allowed min-h-11 rounded-lg bg-indigo-700 px-3 text-xs font-bold text-white">{t('concept_quest.boss_expose_weakness')}</button><button type="button" disabled={bossPacingLocked} onClick={() => handleBossPacingAdjustment('intensify')} className="disabled:opacity-50 disabled:cursor-not-allowed min-h-11 rounded-lg border border-red-300 bg-white px-3 text-xs font-bold text-red-800">{t('concept_quest.boss_intensify_monster')}</button></div>
                                      <details className="mb-3 w-full max-w-sm rounded-xl border border-purple-200 bg-purple-50 p-3 text-left"><summary className="cursor-pointer text-sm font-black text-purple-900">🎲 {t('concept_quest.boss_event_workshop')}</summary><p className="mt-1 text-xs text-purple-700">{t('concept_quest.ai_draft_notice')}</p><textarea aria-label={t('concept_quest.boss_event_direction_label')} maxLength={500} value={bossGmPrompt} onChange={event => setBossGmPrompt(event.target.value)} rows={2} placeholder={t('concept_quest.boss_event_placeholder')} className="mt-2 w-full rounded-lg border border-purple-300 p-2 text-sm" /><div className="mt-2 flex gap-2"><button type="button" onClick={createBossGmDraft} className="min-h-11 flex-1 rounded-lg border border-purple-300 bg-white text-xs font-bold text-purple-800">{t('concept_quest.manual_draft')}</button><button type="button" disabled={bossGmBusy} onClick={generateBossGmDraft} className="min-h-11 flex-1 rounded-lg bg-purple-700 text-xs font-bold text-white disabled:opacity-50">{bossGmBusy ? t('concept_quest.boss_drafting') : t('concept_quest.ai_draft')}</button></div>{bossGmDraft && <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2"><label className="text-xs font-bold text-slate-700">{t('concept_quest.draft_title_label')}<input value={bossGmDraft.title} onChange={event => setBossGmDraft({ ...bossGmDraft, title: event.target.value })} className="mt-1 min-h-11 w-full rounded border border-amber-300 p-2" /></label><label className="mt-2 block text-xs font-bold text-slate-700">{t('concept_quest.description')}<textarea value={bossGmDraft.description} onChange={event => setBossGmDraft({ ...bossGmDraft, description: event.target.value })} rows={2} className="mt-1 w-full rounded border border-amber-300 p-2" /></label><p className="mt-1 text-xs text-amber-900">{t('concept_quest.boss_effect')} <strong>{t(`concept_quest.boss_effect_${bossGmDraft.effect}`)}</strong> · {t('concept_quest.boss_strength', { amount: bossGmDraft.amount })}</p><div className="mt-2 flex gap-2"><button type="button" onClick={() => setBossGmDraft(null)} className="min-h-11 flex-1 rounded-lg bg-slate-200 text-xs font-bold">{t('concept_quest.discard')}</button><button type="button" disabled={bossPacingLocked} onClick={publishBossGmDraft} className="disabled:opacity-50 disabled:cursor-not-allowed min-h-11 flex-1 rounded-lg bg-emerald-700 text-xs font-bold text-white">{t('concept_quest.boss_publish_event')}</button></div></div>}</details>
@@ -6703,39 +6683,39 @@ const _BUILTIN_METRIC_REGISTRY = [
       const _tone = (v, h, p) => v >= h ? 'green' : v >= p ? 'amber' : 'red';
       if (cornellCount > 0) {
         const v = Math.round((cornellWithSummary / cornellCount) * 100);
-        signals.push({ key: 'summaryFillRate', label: 'Cornell summary rate', value: v, suffix: '%', denom: `${cornellWithSummary}/${cornellCount}`, hint: '% of Cornell entries with ≥20-word summary (research threshold; Pauk/Kiewra)', tone: _tone(v, 70, 40) });
+        signals.push({ key: 'summaryFillRate', label: _alloW2DT("teacher.ui.cornell_summary_rate", "Cornell summary rate"), value: v, suffix: '%', denom: `${cornellWithSummary}/${cornellCount}`, hint: '% of Cornell entries with ≥20-word summary (research threshold; Pauk/Kiewra)', tone: _tone(v, 70, 40) });
       }
       if (cornellEntriesForCues > 0) {
         const v = (cornellCuesTotal / cornellEntriesForCues).toFixed(1);
-        signals.push({ key: 'avgCues', label: 'Cornell cue density', value: v, denom: `avg / ${cornellEntriesForCues} entries`, hint: 'Avg cues per Cornell entry. ≥5 is healthy retrieval-practice density', tone: _tone(parseFloat(v), 5, 3) });
+        signals.push({ key: 'avgCues', label: _alloW2DT("teacher.ui.cornell_cue_density", "Cornell cue density"), value: v, denom: `avg / ${cornellEntriesForCues} entries`, hint: 'Avg cues per Cornell entry. ≥5 is healthy retrieval-practice density', tone: _tone(parseFloat(v), 5, 3) });
       }
       if (cerEntriesCounted > 0) {
         const v = Math.round(cerWordsTotal / cerEntriesCounted);
-        signals.push({ key: 'avgCerWords', label: 'Lab CER length', value: v, suffix: ' wd', denom: `avg / ${cerEntriesCounted} reports`, hint: 'Avg word count of CER analysis. ≥30 words is where reasoning lives (McNeill & Krajcik)', tone: _tone(v, 30, 15) });
+        signals.push({ key: 'avgCerWords', label: _alloW2DT("teacher.ui.lab_cer_length", "Lab CER length"), value: v, suffix: ' wd', denom: `avg / ${cerEntriesCounted} reports`, hint: 'Avg word count of CER analysis. ≥30 words is where reasoning lives (McNeill & Krajcik)', tone: _tone(v, 30, 15) });
       }
       if (rrCount > 0) {
         const v = Math.round((rrWithEvidence / rrCount) * 100);
-        signals.push({ key: 'rrEvidenceRate', label: 'Reading evidence rate', value: v, suffix: '%', denom: `${rrWithEvidence}/${rrCount}`, hint: '% of Reading Responses with a favorite line filled (close-reading anchor)', tone: _tone(v, 70, 40) });
+        signals.push({ key: 'rrEvidenceRate', label: _alloW2DT("teacher.ui.reading_evidence_rate", "Reading evidence rate"), value: v, suffix: '%', denom: `${rrWithEvidence}/${rrCount}`, hint: '% of Reading Responses with a favorite line filled (close-reading anchor)', tone: _tone(v, 70, 40) });
       }
       if (studentsWithRR > 0) {
         const v = Math.round((studentsWith2PlusConnTypes / studentsWithRR) * 100);
-        signals.push({ key: 'connectionVariety', label: 'Connection variety', value: v, suffix: '%', denom: `${studentsWith2PlusConnTypes}/${studentsWithRR} students`, hint: '% of students using ≥2 of 3 connection types (text-to-self/text/world)', tone: _tone(v, 50, 25) });
+        signals.push({ key: 'connectionVariety', label: _alloW2DT("teacher.ui.connection_variety", "Connection variety"), value: v, suffix: '%', denom: `${studentsWith2PlusConnTypes}/${studentsWithRR} students`, hint: '% of students using ≥2 of 3 connection types (text-to-self/text/world)', tone: _tone(v, 50, 25) });
       }
       if (studentsWithNotebook > 0) {
         const v = Math.round((studentsWithFeedback / studentsWithNotebook) * 100);
-        signals.push({ key: 'selfAssessment', label: 'Self-assessment use', value: v, suffix: '%', denom: `${studentsWithFeedback}/${studentsWithNotebook} students`, hint: '% of students who have requested AI feedback ≥1× (metacognitive engagement proxy)', tone: _tone(v, 50, 25) });
+        signals.push({ key: 'selfAssessment', label: _alloW2DT("teacher.ui.self_assessment_use", "Self-assessment use"), value: v, suffix: '%', denom: `${studentsWithFeedback}/${studentsWithNotebook} students`, hint: '% of students who have requested AI feedback ≥1× (metacognitive engagement proxy)', tone: _tone(v, 50, 25) });
       }
       if (deCount > 0) {
         const v = Math.round((deWithResponse / deCount) * 100);
-        signals.push({ key: 'deResponseRate', label: 'Double-entry response rate', value: v, suffix: '%', denom: `${deWithResponse}/${deCount}`, hint: '% of double-entry journals with a substantive (≥15-word) response — dialogue with the text, not just copied quotes', tone: _tone(v, 60, 30) });
+        signals.push({ key: 'deResponseRate', label: _alloW2DT("teacher.ui.double_entry_response_rate", "Double-entry response rate"), value: v, suffix: '%', denom: `${deWithResponse}/${deCount}`, hint: '% of double-entry journals with a substantive (≥15-word) response — dialogue with the text, not just copied quotes', tone: _tone(v, 60, 30) });
       }
       if (gnBlanksTotal > 0) {
         const v = Math.round((gnBlanksFilled / gnBlanksTotal) * 100);
-        signals.push({ key: 'guidedCompletion', label: 'Guided-notes completion', value: v, suffix: '%', denom: `${gnBlanksFilled}/${gnBlanksTotal} blanks`, hint: '% of guided-note blanks completed across the class — engagement with the key terms', tone: _tone(v, 70, 40) });
+        signals.push({ key: 'guidedCompletion', label: _alloW2DT("teacher.ui.guided_notes_completion", "Guided-notes completion"), value: v, suffix: '%', denom: `${gnBlanksFilled}/${gnBlanksTotal} blanks`, hint: '% of guided-note blanks completed across the class — engagement with the key terms', tone: _tone(v, 70, 40) });
       }
       if (qaPairsWithQ > 0) {
         const v = Math.round((qaPairsAnswered / qaPairsWithQ) * 100);
-        signals.push({ key: 'qaAnswerRate', label: 'Q&A answer rate', value: v, suffix: '%', denom: `${qaPairsAnswered}/${qaPairsWithQ} pairs`, hint: '% of study questions that have an answer written — completed retrieval-practice sets', tone: _tone(v, 70, 40) });
+        signals.push({ key: 'qaAnswerRate', label: _alloW2DT("teacher.ui.q_a_answer_rate", "Q&A answer rate"), value: v, suffix: '%', denom: `${qaPairsAnswered}/${qaPairsWithQ} pairs`, hint: '% of study questions that have an answer written — completed retrieval-practice sets', tone: _tone(v, 70, 40) });
       }
       return signals;
     },
@@ -6809,7 +6789,7 @@ const AllToolActivityPanel = React.memo(({ student, t }) => {
     <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-400 shadow-sm mb-6" data-help-key="dashboard_all_tool_activity">
       <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-4 flex items-center gap-2">
         🧰 {t('dashboard.all_tool_activity') || 'All Tool Activity'}
-        <span className="text-xs font-normal italic text-slate-600 normal-case">({active.length} tool{active.length === 1 ? '' : 's'} used)</span>
+        <span className="text-xs font-normal italic text-slate-600 normal-case">({active.length} {_alloW2DT("teacher.ui.tool", "tool")}{active.length === 1 ? '' : 's'} {_alloW2DT("teacher.ui.used", "used)")}</span>
       </h4>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-3">
         {active.map(e => (
@@ -6957,9 +6937,9 @@ const CrossToolMisconceptionsSection = React.memo(({ dashboardData, t }) => {
               <li key={i} className="bg-orange-50 border-l-4 border-orange-400 rounded-r-md p-3">
                 <div className="flex justify-between items-baseline gap-2">
                   <span className="text-sm font-bold text-orange-900">{s.template}: {s.fieldLabel}</span>
-                  <span className="text-xs font-bold text-orange-700 bg-white border border-orange-300 px-2 py-0.5 rounded whitespace-nowrap">{s.missingPct}% missing</span>
+                  <span className="text-xs font-bold text-orange-700 bg-white border border-orange-300 px-2 py-0.5 rounded whitespace-nowrap">{s.missingPct}{_alloW2DT("teacher.ui.missing", "% missing")}</span>
                 </div>
-                <div className="text-xs text-slate-600 mt-1">{s.missingCount} of {s.totalCount} entries across the class have this field empty.</div>
+                <div className="text-xs text-slate-600 mt-1">{s.missingCount} {_alloW2DT("teacher.ui.of", "of")} {s.totalCount} {_alloW2DT("teacher.ui.entries_across_the_class_have_this", "entries across the class have this field empty.")}</div>
               </li>
             ))}
           </ul>
@@ -6973,9 +6953,9 @@ const CrossToolMisconceptionsSection = React.memo(({ dashboardData, t }) => {
               <li key={i} className="bg-indigo-50 border-l-4 border-indigo-400 rounded-r-md p-3">
                 <div className="flex justify-between items-baseline gap-2">
                   <span className="text-sm font-bold text-indigo-900 truncate">{s.generationTitle}</span>
-                  <span className="text-xs font-bold text-indigo-700 bg-white border border-indigo-300 px-2 py-0.5 rounded whitespace-nowrap">{s.missingPct}% blank</span>
+                  <span className="text-xs font-bold text-indigo-700 bg-white border border-indigo-300 px-2 py-0.5 rounded whitespace-nowrap">{s.missingPct}{_alloW2DT("teacher.ui.blank", "% blank")}</span>
                 </div>
-                <div className="text-xs text-slate-600 mt-1">{s.frameCount} frame{s.frameCount === 1 ? '' : 's'} · {s.studentsAttempted} student{s.studentsAttempted === 1 ? '' : 's'} attempted</div>
+                <div className="text-xs text-slate-600 mt-1">{s.frameCount} {_alloW2DT("teacher.ui.frame", "frame")}{s.frameCount === 1 ? '' : 's'} · {s.studentsAttempted} {_alloW2DT("teacher.ui.student", "student")}{s.studentsAttempted === 1 ? '' : 's'} {_alloW2DT("teacher.ui.attempted_2", "attempted")}</div>
               </li>
             ))}
           </ul>
@@ -6988,10 +6968,10 @@ const CrossToolMisconceptionsSection = React.memo(({ dashboardData, t }) => {
             {signals.conceptSort.slice(0, 6).map((s, i) => (
               <li key={i} className="bg-rose-50 border-l-4 border-rose-400 rounded-r-md p-3">
                 <div className="flex justify-between items-baseline gap-2">
-                  <span className="text-sm font-bold text-rose-900 truncate">"{s.itemText}" → placed in "{s.placedLabel}"</span>
+                  <span className="text-sm font-bold text-rose-900 truncate">"{s.itemText}{_alloW2DT("teacher.ui.placed_in", "\" → placed in \"")}{s.placedLabel}"</span>
                   <span className="text-xs font-bold text-rose-700 bg-white border border-rose-300 px-2 py-0.5 rounded whitespace-nowrap">{s.count}× ({s.missPct}%)</span>
                 </div>
-                <div className="text-xs text-slate-600 mt-1">Correct category: <span className="font-bold">"{s.correctLabel}"</span>. Likely conflation between these two concepts.</div>
+                <div className="text-xs text-slate-600 mt-1">{_alloW2DT("teacher.ui.correct_category", "Correct category:")} <span className="font-bold">"{s.correctLabel}"</span>{_alloW2DT("teacher.ui.likely_conflation_between_these_two_concepts", ". Likely conflation between these two concepts.")}</div>
               </li>
             ))}
           </ul>
@@ -7263,23 +7243,23 @@ Return ONLY JSON:
         </div>
         {agg.cornell > 0 && <div className="bg-indigo-50 rounded-xl p-3 text-center border border-indigo-200">
           <div className="text-2xl font-black text-indigo-700">{agg.cornell}</div>
-          <div className="text-xs font-bold text-indigo-600 uppercase mt-1">📓 Cornell</div>
+          <div className="text-xs font-bold text-indigo-600 uppercase mt-1">{_alloW2DT("teacher.ui.cornell", "📓 Cornell")}</div>
         </div>}
         {agg.labReport > 0 && <div className="bg-sky-50 rounded-xl p-3 text-center border border-sky-200">
           <div className="text-2xl font-black text-sky-700">{agg.labReport}</div>
-          <div className="text-xs font-bold text-sky-600 uppercase mt-1">🧪 Lab Report</div>
+          <div className="text-xs font-bold text-sky-600 uppercase mt-1">{_alloW2DT("teacher.ui.lab_report", "🧪 Lab Report")}</div>
         </div>}
         {agg.readingResponse > 0 && <div className="bg-fuchsia-50 rounded-xl p-3 text-center border border-fuchsia-200">
           <div className="text-2xl font-black text-fuchsia-700">{agg.readingResponse}</div>
-          <div className="text-xs font-bold text-fuchsia-600 uppercase mt-1">📖 Reading</div>
+          <div className="text-xs font-bold text-fuchsia-600 uppercase mt-1">{_alloW2DT("teacher.ui.reading", "📖 Reading")}</div>
         </div>}
         {agg.doubleEntry > 0 && <div className="bg-rose-50 rounded-xl p-3 text-center border border-rose-200">
           <div className="text-2xl font-black text-rose-700">{agg.doubleEntry}</div>
-          <div className="text-xs font-bold text-rose-600 uppercase mt-1">✍️ Double-Entry</div>
+          <div className="text-xs font-bold text-rose-600 uppercase mt-1">{_alloW2DT("teacher.ui.double_entry", "✍️ Double-Entry")}</div>
         </div>}
         {agg.guidedNotes > 0 && <div className="bg-emerald-50 rounded-xl p-3 text-center border border-emerald-200">
           <div className="text-2xl font-black text-emerald-700">{agg.guidedNotes}</div>
-          <div className="text-xs font-bold text-emerald-600 uppercase mt-1">📝 Guided</div>
+          <div className="text-xs font-bold text-emerald-600 uppercase mt-1">{_alloW2DT("teacher.ui.guided", "📝 Guided")}</div>
         </div>}
         {agg.qAndA > 0 && <div className="bg-cyan-50 rounded-xl p-3 text-center border border-cyan-200">
           <div className="text-2xl font-black text-cyan-700">{agg.qAndA}</div>
@@ -7287,13 +7267,13 @@ Return ONLY JSON:
         </div>}
         {agg.anchorChart > 0 && <div className="bg-amber-50 rounded-xl p-3 text-center border border-amber-200">
           <div className="text-2xl font-black text-amber-700">{agg.anchorChart}</div>
-          <div className="text-xs font-bold text-amber-600 uppercase mt-1">📋 Anchor Chart</div>
+          <div className="text-xs font-bold text-amber-600 uppercase mt-1">{_alloW2DT("teacher.ui.anchor_chart", "📋 Anchor Chart")}</div>
         </div>}
       </div>
       {agg.feedbackRequests > 0 && (
         <div className="bg-emerald-50 border-l-4 border-emerald-400 rounded-r-md p-3 mb-4 text-sm">
-          <span className="font-bold text-emerald-800">💬 {agg.feedbackRequests} AI-feedback request{agg.feedbackRequests === 1 ? '' : 's'}</span>
-          <span className="text-emerald-700"> across the class. A useful proxy for metacognitive engagement (students who request feedback are practicing self-assessment).</span>
+          <span className="font-bold text-emerald-800">💬 {agg.feedbackRequests} {_alloW2DT("teacher.ui.ai_feedback_request", "AI-feedback request")}{agg.feedbackRequests === 1 ? '' : 's'}</span>
+          <span className="text-emerald-700"> {_alloW2DT("teacher.ui.across_the_class_a_useful_proxy", "across the class. A useful proxy for metacognitive engagement (students who request feedback are practicing self-assessment).")}</span>
         </div>
       )}
       {/* Deterministic quality signals — no AI required, color-coded against research
@@ -7363,7 +7343,7 @@ const LearnerProgressView = React.memo(({
     wordSoundsScore = { streak: 0 },
     isParentMode = false, isIndependentMode = false, isTeacherMode = false, t, onClose,
     rosterKey, setRosterKey, onShareWithTeacher
-}) => {
+}) => { if (typeof t === 'function') _alloW2DTFn = t;
     // gameCompletions has two shapes in the wild: this view expects the flat
     // array, but per-student session docs store an OBJECT keyed by game type
     // (e.g. { conceptSortAttempt: [...] }). A caller passing the object shape
@@ -7557,8 +7537,7 @@ const LearnerProgressView = React.memo(({
                     <div className="flex items-center gap-3 mb-4">
                         <div className="w-14 h-14 bg-yellow-400 rounded-full flex items-center justify-center border-4 border-indigo-900 shadow-lg relative">
                             <Trophy size={28} className="text-indigo-900 fill-current" />
-                            <div className="absolute -bottom-2 bg-indigo-900 text-yellow-200 text-xs font-black px-2 py-0.5 rounded-full border border-white">
-                                Lvl {globalLevel}
+                            <div className="absolute -bottom-2 bg-indigo-900 text-yellow-200 text-xs font-black px-2 py-0.5 rounded-full border border-white">{_alloW2DT("teacher.ui.lvl", "Lvl")} {globalLevel}
                             </div>
                         </div>
                         <div className="flex-1">
@@ -7590,7 +7569,7 @@ const LearnerProgressView = React.memo(({
                                 <div className="flex items-center gap-1">
                                     <span className="text-lg">🔥</span>
                                     <div>
-                                        <div className="text-sm font-black text-orange-600">{wordSoundsScore.streak} Streak</div>
+                                        <div className="text-sm font-black text-orange-600">{wordSoundsScore.streak} {_alloW2DT("teacher.ui.streak", "Streak")}</div>
                                         <div className="text-xs text-orange-700 font-bold uppercase">{t('learner.current_run')}</div>
                                     </div>
                                 </div>
@@ -7611,7 +7590,7 @@ const LearnerProgressView = React.memo(({
                                     <div className="flex items-center gap-1 ml-auto">
                                         <span className="text-lg">📅</span>
                                         <div>
-                                            <div className="text-sm font-black text-red-600">{dayStreak} Days</div>
+                                            <div className="text-sm font-black text-red-600">{dayStreak} {_alloW2DT("teacher.ui.days", "Days")}</div>
                                             <div className="text-xs text-red-600 font-bold uppercase">{t('learner.daily_streak')}</div>
                                         </div>
                                     </div>
@@ -7621,7 +7600,7 @@ const LearnerProgressView = React.memo(({
                     )}
                     <div className="space-y-1.5">
                         <div className="flex justify-between text-xs font-bold text-slate-600 uppercase">
-                            <span>Level {globalLevel}</span>
+                            <span>{_alloW2DT("teacher.ui.level", "Level")} {globalLevel}</span>
                             <span>{Math.round(globalProgress)}%</span>
                         </div>
                         <div className="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
@@ -7629,21 +7608,20 @@ const LearnerProgressView = React.memo(({
                         </div>
                         <div className="flex justify-between text-xs font-mono text-slate-600">
                             <span>{currentLevelXP} XP</span>
-                            <span>{globalXPNext} XP to next</span>
+                            <span>{globalXPNext} {_alloW2DT("teacher.ui.xp_to_next", "XP to next")}</span>
                         </div>
                     </div>
                 </div>
                 <div className="bg-white rounded-2xl border border-slate-400 shadow-sm p-5 hover:shadow-md transition-shadow motion-reduce:transition-none" data-help-key="learner_progress_activities_card">
                     <h3 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-4 flex items-center gap-1.5">
-                        <Activity size={14} /> Activities Completed
-                    </h3>
+                        <Activity size={14} /> {_alloW2DT("teacher.ui.activities_completed", "Activities Completed")}</h3>
                     <div className="text-3xl font-black text-slate-800 mb-4">{stats.totalActivities}</div>
                     <div className="grid grid-cols-2 gap-2">
                         {[
-                            { label: 'Quizzes', value: stats.quizCount, icon: '📝', color: 'bg-blue-50 text-blue-800' },
-                            { label: 'Words Practiced', value: stats.wsTotal, icon: '🔤', color: 'bg-purple-50 text-purple-800' },
-                            { label: 'Games', value: stats.gamesPlayed, icon: '🎮', color: 'bg-green-50 text-green-800' },
-                            { label: 'Fluency Tests', value: stats.fluencyTests, icon: '⏱️', color: 'bg-orange-50 text-orange-800' },
+                            { label: _alloW2DT("teacher.ui.quizzes", "Quizzes"), value: stats.quizCount, icon: '📝', color: 'bg-blue-50 text-blue-800' },
+                            { label: _alloW2DT("teacher.ui.words_practiced", "Words Practiced"), value: stats.wsTotal, icon: '🔤', color: 'bg-purple-50 text-purple-800' },
+                            { label: _alloW2DT("teacher.ui.games", "Games"), value: stats.gamesPlayed, icon: '🎮', color: 'bg-green-50 text-green-800' },
+                            { label: _alloW2DT("teacher.ui.fluency_tests", "Fluency Tests"), value: stats.fluencyTests, icon: '⏱️', color: 'bg-orange-50 text-orange-800' },
                         ].map(item => (
                             <div key={item.label} className={`${item.color} rounded-lg px-3 py-2 text-center`}>
                                 <div className="text-lg font-black">{item.icon} {item.value}</div>
@@ -7654,13 +7632,10 @@ const LearnerProgressView = React.memo(({
                 </div>
                 <div className="bg-white rounded-2xl border border-slate-400 shadow-sm p-5 hover:shadow-md transition-shadow motion-reduce:transition-none" data-help-key="learner_progress_skills_chart">
                     <h3 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                        <Target size={14} /> Skills Progress
-                    </h3>
+                        <Target size={14} /> {_alloW2DT("teacher.ui.skills_progress", "Skills Progress")}</h3>
                     {stats.wsTotal === 0 && Object.keys(phonemeMastery).length === 0 ? (
                         <div className="text-center py-6 text-slate-600 italic text-sm">
-                            <BookOpen size={32} className="mx-auto mb-2 opacity-40" />
-                            Start practicing to see your skills grow!
-                        </div>
+                            <BookOpen size={32} className="mx-auto mb-2 opacity-40" />{_alloW2DT("teacher.ui.start_practicing_to_see_your_skills", "Start practicing to see your skills grow!")}</div>
                     ) : (
                         <div className="space-y-3">
                             {stats.wsGradedTotal > 0 && (
@@ -7696,8 +7671,7 @@ const LearnerProgressView = React.memo(({
                             {stats.masteredPhonemes.length > 0 && (
                                 <div>
                                     <div className="text-xs font-bold text-green-800 uppercase tracking-wider mb-1.5">
-                                        ✨ {stats.masteredPhonemes.length} Sounds Mastered
-                                    </div>
+                                        ✨ {stats.masteredPhonemes.length} {_alloW2DT("teacher.ui.sounds_mastered", "Sounds Mastered")}</div>
                                     <div className="flex flex-wrap gap-1">
                                         {stats.masteredPhonemes.slice(0, 12).map(([phoneme]) => (
                                             <span key={phoneme} className="px-2 py-0.5 bg-green-50 text-green-700 text-xs font-bold rounded-full border border-green-200">
@@ -7706,8 +7680,7 @@ const LearnerProgressView = React.memo(({
                                         ))}
                                         {stats.masteredPhonemes.length > 12 && (
                                             <span className="px-2 py-0.5 bg-green-50 text-green-800 text-xs font-bold rounded-full">
-                                                +{stats.masteredPhonemes.length - 12} more
-                                            </span>
+                                                +{stats.masteredPhonemes.length - 12} {_alloW2DT("teacher.ui.more", "more")}</span>
                                         )}
                                     </div>
                                 </div>
@@ -7715,8 +7688,7 @@ const LearnerProgressView = React.memo(({
                             {showDiagnostics && stats.practicingPhonemes.length > 0 && (
                                 <div>
                                     <div className="text-xs font-bold text-amber-600 uppercase tracking-wider mb-1.5">
-                                        🔄 {stats.practicingPhonemes.length} Sounds In Progress
-                                    </div>
+                                        🔄 {stats.practicingPhonemes.length} {_alloW2DT("teacher.ui.sounds_in_progress", "Sounds In Progress")}</div>
                                     <div className="flex flex-wrap gap-1">
                                         {stats.practicingPhonemes.slice(0, 8).map(([phoneme, data]) => (
                                             <span key={phoneme} className="px-2 py-0.5 bg-amber-50 text-amber-700 text-xs font-bold rounded-full border border-amber-200" title={t?.('dashboard.phoneme_accuracy_title', { percent: Math.round(data.accuracy) })}>
@@ -7731,18 +7703,17 @@ const LearnerProgressView = React.memo(({
                 </div>
                 <div className="bg-white rounded-2xl border border-slate-400 shadow-sm p-5 hover:shadow-md transition-shadow motion-reduce:transition-none">
                     <h3 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                        <Award size={14} /> Achievements
-                    </h3>
+                        <Award size={14} /> {_alloW2DT("teacher.ui.achievements", "Achievements")}</h3>
                     {(() => {
                         const milestones = [
-                            { name: 'First Steps', earned: globalPoints >= 10, icon: '👣', desc: 'Earned your first XP' },
-                            { name: 'Quiz Whiz', earned: stats.quizCount >= 3, icon: '🧠', desc: 'Completed 3 quizzes' },
-                            { name: 'Word Explorer', earned: stats.wsTotal >= 20, icon: '🔍', desc: 'Practiced 20 words' },
-                            { name: 'Game Champion', earned: stats.gamesPlayed >= 5, icon: '🏆', desc: 'Played 5 games' },
-                            { name: 'Level Up!', earned: globalLevel >= 2, icon: '⭐', desc: 'Reached Level 2' },
-                            { name: 'Super Scholar', earned: globalLevel >= 5, icon: '🌟', desc: 'Reached Level 5' },
-                            { name: 'Sound Master', earned: stats.masteredPhonemes.length >= 5, icon: '🎵', desc: 'Mastered 5 phonemes' },
-                            { name: 'Consistent', earned: stats.sessionCount >= 3, icon: '📅', desc: '3 learning sessions' },
+                            { name: 'First Steps', earned: globalPoints >= 10, icon: '👣', desc: _alloW2DT("teacher.ui.earned_your_first_xp", "Earned your first XP") },
+                            { name: 'Quiz Whiz', earned: stats.quizCount >= 3, icon: '🧠', desc: _alloW2DT("teacher.ui.completed_3_quizzes", "Completed 3 quizzes") },
+                            { name: 'Word Explorer', earned: stats.wsTotal >= 20, icon: '🔍', desc: _alloW2DT("teacher.ui.practiced_20_words", "Practiced 20 words") },
+                            { name: 'Game Champion', earned: stats.gamesPlayed >= 5, icon: '🏆', desc: _alloW2DT("teacher.ui.played_5_games", "Played 5 games") },
+                            { name: 'Level Up!', earned: globalLevel >= 2, icon: '⭐', desc: _alloW2DT("teacher.ui.reached_level_2", "Reached Level 2") },
+                            { name: 'Super Scholar', earned: globalLevel >= 5, icon: '🌟', desc: _alloW2DT("teacher.ui.reached_level_5", "Reached Level 5") },
+                            { name: 'Sound Master', earned: stats.masteredPhonemes.length >= 5, icon: '🎵', desc: _alloW2DT("teacher.ui.mastered_5_phonemes", "Mastered 5 phonemes") },
+                            { name: 'Consistent', earned: stats.sessionCount >= 3, icon: '📅', desc: _alloW2DT("teacher.ui.3_learning_sessions", "3 learning sessions") },
                         ];
                         const earned = milestones.filter(m => m.earned);
                         const locked = milestones.filter(m => !m.earned);
@@ -7759,9 +7730,7 @@ const LearnerProgressView = React.memo(({
                                     </div>
                                 )}
                                 {earned.length === 0 && (
-                                    <div className="text-center py-4 text-slate-600 italic text-sm">
-                                        Complete activities to earn achievements! 🌟
-                                    </div>
+                                    <div className="text-center py-4 text-slate-600 italic text-sm">{_alloW2DT("teacher.ui.complete_activities_to_earn_achievements", "Complete activities to earn achievements! 🌟")}</div>
                                 )}
                                 {showDiagnostics && locked.length > 0 && (
                                     <div>
@@ -7789,8 +7758,7 @@ const LearnerProgressView = React.memo(({
                 return (
                     <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-100 p-5">
                         <h3 className="text-xs font-bold text-blue-600 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                            <Clock size={14} /> Today's Activity
-                        </h3>
+                            <Clock size={14} /> {_alloW2DT("teacher.ui.todays_activity", "Today's Activity")}</h3>
                         <div className="grid grid-cols-3 gap-3 mb-3">
                             <div className="bg-white rounded-xl p-3 text-center border border-blue-100">
                                 <div className="text-lg font-black text-blue-700">{todayXP.reduce((s,e) => s + (e.points || 0), 0)}</div>
@@ -7798,7 +7766,7 @@ const LearnerProgressView = React.memo(({
                             </div>
                             <div className="bg-white rounded-xl p-3 text-center border border-blue-100">
                                 <div className="text-lg font-black text-blue-700">{todayXP.length}</div>
-                                <div className="text-xs font-bold text-blue-700 uppercase">Activities</div>
+                                <div className="text-xs font-bold text-blue-700 uppercase">{_alloW2DT("teacher.ui.activities_2", "Activities")}</div>
                             </div>
                             <div className="bg-white rounded-xl p-3 text-center border border-blue-100">
                                 <div className="text-lg font-black text-blue-700">{todayWords.filter(w => w.correct).length}/{todayWords.length}</div>
@@ -7837,21 +7805,19 @@ const LearnerProgressView = React.memo(({
                 return (
                     <div className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl border border-emerald-100 p-5">
                         <h3 className="text-xs font-bold text-emerald-600 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                            <Calendar size={14} /> This Week's Progress
-                        </h3>
+                            <Calendar size={14} /> {_alloW2DT("teacher.ui.this_weeks_progress", "This Week's Progress")}</h3>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
                             <div className="bg-white rounded-xl p-3 text-center border border-emerald-100">
                                 <div className="text-lg font-black text-emerald-700">{weekTotalXP}</div>
                                 <div className="text-xs font-bold text-emerald-700 uppercase">{t('learner.xp_this_week')}</div>
                                 {xpDelta !== 0 && (
                                     <div className={`text-xs font-bold mt-0.5 ${xpDelta > 0 ? 'text-green-500' : 'text-red-400'}`}>
-                                        {xpDelta > 0 ? '↑' : '↓'} {Math.abs(xpDelta)} vs last week
-                                    </div>
+                                        {xpDelta > 0 ? '↑' : '↓'} {Math.abs(xpDelta)} {_alloW2DT("teacher.ui.vs_last_week", "vs last week")}</div>
                                 )}
                             </div>
                             <div className="bg-white rounded-xl p-3 text-center border border-emerald-100">
                                 <div className="text-lg font-black text-emerald-700">{weekXP.length}</div>
-                                <div className="text-xs font-bold text-emerald-700 uppercase">Activities</div>
+                                <div className="text-xs font-bold text-emerald-700 uppercase">{_alloW2DT("teacher.ui.activities_2", "Activities")}</div>
                             </div>
                             <div className="bg-white rounded-xl p-3 text-center border border-emerald-100">
                                 <div className="text-lg font-black text-emerald-700">{weekWords.length}</div>
@@ -7864,8 +7830,7 @@ const LearnerProgressView = React.memo(({
                         </div>
                         {weekGames.length > 0 && (
                             <div className="text-xs text-emerald-600 font-medium bg-white/60 rounded-lg px-3 py-2">
-                                🎮 {weekGames.length} game{weekGames.length !== 1 ? 's' : ''} played this week
-                            </div>
+                                🎮 {weekGames.length} {_alloW2DT("teacher.ui.game", "game")}{weekGames.length !== 1 ? 's' : ''} {_alloW2DT("teacher.ui.played_this_week", "played this week")}</div>
                         )}
                     </div>
                 );
@@ -7873,16 +7838,14 @@ const LearnerProgressView = React.memo(({
             {studentProgressLog.length >= 2 && (
                 <div className="bg-white rounded-2xl border border-slate-400 shadow-sm p-5 hover:shadow-md transition-shadow motion-reduce:transition-none" data-help-key="learner_progress_growth_chart">
                     <h3 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                        <TrendingUp size={14} /> Growth Over Time
-                    </h3>
+                        <TrendingUp size={14} /> {_alloW2DT("teacher.ui.growth_over_time", "Growth Over Time")}</h3>
                     <LongitudinalProgressChart logs={studentProgressLog} />
                 </div>
             )}
             <>
                 <div id={panelId + "-details"} hidden={!showDiagnostics} className="bg-slate-50 rounded-2xl border border-slate-400 p-5 space-y-4 animate-in motion-reduce:animate-none slide-in-from-top-2 duration-300" data-help-key="learner_progress_diagnostics_panel">
                     <h3 className="text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
-                        <BarChart3 size={14} /> Detailed Metrics
-                    </h3>
+                        <BarChart3 size={14} /> {_alloW2DT("teacher.ui.detailed_metrics", "Detailed Metrics")}</h3>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                         <div className="bg-white rounded-xl p-3 border border-slate-400 text-center">
                             {/* Denominator is the graded count, not the practice volume —
@@ -7896,7 +7859,7 @@ const LearnerProgressView = React.memo(({
                         </div>
                         <div className="bg-white rounded-xl p-3 border border-slate-400 text-center">
                             <div className="text-lg font-black text-slate-700">{stats.sessionCount}</div>
-                            <div className="text-xs font-bold text-slate-600 uppercase">Sessions</div>
+                            <div className="text-xs font-bold text-slate-600 uppercase">{_alloW2DT("teacher.ui.sessions_2", "Sessions")}</div>
                         </div>
                         <div className="bg-white rounded-xl p-3 border border-slate-400 text-center">
                             <div className="text-lg font-black text-slate-700">{stats.labelChallenges}</div>
@@ -7992,8 +7955,7 @@ const LearnerProgressView = React.memo(({
                     className="px-5 py-2.5 bg-gradient-to-r from-emerald-700 to-teal-700 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all motion-reduce:transition-none hover:scale-[1.02] flex items-center gap-2 text-sm"
                     data-help-key="learner_progress_print_report_btn"
                 >
-                    <Printer size={16} /> Print Progress Report
-                </button>
+                    <Printer size={16} /> {_alloW2DT("teacher.ui.print_progress_report", "Print Progress Report")}</button>
                 {isParentMode && onShareWithTeacher && (
                     <button type="button"
                         onClick={onShareWithTeacher}
@@ -8222,7 +8184,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
               windowWidth: 800,
           });
       } catch (err) {
-          if (addToast) addToast('PDF error: ' + err.message, 'error');
+          if (addToast) addToast((_alloW2DT("teacher.ui.pdf_error", "PDF error:") + " ") + err.message, 'error');
       }
       document.body.removeChild(container);
   };
@@ -8267,7 +8229,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
           }
       }
       if (!window.jspdf) {
-          if (addToast) addToast('PDF library not loaded.', 'error');
+          if (addToast) addToast(_alloW2DT("teacher.ui.pdf_library_not_loaded", "PDF library not loaded."), 'error');
           return;
       }
       const { jsPDF } = window.jspdf;
@@ -8298,7 +8260,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
               windowWidth: 800,
           });
       } catch (err) {
-          if (addToast) addToast('PDF error: ' + err.message, 'error');
+          if (addToast) addToast((_alloW2DT("teacher.ui.pdf_error", "PDF error:") + " ") + err.message, 'error');
       }
       document.body.removeChild(container);
   };
@@ -8372,10 +8334,10 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
   };
   const handleExportResearchPDF = async () => {
     if (!window.jspdf || !window.jspdf.jsPDF) {
-      if (addToast) addToast('PDF library is still loading. Please try again in a moment.', 'error');
+      if (addToast) addToast(_alloW2DT("teacher.ui.pdf_library_is_still_loading_please", "PDF library is still loading. Please try again in a moment."), 'error');
       return;
     }
-    addToast('Generating research report...', 'info');
+    addToast(_alloW2DT("teacher.ui.generating_research_report", "Generating research report..."), 'info');
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
     const date = new Date().toLocaleDateString();
@@ -8607,17 +8569,17 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         await doc.html(container, {
             callback: (doc) => {
                 doc.save('alloflow_research_report_' + new Date().toISOString().split('T')[0] + '.pdf');
-                addToast('Research report saved!', 'success');
+                addToast(_alloW2DT("teacher.ui.research_report_saved", "Research report saved!"), 'success');
             },
             x: 10, y: 10, width: 190,
             windowWidth: 800,
         });
-    } catch (err) { addToast('PDF error: ' + err.message, 'error'); }
+    } catch (err) { addToast((_alloW2DT("teacher.ui.pdf_error", "PDF error:") + " ") + err.message, 'error'); }
     document.body.removeChild(container);
   };
   const handleExportAnalyticsPDF = async () => {
       if (!window.jspdf || !window.jspdf.jsPDF) {
-          if (addToast) addToast('PDF library is still loading. Please try again in a moment.', 'error');
+          if (addToast) addToast(_alloW2DT("teacher.ui.pdf_library_is_still_loading_please", "PDF library is still loading. Please try again in a moment."), 'error');
           return;
       }
       addToast(t('dashboard.toasts.generating_report'), "info");
@@ -8852,7 +8814,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                         title={t('research.export_apa_title')}
                         aria-label={t('teacher.research.export_btn_aria') || 'Export Research Report'}
                     >
-                        <FileDown size={14} /> <span className="hidden sm:inline">📊 Research PDF</span><span className="sm:hidden">📊 PDF</span>
+                        <FileDown size={14} /> <span className="hidden sm:inline">{_alloW2DT("teacher.ui.research_pdf", "📊 Research PDF")}</span><span className="sm:hidden">📊 PDF</span>
                     </button>
                 </>)}
                 {dashboardData.length > 0 && (
@@ -8862,7 +8824,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                         title={t('dashboard.reset_tooltip')}
                         aria-label={t('dashboard.reset_tooltip')}
                     >
-                        <span className="hidden sm:inline">{t('dashboard.clear_all')}</span><span className="sm:hidden">Clear</span>
+                        <span className="hidden sm:inline">{t('dashboard.clear_all')}</span><span className="sm:hidden">{_alloW2DT("teacher.ui.clear", "Clear")}</span>
                     </button>
                 )}
                 <button type="button"
@@ -8898,9 +8860,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                   <button type="button" ref={element => { dashboardTabRefs.current.stems = element; }} role="tab" id="teacher-dashboard-tab-stems" aria-selected={activeTab === 'stems'} aria-controls="teacher-dashboard-panel-stems" tabIndex={activeTab === 'stems' ? 0 : -1} onKeyDown={event => handleDashboardTabKeyDown(event, 'stems')}
                       onClick={() => setActiveTab('stems')}
                       className={`pb-3 text-sm font-bold border-b-2 transition-all motion-reduce:transition-none shrink-0 ${activeTab === 'stems' ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-600 hover:text-slate-700'}`}
-                  >
-                      🔬 STEM Stations
-                  </button>
+                  >{_alloW2DT("teacher.ui.stem_stations", "🔬 STEM Stations")}</button>
               </div>
           )}
       </div>
@@ -8943,13 +8903,11 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                  </span>
                                  {selectedStudent.probeHistory && Object.keys(selectedStudent.probeHistory).length > 0 && (
                                      <span className="text-xs font-bold bg-amber-100 text-amber-700 px-3 py-1 rounded-full border border-amber-200 flex items-center gap-1">
-                                         📊 {Object.values(selectedStudent.probeHistory).flat().length} Probes
-                                     </span>
+                                         📊 {Object.values(selectedStudent.probeHistory).flat().length} {_alloW2DT("teacher.ui.probes", "Probes")}</span>
                                  )}
                                  {selectedStudent.surveyResponses && selectedStudent.surveyResponses.length > 0 && (
                                      <span className="text-xs font-bold bg-purple-100 text-purple-700 px-3 py-1 rounded-full border border-purple-200 flex items-center gap-1">
-                                         📝 {selectedStudent.surveyResponses.length} Surveys
-                                     </span>
+                                         📝 {selectedStudent.surveyResponses.length} {_alloW2DT("teacher.ui.surveys", "Surveys")}</span>
                                  )}
                              </div>
                          </div>
@@ -9004,9 +8962,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                  <AllToolActivityPanel student={selectedStudent} t={t} />
                  {(selectedStudent.probeHistory || selectedStudent.interventionLogs || selectedStudent.surveyResponses || selectedStudent.fluencyAssessments) && (
                      <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-400 shadow-sm mb-6 mt-6">
-                         <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-4 flex items-center gap-2">
-                             📊 Assessment & Research Data
-                         </h4>
+                         <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-4 flex items-center gap-2">{_alloW2DT("teacher.ui.assessment_research_data", "📊 Assessment & Research Data")}</h4>
                          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
                              {selectedStudent.probeHistory && Object.keys(selectedStudent.probeHistory).length > 0 && (
                                  <div className="bg-amber-50 rounded-xl p-4 border border-amber-200">
@@ -9016,7 +8972,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                          {Object.keys(selectedStudent.probeHistory).map(name => (
                                              <div key={name} className="flex justify-between">
                                                  <span>{name}</span>
-                                                 <span className="font-bold">{selectedStudent.probeHistory[name].length} probes</span>
+                                                 <span className="font-bold">{selectedStudent.probeHistory[name].length} {_alloW2DT("teacher.ui.probes_2", "probes")}</span>
                                              </div>
                                          ))}
                                      </div>
@@ -9034,7 +8990,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                      <div className="text-xs font-bold text-purple-600 uppercase mt-1">{t('research.survey_responses')}</div>
                                      <div className="text-xs text-slate-600 mt-2">
                                          {selectedStudent.surveyResponses.slice(-1).map((r, i) => (
-                                             <div key={i}>Latest: {r.type || 'survey'} ({new Date(r.timestamp || Date.now()).toLocaleDateString()})</div>
+                                             <div key={i}>{_alloW2DT("teacher.ui.latest", "Latest:")} {r.type || 'survey'} ({new Date(r.timestamp || Date.now()).toLocaleDateString()})</div>
                                          ))}
                                      </div>
                                  </div>
@@ -9044,7 +9000,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                      <div className="text-2xl font-black text-emerald-700">{selectedStudent.sessionCounter}</div>
                                      <div className="text-xs font-bold text-emerald-600 uppercase mt-1">{t('research.sessions_completed')}</div>
                                      {selectedStudent.fidelityLog && selectedStudent.fidelityLog.length > 0 && (
-                                         <div className="text-xs text-slate-600 mt-2">{selectedStudent.fidelityLog.length} fidelity records</div>
+                                         <div className="text-xs text-slate-600 mt-2">{selectedStudent.fidelityLog.length} {_alloW2DT("teacher.ui.fidelity_records", "fidelity records")}</div>
                                      )}
                                  </div>
                              )}
@@ -9071,14 +9027,14 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                          <div className="text-2xl font-black text-violet-700">{totalNotebook}</div>
                                          <div className="text-xs font-bold text-violet-600 uppercase mt-1">{t('dashboard.notebook_activity') || 'Notebook Activity'}</div>
                                          <div className="text-xs text-slate-600 mt-2 space-y-0.5">
-                                             {byType['cornell-notes'] > 0 && <div className="flex justify-between"><span>📓 Cornell</span><span className="font-bold">{byType['cornell-notes']}</span></div>}
-                                             {byType['lab-report'] > 0 && <div className="flex justify-between"><span>🧪 Lab Report</span><span className="font-bold">{byType['lab-report']}</span></div>}
-                                             {byType['reading-response'] > 0 && <div className="flex justify-between"><span>📖 Reading</span><span className="font-bold">{byType['reading-response']}</span></div>}
-                                             {byType['double-entry'] > 0 && <div className="flex justify-between"><span>✍️ Double-Entry</span><span className="font-bold">{byType['double-entry']}</span></div>}
-                                             {byType['guided-notes'] > 0 && <div className="flex justify-between"><span>📝 Guided Notes</span><span className="font-bold">{byType['guided-notes']}</span></div>}
+                                             {byType['cornell-notes'] > 0 && <div className="flex justify-between"><span>{_alloW2DT("teacher.ui.cornell", "📓 Cornell")}</span><span className="font-bold">{byType['cornell-notes']}</span></div>}
+                                             {byType['lab-report'] > 0 && <div className="flex justify-between"><span>{_alloW2DT("teacher.ui.lab_report", "🧪 Lab Report")}</span><span className="font-bold">{byType['lab-report']}</span></div>}
+                                             {byType['reading-response'] > 0 && <div className="flex justify-between"><span>{_alloW2DT("teacher.ui.reading", "📖 Reading")}</span><span className="font-bold">{byType['reading-response']}</span></div>}
+                                             {byType['double-entry'] > 0 && <div className="flex justify-between"><span>{_alloW2DT("teacher.ui.double_entry", "✍️ Double-Entry")}</span><span className="font-bold">{byType['double-entry']}</span></div>}
+                                             {byType['guided-notes'] > 0 && <div className="flex justify-between"><span>{_alloW2DT("teacher.ui.guided_notes", "📝 Guided Notes")}</span><span className="font-bold">{byType['guided-notes']}</span></div>}
                                              {byType['q-and-a'] > 0 && <div className="flex justify-between"><span>❓ Q&amp;A</span><span className="font-bold">{byType['q-and-a']}</span></div>}
-                                             {byType['anchor-chart'] > 0 && <div className="flex justify-between"><span>📋 Anchor Chart</span><span className="font-bold">{byType['anchor-chart']}</span></div>}
-                                             {feedbackEvents > 0 && <div className="flex justify-between text-violet-700 font-semibold pt-1 mt-1 border-t border-violet-200"><span>💬 AI feedback</span><span>{feedbackEvents}×</span></div>}
+                                             {byType['anchor-chart'] > 0 && <div className="flex justify-between"><span>{_alloW2DT("teacher.ui.anchor_chart", "📋 Anchor Chart")}</span><span className="font-bold">{byType['anchor-chart']}</span></div>}
+                                             {feedbackEvents > 0 && <div className="flex justify-between text-violet-700 font-semibold pt-1 mt-1 border-t border-violet-200"><span>{_alloW2DT("teacher.ui.ai_feedback", "💬 AI feedback")}</span><span>{feedbackEvents}×</span></div>}
                                          </div>
                                      </div>
                                  );
@@ -9093,7 +9049,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                              <div key={name + '-' + i} className="flex items-center justify-between bg-slate-50 rounded-lg px-3 py-2 border border-slate-100 text-xs">
                                                  <span className="font-bold text-slate-700">{name}</span>
                                                  <div className="flex items-center gap-3">
-                                                     <span className="text-slate-600">{p.probeType || p.type || 'Probe'}</span>
+                                                     <span className="text-slate-600">{p.probeType || p.type || _alloW2DT("teacher.ui.probe", "Probe")}</span>
                                                      {p.wcpm !== undefined && <span className="font-mono font-bold text-amber-700">{p.wcpm} WCPM</span>}
                                                      {p.dcpm !== undefined && <span className="font-mono font-bold text-amber-700">{p.dcpm} DCPM</span>}
                                                      {p.accuracy !== undefined && <span className="font-mono font-bold text-emerald-700">{Math.round(p.accuracy * 100)}%</span>}
@@ -9128,7 +9084,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                         <div key={item.id || idx} className="bg-white p-6 rounded-xl border border-slate-400 shadow-sm hover:border-indigo-300 transition-colors motion-reduce:transition-none">
                             <div className="flex justify-between items-start mb-3">
                                 <div>
-                                    <h3 className="font-bold text-lg text-slate-800">{item.title || "Untitled Resource"}</h3>
+                                    <h3 className="font-bold text-lg text-slate-800">{item.title || _alloW2DT("teacher.ui.untitled_resource_2", "Untitled Resource")}</h3>
                                     <span className="text-xs font-bold text-indigo-600 uppercase tracking-wider bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">{item.type}</span>
                                 </div>
                                 <span className="text-xs text-slate-600 font-mono">
@@ -9232,24 +9188,24 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                          onClick={handleBulkMarkGraded}
                                          className="text-xs font-bold text-green-700 bg-green-50 hover:bg-green-100 border border-green-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none"
                                          title={t('dashboard.bulk.mark_graded_tooltip') || 'Mark all currently-filtered students as graded'}
-                                     ><span className="hidden sm:inline">✅ Mark all graded</span><span className="sm:hidden">✅ Mark</span></button>
+                                     ><span className="hidden sm:inline">{_alloW2DT("teacher.ui.mark_all_graded", "✅ Mark all graded")}</span><span className="sm:hidden">{_alloW2DT("teacher.ui.mark", "✅ Mark")}</span></button>
                                      <button type="button"
                                          onClick={handleBulkUnmarkGraded}
                                          className="text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none"
                                          title={t('dashboard.bulk.unmark_graded_tooltip') || 'Clear graded flag on all currently-filtered students'}
-                                     ><span className="hidden sm:inline">⬜ Clear graded</span><span className="sm:hidden">⬜ Clear</span></button>
+                                     ><span className="hidden sm:inline">{_alloW2DT("teacher.ui.clear_graded", "⬜ Clear graded")}</span><span className="sm:hidden">{_alloW2DT("teacher.ui.clear_2", "⬜ Clear")}</span></button>
                                      <button type="button"
                                          onClick={handleBulkExportNotebooksPDF}
                                          disabled={filteredNotebookCount === 0}
                                          className="text-xs font-bold text-violet-800 bg-violet-50 hover:bg-violet-100 border border-violet-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
                                          title={filteredNotebookCount === 0 ? (t('dashboard.bulk.no_notebook_in_filter') || 'No filtered students have notebook entries') : (t('dashboard.bulk.export_notebooks_tooltip') || 'Export all filtered students\' notebooks as one PDF (cut-apart classroom set)')}
-                                     ><span className="hidden sm:inline">📓 Export notebooks ({filteredNotebookCount})</span><span className="sm:hidden">📓 PDF ({filteredNotebookCount})</span></button>
+                                     ><span className="hidden sm:inline">{_alloW2DT("teacher.ui.export_notebooks", "📓 Export notebooks (")}{filteredNotebookCount})</span><span className="sm:hidden">📓 PDF ({filteredNotebookCount})</span></button>
                                      <button type="button"
                                          onClick={handleBulkGenerateFeedback}
                                          disabled={filteredNotebookCount === 0 || !!_teacherAiDoor(t)?.disabled}
                                          className="text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
                                          title={_teacherAiDoor(t)?.title || (filteredNotebookCount === 0 ? (t('dashboard.bulk.no_notebook_in_filter') || 'No filtered students have notebook entries') : (t('dashboard.bulk.feedback_tooltip') || 'AI generates one short feedback note per student, ready to print + hand back'))}
-                                     ><span className="hidden sm:inline">💬 AI feedback sheets ({filteredNotebookCount})</span><span className="sm:hidden">💬 AI ({filteredNotebookCount})</span></button>
+                                     ><span className="hidden sm:inline">{_alloW2DT("teacher.ui.ai_feedback_sheets", "💬 AI feedback sheets (")}{filteredNotebookCount})</span><span className="sm:hidden">💬 AI ({filteredNotebookCount})</span></button>
                                  </div>
                              );
                          })()}
@@ -9298,17 +9254,17 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                                      {student.studentNickname}
                                                      {isGraded && <span className="text-xs font-bold text-green-700 bg-green-100 px-1.5 py-0.5 rounded ml-2 uppercase tracking-wider">{t('dashboard.table.graded')}</span>}
                                                  
-                                                      {student.probeHistory && Object.keys(student.probeHistory).length > 0 && <span className="text-xs font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded ml-1 border border-amber-200" title={Object.values(student.probeHistory).flat().length + ' probes'}>📊</span>}
-                                                      {student.surveyResponses && student.surveyResponses.length > 0 && <span className="text-xs font-bold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded ml-1 border border-purple-200" title={student.surveyResponses.length + ' surveys'}>📝</span>}
-                                                      {student.sessionCounter > 0 && <span className="text-xs font-bold text-cyan-700 bg-cyan-50 px-1.5 py-0.5 rounded ml-1 border border-cyan-200" title={student.sessionCounter + ' sessions'}>🔄</span>}
+                                                      {student.probeHistory && Object.keys(student.probeHistory).length > 0 && <span className="text-xs font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded ml-1 border border-amber-200" title={Object.values(student.probeHistory).flat().length + (" " + _alloW2DT("teacher.ui.probes_2", "probes"))}>📊</span>}
+                                                      {student.surveyResponses && student.surveyResponses.length > 0 && <span className="text-xs font-bold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded ml-1 border border-purple-200" title={student.surveyResponses.length + (" " + _alloW2DT("teacher.ui.surveys_2", "surveys"))}>📝</span>}
+                                                      {student.sessionCounter > 0 && <span className="text-xs font-bold text-cyan-700 bg-cyan-50 px-1.5 py-0.5 rounded ml-1 border border-cyan-200" title={student.sessionCounter + (" " + _alloW2DT("teacher.ui.sessions_3", "sessions"))}>🔄</span>}
                                                       {(() => {
                                                           const noteCount = (student.history || []).filter(h => h && (h.type === 'note-taking' || h.type === 'anchor-chart')).length;
-                                                          return noteCount > 0 ? <span className="text-xs font-bold text-violet-700 bg-violet-50 px-1.5 py-0.5 rounded ml-1 border border-violet-200" title={noteCount + ' notebook entries (notes + anchor charts)'}>📓</span> : null;
+                                                          return noteCount > 0 ? <span className="text-xs font-bold text-violet-700 bg-violet-50 px-1.5 py-0.5 rounded ml-1 border border-violet-200" title={noteCount + (" " + _alloW2DT("teacher.ui.notebook_entries_notes_anchor_charts", "notebook entries (notes + anchor charts)"))}>📓</span> : null;
                                                       })()}
                                                       {(() => {
                                                           // Count teacher comments across all this student's resources
                                                           const commentCount = Array.from(teacherComments.keys()).filter(k => k.startsWith(`${_notesStudentId(student)}:`)).reduce((sum, k) => sum + (teacherComments.get(k) || []).length, 0);
-                                                          return commentCount > 0 ? <span className="text-xs font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded ml-1 border border-amber-200" title={commentCount + ' private teacher notes on this student\'s work'}>💬</span> : null;
+                                                          return commentCount > 0 ? <span className="text-xs font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded ml-1 border border-amber-200" title={commentCount + (" " + _alloW2DT("teacher.ui.private_teacher_notes_on_this_students", "private teacher notes on this student's work"))}>💬</span> : null;
                                                       })()}
                                                   </td>
                                                  <td className="p-4 text-slate-600 font-mono text-xs">
@@ -9322,7 +9278,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                                  <td className="p-4">
                                                      {level !== "N/A" ? (
                                                          <span className="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full font-bold border border-purple-200 flex items-center gap-1 w-fit">
-                                                             <MapIcon size={10} /> Lvl {level}
+                                                             <MapIcon size={10} /> {_alloW2DT("teacher.ui.lvl", "Lvl")} {level}
                                                          </span>
                                                      ) : (
                                                          <span className="text-slate-600 text-xs">-</span>
@@ -9402,7 +9358,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                                 {analytics.misconceptions.map((m, i) => (
                                                     <li key={i} className="text-sm bg-red-50 p-3 rounded-lg border border-red-100">
                                                         <div className="font-bold text-red-800 mb-1 flex justify-between">
-                                                            <span>Question {i+1}</span>
+                                                            <span>{_alloW2DT("teacher.ui.question", "Question")} {i+1}</span>
                                                             <span className="bg-white px-2 rounded text-red-600 border border-red-200">{m.count} {t('dashboard.insights.misses')}</span>
                                                         </div>
                                                         <p className="text-slate-600 italic line-clamp-2">"{_quizLiveMd().inline(m.question)}"</p>
@@ -9640,7 +9596,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                                                  <span className="text-lg shrink-0">📌</span>
                                                                  <h4 className="font-bold text-sm text-slate-800 truncate">{st.name}</h4>
                                                                  <span className="bg-emerald-100 text-emerald-700 text-xs font-bold px-2 py-0.5 rounded-full shrink-0">
-                                                                     {st.tools.length} tool{st.tools.length !== 1 ? 's' : ''}
+                                                                     {st.tools.length} {_alloW2DT("teacher.ui.tool", "tool")}{st.tools.length !== 1 ? 's' : ''}
                                                                  </span>
                                                              </div>
                                                              <div className="flex items-center gap-2 sm:gap-3 shrink-0">
@@ -9886,7 +9842,7 @@ const CicoCardsView = ({ rosterKey, onBack }) => {
   const remove = () => {
     _alloTeacherRunConfirmed(
       'Remove ' + codenameByLearner[active] + "'s card and delete every rating on this device? This cannot be undone.",
-      { title: 'Remove daily check-in card?', confirmText: 'Remove card', cancelText: 'Keep card', tone: 'warning' },
+      { title: _alloW2DT("teacher.ui.remove_daily_check_in_card", "Remove daily check-in card?"), confirmText: _alloW2DT("teacher.ui.remove_card", "Remove card"), cancelText: _alloW2DT("teacher.ui.keep_card", "Keep card"), tone: 'warning' },
       () => {
         update(c => { delete c.students[active]; });
         setSelected(''); setNotice('Card removed and its ratings deleted from this device.');
@@ -9909,80 +9865,75 @@ const CicoCardsView = ({ rosterKey, onBack }) => {
     <div className="bg-white rounded-none sm:rounded-2xl shadow-2xl max-w-2xl w-full h-[100dvh] sm:h-auto sm:max-h-[85vh] flex flex-col border-0 sm:border-2 border-indigo-100" data-cico-view>
       <div className="flex items-start justify-between gap-3 p-4 sm:p-5 border-b border-slate-100">
         <div>
-          <h2 id="teacher-cico-title" className="text-lg font-black text-slate-800 flex items-center gap-2"><Award size={20} className="text-indigo-500" /> Daily check-in cards</h2>
-          <p className="text-xs text-slate-600 mt-0.5">Check-in/check-out ratings stay on this device. They are not in roster exports, live sessions or the School Store.</p>
+          <h2 id="teacher-cico-title" className="text-lg font-black text-slate-800 flex items-center gap-2"><Award size={20} className="text-indigo-500" /> {_alloW2DT("teacher.ui.daily_check_in_cards", "Daily check-in cards")}</h2>
+          <p className="text-xs text-slate-600 mt-0.5">{_alloW2DT("teacher.ui.check_in_check_out_ratings_stay", "Check-in/check-out ratings stay on this device. They are not in roster exports, live sessions or the School Store.")}</p>
         </div>
-        <button type="button" onClick={onBack} className={btn + ' bg-slate-100 text-slate-700 hover:bg-slate-200'}>Back to roster</button>
+        <button type="button" onClick={onBack} className={btn + ' bg-slate-100 text-slate-700 hover:bg-slate-200'}>{_alloW2DT("teacher.ui.back_to_roster", "Back to roster")}</button>
       </div>
       <div className="overflow-y-auto p-4 sm:p-5 space-y-4">
         <div role="status" aria-live="polite" className={notice ? 'text-xs font-semibold text-indigo-800 bg-indigo-50 rounded-lg px-3 py-2' : 'sr-only'}>{notice}</div>
-        {!classId ? <p className="text-sm text-slate-700">Save or import a roster with a class ID first.</p> : (<>
+        {!classId ? <p className="text-sm text-slate-700">{_alloW2DT("teacher.ui.save_or_import_a_roster_with", "Save or import a roster with a class ID first.")}</p> : (<>
         <div className="flex flex-wrap items-end gap-2">
-          <label className="text-xs font-bold text-slate-700 flex flex-col gap-1">Add a student
-            <select value={toAdd} onChange={e => setToAdd(e.target.value)} className="px-2 py-1.5 rounded-lg border border-slate-400 text-sm">
-              <option value="">{available.length ? 'Choose a codename' : 'Everyone on the roster has a card'}</option>
+          <label className="text-xs font-bold text-slate-700 flex flex-col gap-1">{_alloW2DT("teacher.ui.add_a_student", "Add a student")}<select value={toAdd} onChange={e => setToAdd(e.target.value)} className="px-2 py-1.5 rounded-lg border border-slate-400 text-sm">
+              <option value="">{available.length ? _alloW2DT("teacher.ui.choose_a_codename", "Choose a codename") : _alloW2DT("teacher.ui.everyone_on_the_roster_has_a", "Everyone on the roster has a card")}</option>
               {available.map(name => <option key={name} value={name}>{name}</option>)}
             </select>
           </label>
-          <button type="button" onClick={enroll} disabled={!toAdd} className={btn + ' bg-indigo-700 text-white hover:bg-indigo-800 disabled:opacity-50'}>Start a card</button>
-          <button type="button" onClick={() => { setDraft({ periods: cls.settings.periods.join('\n'), expectations: cls.settings.expectations.join('\n'), goalPct: cls.settings.goalPct }); setShowSettings(v => !v); }} aria-expanded={showSettings} className={btn + ' bg-slate-100 text-slate-700 hover:bg-slate-200'}>Card layout</button>
-          {enrolled.length > 0 && <button type="button" onClick={() => { alloCicoDownload('cico-mtss-triage-rows.csv', alloCicoTriageRows(cls, codenameByLearner)); setNotice('MTSS Triage rows downloaded: each student\'s average over their last 10 rated days. Paste them into MTSS Triage and choose higher is better.'); }} className={btn + ' bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1'}><Download size={14} /> MTSS Triage rows</button>}
+          <button type="button" onClick={enroll} disabled={!toAdd} className={btn + ' bg-indigo-700 text-white hover:bg-indigo-800 disabled:opacity-50'}>{_alloW2DT("teacher.ui.start_a_card", "Start a card")}</button>
+          <button type="button" onClick={() => { setDraft({ periods: cls.settings.periods.join('\n'), expectations: cls.settings.expectations.join('\n'), goalPct: cls.settings.goalPct }); setShowSettings(v => !v); }} aria-expanded={showSettings} className={btn + ' bg-slate-100 text-slate-700 hover:bg-slate-200'}>{_alloW2DT("teacher.ui.card_layout", "Card layout")}</button>
+          {enrolled.length > 0 && <button type="button" onClick={() => { alloCicoDownload('cico-mtss-triage-rows.csv', alloCicoTriageRows(cls, codenameByLearner)); setNotice('MTSS Triage rows downloaded: each student\'s average over their last 10 rated days. Paste them into MTSS Triage and choose higher is better.'); }} className={btn + ' bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1'}><Download size={14} /> {_alloW2DT("teacher.ui.mtss_triage_rows", "MTSS Triage rows")}</button>}
         </div>
         {showSettings && draft && (
           <div className="rounded-xl border border-slate-200 p-3 grid gap-3 sm:grid-cols-3" data-cico-settings>
-            <label className="text-xs font-bold text-slate-700 flex flex-col gap-1">Rating times (one per line)
-              <textarea value={draft.periods} onChange={e => setDraft(Object.assign({}, draft, { periods: e.target.value }))} rows={5} className="px-2 py-1 rounded-lg border border-slate-400 text-sm font-normal" />
+            <label className="text-xs font-bold text-slate-700 flex flex-col gap-1">{_alloW2DT("teacher.ui.rating_times_one_per_line", "Rating times (one per line)")}<textarea value={draft.periods} onChange={e => setDraft(Object.assign({}, draft, { periods: e.target.value }))} rows={5} className="px-2 py-1 rounded-lg border border-slate-400 text-sm font-normal" />
             </label>
-            <label className="text-xs font-bold text-slate-700 flex flex-col gap-1">Expectations (one per line)
-              <textarea value={draft.expectations} onChange={e => setDraft(Object.assign({}, draft, { expectations: e.target.value }))} rows={5} className="px-2 py-1 rounded-lg border border-slate-400 text-sm font-normal" />
+            <label className="text-xs font-bold text-slate-700 flex flex-col gap-1">{_alloW2DT("teacher.ui.expectations_one_per_line", "Expectations (one per line)")}<textarea value={draft.expectations} onChange={e => setDraft(Object.assign({}, draft, { expectations: e.target.value }))} rows={5} className="px-2 py-1 rounded-lg border border-slate-400 text-sm font-normal" />
             </label>
             <div className="flex flex-col gap-2">
-              <label className="text-xs font-bold text-slate-700 flex flex-col gap-1">Daily goal (%)
-                <input type="number" min="1" max="100" value={draft.goalPct} onChange={e => setDraft(Object.assign({}, draft, { goalPct: e.target.value }))} className="px-2 py-1 rounded-lg border border-slate-400 text-sm font-normal" />
+              <label className="text-xs font-bold text-slate-700 flex flex-col gap-1">{_alloW2DT("teacher.ui.daily_goal", "Daily goal (%)")}<input type="number" min="1" max="100" value={draft.goalPct} onChange={e => setDraft(Object.assign({}, draft, { goalPct: e.target.value }))} className="px-2 py-1 rounded-lg border border-slate-400 text-sm font-normal" />
               </label>
-              <button type="button" onClick={saveSettings} className={btn + ' bg-indigo-700 text-white hover:bg-indigo-800'}>Save layout</button>
+              <button type="button" onClick={saveSettings} className={btn + ' bg-indigo-700 text-white hover:bg-indigo-800'}>{_alloW2DT("teacher.ui.save_layout", "Save layout")}</button>
             </div>
           </div>
         )}
-        {!enrolled.length ? <p className="text-sm text-slate-600">No cards yet. Add a student who has been placed in check-in/check-out by your team.</p> : (<>
+        {!enrolled.length ? <p className="text-sm text-slate-600">{_alloW2DT("teacher.ui.no_cards_yet_add_a_student", "No cards yet. Add a student who has been placed in check-in/check-out by your team.")}</p> : (<>
         <div className="flex flex-wrap gap-2" role="group" aria-label={tr('teacher.cico_students_with_card_label', 'Students with a card')}>
           {enrolled.map(id => <button key={id} type="button" aria-pressed={id === active} onClick={() => setSelected(id)} className={btn + (id === active ? ' bg-indigo-700 text-white' : ' bg-indigo-50 text-indigo-800 hover:bg-indigo-100')}>{codenameByLearner[id]}</button>)}
         </div>
         <div className="flex flex-wrap items-end gap-3">
-          <label className="text-xs font-bold text-slate-700 flex flex-col gap-1">Day
-            <input type="date" value={date} max={alloCicoDate()} onChange={e => { if (alloCicoIsDate(e.target.value)) setDate(e.target.value); }} className="px-2 py-1.5 rounded-lg border border-slate-400 text-sm" />
+          <label className="text-xs font-bold text-slate-700 flex flex-col gap-1">{_alloW2DT("teacher.ui.day", "Day")}<input type="date" value={date} max={alloCicoDate()} onChange={e => { if (alloCicoIsDate(e.target.value)) setDate(e.target.value); }} className="px-2 py-1.5 rounded-lg border border-slate-400 text-sm" />
           </label>
-          <label className="text-sm text-slate-800 flex items-center gap-2"><input type="checkbox" checked={!!day.checkIn} onChange={() => toggle('checkIn')} /> Checked in</label>
-          <label className="text-sm text-slate-800 flex items-center gap-2"><input type="checkbox" checked={!!day.checkOut} onChange={() => toggle('checkOut')} /> Checked out</label>
+          <label className="text-sm text-slate-800 flex items-center gap-2"><input type="checkbox" checked={!!day.checkIn} onChange={() => toggle('checkIn')} /> {_alloW2DT("teacher.ui.checked_in", "Checked in")}</label>
+          <label className="text-sm text-slate-800 flex items-center gap-2"><input type="checkbox" checked={!!day.checkOut} onChange={() => toggle('checkOut')} /> {_alloW2DT("teacher.ui.checked_out", "Checked out")}</label>
         </div>
         <div className="overflow-x-auto">
           <table className="text-xs border-collapse" data-cico-grid>
-            <caption className="sr-only">{codenameByLearner[active]} ratings for {date}: 2 met the expectation, 1 partly, 0 not yet. Choose a rating again to clear it.</caption>
-            <thead><tr><th scope="col" className="text-left p-1 text-slate-600">Expectation</th>{cls.settings.periods.map((p, pi) => <th scope="col" key={pi} className="p-1 text-slate-700 font-bold whitespace-nowrap">{p}</th>)}</tr></thead>
+            <caption className="sr-only">{codenameByLearner[active]} {_alloW2DT("teacher.ui.ratings_for", "ratings for")} {date}{_alloW2DT("teacher.ui.2_met_the_expectation_1_partly", ": 2 met the expectation, 1 partly, 0 not yet. Choose a rating again to clear it.")}</caption>
+            <thead><tr><th scope="col" className="text-left p-1 text-slate-600">{_alloW2DT("teacher.ui.expectation", "Expectation")}</th>{cls.settings.periods.map((p, pi) => <th scope="col" key={pi} className="p-1 text-slate-700 font-bold whitespace-nowrap">{p}</th>)}</tr></thead>
             <tbody>{cls.settings.expectations.map((ex, ei) => (
               <tr key={ei}><th scope="row" className="text-left p-1 text-slate-800 font-bold whitespace-nowrap">{ex}</th>
                 {cls.settings.periods.map((p, pi) => { const value = day.ratings[pi + ':' + ei]; return (
                   <td key={pi} className="p-1"><div role="radiogroup" aria-label={ex + ', ' + p} className="flex gap-0.5">
-                    {[2, 1, 0].map(n => <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={n + (n === 1 ? ' point' : ' points')} onClick={() => setRating(pi, ei, n)} className={'w-7 h-7 rounded-md font-black border focus:outline-none focus:ring-2 focus:ring-indigo-400 ' + (value === n ? (n === 2 ? 'bg-emerald-700 text-white border-emerald-800' : n === 1 ? 'bg-amber-400 text-slate-900 border-amber-500' : 'bg-slate-600 text-white border-slate-700') : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50')}>{n}</button>)}
+                    {[2, 1, 0].map(n => <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={n + (n === 1 ? (" " + _alloW2DT("teacher.ui.point", "point")) : (" " + _alloW2DT("teacher.ui.points", "points")))} onClick={() => setRating(pi, ei, n)} className={'w-7 h-7 rounded-md font-black border focus:outline-none focus:ring-2 focus:ring-indigo-400 ' + (value === n ? (n === 2 ? 'bg-emerald-700 text-white border-emerald-800' : n === 1 ? 'bg-amber-400 text-slate-900 border-amber-500' : 'bg-slate-600 text-white border-slate-700') : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50')}>{n}</button>)}
                   </div></td>); })}
               </tr>))}</tbody>
           </table>
         </div>
         <div className={'rounded-xl p-3 text-sm ' + (score.met ? 'bg-emerald-50 text-emerald-900' : 'bg-slate-50 text-slate-800')} data-cico-score>
-          {score.rated ? <><strong>{score.earned} of {score.possible} points ({score.pct}%)</strong> · daily goal {cls.settings.goalPct}% · {score.met ? 'Goal met' : 'Goal not met yet'}</> : <>No ratings for this day yet. Daily goal {cls.settings.goalPct}%.</>}
-          {score.met && <div className="mt-2"><button type="button" onClick={sendToWorksheet} disabled={!!day.sentAt} className={btn + ' bg-emerald-700 text-white hover:bg-emerald-800 disabled:opacity-60'}>{day.sentAt ? 'On your Store worksheet' : 'Add to Store worksheet'}</button></div>}
+          {score.rated ? <><strong>{score.earned} {_alloW2DT("teacher.ui.of", "of")} {score.possible} {_alloW2DT("teacher.ui.points_2", "points (")}{score.pct}%)</strong> {_alloW2DT("teacher.ui.daily_goal_2", "· daily goal")} {cls.settings.goalPct}% · {score.met ? _alloW2DT("teacher.ui.goal_met", "Goal met") : _alloW2DT("teacher.ui.goal_not_met_yet", "Goal not met yet")}</> : <>{_alloW2DT("teacher.ui.no_ratings_for_this_day_yet", "No ratings for this day yet. Daily goal")} {cls.settings.goalPct}%.</>}
+          {score.met && <div className="mt-2"><button type="button" onClick={sendToWorksheet} disabled={!!day.sentAt} className={btn + ' bg-emerald-700 text-white hover:bg-emerald-800 disabled:opacity-60'}>{day.sentAt ? _alloW2DT("teacher.ui.on_your_store_worksheet", "On your Store worksheet") : _alloW2DT("teacher.ui.add_to_store_worksheet", "Add to Store worksheet")}</button></div>}
         </div>
         <div data-cico-trend>
-          <h3 className="text-sm font-black text-slate-800">Last {trend.length || 10} rated days {trend.length > 0 && <span className="font-semibold text-slate-600">· goal met on {metDays} of {trend.length}</span>}</h3>
+          <h3 className="text-sm font-black text-slate-800">{_alloW2DT("teacher.ui.last", "Last")} {trend.length || 10} {_alloW2DT("teacher.ui.rated_days", "rated days")} {trend.length > 0 && <span className="font-semibold text-slate-600">{_alloW2DT("teacher.ui.goal_met_on", "· goal met on")} {metDays} {_alloW2DT("teacher.ui.of", "of")} {trend.length}</span>}</h3>
           {trend.length ? <ul className="mt-2 space-y-1">{trend.map(row => (
             <li key={row.date} className="flex items-center gap-2 text-xs"><span className="w-20 text-slate-700">{row.date}</span>
               <span className="relative flex-1 h-3 rounded bg-slate-100" aria-hidden="true"><span className={'absolute left-0 top-0 h-3 rounded ' + (row.met ? 'bg-emerald-600' : 'bg-amber-500')} style={{ width: row.pct + '%' }} /><span className="absolute top-0 h-3 border-l-2 border-slate-800" style={{ left: cls.settings.goalPct + '%' }} /></span>
-              <span className="w-24 text-right text-slate-800 font-bold">{row.pct}%{row.met ? ' · met' : ''}</span></li>))}</ul>
-            : <p className="text-xs text-slate-600 mt-1">Ratings you enter will build a trend here.</p>}
+              <span className="w-24 text-right text-slate-800 font-bold">{row.pct}%{row.met ? (" " + _alloW2DT("teacher.ui.met_2", "· met")) : ''}</span></li>))}</ul>
+            : <p className="text-xs text-slate-600 mt-1">{_alloW2DT("teacher.ui.ratings_you_enter_will_build_a", "Ratings you enter will build a trend here.")}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => { alloCicoDownload('cico-' + String(codenameByLearner[active]).replace(/[^A-Za-z0-9]+/g, '-') + '.csv', alloCicoStudentCsv(codenameByLearner[active], student, cls.settings)); setNotice('Card history downloaded.'); }} className={btn + ' bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1'}><Download size={14} /> Download card history</button>
-          <button type="button" onClick={remove} className={btn + ' bg-red-50 text-red-700 hover:bg-red-100'}>Remove card</button>
+          <button type="button" onClick={() => { alloCicoDownload('cico-' + String(codenameByLearner[active]).replace(/[^A-Za-z0-9]+/g, '-') + '.csv', alloCicoStudentCsv(codenameByLearner[active], student, cls.settings)); setNotice('Card history downloaded.'); }} className={btn + ' bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1'}><Download size={14} /> {_alloW2DT("teacher.ui.download_card_history", "Download card history")}</button>
+          <button type="button" onClick={remove} className={btn + ' bg-red-50 text-red-700 hover:bg-red-100'}>{_alloW2DT("teacher.ui.remove_card", "Remove card")}</button>
         </div>
         </>)}
         </>)}

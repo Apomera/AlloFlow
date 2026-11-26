@@ -1,3 +1,16 @@
+var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 // udl_chat_source.jsx - handleSendUDLMessage extracted from AlloFlowANTI.txt 2026-04-25.
 // (args, deps) => pattern. Body is byte-identical to original; closure-captured
 // state and helpers are passed via the deps object and destructured at top.
@@ -101,32 +114,32 @@ function _isStoreSetupGuideRequest(value) {
     'open ' + product + ' manual', 'show ' + product + ' manual', 'show me the ' + product + ' manual'
   ].some(alias => text === alias || text === 'please ' + alias));
 }
-function _handleStoreSetupGuide(value, deps) {
+function _handleStoreSetupGuide(value, deps) { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
   if (typeof deps.setUdlInput === 'function') deps.setUdlInput('');
   const emit = (text, choices) => { if (typeof deps.setUdlMessages === 'function') deps.setUdlMessages(prev => [...prev, { role: 'model', localOnly: true, text, ...(choices ? { type: 'choices', choices } : {}) }]); };
-  if (deps._planRunRef && deps._planRunRef.current && deps._planRunRef.current.running) { emit('Wait for the current plan to finish or stop it first. No School Store setup action was taken.'); return true; }
+  if (deps._planRunRef && deps._planRunRef.current && deps._planRunRef.current.running) { emit(_alloW2T("udl_chat.ui.wait_for_the_current_plan_to", "Wait for the current plan to finish or stop it first. No School Store setup action was taken.")); return true; }
   for (const key of ['_pendingBotCmdRef', '_pendingBotPlanRef']) if (deps[key]) deps[key].current = null;
   if (deps._botCommandPlanningRef) { const previous = deps._botCommandPlanningRef.current || {}; try { if (previous.controller) previous.controller.abort(); } catch (_) {} deps._botCommandPlanningRef.current = { controller: null, serial: (Number(previous.serial) || 0) + 1 }; }
   let ctx = {}; try { ctx = typeof deps._alloCmdCtx === 'function' ? deps._alloCmdCtx() || {} : {}; } catch (_) {}
   const teacher = ctx.isTeacherMode === true && !ctx.isParentMode && !ctx.isIndependentMode && !ctx.isStudentLinkMode && (!ctx.commandAudience || ctx.commandAudience === 'teacher');
   const token = typeof value === 'string' && value.startsWith('__allo_store_guide_') ? value.slice('__allo_store_guide_'.length) : null;
-  if (token === 'dismiss') { emit('School Store guide closed. No settings or records were changed.'); return true; }
-  if (!teacher) { emit('School Store setup guidance is available from the teacher launcher. Ask your school administrator for the approved staff or student portal. No settings or records were changed.'); return true; }
-  if ((token !== null && !['practice', 'join', 'setup', 'start'].includes(token)) || (_isStoreGuideSentinel(value) && token === null)) { emit('That School Store guide choice is unavailable. Ask for School Store setup help to choose a current path.'); return true; }
+  if (token === 'dismiss') { emit(_alloW2T("udl_chat.ui.school_store_guide_closed_no_settings", "School Store guide closed. No settings or records were changed.")); return true; }
+  if (!teacher) { emit(_alloW2T("udl_chat.ui.school_store_setup_guidance_is_available", "School Store setup guidance is available from the teacher launcher. Ask your school administrator for the approved staff or student portal. No settings or records were changed.")); return true; }
+  if ((token !== null && !['practice', 'join', 'setup', 'start'].includes(token)) || (_isStoreGuideSentinel(value) && token === null)) { emit(_alloW2T("udl_chat.ui.that_school_store_guide_choice_is", "That School Store guide choice is unavailable. Ask for School Store setup help to choose a current path.")); return true; }
   let guide;
   try { guide = typeof createSchoolStoreSetupGuide === 'function' ? createSchoolStoreSetupGuide() : null; } catch (_) {}
-  if (!guide || typeof guide.getPath !== 'function' || typeof guide.getPaths !== 'function' || typeof ctx.openSchoolStoreGuide !== 'function') { emit('The local School Store setup guide is unavailable in this view. Open School Rewards & Store from the teacher tools and use its manual. No setup information was sent to AI.'); return true; }
-  let paths; try { paths = ['practice', 'join', 'setup'].map(id => guide.getPath(id)); } catch (_) { emit('The local School Store guide could not be loaded. Use the manual in the School Rewards & Store launcher.'); return true; }
-  if (paths.some((path, index) => !path || path.id !== ['practice', 'join', 'setup'][index] || typeof path.title !== 'string' || typeof path.intro !== 'string' || !Array.isArray(path.steps))) { emit('The local School Store guide could not be loaded. Use the manual in the School Rewards & Store launcher.'); return true; }
+  if (!guide || typeof guide.getPath !== 'function' || typeof guide.getPaths !== 'function' || typeof ctx.openSchoolStoreGuide !== 'function') { emit(_alloW2T("udl_chat.ui.the_local_school_store_setup_guide", "The local School Store setup guide is unavailable in this view. Open School Rewards & Store from the teacher tools and use its manual. No setup information was sent to AI.")); return true; }
+  let paths; try { paths = ['practice', 'join', 'setup'].map(id => guide.getPath(id)); } catch (_) { emit(_alloW2T("udl_chat.ui.the_local_school_store_guide_could", "The local School Store guide could not be loaded. Use the manual in the School Rewards & Store launcher.")); return true; }
+  if (paths.some((path, index) => !path || path.id !== ['practice', 'join', 'setup'][index] || typeof path.title !== 'string' || typeof path.intro !== 'string' || !Array.isArray(path.steps))) { emit(_alloW2T("udl_chat.ui.the_local_school_store_guide_could", "The local School Store guide could not be loaded. Use the manual in the School Rewards & Store launcher.")); return true; }
   if (token && token !== 'start') {
     const path = paths.find(item => item.id === token); let opened = false;
     try { opened = ctx.openSchoolStoreGuide(path.id) !== false; } catch (_) {}
     emit(path.title + '\n\n' + path.intro + '\n\n' + (opened ? 'The launcher guide is open. Follow its reviewed steps there; no permissions, settings or records were changed.' : 'The launcher could not open. Open School Rewards & Store from teacher tools to follow this path.') + '\n\nKeep student details, credentials and deployment configuration out of this chat.'); return true;
   }
-  emit('Choose a School Store guide. These local steps do not configure accounts or change school records. Keep student details, credentials and deployment configuration out of this chat.', paths.map(path => ({ label: path.title, value: '__allo_store_guide_' + path.id })).concat([{ label: 'Cancel', value: '__allo_store_guide_dismiss' }]));
+  emit(_alloW2T("udl_chat.ui.choose_a_school_store_guide_these", "Choose a School Store guide. These local steps do not configure accounts or change school records. Keep student details, credentials and deployment configuration out of this chat."), paths.map(path => ({ label: path.title, value: '__allo_store_guide_' + path.id })).concat([{ label: 'Cancel', value: '__allo_store_guide_dismiss' }]));
   return true;
 }
-function _handleStoreRecognitionBoundary(value, deps = {}) {
+function _handleStoreRecognitionBoundary(value, deps = {}) { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
   // Only exact non-award guide phrases may precede the broad private guard.
   if (_isStoreSetupGuideRequest(value)) return _handleStoreSetupGuide(value, deps);
   const open = value === '__allo_store_open', dismiss = value === '__allo_store_dismiss';
@@ -319,7 +332,7 @@ const _udlChatAiUsable = (kind, fn) => {
 const _udlChatSanitizeUntrusted = value => String(value == null ? '' : value).replace(/<\/?UNTRUSTED_[A-Z0-9_]+>/gi, '[redacted-tag]');
 const _udlChatFenceUntrusted = (tag, value) => '<' + tag + '>\n' + _udlChatSanitizeUntrusted(value) + '\n</' + tag + '>';
 
-const inferLessonConversationHandoff = async (options = {}, deps = {}) => {
+const inferLessonConversationHandoff = async (options = {}, deps = {}) => { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
   if (_isStoreRecognitionValue(options.conversationContext) || _isStoreRecognitionValue(options.latestRequest)) return normalizeSourceGenerationConfig(options.fallbackConfig || {});
   const conversationContext = _lessonHandoffText(options.conversationContext, _LESSON_HANDOFF_MAX_CHARS);
   const latestRequest = _lessonHandoffText(options.latestRequest, 1200);
@@ -379,7 +392,7 @@ Rules:
   }
 };
 
-const applySourceGenerationConfig = (rawConfig, deps = {}) => {
+const applySourceGenerationConfig = (rawConfig, deps = {}) => { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
   const config = normalizeSourceGenerationConfig(rawConfig);
   if (config.topic && typeof deps.setSourceTopic === 'function') deps.setSourceTopic(config.topic);
   if (config.language) {
@@ -523,7 +536,7 @@ const _blueprintChatMessage = (config, text) => ({
   blueprintSummary: (config.resourcePlan || []).map(row => row.tool || row.type).filter(Boolean).join(', '),
 });
 
-const _generateStandardChatResponse = async (userText, deps = {}) => {
+const _generateStandardChatResponse = async (userText, deps = {}) => { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
   if (_handleStoreRecognitionBoundary(userText, deps)) return { ok: false, localOnly: true };
   const {
     udlMessages, history, inputText, isTeacherMode, isParentMode, isIndependentMode,
@@ -627,7 +640,7 @@ Current question:
 
 // Blueprint revision is also chat-owned: the host contributes only its AI and
 // JSON helpers, while this module owns normalization and prompt semantics.
-const _modifyBlueprintWithAI = async (currentConfig, userInstruction, deps = {}) => {
+const _modifyBlueprintWithAI = async (currentConfig, userInstruction, deps = {}) => { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
   const { callGemini, cleanJson, warnLog, isParentMode, isIndependentMode } = deps;
   if (!_udlChatAiUsable('text', callGemini)) return currentConfig;
   const normalizeBlueprintPlan = (config) => {
@@ -742,7 +755,7 @@ ${toolList}
   }
 };
 
-const handleSendUDLMessage = async (manualText = null, deps) => {
+const handleSendUDLMessage = async (manualText = null, deps) => { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
   if (_handleStoreRecognitionBoundary(manualText != null ? manualText : deps.udlInput, deps)) return { ok: false, localOnly: true };
   // Phase E hotfix: comprehensive deps list (was missing isShowMeMode, isBotVisible,
   // history, inputText, standardsInput, targetStandards, dokLevel, sourceLength,
@@ -2529,7 +2542,7 @@ window.AlloModules.UdlChat = {
 
 // CommandWorkflow bridge: Agent Core owns the versioned draft/review
 // lifecycle, while AlloCommands remains the only execution authority.
-function _createBotCommandWorkflowService(AC, ctx) {
+function _createBotCommandWorkflowService(AC, ctx) { if (ctx && typeof ctx.t === 'function') _alloW2PropT = ctx.t; 
   try {
     const modules = window.AlloModules || {};
     const Service = modules.AgentCoreBlueprintService;
@@ -2548,7 +2561,7 @@ function _createBotCommandWorkflowService(AC, ctx) {
   } catch (_) { return null; }
 }
 
-function _preparePendingCommandWorkflow(AC, ctx, steps, originalText, extras) {
+function _preparePendingCommandWorkflow(AC, ctx, steps, originalText, extras) { if (ctx && typeof ctx.t === 'function') _alloW2PropT = ctx.t; 
   const pending = Object.assign({ id: _botInteractionId(), mode: 'review', steps: Array.isArray(steps) ? steps : [], originalText: originalText || '' }, extras || {});
   const service = _createBotCommandWorkflowService(AC, ctx);
   if (!service) return pending;
@@ -2564,7 +2577,7 @@ function _preparePendingCommandWorkflow(AC, ctx, steps, originalText, extras) {
   return pending;
 }
 
-function _commandWorkflowPlanCard(pending, AC, ctx, t, prefix) {
+function _commandWorkflowPlanCard(pending, AC, ctx, t, prefix) { if (ctx && typeof ctx.t === 'function') _alloW2PropT = ctx.t; 
   const steps = Array.isArray(pending && pending.steps) ? pending.steps : [];
   const commands = AC && typeof AC.buildAlloCommands === 'function' ? AC.buildAlloCommands(ctx || {}, { includeGated: true }) : [];
   const drySteps = pending && pending.dryRun && Array.isArray(pending.dryRun.steps) ? pending.dryRun.steps : [];
@@ -2619,7 +2632,7 @@ function _commandWorkflowPlanCard(pending, AC, ctx, t, prefix) {
 
 }
 
-function _commandWorkflowLibraryCard(service, ctx, t, mode, prefix, hasCurrentPlan = true) {
+function _commandWorkflowLibraryCard(service, ctx, t, mode, prefix, hasCurrentPlan = true) { if (ctx && typeof ctx.t === 'function') _alloW2PropT = ctx.t; 
   const returnChoices = () => hasCurrentPlan ? [
     { label: _chatText(t, 'chat_guide.plan_back', 'Back to current plan'), value: '__allo_plan_show' },
     { label: (t('chat_guide.plan_skip') || 'Just chat'), value: '__allo_plan_skip' }
@@ -2641,7 +2654,7 @@ function _commandWorkflowLibraryCard(service, ctx, t, mode, prefix, hasCurrentPl
   return { role: 'model', type: 'choices', text: text + empty, choices };
 }
 
-function _captureBotCommandScope(ctx, deps) {
+function _captureBotCommandScope(ctx, deps) { if (ctx && typeof ctx.t === 'function') _alloW2PropT = ctx.t; 
   if (ctx && typeof ctx.commandScopeToken === 'string' && ctx.commandScopeToken) return [ctx.commandScopeToken];
   return [deps.inputText, deps.generatedContent, deps.history, deps.activeView,
     ctx && ctx.commandAudience, !!(ctx && ctx.isTeacherMode), !!(ctx && ctx.isStudentLinkMode),
@@ -2668,7 +2681,7 @@ function _botProgressSnapshot(run) {
 function _botCommandStartsWork(id) {
   return /^(?:generate_|rebuild_)/.test(id) || ['create_lesson', 'start_lesson_blueprint', 'run_lesson_blueprint', 'plan_full_pack', 'apply_lesson_template', 'create_activity_rubric'].includes(id);
 }
-function _captureBotCompletionOwner(ctx, deps) {
+function _captureBotCompletionOwner(ctx, deps) { if (ctx && typeof ctx.t === 'function') _alloW2PropT = ctx.t; 
   return ctx && typeof ctx.commandWorkspaceToken === 'string' && ctx.commandWorkspaceToken
     ? [ctx.commandWorkspaceToken] : _captureBotCommandScope(ctx, deps);
 }
@@ -2682,7 +2695,7 @@ function _lessonRevisionStartRequest(text) {
     : ['glossary', 'directions', 'rubric', 'faq', 'outline', 'timeline'].includes(noun) ? noun : '';
   return { type, instruction: match[2].replace(/[\s:,.!?-]/g, '') ? text : '' };
 }
-function _isLessonRevisionMessage(manualText, deps) {
+function _isLessonRevisionMessage(manualText, deps) { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
   if (manualText && typeof manualText === 'object') return /^lesson-revision-/.test(manualText.action || '');
   const raw = String(manualText == null ? deps.udlInput || '' : manualText).trim();
   const session = deps._pendingBotCmdRef && _lessonRevisionConversations.get(deps._pendingBotCmdRef);
@@ -2713,7 +2726,7 @@ function _lessonRevisionFollowupIntent(raw, session) {
 }
 const _lessonRevisionErrorText = value => typeof value === 'string' ? value.slice(0, 600)
   : value && typeof value.message === 'string' ? value.message.slice(0, 600) : '';
-async function _handleLessonRevisionMessage(manualText, deps) {
+async function _handleLessonRevisionMessage(manualText, deps) { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
   let action = manualText && typeof manualText === 'object' ? manualText : null;
   const raw = action ? '' : String(manualText == null ? deps.udlInput || '' : manualText).trim();
   const startRequest = _lessonRevisionStartRequest(raw);
@@ -3033,7 +3046,7 @@ async function _handleLessonRevisionMessage(manualText, deps) {
 
 // AlloBot command-planning layer — extracted to UdlChat (2026-07-20).
 // Every host binding arrives via deps; the host wrapper is contract-gated.
-async function planAndSendUdlMessage(manualText, deps) {
+async function planAndSendUdlMessage(manualText, deps) { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
   const recognitionCandidate = manualText != null ? manualText : deps.udlInput;
   if (_handleStoreRecognitionBoundary(recognitionCandidate, deps)) return { ok: false, localOnly: true };
   if (_isLessonRevisionMessage(manualText, deps) && await _handleLessonRevisionMessage(manualText, deps)) return { handled: true, localOnly: true };

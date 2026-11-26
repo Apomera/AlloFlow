@@ -1,15 +1,28 @@
+var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 // Adventure UI Components — extracted from AlloFlowANTI.txt
 
 // Fallback: define ADVENTURE_SHOP_ITEMS if not available from main app
 if (typeof ADVENTURE_SHOP_ITEMS === 'undefined') {
   var ADVENTURE_SHOP_ITEMS = window.ADVENTURE_SHOP_ITEMS || [
-    { id: 'ration', name: 'Emergency Ration', cost: 50, description: 'Restores 20 Energy.', effectType: 'energy', effectValue: 20, icon: '🍎' },
-    { id: 'feast', name: 'Field Feast', cost: 120, description: 'Fully restores energy.', effectType: 'energy', effectValue: 100, icon: '🍱' },
-    { id: 'hint', name: 'Oracle Whisper', cost: 75, description: 'Rewinds your previous turn.', effectType: 'hint', effectValue: 1, icon: '🔮' },
-    { id: 'charm', name: 'Luck Charm', cost: 100, description: '+5 to next roll.', effectType: 'modifier', effectValue: 5, icon: '🍀' },
-    { id: 'journal', name: "Scholar's Journal", cost: 100, description: 'Double XP next turn.', effectType: 'xp_boost', effectValue: 2, icon: '📔' },
-    { id: 'detector', name: 'Metal Detector', cost: 50, description: 'More gold for 3 scenes.', effectType: 'gold_boost', effectValue: 3, icon: '💰' },
-    { id: 'guiding_hand', name: 'Guiding Hand', cost: 125, description: 'A timely intervention resolves the current obstacle and teaches useful knowledge for later scenes. No XP or Gold is awarded.', effectType: 'story_assist', effectValue: 1, icon: '\u{1F91D}' },
+    { id: 'ration', name: 'Emergency Ration', cost: 50, get description() { return _alloW2T("adventure.ui.restores_20_energy", "Restores 20 Energy."); }, effectType: 'energy', effectValue: 20, icon: '🍎' },
+    { id: 'feast', name: 'Field Feast', cost: 120, get description() { return _alloW2T("adventure.ui.fully_restores_energy", "Fully restores energy."); }, effectType: 'energy', effectValue: 100, icon: '🍱' },
+    { id: 'hint', name: 'Oracle Whisper', cost: 75, get description() { return _alloW2T("adventure.ui.rewinds_your_previous_turn", "Rewinds your previous turn."); }, effectType: 'hint', effectValue: 1, icon: '🔮' },
+    { id: 'charm', name: 'Luck Charm', cost: 100, get description() { return _alloW2T("adventure.ui.5_to_next_roll", "+5 to next roll."); }, effectType: 'modifier', effectValue: 5, icon: '🍀' },
+    { id: 'journal', name: "Scholar's Journal", cost: 100, get description() { return _alloW2T("adventure.ui.double_xp_next_turn", "Double XP next turn."); }, effectType: 'xp_boost', effectValue: 2, icon: '📔' },
+    { id: 'detector', name: 'Metal Detector', cost: 50, get description() { return _alloW2T("adventure.ui.more_gold_for_3_scenes", "More gold for 3 scenes."); }, effectType: 'gold_boost', effectValue: 3, icon: '💰' },
+    { id: 'guiding_hand', name: 'Guiding Hand', cost: 125, get description() { return _alloW2T("adventure.ui.a_timely_intervention_resolves_the_current", "A timely intervention resolves the current obstacle and teaches useful knowledge for later scenes. No XP or Gold is awarded."); }, effectType: 'story_assist', effectValue: 1, icon: '\u{1F91D}' },
   ];
 }
 
@@ -194,7 +207,7 @@ const MissionReportCard = React.memo(({ adventureState, globalLevel, onClose, on
 // The live cues are in playAdventureEventSound below (fixed-tonic resolved cadences, 2026-08-23).
 
 // ═══ playGenerativeSoundscape (lines 9337-9498) ═══
-const playGenerativeSoundscapeLegacy = (ctx, dest, params) => {
+const playGenerativeSoundscapeLegacy = (ctx, dest, params) => { if (ctx && typeof ctx.t === 'function') _alloW2PropT = ctx.t; 
     const safeParams = params || {};
     const atmosphere = safeParams.atmosphere || 'Calm';
     const element = safeParams.element || 'Wind';
@@ -466,7 +479,7 @@ const createAdventureAudioRng = (seed) => {
 // do not allocate a new buffer for every raindrop, crackle, or scene crossfade.
 const adventureAudioBufferCaches = new WeakMap();
 
-const getAdventureCachedBuffer = (ctx, kind, key, create, maxEntries) => {
+const getAdventureCachedBuffer = (ctx, kind, key, create, maxEntries) => { if (ctx && typeof ctx.t === 'function') _alloW2PropT = ctx.t; 
     let contextCaches = adventureAudioBufferCaches.get(ctx);
     if (!contextCaches) {
         contextCaches = { noise: new Map(), reverb: new Map() };
@@ -485,7 +498,7 @@ const getAdventureCachedBuffer = (ctx, kind, key, create, maxEntries) => {
     return value;
 };
 
-const createAdventureNoiseBuffer = (ctx, seconds = 0.5, variation = 0) => {
+const createAdventureNoiseBuffer = (ctx, seconds = 0.5, variation = 0) => { if (ctx && typeof ctx.t === 'function') _alloW2PropT = ctx.t; 
     const sampleRate = Math.max(8000, Math.round(Number(ctx?.sampleRate) || 44100));
     const bucketSeconds = Math.ceil(Math.max(0.05, Math.min(4, Number(seconds) || 0.5)) * 20) / 20;
     const safeVariation = Math.abs(Math.floor(Number(variation) || 0)) % 4;
@@ -503,7 +516,7 @@ const createAdventureNoiseBuffer = (ctx, seconds = 0.5, variation = 0) => {
     }, 32);
 };
 
-const createAdventureReverb = (ctx, seconds = 1.05, decay = 2.4) => {
+const createAdventureReverb = (ctx, seconds = 1.05, decay = 2.4) => { if (ctx && typeof ctx.t === 'function') _alloW2PropT = ctx.t; 
     if (!ctx || typeof ctx.createConvolver !== 'function') return null;
     try {
         const sampleRate = Math.max(8000, Math.round(Number(ctx.sampleRate) || 44100));
@@ -698,7 +711,7 @@ const stopAdventureAudioNodes = (nodes) => {
     });
 };
 
-const playGenerativeSoundscape = (ctx, dest, params, options = {}) => {
+const playGenerativeSoundscape = (ctx, dest, params, options = {}) => { if (ctx && typeof ctx.t === 'function') _alloW2PropT = ctx.t; 
     const profile = normalizeAdventureSoundParams(params, options.sceneText);
     const gentle = options.gentle === true;
     const intensity = gentle ? Math.min(profile.intensity, 0.5) : profile.intensity;
@@ -1524,7 +1537,7 @@ const ClimaxProgressBar = React.memo(({ climaxState }) => {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(normalizedScore)}
-        aria-valuetext={Math.round(normalizedScore) + '%; ' + leftLabel + ' to ' + rightLabel}
+        aria-valuetext={Math.round(normalizedScore) + '%; ' + leftLabel + (" " + _alloW2T("adventure.ui.to", "to") + " ") + rightLabel}
       >
         <div
           className={'h-full ' + barColor + ' transition-all duration-1000 ease-out motion-reduce:transition-none relative'}
@@ -1616,7 +1629,7 @@ const AdventureAmbience = React.memo(({ sceneText, soundParams, themeSeed, activ
     return null;
 });
 
-const AdventureAudioControls = React.memo(({ soundEnabled = true, t = key => key }) => {
+const AdventureAudioControls = React.memo(({ soundEnabled = true, t = key => key }) => { if (typeof t === 'function') _alloW2PropT = t; 
     const [preferences, setPreferences] = useState(() => getAdventureAudioPreferences());
     const [open, setOpen] = useState(false);
     const [previewActive, setPreviewActive] = useState(false);
@@ -1810,7 +1823,7 @@ const AdventureAudioControls = React.memo(({ soundEnabled = true, t = key => key
                         <div role="status" aria-live="polite" className="min-h-5 text-xs font-bold text-violet-900">{previewActive ? translate('adventure.audio_preview_active', 'Preview playing for up to 8 seconds.') : translate('adventure.audio_preview_idle', 'Preview stopped.')}</div>
                         <div className="rounded-lg border border-slate-300 bg-white p-2">
                             <button type="button" disabled={diagnostic.status === 'running'} onClick={runLabDiagnostic} className="min-h-11 w-full rounded-lg border border-slate-400 px-3 py-2 text-xs font-black text-slate-800 hover:bg-slate-100 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700">{diagnostic.status === 'running' ? translate('adventure.audio_check_running', 'Rendering audio check…') : translate('adventure.audio_run_check', 'Run waveform check')}</button>
-                            {diagnostic.status === 'complete' && diagnostic.result && <div role="status" aria-live="polite" className={`mt-2 rounded-md px-2 py-1.5 text-xs font-bold ${diagnostic.result.passed ? 'bg-emerald-50 text-emerald-900' : 'bg-amber-50 text-amber-950'}`}>{diagnostic.result.supported === false ? diagnostic.result.reason : diagnostic.result.passed ? `Passed · peak ${diagnostic.result.peak} · RMS ${diagnostic.result.rms} · quiet tail ${diagnostic.result.tailPeak}` : `Needs review${diagnostic.result.reason ? ` · ${diagnostic.result.reason}` : ` · peak ${diagnostic.result.peak} · step ${diagnostic.result.maxStep} · tail ${diagnostic.result.tailPeak}`}`}</div>}
+                            {diagnostic.status === 'complete' && diagnostic.result && <div role="status" aria-live="polite" className={`mt-2 rounded-md px-2 py-1.5 text-xs font-bold ${diagnostic.result.passed ? 'bg-emerald-50 text-emerald-900' : 'bg-amber-50 text-amber-950'}`}>{diagnostic.result.supported === false ? diagnostic.result.reason : diagnostic.result.passed ? _alloW2T("adventure.ui.passed_peak_rms_quiet_tail", "Passed · peak {v1} · RMS {v2} · quiet tail {v3}", { v1: diagnostic.result.peak, v2: diagnostic.result.rms, v3: diagnostic.result.tailPeak }) : _alloW2T("adventure.ui.needs_review", "Needs review{v1}", { v1: diagnostic.result.reason ? ` · ${diagnostic.result.reason}` : ` · peak ${diagnostic.result.peak} · step ${diagnostic.result.maxStep} · tail ${diagnostic.result.tailPeak}` })}</div>}
                         </div>
                     </div>
                 </details>
@@ -2244,7 +2257,7 @@ const sanitizeAdventurePortraitFile = (file, { maxDimension = 1024, quality = 0.
 });
 
 // ═══ CastLobby (lines 16499-16660) ═══
-const CastLobby = React.memo(({ characters, onUpdateCharacter, onConfirm, onGeneratePortrait, onRefinePortrait, onAddCharacter, onRemoveCharacter, onUploadPortrait, t }) => {
+const CastLobby = React.memo(({ characters, onUpdateCharacter, onConfirm, onGeneratePortrait, onRefinePortrait, onAddCharacter, onRemoveCharacter, onUploadPortrait, t }) => { if (typeof t === 'function') _alloW2PropT = t; 
     const [editIdx, setEditIdx] = useState(null);
     const [editPrompt, setEditPrompt] = useState('');
     const [isAdding, setIsAdding] = useState(false);
@@ -2458,15 +2471,13 @@ const CastLobby = React.memo(({ characters, onUpdateCharacter, onConfirm, onGene
                             {char.portrait && !char.isGenerating && (
                                 <div className="mt-2 flex flex-wrap gap-1.5 justify-center">
                                     {char.isUserUploaded && (
-                                        <span className="text-xs px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-full border border-emerald-600 font-medium">📷 User Photo</span>
+                                        <span className="text-xs px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-full border border-emerald-600 font-medium">{_alloW2T("adventure.ui.user_photo", "📷 User Photo")}</span>
                                     )}
                                     <button type="button" onClick={() => enqueuePortrait(i, { force: true })} className="min-h-11 px-3 py-2 bg-violet-700 text-white rounded-full hover:bg-violet-800 transition-all font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2" title={t('adventure.regen_portrait')}>
-                                        🔄 {char.isUserUploaded ? 'AI Generate' : 'Regenerate'}
+                                        🔄 {char.isUserUploaded ? _alloW2T("adventure.ui.ai_generate", "AI Generate") : _alloW2T("adventure.ui.regenerate", "Regenerate")}
                                     </button>
                                     <input type="file" aria-label={t('adventure.upload_portrait') || 'Upload portrait image'} aria-describedby={portraitUploadError?.charIdx === i ? `adventure-portrait-upload-error-${i}` : undefined} accept="image/*" ref={el => portraitFileRefs.current[i] = el} onChange={(e) => handlePortraitFileChange(i, e)} className="hidden" />
-                                    <button type="button" disabled={isPortraitSanitizing || isCharacterPortraitBusy(i)} ref={el => portraitUploadButtonRefs.current[i] = el} aria-describedby={portraitUploadError?.charIdx === i ? `adventure-portrait-upload-error-${i}` : undefined} onClick={() => { setPortraitUploadError(null); clearPendingPortraitUpload(); portraitFileRefs.current[i]?.click(); }} className="min-h-11 px-3 py-2 bg-sky-50 text-sky-700 rounded-full hover:bg-sky-100 transition-all font-medium border border-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 focus-visible:ring-offset-2" title={t('adventure.upload_portrait') || 'Upload your own portrait image'}>
-                                        📷 Upload
-                                    </button>
+                                    <button type="button" disabled={isPortraitSanitizing || isCharacterPortraitBusy(i)} ref={el => portraitUploadButtonRefs.current[i] = el} aria-describedby={portraitUploadError?.charIdx === i ? `adventure-portrait-upload-error-${i}` : undefined} onClick={() => { setPortraitUploadError(null); clearPendingPortraitUpload(); portraitFileRefs.current[i]?.click(); }} className="min-h-11 px-3 py-2 bg-sky-50 text-sky-700 rounded-full hover:bg-sky-100 transition-all font-medium border border-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 focus-visible:ring-offset-2" title={t('adventure.upload_portrait') || 'Upload your own portrait image'}>{_alloW2T("adventure.ui.upload", "📷 Upload")}</button>
                                     {editIdx === i ? (
                                         <div className="w-full flex gap-1 mt-1">
                                             <input type="text" aria-label={t('adventure.portrait_refine_aria') || 'Describe how to refine portrait'} value={editPrompt} onChange={(e) => setEditPrompt(e.target.value)} placeholder={t('adventure.portrait_refine_placeholder') || 'e.g. Add green glasses'} className="flex-1 text-xs px-2 py-1 border border-violet-600 rounded-lg focus:ring-2 focus:ring-violet-400 focus:outline-none" onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && editPrompt.trim()) { onRefinePortrait(i, editPrompt.trim()); setEditIdx(null); setEditPrompt(''); } if (e.key === 'Escape') { e.stopPropagation(); setEditIdx(null); setEditPrompt(''); }}}/>
@@ -2475,9 +2486,7 @@ const CastLobby = React.memo(({ characters, onUpdateCharacter, onConfirm, onGene
                                         </div>
                                     ) : (
                                         <>
-                                            <button type="button" aria-label={(t('adventure.edit_nanobanana') || 'Refine portrait') + ': ' + char.name} onClick={() => setEditIdx(i)} className="min-h-11 px-3 py-2 bg-slate-100 text-slate-700 rounded-full hover:bg-slate-200 transition-all font-medium border border-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700 focus-visible:ring-offset-2" title={t('adventure.edit_nanobanana')}>
-                                                ✏️ Refine
-                                            </button>
+                                            <button type="button" aria-label={(t('adventure.edit_nanobanana') || 'Refine portrait') + ': ' + char.name} onClick={() => setEditIdx(i)} className="min-h-11 px-3 py-2 bg-slate-100 text-slate-700 rounded-full hover:bg-slate-200 transition-all font-medium border border-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700 focus-visible:ring-offset-2" title={t('adventure.edit_nanobanana')}>{_alloW2T("adventure.ui.refine", "✏️ Refine")}</button>
                                             <button type="button" onClick={() => {
                                                 const portraitUrl = typeof char.portrait === 'string' ? char.portrait.trim() : '';
                                                 if (!/^(?:data:image\/(?:png|jpeg|jpg|webp|gif);base64,|blob:|https?:\/\/)/i.test(portraitUrl)) return;
@@ -2488,22 +2497,16 @@ const CastLobby = React.memo(({ characters, onUpdateCharacter, onConfirm, onGene
                                                 document.body.appendChild(link);
                                                 link.click();
                                                 document.body.removeChild(link);
-                                            }} className="min-h-11 px-3 py-2 bg-emerald-50 text-emerald-700 rounded-full hover:bg-emerald-100 transition-all font-medium border border-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">
-                                                💾 Save
-                                            </button>
+                                            }} className="min-h-11 px-3 py-2 bg-emerald-50 text-emerald-700 rounded-full hover:bg-emerald-100 transition-all font-medium border border-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">{_alloW2T("adventure.ui.save", "💾 Save")}</button>
                                         </>
                                     )}
                                 </div>
                             )}
                             {!char.portrait && !char.isGenerating && !isPortraitQueued(i) && (
                                 <div className="mt-2 flex flex-wrap gap-1.5 justify-center">
-                                    <button type="button" onClick={() => enqueuePortrait(i, { force: true })} className="min-h-11 px-3 py-2 bg-violet-700 text-white rounded-full hover:bg-violet-800 transition-all font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2">
-                                        🎨 Generate Portrait
-                                    </button>
+                                    <button type="button" onClick={() => enqueuePortrait(i, { force: true })} className="min-h-11 px-3 py-2 bg-violet-700 text-white rounded-full hover:bg-violet-800 transition-all font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2">{_alloW2T("adventure.ui.generate_portrait", "🎨 Generate Portrait")}</button>
                                     <input type="file" aria-label={t('adventure.upload_portrait') || 'Upload portrait image'} aria-describedby={portraitUploadError?.charIdx === i ? `adventure-portrait-upload-error-${i}` : undefined} accept="image/*" ref={el => portraitFileRefs.current['new-' + i] = el} onChange={(e) => handlePortraitFileChange(i, e)} className="hidden" />
-                                    <button type="button" disabled={isPortraitSanitizing || isCharacterPortraitBusy(i)} ref={el => portraitUploadButtonRefs.current[i] = el} aria-describedby={portraitUploadError?.charIdx === i ? `adventure-portrait-upload-error-${i}` : undefined} onClick={() => { setPortraitUploadError(null); clearPendingPortraitUpload(); portraitFileRefs.current['new-' + i]?.click(); }} className="min-h-11 px-3 py-2 bg-sky-50 text-sky-700 rounded-full hover:bg-sky-100 transition-all font-medium border border-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 focus-visible:ring-offset-2" title={t('adventure.upload_portrait') || 'Upload your own portrait image'}>
-                                        📷 Upload Photo
-                                    </button>
+                                    <button type="button" disabled={isPortraitSanitizing || isCharacterPortraitBusy(i)} ref={el => portraitUploadButtonRefs.current[i] = el} aria-describedby={portraitUploadError?.charIdx === i ? `adventure-portrait-upload-error-${i}` : undefined} onClick={() => { setPortraitUploadError(null); clearPendingPortraitUpload(); portraitFileRefs.current['new-' + i]?.click(); }} className="min-h-11 px-3 py-2 bg-sky-50 text-sky-700 rounded-full hover:bg-sky-100 transition-all font-medium border border-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 focus-visible:ring-offset-2" title={t('adventure.upload_portrait') || 'Upload your own portrait image'}>{_alloW2T("adventure.ui.upload_photo", "📷 Upload Photo")}</button>
                                 </div>
                             )}
                             {portraitUploadError?.charIdx === i && (
@@ -2513,27 +2516,21 @@ const CastLobby = React.memo(({ characters, onUpdateCharacter, onConfirm, onGene
                             )}
                             {pendingPortraitUpload?.charIdx === i && (
                                 <div role="group" aria-labelledby={`adventure-portrait-consent-${i}`} className="w-full mt-2 rounded-xl border border-amber-400 bg-amber-50 px-3 py-3 text-left">
-                                    <p id={`adventure-portrait-consent-${i}`} className="text-xs font-semibold leading-relaxed text-amber-950">
-                                        Uploaded images are used by AI to keep this character consistent — the image is sent to the AI provider configured for this app with each scene. Only upload images you have permission to use this way (for photos of students, check your school's AI/data agreement).
-                                    </p>
+                                    <p id={`adventure-portrait-consent-${i}`} className="text-xs font-semibold leading-relaxed text-amber-950">{_alloW2T("adventure.ui.uploaded_images_are_used_by_ai", "Uploaded images are used by AI to keep this character consistent — the image is sent to the AI provider configured for this app with each scene. Only upload images you have permission to use this way (for photos of students, check your school's AI/data agreement).")}</p>
                                     <div className="mt-2 flex flex-wrap gap-2">
-                                        <button ref={portraitConsentButtonRef} type="button" onClick={acceptPendingPortraitUpload} className="min-h-11 px-4 py-2 rounded-lg bg-amber-800 text-white font-bold hover:bg-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-800 focus-visible:ring-offset-2">
-                                            Use image
-                                        </button>
-                                        <button type="button" onClick={() => clearPendingPortraitUpload(true)} className="min-h-11 px-4 py-2 rounded-lg border border-slate-500 bg-white text-slate-800 font-bold hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700 focus-visible:ring-offset-2">
-                                            Cancel
-                                        </button>
+                                        <button ref={portraitConsentButtonRef} type="button" onClick={acceptPendingPortraitUpload} className="min-h-11 px-4 py-2 rounded-lg bg-amber-800 text-white font-bold hover:bg-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-800 focus-visible:ring-offset-2">{_alloW2T("adventure.ui.use_image", "Use image")}</button>
+                                        <button type="button" onClick={() => clearPendingPortraitUpload(true)} className="min-h-11 px-4 py-2 rounded-lg border border-slate-500 bg-white text-slate-800 font-bold hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700 focus-visible:ring-offset-2">{_alloW2T("adventure.ui.cancel", "Cancel")}</button>
                                     </div>
                                 </div>
                             )}
                             {sanitizingPortraitIdx === i && (
-                                <p id="adventure-portrait-sanitizing-status" className="mt-2 text-xs text-sky-800 font-semibold" role="status" aria-live="polite">Preparing image securely…</p>
+                                <p id="adventure-portrait-sanitizing-status" className="mt-2 text-xs text-sky-800 font-semibold" role="status" aria-live="polite">{_alloW2T("adventure.ui.preparing_image_securely", "Preparing image securely…")}</p>
                             )}
                             {isPortraitQueued(i) && !char.isGenerating && (
-                                <p className="mt-2 text-xs text-violet-700 font-medium" role="status" aria-live="polite">Waiting its turn…</p>
+                                <p className="mt-2 text-xs text-violet-700 font-medium" role="status" aria-live="polite">{_alloW2T("adventure.ui.waiting_its_turn", "Waiting its turn…")}</p>
                             )}
                             {char.isGenerating && (
-                                <p className="mt-2 text-xs text-violet-700 animate-pulse motion-reduce:animate-none font-medium" role="status" aria-live="polite">Creating portrait…</p>
+                                <p className="mt-2 text-xs text-violet-700 animate-pulse motion-reduce:animate-none font-medium" role="status" aria-live="polite">{_alloW2T("adventure.ui.creating_portrait", "Creating portrait…")}</p>
                             )}
                         </div>
                     ))}
@@ -2544,8 +2541,8 @@ const CastLobby = React.memo(({ characters, onUpdateCharacter, onConfirm, onGene
                             <input type="text" aria-label={t('adventure.role_placeholder') || 'Character role'} value={newRole} onChange={(e) => setNewRole(e.target.value)} onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.stopPropagation(); setIsAdding(false); setNewName(''); setNewRole(''); setNewAppearance(''); }}} placeholder={t('adventure.role_placeholder')} className="w-full text-xs px-3 py-1.5 mb-2 border border-violet-600 rounded-lg focus:ring-2 focus:ring-violet-600 focus:outline-none text-center"/>
                             <input type="text" aria-label={t('adventure.appearance_placeholder') || 'Character appearance'} value={newAppearance} onChange={(e) => setNewAppearance(e.target.value)} placeholder={t('adventure.appearance_placeholder') || 'Appearance (e.g. tall, silver hair, blue robe)'} className="w-full text-xs px-3 py-1.5 mb-2 border border-violet-600 rounded-lg focus:ring-2 focus:ring-violet-400 focus:outline-none text-center" onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && newName.trim()) { onAddCharacter({ id: `char_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, name: newName.trim(), role: newRole.trim() || 'Character', appearance: newAppearance.trim() || newName.trim(), portrait: null, isGenerating: false }); setNewName(''); setNewRole(''); setNewAppearance(''); setIsAdding(false); } if (e.key === 'Escape') { e.stopPropagation(); setIsAdding(false); setNewName(''); setNewRole(''); setNewAppearance(''); }}}/>
                             <div className="flex gap-1.5 mt-1">
-                                <button type="button" onClick={() => { if (newName.trim()) { onAddCharacter({ id: `char_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, name: newName.trim(), role: newRole.trim() || 'Character', appearance: newAppearance.trim() || newName.trim(), portrait: null, isGenerating: false }); setNewName(''); setNewRole(''); setNewAppearance(''); setIsAdding(false); }}} className="min-h-11 px-3 py-2 bg-violet-700 text-white rounded-lg font-bold hover:bg-violet-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2">Add</button>
-                                <button type="button" onClick={() => { setIsAdding(false); setNewName(''); setNewRole(''); setNewAppearance(''); }} className="min-h-11 px-3 py-2 bg-slate-200 text-slate-700 rounded-lg font-bold hover:bg-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700 focus-visible:ring-offset-2">Cancel</button>
+                                <button type="button" onClick={() => { if (newName.trim()) { onAddCharacter({ id: `char_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, name: newName.trim(), role: newRole.trim() || 'Character', appearance: newAppearance.trim() || newName.trim(), portrait: null, isGenerating: false }); setNewName(''); setNewRole(''); setNewAppearance(''); setIsAdding(false); }}} className="min-h-11 px-3 py-2 bg-violet-700 text-white rounded-lg font-bold hover:bg-violet-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2">{_alloW2T("adventure.ui.add", "Add")}</button>
+                                <button type="button" onClick={() => { setIsAdding(false); setNewName(''); setNewRole(''); setNewAppearance(''); }} className="min-h-11 px-3 py-2 bg-slate-200 text-slate-700 rounded-lg font-bold hover:bg-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700 focus-visible:ring-offset-2">{_alloW2T("adventure.ui.cancel", "Cancel")}</button>
                             </div>
                         </div>
                     ) : (
@@ -2558,19 +2555,19 @@ const CastLobby = React.memo(({ characters, onUpdateCharacter, onConfirm, onGene
                 </div>
                 <div className="mb-4 max-w-xl mx-auto" role="status" aria-live="polite" aria-atomic="true">
                     <div className="flex items-center justify-between gap-3 text-xs font-bold text-slate-700 mb-1.5">
-                        <span>Portraits ready</span>
-                        <span>{portraitReadyCount} of {portraitTotal}</span>
+                        <span>{_alloW2T("adventure.ui.portraits_ready", "Portraits ready")}</span>
+                        <span>{portraitReadyCount} {_alloW2T("adventure.ui.of", "of")} {portraitTotal}</span>
                     </div>
-                    <div className="h-2.5 overflow-hidden rounded-full bg-slate-200 border border-slate-300" role="progressbar" aria-label="Cast portraits ready" aria-valuemin={0} aria-valuemax={Math.max(1, portraitTotal)} aria-valuenow={portraitReadyCount}>
+                    <div className="h-2.5 overflow-hidden rounded-full bg-slate-200 border border-slate-300" role="progressbar" aria-label={_alloW2T("adventure.ui.cast_portraits_ready", "Cast portraits ready")} aria-valuemin={0} aria-valuemax={Math.max(1, portraitTotal)} aria-valuenow={portraitReadyCount}>
                         <div className="h-full bg-gradient-to-r from-violet-600 to-indigo-600 transition-all duration-500 motion-reduce:transition-none" style={{ width: portraitProgressPercent + '%' }}></div>
                     </div>
                     <p className="mt-1.5 text-xs text-slate-600 text-center">
-                        {portraitReadyCount === portraitTotal ? 'Your cast is ready.' : isPortraitQueueBusy ? 'Creating up to two portraits at a time. You can begin whenever you are ready.' : 'You can begin now or generate the remaining portraits for stronger visual consistency.'}
+                        {portraitReadyCount === portraitTotal ? _alloW2T("adventure.ui.your_cast_is_ready", "Your cast is ready.") : isPortraitQueueBusy ? _alloW2T("adventure.ui.creating_up_to_two_portraits_at", "Creating up to two portraits at a time. You can begin whenever you are ready.") : _alloW2T("adventure.ui.you_can_begin_now_or_generate", "You can begin now or generate the remaining portraits for stronger visual consistency.")}
                     </p>
                 </div>
                 <div className="flex flex-wrap justify-center gap-3">
                     <button type="button" disabled={isPortraitQueueBusy || portraitReadyCount === portraitTotal} onClick={() => { characters.forEach((character, i) => { if (!character.portrait && !character.isGenerating && !character.isUserUploaded) enqueuePortrait(i); }); }} className="min-h-11 px-5 py-2.5 bg-violet-100 text-violet-700 font-bold rounded-xl hover:bg-violet-200 transition-all text-sm border border-violet-600 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2">
-                        <span aria-hidden="true">🎨</span> {isPortraitQueueBusy ? 'Creating portraits…' : portraitReadyCount === portraitTotal ? 'Portraits Ready' : (t('adventure.generate_all') || 'Generate Missing Portraits')}
+                        <span aria-hidden="true">🎨</span> {isPortraitQueueBusy ? _alloW2T("adventure.ui.creating_portraits", "Creating portraits…") : portraitReadyCount === portraitTotal ? _alloW2T("adventure.ui.portraits_ready_2", "Portraits Ready") : (t('adventure.generate_all') || 'Generate Missing Portraits')}
                     </button>
                     <button type="button" disabled={isPortraitSanitizing} aria-describedby={isPortraitSanitizing ? 'adventure-portrait-sanitizing-status' : undefined} onClick={() => { window.AlloModules?.AdventureHandlers?.cancelAdventureEstablishingShot?.(); onConfirm(); }} className="min-h-11 px-6 py-2.5 bg-violet-700 text-white font-bold rounded-xl hover:bg-violet-800 shadow-lg hover:shadow-xl transition-all text-sm hover:scale-105 motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2">
                         <span aria-hidden="true">⚔️</span> {t('adventure.begin_adventure') || 'Begin Adventure'}

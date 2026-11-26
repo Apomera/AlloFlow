@@ -1,3 +1,16 @@
+var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 const IMAGE_ASSET_ACCEPT = 'image/png,image/jpeg,image/webp';
 const IMAGE_ASSET_MAX_FILE_BYTES = 10 * 1024 * 1024;
 const IMAGE_ASSET_MAX_SOURCE_CHARS = 15 * 1024 * 1024;
@@ -66,18 +79,16 @@ function AiImageGenerationToggle() {
   return <div className="mt-3" data-help-key="universal_image_generation">
     <label className="flex min-h-11 items-center gap-3 text-sm font-bold text-slate-800">
       <input type="checkbox" role="switch" checked={enabled} aria-describedby={helpId}
-        onChange={event => policy.setEnabled(event.target.checked)} className="h-5 w-5 accent-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 rounded" />
-      Allow AI image generation
-    </label>
-    <p id={helpId} className="mt-1 text-xs text-slate-600">Remembered on this device. When off, new AI pictures and AI image edits are skipped across resources. You can still upload images, draw, and use existing pictures.</p>
+        onChange={event => policy.setEnabled(event.target.checked)} className="h-5 w-5 accent-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 rounded" />{_alloW2T("image_editor.ui.allow_ai_image_generation", "Allow AI image generation")}</label>
+    <p id={helpId} className="mt-1 text-xs text-slate-600">{_alloW2T("image_editor.ui.remembered_on_this_device_when_off", "Remembered on this device. When off, new AI pictures and AI image edits are skipped across resources. You can still upload images, draw, and use existing pictures.")}</p>
   </div>;
 }
 
 const IMAGE_ASSET_ASPECTS = Object.freeze({
-  square: Object.freeze({ label: 'Square (1:1)', ratio: 1 }),
-  landscape: Object.freeze({ label: 'Landscape (4:3)', ratio: 4 / 3 }),
-  wide: Object.freeze({ label: 'Wide (16:9)', ratio: 16 / 9 }),
-  portrait: Object.freeze({ label: 'Portrait (4:5)', ratio: 4 / 5 }),
+  square: Object.freeze({ get label() { return _alloW2T("image_editor.ui.square_1_1", "Square (1:1)"); }, ratio: 1 }),
+  landscape: Object.freeze({ get label() { return _alloW2T("image_editor.ui.landscape_4_3", "Landscape (4:3)"); }, ratio: 4 / 3 }),
+  wide: Object.freeze({ get label() { return _alloW2T("image_editor.ui.wide_16_9", "Wide (16:9)"); }, ratio: 16 / 9 }),
+  portrait: Object.freeze({ get label() { return _alloW2T("image_editor.ui.portrait_4_5", "Portrait (4:5)"); }, ratio: 4 / 5 }),
 });
 
 const _iaeString = (value, max = 1000) => String(value == null ? '' : value).slice(0, max);
@@ -362,7 +373,7 @@ async function renderImageAsset(value, settingsValue, options) {
 
 let _iaePickerId = 0;
 
-function ImageAssetPicker(props) {
+function ImageAssetPicker(props) { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
   const idRef = React.useRef('');
   if (!idRef.current) idRef.current = props.id || 'image-asset-picker-' + String(++_iaePickerId);
   const inputId = idRef.current;
@@ -402,7 +413,7 @@ function ImageAssetPicker(props) {
 
   return (
     <div className={props.className || ''} data-image-asset-picker="true" aria-busy={busy}>
-      <label htmlFor={inputId} className="block text-xs font-black text-slate-700">{props.label || 'Upload an image from this device'}</label>
+      <label htmlFor={inputId} className="block text-xs font-black text-slate-700">{props.label || _alloW2T("image_editor.ui.upload_an_image_from_this_device", "Upload an image from this device")}</label>
       <input
         id={inputId}
         type="file"
@@ -412,14 +423,14 @@ function ImageAssetPicker(props) {
         aria-describedby={helpId + (error ? ' ' + errorId : '')}
         className="mt-1 block min-h-11 w-full cursor-pointer rounded-xl border border-fuchsia-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-fuchsia-100 file:px-3 file:py-2 file:font-black file:text-fuchsia-900 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600"
       />
-      <p id={helpId} className="mt-1 text-xs leading-relaxed text-slate-600">PNG, JPEG, or WebP; up to 10 MB. The file is processed in this browser, and only the resized result is saved with the resource.</p>
-      {busy && <p role="status" className="mt-1 text-xs font-bold text-fuchsia-900">Reading image…</p>}
+      <p id={helpId} className="mt-1 text-xs leading-relaxed text-slate-600">{_alloW2T("image_editor.ui.png_jpeg_or_webp_up_to", "PNG, JPEG, or WebP; up to 10 MB. The file is processed in this browser, and only the resized result is saved with the resource.")}</p>
+      {busy && <p role="status" className="mt-1 text-xs font-bold text-fuchsia-900">{_alloW2T("image_editor.ui.reading_image", "Reading image…")}</p>}
       {error && <p id={errorId} role="alert" className="mt-1 text-xs font-bold text-red-700">{error}</p>}
     </div>
   );
 }
 
-function ImageAssetEditor(props) {
+function ImageAssetEditor(props) { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
   const headingRef = React.useRef('');
   if (!headingRef.current) headingRef.current = 'image-asset-editor-' + String(++_iaePickerId);
   const [settings, setSettings] = React.useState(() => normalizeImageAssetSettings(props.initialSettings));
@@ -476,7 +487,7 @@ function ImageAssetEditor(props) {
   };
 
   if (!source) {
-    return <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-bold text-red-800">The selected image cannot be edited. Choose a PNG, JPEG, or WebP file.</p>;
+    return <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-bold text-red-800">{_alloW2T("image_editor.ui.the_selected_image_cannot_be_edited", "The selected image cannot be edited. Choose a PNG, JPEG, or WebP file.")}</p>;
   }
 
   const aspect = settings.mode === 'crop' ? IMAGE_ASSET_ASPECTS[settings.aspect].ratio : 4 / 3;
@@ -484,11 +495,11 @@ function ImageAssetEditor(props) {
     ? 'Crop · ' + IMAGE_ASSET_ASPECTS[settings.aspect].label + ' · ' + settings.zoom + '%'
     : 'Fit · Original';
   const focalPresets = [
-    { id: 'center', label: 'Center', focalX: 50, focalY: 50 },
-    { id: 'top', label: 'Top', focalX: 50, focalY: 15 },
-    { id: 'bottom', label: 'Bottom', focalX: 50, focalY: 85 },
-    { id: 'left', label: 'Left', focalX: 15, focalY: 50 },
-    { id: 'right', label: 'Right', focalX: 85, focalY: 50 },
+    { id: 'center', label: _alloW2T("image_editor.ui.center", "Center"), focalX: 50, focalY: 50 },
+    { id: 'top', label: _alloW2T("image_editor.ui.top", "Top"), focalX: 50, focalY: 15 },
+    { id: 'bottom', label: _alloW2T("image_editor.ui.bottom", "Bottom"), focalX: 50, focalY: 85 },
+    { id: 'left', label: _alloW2T("image_editor.ui.left", "Left"), focalX: 15, focalY: 50 },
+    { id: 'right', label: _alloW2T("image_editor.ui.right", "Right"), focalX: 85, focalY: 50 },
   ];
   const previewImageStyle = settings.mode === 'crop'
     ? {
@@ -517,8 +528,8 @@ function ImageAssetEditor(props) {
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h4 id={headingRef.current} className="text-sm font-black text-fuchsia-950">Position your visual</h4>
-          <p className="mt-1 text-xs leading-relaxed text-slate-600">Fit keeps the whole image. Crop fills a chosen frame and lets you move the point of focus.</p>
+          <h4 id={headingRef.current} className="text-sm font-black text-fuchsia-950">{_alloW2T("image_editor.ui.position_your_visual", "Position your visual")}</h4>
+          <p className="mt-1 text-xs leading-relaxed text-slate-600">{_alloW2T("image_editor.ui.fit_keeps_the_whole_image_crop", "Fit keeps the whole image. Crop fills a chosen frame and lets you move the point of focus.")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5 max-w-full">
           <span data-testid="image-asset-summary" className="rounded-full bg-fuchsia-50 border border-fuchsia-200 px-2.5 py-1 text-xs font-bold text-fuchsia-950">{framingSummary}</span>
@@ -528,7 +539,7 @@ function ImageAssetEditor(props) {
 
       <div className="mt-3 grid gap-4 md:grid-cols-2">
         <div className="relative overflow-hidden rounded-xl border border-slate-300 bg-slate-100" style={{ aspectRatio: String(aspect) }}>
-          <img src={source} alt={props.previewAlt || 'Preview of the image being positioned'} className="block" style={previewImageStyle} />
+          <img src={source} alt={props.previewAlt || _alloW2T("image_editor.ui.preview_of_the_image_being_positioned", "Preview of the image being positioned")} className="block" style={previewImageStyle} />
           {settings.mode === 'crop' && (
             <div aria-hidden="true" data-testid="image-asset-focal-indicator" className="pointer-events-none absolute inset-0">
               <div className="absolute inset-x-0 top-1/3 h-px bg-white/50 shadow-sm" />
@@ -545,38 +556,33 @@ function ImageAssetEditor(props) {
 
         <div className="space-y-3">
           <fieldset disabled={busy}>
-            <legend className="text-xs font-black text-slate-800">Image treatment</legend>
+            <legend className="text-xs font-black text-slate-800">{_alloW2T("image_editor.ui.image_treatment", "Image treatment")}</legend>
             <div className="mt-1 grid gap-2 sm:grid-cols-2">
               <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-800">
-                <input type="radio" name={headingRef.current + '-mode'} checked={settings.mode === 'fit'} disabled={busy} onChange={() => patchSettings({ mode: 'fit' })} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600" />
-                Fit whole image
-              </label>
+                <input type="radio" name={headingRef.current + '-mode'} checked={settings.mode === 'fit'} disabled={busy} onChange={() => patchSettings({ mode: 'fit' })} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600" />{_alloW2T("image_editor.ui.fit_whole_image", "Fit whole image")}</label>
               <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-800">
-                <input type="radio" name={headingRef.current + '-mode'} checked={settings.mode === 'crop'} disabled={busy} onChange={() => patchSettings({ mode: 'crop', aspect: 'square' })} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600" />
-                Crop to frame
-              </label>
+                <input type="radio" name={headingRef.current + '-mode'} checked={settings.mode === 'crop'} disabled={busy} onChange={() => patchSettings({ mode: 'crop', aspect: 'square' })} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600" />{_alloW2T("image_editor.ui.crop_to_frame", "Crop to frame")}</label>
             </div>
           </fieldset>
 
           {settings.mode === 'crop' && (
             <React.Fragment>
-              <label className="block text-xs font-black text-slate-700">Frame shape
-                <select value={settings.aspect} disabled={busy} onChange={(event) => patchSettings({ aspect: event.target.value })} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600">
+              <label className="block text-xs font-black text-slate-700">{_alloW2T("image_editor.ui.frame_shape", "Frame shape")}<select value={settings.aspect} disabled={busy} onChange={(event) => patchSettings({ aspect: event.target.value })} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600">
                   {Object.keys(IMAGE_ASSET_ASPECTS).map(key => <option key={key} value={key}>{IMAGE_ASSET_ASPECTS[key].label}</option>)}
                 </select>
               </label>
-              <label className="block text-xs font-black text-slate-700">Zoom <output className="font-medium">{settings.zoom}%</output>
-                <input type="range" min="100" max="250" step="5" value={settings.zoom} disabled={busy} onChange={(event) => patchSettings({ zoom: event.target.value })} aria-label="Image zoom" className="mt-1 block min-h-11 w-full accent-fuchsia-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 rounded" />
+              <label className="block text-xs font-black text-slate-700">{_alloW2T("image_editor.ui.zoom", "Zoom")} <output className="font-medium">{settings.zoom}%</output>
+                <input type="range" min="100" max="250" step="5" value={settings.zoom} disabled={busy} onChange={(event) => patchSettings({ zoom: event.target.value })} aria-label={_alloW2T("image_editor.ui.image_zoom", "Image zoom")} className="mt-1 block min-h-11 w-full accent-fuchsia-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 rounded" />
               </label>
-              <label className="block text-xs font-black text-slate-700">Horizontal focus <output className="font-medium">{settings.focalX}%</output>
-                <input type="range" min="0" max="100" step="5" value={settings.focalX} disabled={busy} onChange={(event) => patchSettings({ focalX: event.target.value })} aria-label="Horizontal image focus" className="mt-1 block min-h-11 w-full accent-fuchsia-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 rounded" />
+              <label className="block text-xs font-black text-slate-700">{_alloW2T("image_editor.ui.horizontal_focus", "Horizontal focus")} <output className="font-medium">{settings.focalX}%</output>
+                <input type="range" min="0" max="100" step="5" value={settings.focalX} disabled={busy} onChange={(event) => patchSettings({ focalX: event.target.value })} aria-label={_alloW2T("image_editor.ui.horizontal_image_focus", "Horizontal image focus")} className="mt-1 block min-h-11 w-full accent-fuchsia-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 rounded" />
               </label>
-              <label className="block text-xs font-black text-slate-700">Vertical focus <output className="font-medium">{settings.focalY}%</output>
-                <input type="range" min="0" max="100" step="5" value={settings.focalY} disabled={busy} onChange={(event) => patchSettings({ focalY: event.target.value })} aria-label="Vertical image focus" className="mt-1 block min-h-11 w-full accent-fuchsia-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 rounded" />
+              <label className="block text-xs font-black text-slate-700">{_alloW2T("image_editor.ui.vertical_focus", "Vertical focus")} <output className="font-medium">{settings.focalY}%</output>
+                <input type="range" min="0" max="100" step="5" value={settings.focalY} disabled={busy} onChange={(event) => patchSettings({ focalY: event.target.value })} aria-label={_alloW2T("image_editor.ui.vertical_image_focus", "Vertical image focus")} className="mt-1 block min-h-11 w-full accent-fuchsia-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 rounded" />
               </label>
               <div>
-                <div className="text-xs font-black text-slate-700 mb-1">Quick focus</div>
-                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick focal point presets">
+                <div className="text-xs font-black text-slate-700 mb-1">{_alloW2T("image_editor.ui.quick_focus", "Quick focus")}</div>
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label={_alloW2T("image_editor.ui.quick_focal_point_presets", "Quick focal point presets")}>
                   {focalPresets.map(preset => {
                     const active = settings.focalX === preset.focalX && settings.focalY === preset.focalY;
                     return (
@@ -594,7 +600,7 @@ function ImageAssetEditor(props) {
                   })}
                 </div>
               </div>
-              <button type="button" disabled={busy} onClick={() => setSettings(normalizeImageAssetSettings({ mode: 'crop', aspect: settings.aspect }))} className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors motion-reduce:transition-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600">Center and reset zoom</button>
+              <button type="button" disabled={busy} onClick={() => setSettings(normalizeImageAssetSettings({ mode: 'crop', aspect: settings.aspect }))} className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors motion-reduce:transition-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600">{_alloW2T("image_editor.ui.center_and_reset_zoom", "Center and reset zoom")}</button>
             </React.Fragment>
           )}
         </div>
@@ -602,8 +608,8 @@ function ImageAssetEditor(props) {
 
       {error && <p role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-bold text-red-800">{error}</p>}
       <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" onClick={apply} disabled={busy} className="min-h-11 rounded-xl bg-fuchsia-700 px-4 py-2 text-sm font-black text-white hover:bg-fuchsia-800 transition-colors motion-reduce:transition-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 focus-visible:ring-offset-2">{busy ? 'Preparing image…' : 'Use edited image'}</button>
-        <button type="button" onClick={() => typeof props.onCancel === 'function' && props.onCancel()} disabled={busy} className="min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors motion-reduce:transition-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500">Cancel</button>
+        <button type="button" onClick={apply} disabled={busy} className="min-h-11 rounded-xl bg-fuchsia-700 px-4 py-2 text-sm font-black text-white hover:bg-fuchsia-800 transition-colors motion-reduce:transition-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 focus-visible:ring-offset-2">{busy ? _alloW2T("image_editor.ui.preparing_image", "Preparing image…") : _alloW2T("image_editor.ui.use_edited_image", "Use edited image")}</button>
+        <button type="button" onClick={() => typeof props.onCancel === 'function' && props.onCancel()} disabled={busy} className="min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors motion-reduce:transition-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500">{_alloW2T("image_editor.ui.cancel", "Cancel")}</button>
       </div>
     </section>
   );

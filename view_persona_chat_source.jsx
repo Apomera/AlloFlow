@@ -1832,7 +1832,7 @@ function PersonaChatView(props) {
                                             </div>
                                             <div>
                                                 <div className="mb-1 flex justify-between font-bold"><span>{t('common.xp') || 'XP'}</span><span>{xp}/300</span></div>
-                                                <div role="progressbar" aria-label={t('persona.xp_progress', { name: char?.name, xp }) || `${char?.name || 'Character'} XP`} aria-valuemin={0} aria-valuemax={300} aria-valuenow={xp} aria-valuetext={`${xp} of 300 XP`} className="h-2 overflow-hidden rounded-full border border-slate-300 bg-white">
+                                                <div role="progressbar" aria-label={t('persona.xp_progress', { name: char?.name, xp }) || `${char?.name || 'Character'} XP`} aria-valuemin={0} aria-valuemax={300} aria-valuenow={xp} aria-valuetext={(t('persona.xp_of_max', { xp, max: 300 }) || '{xp} of {max} XP').replace('{xp}', String(xp)).replace('{max}', '300')} className="h-2 overflow-hidden rounded-full border border-slate-300 bg-white">
                                                     <div className="h-full bg-amber-500" style={{ width: `${Math.max(0, Math.min(100, (xp / 300) * 100))}%` }} />
                                                 </div>
                                             </div>
@@ -2405,7 +2405,7 @@ function PersonaChatView(props) {
                                     <span className="text-xs text-slate-600">/ 300</span>
                                 </div>
                             </div>
-                            <div role="progressbar" aria-label={t('common.xp') || 'Experience points'} aria-valuemin={0} aria-valuemax={300} aria-valuenow={singleXp} aria-valuetext={`${singleXp} of 300 XP`} className="w-16 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div role="progressbar" aria-label={t('common.xp') || 'Experience points'} aria-valuemin={0} aria-valuemax={300} aria-valuenow={singleXp} aria-valuetext={(t('persona.xp_of_max', { xp: singleXp, max: 300 }) || '{xp} of {max} XP').replace('{xp}', String(singleXp)).replace('{max}', '300')} className="w-16 h-1.5 bg-slate-200 rounded-full overflow-hidden">
                                 <div
                                     className="h-full bg-gradient-to-r from-yellow-400 to-amber-500 transition-all motion-reduce:transition-none duration-500"
                                     style={{ width: `${Math.min(100, (singleXp / 300) * 100)}%` }}

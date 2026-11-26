@@ -1,5 +1,20 @@
 // Shared authoring controls address the fields consumed by views/exporters.
 const RESOURCE_IMAGE_FIELDS = new Set(['image', 'imageUrl', 'iconUrl', 'visualImage', 'avatarUrl', 'portrait', 'sceneImage', 'leftImageUrl', 'rightImageUrl', 'coverImage', 'backgroundImage', 'referenceImage', 'imageSrc']);
+function _riT(tProp, key, fallback, params) {
+  const fn = typeof tProp === 'function' ? tProp : (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  let out = null;
+  if (fn) {
+    try {
+      const val = params ? fn(key, params) : fn(key);
+      if (typeof val === 'string' && val && val !== key) out = val;
+    } catch (_) {}
+  }
+  if (!out) out = fallback;
+  if (params && typeof out === 'string') {
+    Object.keys(params).forEach(k => { out = out.split('{' + k + '}').join(String(params[k])); });
+  }
+  return out;
+}
 const _riGet = (value, path) => path.reduce((node, key) => node == null ? undefined : node[key], value);
 function _riSet(value, path, next) {
   if (!path.length) return next;
@@ -12,9 +27,10 @@ function _riSet(value, path, next) {
 const _riLabel = node => String(node?.term || node?.word || node?.label || node?.title || node?.name || node?.event || node?.question || node?.caption || (typeof node?.content === 'string' ? node.content : '') || '').slice(0, 140);
 const _riIdentity = node => String(node?.entryId || node?.glossaryEntryId || node?.id || node?.term || node?.word || node?.name || node?.event || node?.question || node?.label || '');
 function _riImageStamp(image) { let hash = 2166136261; for (let i = 0; i < image.length; i++) hash = Math.imul(hash ^ image.charCodeAt(i), 16777619); return image.length + ':' + (hash >>> 0); }
-function resourceImageSlots(resource) {
+function resourceImageSlots(resource, t) {
   if (!resource || typeof resource !== 'object') return [];
   const slots = [], seen = new Set();
+  const tr = (key, fallback, params) => _riT(t, key, fallback, params);
   const htmlSlots = (html, path) => {
     if (!/<(?:img|figure)\b/i.test(html) || typeof DOMParser === 'undefined') return;
     const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -22,7 +38,7 @@ function resourceImageSlots(resource) {
     nodes.forEach((node, htmlIndex) => {
       const key = JSON.stringify(path) + ':html:' + htmlIndex;
       const ownerId = node.id || node.parentElement?.id || 'html-' + htmlIndex + ':' + _riImageStamp((node.parentElement?.textContent || '').slice(0, 500));
-      slots.push({ key, path, field: 'html', htmlIndex, htmlSource: html, ownerId, value: node.getAttribute('src') || '', alt: node.getAttribute('alt') || node.getAttribute('data-allo-alt') || '', label: node.getAttribute('alt') || node.getAttribute('data-allo-alt') || 'Document image ' + (htmlIndex + 1) });
+      slots.push({ key, path, field: 'html', htmlIndex, htmlSource: html, ownerId, value: node.getAttribute('src') || '', alt: node.getAttribute('alt') || node.getAttribute('data-allo-alt') || '', label: node.getAttribute('alt') || node.getAttribute('data-allo-alt') || tr('resource_images.slot_document_image', 'Document image {n}', { n: htmlIndex + 1 }) });
     });
   };
   const add = (path, label, altKey) => {
@@ -34,34 +50,34 @@ function resourceImageSlots(resource) {
     const field = path[path.length - 1];
     const altField = altKey || (field === 'iconUrl' ? 'iconAlt' : field === 'visualImage' ? 'visualAlt' : ['glossary', 'word-sounds', 'concept-sort'].includes(resource.type) ? 'imageAlt' : resource.type === 'timeline' || path.includes('panels') ? 'alt' : ('alt' in (owner || {}) ? 'alt' : 'altText'));
     const ownerId = path.map((_, index) => index ? _riIdentity(_riGet(resource, path.slice(0, index))) : '').filter(Boolean).join('|');
-    slots.push({ key, path, field, ownerId, label: label || _riLabel(owner) || 'Image ' + (slots.length + 1),
+    slots.push({ key, path, field, ownerId, label: label || _riLabel(owner) || tr('resource_images.slot_image', 'Image {n}', { n: slots.length + 1 }),
       value: value || '', alt: String(owner?.[altField] || ''), altField });
   };
-  const entries = (array, path, field, label) => (Array.isArray(array) ? array : []).forEach((entry, i) => {
-    if (entry && typeof entry === 'object') add([...path, i, field], _riLabel(entry) || label + ' ' + (i + 1));
+  const entries = (array, path, field, labelKey, labelFallback) => (Array.isArray(array) ? array : []).forEach((entry, i) => {
+    if (entry && typeof entry === 'object') add([...path, i, field], _riLabel(entry) || tr(labelKey, labelFallback + ' {n}', { n: i + 1 }));
   });
   const data = resource.data;
-  if (['glossary', 'word-sounds'].includes(resource.type)) entries(data, ['data'], 'image', 'Word');
-  if (resource.type === 'word-sounds' && (!Array.isArray(data) || !data.length)) entries(resource.wsPreloadedWords, ['wsPreloadedWords'], 'image', 'Word');
-  if (['timeline', 'concept-sort'].includes(resource.type)) entries(data?.items, ['data', 'items'], 'image', 'Item');
-  if (resource.type === 'anchor-chart') entries(data?.sections, ['data', 'sections'], 'iconUrl', 'Section');
-  if (resource.type === 'memory-aid') entries(data?.cards, ['data', 'cards'], 'visualImage', 'Memory aid');
-  if (resource.type === 'applied-challenge') add(['data', 'visual', 'image'], 'Scenario illustration', 'alt');
+  if (['glossary', 'word-sounds'].includes(resource.type)) entries(data, ['data'], 'image', 'resource_images.slot_word', 'Word');
+  if (resource.type === 'word-sounds' && (!Array.isArray(data) || !data.length)) entries(resource.wsPreloadedWords, ['wsPreloadedWords'], 'image', 'resource_images.slot_word', 'Word');
+  if (['timeline', 'concept-sort'].includes(resource.type)) entries(data?.items, ['data', 'items'], 'image', 'resource_images.slot_item', 'Item');
+  if (resource.type === 'anchor-chart') entries(data?.sections, ['data', 'sections'], 'iconUrl', 'resource_images.slot_section', 'Section');
+  if (resource.type === 'memory-aid') entries(data?.cards, ['data', 'cards'], 'visualImage', 'resource_images.slot_memory_aid', 'Memory aid');
+  if (resource.type === 'applied-challenge') add(['data', 'visual', 'image'], tr('resource_images.slot_scenario_illustration', 'Scenario illustration'), 'alt');
   if (resource.type === 'image') {
-    if (data?.visualPlan?.panels?.length) entries(data.visualPlan.panels, ['data', 'visualPlan', 'panels'], 'imageUrl', 'Panel');
-    else add(['data', 'imageUrl'], 'Lesson image', 'altText');
+    if (data?.visualPlan?.panels?.length) entries(data.visualPlan.panels, ['data', 'visualPlan', 'panels'], 'imageUrl', 'resource_images.slot_panel', 'Panel');
+    else add(['data', 'imageUrl'], tr('resource_images.slot_lesson_image', 'Lesson image'), 'altText');
   }
   if (resource.type === 'quiz' && Array.isArray(data?.questions)) data.questions.forEach((q, i) => {
     if (!q || typeof q !== 'object') return;
-    add(['data', 'questions', i, 'imageUrl'], 'Question ' + (i + 1), 'imageAltText');
-    if (Array.isArray(q.options)) q.options.forEach((option, j) => add(['data', 'questions', i, 'optionImageUrls', j], 'Question ' + (i + 1) + ' — choice ' + (j + 1)));
+    add(['data', 'questions', i, 'imageUrl'], tr('resource_images.slot_question', 'Question {n}', { n: i + 1 }), 'imageAltText');
+    if (Array.isArray(q.options)) q.options.forEach((option, j) => add(['data', 'questions', i, 'optionImageUrls', j], tr('resource_images.slot_question_choice', 'Question {n} — choice {choice}', { n: i + 1, choice: j + 1 })));
   });
   if (resource.type === 'adventure') {
-    add(['data', 'sceneImage'], 'Current scene', 'sceneImageAlt');
-    entries(data?.characters, ['data', 'characters'], 'portrait', 'Character');
-    entries(data?.inventory, ['data', 'inventory'], 'image', 'Inventory');
+    add(['data', 'sceneImage'], tr('resource_images.slot_current_scene', 'Current scene'), 'sceneImageAlt');
+    entries(data?.characters, ['data', 'characters'], 'portrait', 'resource_images.slot_character', 'Character');
+    entries(data?.inventory, ['data', 'inventory'], 'image', 'resource_images.slot_inventory', 'Inventory');
   }
-  if (resource.type === 'persona') entries(Array.isArray(data) ? data : data?.characters, Array.isArray(data) ? ['data'] : ['data', 'characters'], 'avatarUrl', 'Character');
+  if (resource.type === 'persona') entries(Array.isArray(data) ? data : data?.characters, Array.isArray(data) ? ['data'] : ['data', 'characters'], 'avatarUrl', 'resource_images.slot_character', 'Character');
   // Existing fields in other schemas (DBQ, diagrams, cards, document blocks).
   // Do not walk backups, credits, or drawing internals.
   const visit = (node, path, depth) => {
@@ -74,7 +90,7 @@ function resourceImageSlots(resource) {
         if (value && typeof value === 'object') visit(value, next, depth + 1);
         else if (!(resource.type === 'image' && path.length === 1 && key === 'imageUrl' && data?.visualPlan?.panels?.length)) add(next);
       } else if (['images', 'optionImageUrls', 'answerImageUrls', 'evidenceImageUrls'].includes(key) && value && typeof value === 'object') {
-        Object.keys(value).forEach(id => add([...next, Array.isArray(value) ? Number(id) : id], _riLabel(node) || 'Image ' + id));
+        Object.keys(value).forEach(id => add([...next, Array.isArray(value) ? Number(id) : id], _riLabel(node) || tr('resource_images.slot_image', 'Image {n}', { n: id })));
       } else if (typeof value === 'object' || (typeof value === 'string' && /<(?:img|figure)\b/i.test(value))) visit(value, next, depth + 1);
     });
   };
@@ -161,28 +177,29 @@ function resourceDrawingWhiteboardUrl(loc, token, hostOrigin) {
 
 // A separate channel, the exact popup, both origins and a one-time token bind the
 // reply to its slot; it never creates an extra history resource.
-function openResourceDrawing({ scene, title, onSave, onCancel, onError, onStatus }) {
+function openResourceDrawing({ scene, title, onSave, onCancel, onError, onStatus, t }) {
+  const tr = (key, fallback, params) => _riT(t, key, fallback, params);
   const token = window.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
   const hostOrigin = (typeof window.origin === 'string' && window.origin) || window.location.origin;
   const url = resourceDrawingWhiteboardUrl(window.location, token, hostOrigin), base = url.origin;
   const popup = window.open(url.href, '_blank', 'width=1120,height=800');
-  if (!popup) { onError?.(new Error('Allow pop-ups for AlloFlow, then choose Draw again.')); return () => {}; }
+  if (!popup) { onError?.(new Error(tr('resource_images.allow_popups', 'Allow pop-ups for AlloFlow, then choose Draw again.'))); return () => {}; }
   let done = false, saving = false, connected = false, cancelRequested = false;
   const post = payload => { try { popup.postMessage({ ...payload, token }, base); } catch (_) {} };
   const cleanup = () => { done = true; window.removeEventListener('message', receive); clearInterval(closedTimer); clearTimeout(connectTimer); clearTimeout(slowTimer); };
   const receive = async event => {
     if (done || event.source !== popup || event.origin !== base || event.data?.token !== token) return;
     const data = event.data;
-    if (data.type === 'alloasset-hello') { connected = true; clearTimeout(connectTimer); clearTimeout(slowTimer); onStatus?.('Draw in the Whiteboard, then choose Use drawing.'); post({ type: 'alloasset-ack', title, scene: validResourceDrawingScene(scene) ? scene : null }); return; }
+    if (data.type === 'alloasset-hello') { connected = true; clearTimeout(connectTimer); clearTimeout(slowTimer); onStatus?.(tr('resource_images.draw_in_whiteboard', 'Draw in the Whiteboard, then choose Use drawing.')); post({ type: 'alloasset-ack', title, scene: validResourceDrawingScene(scene) ? scene : null }); return; }
     if (data.type === 'alloasset-closed') { cleanup(); onCancel?.(); return; }
     if (data.type !== 'alloasset-save' || saving) return;
     saving = true;
     try {
       const png = normalizeRasterDataUrl(data.png);
-      if (!png || !validResourceDrawingScene(data.scene)) throw Error('The drawing is too large to save as an editable image. Remove large embedded photos and try again.');
+      if (!png || !validResourceDrawingScene(data.scene)) throw Error(tr('resource_images.drawing_too_large', 'The drawing is too large to save as an editable image. Remove large embedded photos and try again.'));
       const accepted = await onSave({ dataUrl: png, scene: data.scene });
       if (done) return;
-      if (accepted === false) throw Error('This image changed while the drawing was open. Export your drawing or reopen the image slot.');
+      if (accepted === false) throw Error(tr('resource_images.image_changed_while_open', 'This image changed while the drawing was open. Export your drawing or reopen the image slot.'));
       post({ type: 'alloasset-saved' }); cleanup();
     } catch (error) { post({ type: 'alloasset-error', message: error.message }); onError?.(error, { recoverable: true }); }
     finally { saving = false; if (cancelRequested && !done) { post({ type: 'alloasset-disconnected' }); cleanup(); } }
@@ -191,13 +208,15 @@ function openResourceDrawing({ scene, title, onSave, onCancel, onError, onStatus
   const closedTimer = setInterval(() => { if (popup.closed && !saving) { cleanup(); onCancel?.(); } }, 700);
   // The Whiteboard downloads Excalidraw before it says hello, so a slow network is
   // not a failure yet; a window with no link back (some desktop shells) never will.
-  const slowTimer = setTimeout(() => { if (!connected && !done) onStatus?.('Still connecting to the Whiteboard. If it says it has no link back to AlloFlow, choose Export PNG there, then Upload image here.'); }, 8000);
-  const connectTimer = setTimeout(() => { if (!connected && !done) { cleanup(); onError?.(Error('The Whiteboard could not connect. You can still draw there: choose Export PNG, then Upload image here.')); } }, 30000);
+  const slowTimer = setTimeout(() => { if (!connected && !done) onStatus?.(tr('resource_images.whiteboard_still_connecting', 'Still connecting to the Whiteboard. If it says it has no link back to AlloFlow, choose Export PNG there, then Upload image here.')); }, 8000);
+  const connectTimer = setTimeout(() => { if (!connected && !done) { cleanup(); onError?.(Error(tr('resource_images.whiteboard_connect_failed', 'The Whiteboard could not connect. You can still draw there: choose Export PNG, then Upload image here.'))); } }, 30000);
   popup.focus?.();
   return () => { if (saving) { cancelRequested = true; return; } if (!done) { post({ type: 'alloasset-disconnected' }); cleanup(); } };
 }
 
-function ResourceImageInput({ label = 'Image', value = '', scene, alt = '', disabled = false, onApply }) {
+function ResourceImageInput({ label, value = '', scene, alt = '', disabled = false, onApply, t }) {
+  const tr = (key, fallback, params) => _riT(t, key, fallback, params);
+  const resolvedLabel = label || tr('resource_images.default_label', 'Image');
   const [editor, setEditor] = React.useState(null), [description, setDescription] = React.useState(alt);
   const [message, setMessage] = React.useState(''), [isError, setIsError] = React.useState(false), [busy, setBusy] = React.useState(false);
   const alive = React.useRef(true), cancelDrawing = React.useRef(null), trigger = React.useRef(null), openerRef = React.useRef(null);
@@ -216,56 +235,57 @@ function ResourceImageInput({ label = 'Image', value = '', scene, alt = '', disa
     if (!alive.current || disabledRef.current) return false;
     const accepted = await onApply({ ...result, alt: descriptionRef.current });
     if (!alive.current) return accepted !== false;
-    if (accepted === false) { setIsError(true); setMessage('This image changed. Reopen its controls and try again.'); setBusy(false); return false; }
-    setEditor(null); setIsError(false); setMessage('Image saved.'); setBusy(false); restoreOpenerFocus(); return true;
+    if (accepted === false) { setIsError(true); setMessage(tr('resource_images.image_changed_reopen', 'This image changed. Reopen its controls and try again.')); setBusy(false); return false; }
+    setEditor(null); setIsError(false); setMessage(tr('resource_images.image_saved', 'Image saved.')); setBusy(false); restoreOpenerFocus(); return true;
   };
   const button = 'min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-50';
   return <section className="rounded-xl border border-slate-300 bg-white p-3 text-slate-900" data-resource-image-input>
-    <h4 className="mb-2 font-bold">{label}</h4>
+    <h4 className="mb-2 font-bold">{resolvedLabel}</h4>
     {value && <img src={value} alt={alt || ''} className="mb-3 max-h-40 max-w-full rounded object-contain" />}
-    <label className="block text-sm">Image description
+    <label className="block text-sm">{tr('resource_images.image_description_label', 'Image description')}
       <textarea value={description} maxLength={1600} disabled={disabled || busy} onChange={event => setDescription(event.target.value)} className="mt-1 block min-h-16 w-full rounded border border-slate-400 p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" />
     </label>
     <div className="my-2 flex flex-wrap gap-2">
       {/* Stays usable while a drawing is pending: Export PNG + upload is the fallback when the Whiteboard cannot link back. */}
-      <ImageAssetPicker label="Upload image" disabled={disabled} onLoaded={result => { cancelDrawing.current?.(); cancelDrawing.current = null; if (typeof document !== 'undefined' && document.activeElement && document.activeElement !== document.body && document.activeElement !== document.documentElement) { openerRef.current = document.activeElement; } setBusy(false); setIsError(false); setEditor(result); setMessage(''); }} onError={error => { setIsError(true); setMessage(error.message); }} />
+      <ImageAssetPicker label={tr('resource_images.upload_image', 'Upload image')} disabled={disabled} onLoaded={result => { cancelDrawing.current?.(); cancelDrawing.current = null; if (typeof document !== 'undefined' && document.activeElement && document.activeElement !== document.body && document.activeElement !== document.documentElement) { openerRef.current = document.activeElement; } setBusy(false); setIsError(false); setEditor(result); setMessage(''); }} onError={error => { setIsError(true); setMessage(error.message); }} />
       <button ref={trigger} type="button" className={button} disabled={disabled || busy} onClick={() => {
         cancelDrawing.current?.();
         openerRef.current = trigger.current;
-        setBusy(true); setIsError(false); setMessage('Draw in the Whiteboard, then choose Use drawing.');
-        cancelDrawing.current = openResourceDrawing({ scene, title: label, onSave: finish,
-          onCancel: () => { if (alive.current) { setBusy(false); setIsError(false); setMessage('Drawing closed.'); restoreOpenerFocus(); } },
+        setBusy(true); setIsError(false); setMessage(tr('resource_images.draw_in_whiteboard', 'Draw in the Whiteboard, then choose Use drawing.'));
+        cancelDrawing.current = openResourceDrawing({ scene, title: resolvedLabel, t, onSave: finish,
+          onCancel: () => { if (alive.current) { setBusy(false); setIsError(false); setMessage(tr('resource_images.drawing_closed', 'Drawing closed.')); restoreOpenerFocus(); } },
           onError: (error, meta) => { if (alive.current) { if (!meta?.recoverable) setBusy(false); setIsError(true); setMessage(error.message); } },
           onStatus: text => { if (alive.current) { setIsError(false); setMessage(text); } } });
-      }}>{scene ? 'Edit drawing' : 'Draw with Excalidraw'}</button>
+      }}>{scene ? tr('resource_images.edit_drawing', 'Edit drawing') : tr('resource_images.draw_with_excalidraw', 'Draw with Excalidraw')}</button>
       {value && <button type="button" className={button} disabled={disabled || busy} onClick={() => {
         setBusy(true); setIsError(false);
-        finish({ dataUrl: value, scene }).catch(error => { if (alive.current) { setBusy(false); setIsError(true); setMessage(error?.message || 'The image description could not be saved.'); } });
-      }}>Save description</button>}
+        finish({ dataUrl: value, scene }).catch(error => { if (alive.current) { setBusy(false); setIsError(true); setMessage(error?.message || tr('resource_images.description_save_failed', 'The image description could not be saved.')); } });
+      }}>{tr('resource_images.save_description', 'Save description')}</button>}
     </div>
-    {editor && <ImageAssetEditor sourceDataUrl={editor.dataUrl} onApply={result => finish(result).catch(error => { if (alive.current) { setIsError(true); setMessage(error?.message || 'The image could not be saved.'); } })} onCancel={() => { setEditor(null); restoreOpenerFocus(); }} />}
+    {editor && <ImageAssetEditor sourceDataUrl={editor.dataUrl} onApply={result => finish(result).catch(error => { if (alive.current) { setIsError(true); setMessage(error?.message || tr('resource_images.image_save_failed', 'The image could not be saved.')); } })} onCancel={() => { setEditor(null); restoreOpenerFocus(); }} />}
     <p className={isError ? 'text-sm font-semibold text-red-700' : 'text-sm text-slate-700'} role={isError ? 'alert' : 'status'}>{message}</p>
   </section>;
 }
 
-function ResourceImagesPanel({ resource, onUpdateResource, disabled = false, instanceId = '' }) {
+function ResourceImagesPanel({ resource, onUpdateResource, disabled = false, instanceId = '', t }) {
+  const tr = (key, fallback, params) => _riT(t, key, fallback, params);
   const [open, setOpen] = React.useState(false);
   const current = React.useRef(resource); current.current = resource;
-  const slots = resourceImageSlots(resource);
+  const slots = resourceImageSlots(resource, t);
   const [enabled, setEnabled] = React.useState(() => (typeof window !== 'undefined' && window.AlloImageGeneration?.isEnabled) ? window.AlloImageGeneration.isEnabled() : false);
   React.useEffect(() => (typeof window !== 'undefined' && typeof window.AlloImageGeneration?.subscribe === 'function') ? window.AlloImageGeneration.subscribe(setEnabled) : undefined, []);
   if (!slots.length) return null;
   return <div className="no-print mb-4 rounded-xl border border-slate-300 bg-slate-50 p-3 text-slate-900" data-resource-images>
-    <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="min-h-11 rounded px-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">Resource images ({slots.length}) — upload or draw</button>
-    {!enabled && <p className="px-2 text-sm text-slate-600">AI image generation is off. Add your own images below.</p>}
+    <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="min-h-11 rounded px-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{tr('resource_images.panel_toggle', 'Resource images ({count}) — upload or draw', { count: slots.length })}</button>
+    {!enabled && <p className="px-2 text-sm text-slate-600">{tr('resource_images.ai_off_note', 'AI image generation is off. Add your own images below.')}</p>}
     {open && <div className="mt-3 grid gap-3 sm:grid-cols-2">
       {slots.map(slot => {
         const saved = resource.imageAssets?.[slot.key];
         const ownsSaved = saved?.imageStamp === _riImageStamp(slot.value) && saved?.ownerId === slot.ownerId;
         const scene = ownsSaved ? saved.scene : (resource.type === 'image' && slot.path.length === 2 ? resource.data?.whiteboardScene : null);
-        return <ResourceImageInput key={slot.key + ':' + slot.ownerId} label={slot.label} value={slot.value} alt={ownsSaved ? saved.alt : slot.alt} scene={scene} disabled={disabled}
+        return <ResourceImageInput key={slot.key + ':' + slot.ownerId} label={slot.label} value={slot.value} alt={ownsSaved ? saved.alt : slot.alt} scene={scene} disabled={disabled} t={t}
           onApply={result => {
-            const live = resourceImageSlots(current.current).find(item => item.key === slot.key);
+            const live = resourceImageSlots(current.current, t).find(item => item.key === slot.key);
             if (!live || live.value !== slot.value || live.ownerId !== slot.ownerId) return false;
             if (slot.field === 'html' && live.htmlSource !== slot.htmlSource) return false;
             return onUpdateResource(resource.id, previous => replaceResourceImage(previous, slot, result), { instanceId });

@@ -1219,7 +1219,7 @@
               }))
             );
           }))
-          : h('p', null, tr('learning_web_explorer.outline.empty', 'No nodes to list.'))
+          : h('p', null, tr('learning_web_explorer.outline_empty', 'No nodes to list.'))
       ),
       h('section', { 'aria-labelledby': ids.relationships, style: { marginTop: 20 } },
         h('h3', { id: ids.relationships }, tr('learning_web_explorer.relationships', 'Relationships')),
@@ -1235,7 +1235,7 @@
             h('tbody', null, graph.edges.length ? graph.edges.map(function (edge) {
               var from = byId[edge.fromId], to = byId[edge.toId];
               var detailSources = uniqueSorted((edge.sourceDetails || []).map(function (detail) { return detail.provider || detail.title || detail.graphKind; }));
-              var source = detailSources.length ? detailSources.join(', ') : (edge.provenance && (edge.provenance.provider || edge.provenance.attribution) || edge.attributionSource || tr('learning_web_explorer.source.none', 'Not supplied'));
+              var source = detailSources.length ? detailSources.join(', ') : (edge.provenance && (edge.provenance.provider || edge.provenance.attribution) || edge.attributionSource || tr('learning_web_explorer.source_none', 'Not supplied'));
               return h('tr', { key: edge.id, 'data-learning-web-edge-row': edge.id },
                 h('td', null, from ? from.label : edge.fromId),
                 h('td', null, humanize(edge.type)),
@@ -1250,7 +1250,7 @@
                   'data-learning-web-edge-select': edge.id
                 }, tr('learning_web_explorer.inspect', 'Inspect')))
               );
-            }) : h('tr', null, h('td', { colSpan: 5 }, tr('learning_web_explorer.relationships.empty', 'No relationships to list.'))))
+            }) : h('tr', null, h('td', { colSpan: 5 }, tr('learning_web_explorer.relationships_empty', 'No relationships to list.'))))
           )
         )
       )

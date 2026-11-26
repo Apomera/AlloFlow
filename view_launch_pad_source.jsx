@@ -1,5 +1,18 @@
+var _alloS2PropT = null;
+function _alloS2T(key, fallback, params) {
+  var fn = (typeof _alloS2PropT === 'function' ? _alloS2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 
-function LaunchPadView(props) {
+function LaunchPadView(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   var React = window.React;
   var useState = React.useState;
   var useContext = React.useContext;
@@ -256,7 +269,7 @@ function LaunchPadView(props) {
     return {
       whisper: { phase: iosCanvas ? 'unsupported' : (whisperReady ? 'ready' : 'idle'), progress: null },
       kokoro: { phase: iosCanvas ? 'unsupported' : (kokoroReady ? 'ready' : 'idle'), progress: null },
-      message: iosCanvas ? 'On iPhone or iPad Canvas, use Gemini or Browser speech and the browser read-aloud voice to keep this session stable.' : (whisperReady || kokoroReady ? 'Previously downloaded offline voice tools are ready.' : '')
+      message: iosCanvas ? _alloS2T("launch_pad.ui.on_iphone_or_ipad_canvas_use", "On iPhone or iPad Canvas, use Gemini or Browser speech and the browser read-aloud voice to keep this session stable.") : (whisperReady || kokoroReady ? _alloS2T("launch_pad.ui.previously_downloaded_offline_voice_tools_ar", "Previously downloaded offline voice tools are ready.") : '')
     };
   });
   var voiceSetup = _voiceSetup[0];
@@ -679,9 +692,9 @@ function LaunchPadView(props) {
   // Always show both names when they differ, matching the header picker. The
   // separator avoids nested parentheses for regional language variants.
   var LP_PROVENANCE_SUFFIX = {
-    'english-passthrough': ' [English text, not yet translated]',
-    'partial-draft': ' [partial draft, needs a native reviewer]',
-    'needs-repair': ' [known errors, needs a native reviewer]'
+    'english-passthrough': (" " + _alloS2T("launch_pad.ui.english_text_not_yet_translated", "[English text, not yet translated]")),
+    'partial-draft': (" " + _alloS2T("launch_pad.ui.partial_draft_needs_a_native_reviewer", "[partial draft, needs a native reviewer]")),
+    'needs-repair': (" " + _alloS2T("launch_pad.ui.known_errors_needs_a_native_reviewer", "[known errors, needs a native reviewer]"))
   };
   function lpLangLabel(entry) {
     if (!entry) return '';
@@ -781,7 +794,7 @@ function LaunchPadView(props) {
     return <span className={iconProps.className || ''} aria-hidden="true">{iconProps.fallback || '\u25c7'}</span>;
   }
   return (
-        <div ref={launchPadRef} className="lp-root" data-alloflow-launch-pad="true" role="region" aria-label="Choose how to use AlloFlow" style={{
+        <div ref={launchPadRef} className="lp-root" data-alloflow-launch-pad="true" role="region" aria-label={_alloS2T("launch_pad.ui.choose_how_to_use_alloflow", "Choose how to use AlloFlow")} style={{
           position: 'fixed', inset: 0, zIndex: 2147483000,
           display: 'flex', flexDirection: 'column', alignItems: 'center',
           backgroundColor: '#080d1d',
@@ -933,18 +946,18 @@ function LaunchPadView(props) {
                 type="button"
                 onClick={openAIBackendSettings}
                 className="lp-ai-settings"
-                aria-label={aiSettingsLoadStatus === 'error' ? 'Retry AI setup' : aiSettingsLoadStatus === 'loading' ? 'Loading AI setup' : 'AI setup — AI Backend Settings'}
+                aria-label={aiSettingsLoadStatus === 'error' ? _alloS2T("launch_pad.ui.retry_ai_setup", "Retry AI setup") : aiSettingsLoadStatus === 'loading' ? _alloS2T("launch_pad.ui.loading_ai_setup", "Loading AI setup") : _alloS2T("launch_pad.ui.ai_setup_ai_backend_settings", "AI setup — AI Backend Settings")}
                 aria-describedby="launch-pad-ai-settings-status"
                 aria-busy={aiSettingsLoadStatus === 'loading'}
                 aria-disabled={aiSettingsLoadStatus === 'loading'}
-                title={aiSettingsLoadStatus === 'error' ? 'Retry AI setup' : 'AI setup'}
+                title={aiSettingsLoadStatus === 'error' ? _alloS2T("launch_pad.ui.retry_ai_setup", "Retry AI setup") : _alloS2T("launch_pad.ui.ai_setup", "AI setup")}
                 style={{ cursor: aiSettingsLoadStatus === 'loading' ? 'wait' : 'pointer', opacity: aiSettingsLoadStatus === 'loading' ? 0.75 : 1 }}
               >
                 <Unplug size={15} aria-hidden="true" />
-                <span>{aiSettingsLoadStatus === 'error' ? 'Retry AI setup' : aiSettingsLoadStatus === 'loading' ? 'Loading AI setup…' : 'AI setup'}</span>
+                <span>{aiSettingsLoadStatus === 'error' ? _alloS2T("launch_pad.ui.retry_ai_setup", "Retry AI setup") : aiSettingsLoadStatus === 'loading' ? _alloS2T("launch_pad.ui.loading_ai_setup_2", "Loading AI setup…") : _alloS2T("launch_pad.ui.ai_setup", "AI setup")}</span>
               </button>
               <span id="launch-pad-ai-settings-status" className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-                {aiSettingsLoadStatus === 'loading' ? 'Loading AI setup.' : aiSettingsLoadStatus === 'error' ? 'AI setup could not open. Activate Retry AI setup to try again.' : ''}
+                {aiSettingsLoadStatus === 'loading' ? _alloS2T("launch_pad.ui.loading_ai_setup_3", "Loading AI setup.") : aiSettingsLoadStatus === 'error' ? _alloS2T("launch_pad.ui.ai_setup_could_not_open_activate", "AI setup could not open. Activate Retry AI setup to try again.") : ''}
               </span>
             </>
           )}
@@ -1177,7 +1190,7 @@ function LaunchPadView(props) {
                     <button
                       type="button"
                       onClick={() => setMicBannerDismissed(true)}
-                      aria-label="Skip Voice Access setup"
+                      aria-label={_alloS2T("launch_pad.ui.skip_voice_access_setup", "Skip Voice Access setup")}
                       style={{
                         padding: '10px 24px', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.2)',
                         cursor: 'pointer', background: 'rgba(255,255,255,0.06)',
@@ -1201,12 +1214,12 @@ function LaunchPadView(props) {
               </div>
               <div className="lp-voice-grid">
                 <div className="lp-voice-option">
-                  <div><strong className="lp-voice-option-title"><LaunchPadIcon name="Mic" size={15} />Whisper speech recognition</strong><span id="launch-pad-whisper-desc" style={{ display: 'block', color: '#e0e7ff', fontSize: '10px', lineHeight: 1.5, marginTop: '3px' }}>Improves private, offline-capable voice input after the model is ready.</span></div>
-                  <button type="button" className="lp-download-button" aria-describedby="launch-pad-whisper-desc" aria-busy={voiceSetup.whisper.phase === 'loading'} disabled={voiceSetup.whisper.phase === 'loading' || voiceSetup.whisper.phase === 'ready' || voiceSetup.whisper.phase === 'unsupported'} onClick={downloadWhisperFromLaunchPad}>{voiceSetup.whisper.phase === 'ready' ? '✓ Whisper ready' : voiceSetup.whisper.phase === 'unsupported' ? (iosCanvas ? 'Use Gemini on iPhone Canvas' : 'Whisper unavailable for this language') : voiceSetup.whisper.phase === 'loading' ? (voiceSetup.whisper.progress == null ? 'Preparing Whisper…' : 'Downloading Whisper · ' + voiceSetup.whisper.progress + '%') : voiceSetup.whisper.phase === 'error' ? 'Retry Whisper download' : 'Download Whisper'}</button>
+                  <div><strong className="lp-voice-option-title"><LaunchPadIcon name="Mic" size={15} />{_alloS2T("launch_pad.ui.whisper_speech_recognition", "Whisper speech recognition")}</strong><span id="launch-pad-whisper-desc" style={{ display: 'block', color: '#e0e7ff', fontSize: '10px', lineHeight: 1.5, marginTop: '3px' }}>{_alloS2T("launch_pad.ui.improves_private_offline_capable_voice_input", "Improves private, offline-capable voice input after the model is ready.")}</span></div>
+                  <button type="button" className="lp-download-button" aria-describedby="launch-pad-whisper-desc" aria-busy={voiceSetup.whisper.phase === 'loading'} disabled={voiceSetup.whisper.phase === 'loading' || voiceSetup.whisper.phase === 'ready' || voiceSetup.whisper.phase === 'unsupported'} onClick={downloadWhisperFromLaunchPad}>{voiceSetup.whisper.phase === 'ready' ? _alloS2T("launch_pad.ui.whisper_ready", "✓ Whisper ready") : voiceSetup.whisper.phase === 'unsupported' ? (iosCanvas ? _alloS2T("launch_pad.ui.use_gemini_on_iphone_canvas", "Use Gemini on iPhone Canvas") : _alloS2T("launch_pad.ui.whisper_unavailable_for_this_language", "Whisper unavailable for this language")) : voiceSetup.whisper.phase === 'loading' ? (voiceSetup.whisper.progress == null ? _alloS2T("launch_pad.ui.preparing_whisper", "Preparing Whisper…") : (_alloS2T("launch_pad.ui.downloading_whisper", "Downloading Whisper ·") + " ") + voiceSetup.whisper.progress + '%') : voiceSetup.whisper.phase === 'error' ? _alloS2T("launch_pad.ui.retry_whisper_download", "Retry Whisper download") : _alloS2T("launch_pad.ui.download_whisper", "Download Whisper")}</button>
                 </div>
                 <div className="lp-voice-option">
-                  <div><strong className="lp-voice-option-title"><LaunchPadIcon name="Volume2" size={15} />Kokoro read-aloud</strong><span id="launch-pad-kokoro-desc" style={{ display: 'block', color: '#e0e7ff', fontSize: '10px', lineHeight: 1.5, marginTop: '3px' }}>Downloads the local voice model (about 88 MB) for natural English narration.</span></div>
-                  <button type="button" className="lp-download-button" aria-describedby="launch-pad-kokoro-desc" aria-busy={voiceSetup.kokoro.phase === 'loading'} disabled={voiceSetup.kokoro.phase === 'loading' || voiceSetup.kokoro.phase === 'ready' || voiceSetup.kokoro.phase === 'unsupported'} onClick={downloadKokoroFromLaunchPad}>{voiceSetup.kokoro.phase === 'ready' ? '✓ Kokoro ready' : voiceSetup.kokoro.phase === 'unsupported' ? 'Uses browser voice on iPhone Canvas' : voiceSetup.kokoro.phase === 'loading' ? (voiceSetup.kokoro.progress == null ? 'Preparing Kokoro…' : 'Downloading Kokoro · ' + voiceSetup.kokoro.progress + '%') : voiceSetup.kokoro.phase === 'error' ? 'Retry Kokoro download' : 'Download Kokoro'}</button>
+                  <div><strong className="lp-voice-option-title"><LaunchPadIcon name="Volume2" size={15} />{_alloS2T("launch_pad.ui.kokoro_read_aloud", "Kokoro read-aloud")}</strong><span id="launch-pad-kokoro-desc" style={{ display: 'block', color: '#e0e7ff', fontSize: '10px', lineHeight: 1.5, marginTop: '3px' }}>{_alloS2T("launch_pad.ui.downloads_the_local_voice_model_about", "Downloads the local voice model (about 88 MB) for natural English narration.")}</span></div>
+                  <button type="button" className="lp-download-button" aria-describedby="launch-pad-kokoro-desc" aria-busy={voiceSetup.kokoro.phase === 'loading'} disabled={voiceSetup.kokoro.phase === 'loading' || voiceSetup.kokoro.phase === 'ready' || voiceSetup.kokoro.phase === 'unsupported'} onClick={downloadKokoroFromLaunchPad}>{voiceSetup.kokoro.phase === 'ready' ? _alloS2T("launch_pad.ui.kokoro_ready", "✓ Kokoro ready") : voiceSetup.kokoro.phase === 'unsupported' ? _alloS2T("launch_pad.ui.uses_browser_voice_on_iphone_canvas", "Uses browser voice on iPhone Canvas") : voiceSetup.kokoro.phase === 'loading' ? (voiceSetup.kokoro.progress == null ? _alloS2T("launch_pad.ui.preparing_kokoro", "Preparing Kokoro…") : (_alloS2T("launch_pad.ui.downloading_kokoro", "Downloading Kokoro ·") + " ") + voiceSetup.kokoro.progress + '%') : voiceSetup.kokoro.phase === 'error' ? _alloS2T("launch_pad.ui.retry_kokoro_download", "Retry Kokoro download") : _alloS2T("launch_pad.ui.download_kokoro", "Download Kokoro")}</button>
                 </div>
               </div>
               <p role="status" aria-live="polite" aria-atomic="true" style={{ minHeight: '16px', color: voiceSetup.whisper.phase === 'error' || voiceSetup.kokoro.phase === 'error' ? '#fecaca' : '#bbf7d0', fontSize: '10px', fontWeight: 700, lineHeight: 1.5, margin: '10px 0 0' }}>{voiceSetup.message}</p>

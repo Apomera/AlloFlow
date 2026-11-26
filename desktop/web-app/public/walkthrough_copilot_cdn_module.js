@@ -1724,6 +1724,7 @@
  */
 (function() {
   'use strict';
+  if (typeof window === 'undefined' || !window) return;
   window.AlloModules = window.AlloModules || {};
   var previous = window.AlloModules.WalkthroughScriptSource;
   if (previous && previous.version === 2 && previous.sha256 === "f58caa7553301cea302462813c9fa14b8ba0be0e19d16aaeb57850e4e09aaa81") {
@@ -1770,7 +1771,7 @@
       "n": 8,
       "text": "Copy the Web app URL, which ends in /exec, and paste it below. Connect verifies your existing owner token; public requests cannot claim or reset ownership."
     }
-  ]),
+  ].map(Object.freeze)),
     manifest: "{\n  \"timeZone\": \"America/New_York\",\n  \"dependencies\": {},\n  \"exceptionLogging\": \"STACKDRIVER\",\n  \"runtimeVersion\": \"V8\",\n  \"webapp\": {\n    \"access\": \"ANYONE_ANONYMOUS\",\n    \"executeAs\": \"USER_DEPLOYING\"\n  },\n  \"oauthScopes\": [\n    \"https://www.googleapis.com/auth/userinfo.email\",\n    \"https://www.googleapis.com/auth/drive.file\",\n    \"https://www.googleapis.com/auth/script.send_mail\"\n  ]\n}\n",
     execUrlPattern: '^https://script\\.google\\.com/macros/s/[A-Za-z0-9_-]+/exec$',
     source: "/**\n * AlloFlow Walkthrough Records - principal-owned delivery script.\n *\n * WHAT THIS IS. A small Apps Script that a principal deploys in their OWN\n * Google account. AlloFlow sends it walkthrough feedback the principal has\n * already written and approved. The script writes that feedback to a folder in\n * the principal's own Drive and shares each file with exactly one named teacher\n * account, then sends that teacher a notification containing no feedback text.\n *\n * WHY IT IS SHAPED THIS WAY. The Class Mailbox proves the deployment pattern,\n * but its security model does not transfer: there, possession of a link stands\n * in for a student's identity, which is acceptable for anonymous class traffic\n * and unacceptable for anything about a named staff member. Here the token only\n * authorizes the principal's own tool to write to the principal's own Drive.\n * The TEACHER's identity is enforced by Google at the sharing boundary: the\n * file is Restricted and shared with one address, so opening it requires\n * signing in as that person. A forwarded link grants nothing.\n *\n * WHAT THIS IS NOT. Not an evaluation system of record, not a rating engine,\n * and not a substitute for a district-authorized portal. It stores feedback a\n * human wrote and approved, and it never scores anyone. For a district-run\n * system of record with verified identity, assignments and a tamper-evident\n * audit trail, see apps_script/educator_evaluation/.\n *\n * SCOPES. Drive access is limited to drive.file; email identity verifies owner\n * setup, and send_mail permits the approved teacher notification. Drive consent\n * reads \"see, edit, create and\n * delete only the specific Google Drive files you use with this app\" rather\n * than granting access to the principal's whole Drive. Everything below is\n * designed to stay inside that scope: the working folder id is remembered in\n * Script Properties rather than found by searching Drive, because searching\n * would require broader access.\n */\n\nvar WR_SERVICE = 'alloflow-walkthrough-records';\nvar WR_VERSION = 2;\nvar WR_FOLDER_NAME = 'AlloFlow Walkthrough Records';\nvar WR_PROP_TOKEN = 'wr_admin_token';\nvar WR_PROP_FOLDER = 'wr_folder_id';\nvar WR_PROP_DOMAIN = 'wr_allowed_domain';\nvar WR_MAX_FIELD = 20000;\nvar WR_MAX_FIELDS = 24;\n\nfunction wrProps_() {\n  return PropertiesService.getScriptProperties();\n}\n\nfunction wrJson_(payload) {\n  return ContentService.createTextOutput(JSON.stringify(payload))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction wrError_(code, message) {\n  return { ok: false, code: code, error: message };\n}\n\nfunction wrString_(value, max) {\n  if (typeof value !== 'string') return '';\n  var trimmed = value.trim();\n  return trimmed.length > max ? trimmed.slice(0, max) : trimmed;\n}\n\nfunction wrToken_() {\n  var bytes = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');\n  return bytes.slice(0, 48);\n}\n\nfunction wrEmailOk_(email) {\n  var s = String(email || '');\n  return s.length <= 254 && /^[A-Za-z0-9.!#$%&'*+/=?^_{|}~-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+$/.test(s);\n}\n\nfunction wrDomainOf_(email) {\n  var at = String(email || '').lastIndexOf('@');\n  return at === -1 ? '' : String(email).slice(at + 1).toLowerCase();\n}\n\nfunction wrOwnerEmail_() {\n  try { return String(Session.getEffectiveUser().getEmail() || '').trim().toLowerCase(); } catch (err) { return ''; }\n}\n\nfunction wrActiveFolder_(id) {\n  if (!id) return null;\n  try {\n    var f = DriveApp.getFolderById(id);\n    if (f && (typeof f.isTrashed !== 'function' || !f.isTrashed())) return f;\n  } catch (err) {}\n  return null;\n}\n\n/**\n * The working folder is remembered by id. It is never located by searching\n * Drive, which drive.file would not permit anyway.\n */\nfunction wrFolder_() {\n  var props = wrProps_();\n  var existing = wrActiveFolder_(props.getProperty(WR_PROP_FOLDER));\n  if (existing) return existing;\n  var lock = (typeof LockService !== 'undefined' && LockService && LockService.getScriptLock) ? LockService.getScriptLock() : null;\n  var locked = false;\n  if (lock) {\n    if (!lock.tryLock(10000)) throw new Error('Walkthrough folder setup is busy. Retry shortly.');\n    locked = true;\n  }\n  try {\n    var fresh = wrActiveFolder_(props.getProperty(WR_PROP_FOLDER));\n    if (fresh) return fresh;\n    var folder = DriveApp.createFolder(WR_FOLDER_NAME);\n    folder.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE);\n    if (typeof folder.setShareableByEditors === 'function') folder.setShareableByEditors(false);\n    props.setProperty(WR_PROP_FOLDER, folder.getId());\n    return folder;\n  } finally {\n    if (locked) { try { lock.releaseLock(); } catch (relErr) {} }\n  }\n}\n\nfunction wrTimingSafeEq_(a, b) {\n  var sa = String(a || '');\n  var sb = String(b || '');\n  if (typeof Utilities !== 'undefined' && Utilities && Utilities.DigestAlgorithm && Utilities.DigestAlgorithm.SHA_256 && typeof Utilities.computeDigest === 'function') {\n    var da = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, sa, Utilities.Charset.UTF_8);\n    var db = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, sb, Utilities.Charset.UTF_8);\n    if (da.length !== db.length) return false;\n    var diff = 0;\n    for (var i = 0; i < da.length; i++) diff |= (da[i] ^ db[i]);\n    return diff === 0;\n  }\n  var maxLen = Math.max(sa.length, sb.length);\n  var out = sa.length ^ sb.length;\n  for (var j = 0; j < maxLen; j++) {\n    out |= (sa.charCodeAt(j) || 0) ^ (sb.charCodeAt(j) || 0);\n  }\n  return out === 0;\n}\n\nfunction wrAuthFailBucketKey_() {\n  return 'wr:auth_fail:' + Math.floor(Date.now() / 900000);\n}\n\nfunction wrRateLimited_() {\n  try {\n    var cache = CacheService.getScriptCache();\n    var count = parseInt(cache.get(wrAuthFailBucketKey_()) || '0', 10) || 0;\n    return count >= 20;\n  } catch (e) {\n    return false;\n  }\n}\n\nfunction wrRecordAuthFail_() {\n  try {\n    var cache = CacheService.getScriptCache();\n    var key = wrAuthFailBucketKey_();\n    var count = parseInt(cache.get(key) || '0', 10) || 0;\n    if (count < 20) cache.put(key, String(count + 1), 900);\n  } catch (e) {}\n}\n\nfunction wrAuthorize_(request) {\n  var stored = wrProps_().getProperty(WR_PROP_TOKEN);\n  if (!stored) return wrError_('not_claimed', 'Run setupWalkthroughOwner in the Apps Script editor, then paste the owner token into AlloFlow.');\n  if (wrRateLimited_()) return wrError_('rate_limited', 'Too many failed authorization attempts. Try again in 15 minutes.');\n  var supplied = request && typeof request.token === 'string' ? request.token.trim() : '';\n  if (!supplied || supplied.length > 256 || !wrTimingSafeEq_(supplied, stored)) {\n    wrRecordAuthFail_();\n    return wrError_('denied', 'This request did not carry the connecting device token.');\n  }\n  return null;\n}\n\nfunction doGet(e) {\n  // Deliberately no HTML UI. This script is a delivery endpoint, not a portal.\n  var mode = String((e && e.parameter && e.parameter.api) || '');\n  if (mode === 'health') {\n    return wrJson_({\n      ok: true,\n      service: WR_SERVICE,\n      version: WR_VERSION,\n      claimed: !!wrProps_().getProperty(WR_PROP_TOKEN)\n    });\n  }\n  return wrJson_(wrError_('not_found', 'This endpoint serves the AlloFlow Walkthrough Records API.'));\n}\n\nfunction doPost(e) {\n  var rawContents = (e && e.postData && e.postData.contents) || '{}';\n  if (typeof rawContents === 'string' && rawContents.length > 1024 * 1024) {\n    return wrJson_(wrError_('too_large', 'The request body exceeds the maximum allowed size.'));\n  }\n  var request;\n  try {\n    request = JSON.parse(rawContents);\n  } catch (parseErr) {\n    return wrJson_(wrError_('bad_request', 'The request body was not valid JSON.'));\n  }\n  if (!request || typeof request !== 'object' || Array.isArray(request)) {\n    return wrJson_(wrError_('bad_request', 'The request body must be a JSON object.'));\n  }\n  var action = wrString_(request.action, 40);\n\n  try {\n    if (action === 'claim') return wrJson_(wrClaim_());\n    if (action === 'selftest') return wrJson_(wrSelfTest_(request));\n    if (action === 'deliver') return wrJson_(wrDeliver_(request));\n    if (action === 'revoke') return wrJson_(wrRevoke_(request));\n    return wrJson_(wrError_('unknown_action', 'Unrecognized action.'));\n  } catch (err) {\n    return wrJson_(wrError_('failed', 'Walkthrough request failed.'));\n  }\n}\n\nfunction wrClaim_() {\n  return wrError_('owner_setup_required', 'Run setupWalkthroughOwner in the Apps Script editor as the deploying owner, then paste wr_admin_token from Script properties into AlloFlow.');\n}\n\nfunction wrRequireOwner_() {\n  var active = String(Session.getActiveUser().getEmail() || '').trim().toLowerCase();\n  var effective = wrOwnerEmail_();\n  var bound = wrProps_().getProperty('wr_owner_email');\n  if (!active || !effective || active !== effective || (bound && bound !== active)) {\n    throw new Error('Owner identity could not be verified. Run setupWalkthroughOwner in the Apps Script editor as the deploying owner.');\n  }\n  return active;\n}\n\n// Run from the editor. Re-running preserves the current connecting-device token.\nfunction setupWalkthroughOwner() {\n  return wrConfigureOwner_(false);\n}\n\nfunction wrConfigureOwner_(rotate) {\n  wrRequireOwner_();\n  var lock = LockService.getScriptLock();\n  if (!lock.tryLock(5000)) throw new Error('Walkthrough setup is busy. Retry.');\n  try {\n    var owner = wrRequireOwner_();\n    var props = wrProps_();\n    if (!props.getProperty(WR_PROP_TOKEN) || rotate) props.setProperty(WR_PROP_TOKEN, wrToken_());\n    props.setProperty('wr_owner_email', owner);\n    if (!props.getProperty(WR_PROP_DOMAIN)) props.setProperty(WR_PROP_DOMAIN, wrDomainOf_(owner));\n    return 'Owner setup complete. Copy wr_admin_token from Project Settings > Script properties into the AlloFlow Owner token field. Keep it private.';\n  } finally { lock.releaseLock(); }\n}\n\nfunction wrSelfTest_(request) {\n  var denied = wrAuthorize_(request);\n  if (denied) return denied;\n  var folder = wrFolder_();\n  return {\n    ok: true,\n    service: WR_SERVICE,\n    version: WR_VERSION,\n    owner: wrOwnerEmail_(),\n    folderName: folder.getName(),\n    allowedDomain: wrProps_().getProperty(WR_PROP_DOMAIN) || '',\n    canSendMail: MailApp.getRemainingDailyQuota() > 0\n  };\n}\n\n/**\n * Writes one walkthrough to Drive and shares it with exactly one teacher.\n *\n * request: {\n *   token, teacherEmail, teacherDisplayName?, subject?, disclosure,\n *   fields: [{label, text}], notify?: boolean, restrictToDomain?: boolean\n * }\n */\nfunction wrDeliver_(request) {\n  var denied = wrAuthorize_(request);\n  if (denied) return denied;\n\n  var teacherEmail = wrString_(request.teacherEmail, 320).toLowerCase();\n  if (!wrEmailOk_(teacherEmail)) {\n    return wrError_('bad_recipient', 'A valid teacher email address is required. Feedback is never shared by link.');\n  }\n\n  // Always enforce WR_PROP_DOMAIN when configured in Script Properties so a\n  // caller-controlled restrictToDomain=false flag cannot bypass it.\n  var allowedDomain = (wrProps_().getProperty(WR_PROP_DOMAIN) || '').trim().toLowerCase();\n  if (allowedDomain && wrDomainOf_(teacherEmail) !== allowedDomain) {\n    return wrError_('outside_domain', 'That address is outside ' + allowedDomain + '. Ask your Apps Script administrator to update the allowed domain property.');\n  }\n\n  var disclosure = wrString_(request.disclosure, 2000);\n  if (!disclosure) {\n    return wrError_('disclosure_required', 'Feedback cannot be delivered without its disclosure line.');\n  }\n\n  var rawFields = Array.isArray(request.fields) ? request.fields : [];\n  if (!rawFields.length) return wrError_('empty', 'There is no approved feedback to deliver.');\n  if (rawFields.length > WR_MAX_FIELDS) return wrError_('too_many', 'Too many sections in one delivery.');\n\n  var fields = [];\n  for (var i = 0; i < rawFields.length; i++) {\n    var label = wrString_(rawFields[i] && rawFields[i].label, 200);\n    var text = wrString_(rawFields[i] && rawFields[i].text, WR_MAX_FIELD);\n    if (label && text) fields.push({ label: label, text: text });\n  }\n  if (!fields.length) return wrError_('empty', 'There is no approved feedback to deliver.');\n\n  var subject = wrString_(request.subject, 200) || 'Walkthrough feedback';\n  var teacherName = wrString_(request.teacherDisplayName, 200);\n  var stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');\n\n  var body = [];\n  body.push(subject);\n  body.push(teacherName ? 'For: ' + teacherName : '');\n  body.push('Shared: ' + stamp);\n  body.push('');\n  body.push(disclosure);\n  body.push('');\n  for (var f = 0; f < fields.length; f++) {\n    body.push(fields[f].label);\n    body.push(fields[f].text);\n    body.push('');\n  }\n\n  var deliverRateLimited = false;\n  try {\n    var dCache = CacheService.getScriptCache();\n    var dCount = parseInt(dCache.get('wr:deliver_rate') || '0', 10) || 0;\n    if (dCount >= 30) deliverRateLimited = true;\n    else dCache.put('wr:deliver_rate', String(dCount + 1), 60);\n  } catch (rateErr) {}\n  if (deliverRateLimited) {\n    return wrError_('rate_limited', 'Too many walkthrough deliveries in one minute. Wait a moment and retry.');\n  }\n\n  var folder = wrFolder_();\n  // Fail closed if the folder was broadened in Drive (inherited named users or link access).\n  try {\n    if (typeof folder.getSharingAccess === 'function' && folder.getSharingAccess() !== DriveApp.Access.PRIVATE) {\n      return wrError_('acl_failed', 'The walkthrough records folder is not private in Drive; delivery was aborted.');\n    }\n    if (typeof folder.getViewers === 'function' && folder.getViewers().length > 0) {\n      return wrError_('acl_failed', 'The walkthrough records folder has unexpected viewers in Drive; delivery was aborted.');\n    }\n    if (typeof folder.getEditors === 'function' && folder.getEditors().length > 0) {\n      return wrError_('acl_failed', 'The walkthrough records folder has unexpected editors in Drive; delivery was aborted.');\n    }\n  } catch (folderCheckErr) {\n    return wrError_('acl_failed', 'Could not verify privacy of the walkthrough records folder; delivery was aborted.');\n  }\n\n  var rawFileName = subject + ' - ' + (teacherName || teacherEmail) + ' - ' + stamp;\n  var fileName = rawFileName.replace(/[\\r\\n\\u0000-\\u001f\\\\/:*?\"<>|]+/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 180) || ('Walkthrough feedback - ' + stamp);\n  var bodyText = body.join('\\n');\n  // Create empty, lock down sharing first, then write body and add the single recipient.\n  var file = folder.createFile(fileName + '.txt', '', MimeType.PLAIN_TEXT);\n\n  // Restricted by construction. Fail closed if private sharing or recipient grant fails.\n  try {\n    file.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE);\n    if (typeof file.setShareableByEditors === 'function') file.setShareableByEditors(false);\n    if (typeof file.getViewers === 'function' && file.getViewers().length > 0) throw new Error('Unexpected viewers');\n    if (typeof file.getEditors === 'function' && file.getEditors().length > 0) throw new Error('Unexpected editors');\n    if (typeof file.setContent === 'function') file.setContent(bodyText);\n    file.addViewer(teacherEmail);\n  } catch (shareErr) {\n    try { file.setTrashed(true); } catch (trashErr) {}\n    return wrError_('acl_failed', 'Could not enforce private sharing on the walkthrough note; delivery was aborted.');\n  }\n\n  var notified = false;\n  if (request.notify !== false) {\n    try {\n      // The notification deliberately carries no feedback text. The content\n      // lives behind Google sign-in, not in an inbox.\n      MailApp.sendEmail({\n        to: teacherEmail,\n        subject: 'Walkthrough feedback shared with you',\n        body: [\n          'A walkthrough note has been shared with you in Google Drive.',\n          '',\n          'Open it here (you will be asked to sign in with your school account):',\n          file.getUrl(),\n          '',\n          'This message intentionally contains no feedback text.'\n        ].join('\\n')\n      });\n      notified = true;\n    } catch (mailErr) { notified = false; }\n  }\n\n  return {\n    ok: true,\n    fileId: file.getId(),\n    url: file.getUrl(),\n    sharedWith: teacherEmail,\n    notified: notified,\n    at: new Date().toISOString()\n  };\n}\n\n/**\n * Removes a teacher's access to one previously delivered file. Only files this\n * script created are reachable under drive.file.\n */\nfunction wrFileInFolder_(file, folderId) {\n  try {\n    var parents = file.getParents();\n    while (parents.hasNext()) {\n      if (String(parents.next().getId()) === String(folderId)) return true;\n    }\n  } catch (err) {}\n  return false;\n}\n\nfunction wrRevoke_(request) {\n  var denied = wrAuthorize_(request);\n  if (denied) return denied;\n  var fileId = wrString_(request.fileId, 120);\n  var teacherEmail = wrString_(request.teacherEmail, 320).toLowerCase();\n  if (!/^[A-Za-z0-9_-]{10,120}$/.test(fileId) || !wrEmailOk_(teacherEmail)) {\n    return wrError_('bad_request', 'A valid file id and a teacher email are required.');\n  }\n  // Deliberately allow revoking any address (even outside wr_allowed_domain)\n  // so accidental or historical external shares can always be removed.\n  var folder = wrFolder_();\n  var file = DriveApp.getFileById(fileId);\n  if (!wrFileInFolder_(file, folder.getId())) {\n    return wrError_('denied', 'That file is outside the walkthrough records folder.');\n  }\n  file.removeViewer(teacherEmail);\n  if (typeof file.removeEditor === 'function') {\n    try { file.removeEditor(teacherEmail); } catch (edErr) {}\n  }\n  if (typeof file.getViewers === 'function') {\n    var remaining = file.getViewers();\n    for (var vi = 0; vi < remaining.length; vi++) {\n      var vEmail = String((remaining[vi] && remaining[vi].getEmail && remaining[vi].getEmail()) || '').trim().toLowerCase();\n      if (vEmail === teacherEmail) {\n        return wrError_('revoke_unverified', 'Drive did not confirm viewer removal; remove access directly in Drive.');\n      }\n    }\n  }\n  if (typeof file.getEditors === 'function') {\n    var remainingEditors = file.getEditors();\n    for (var ei = 0; ei < remainingEditors.length; ei++) {\n      var eEmail = String((remainingEditors[ei] && remainingEditors[ei].getEmail && remainingEditors[ei].getEmail()) || '').trim().toLowerCase();\n      if (eEmail === teacherEmail) {\n        return wrError_('revoke_unverified', 'Drive did not confirm editor removal; remove access directly in Drive.');\n      }\n    }\n  }\n  return { ok: true, fileId: fileId, revokedFor: teacherEmail };\n}\n\n/**\n * Run from the Apps Script editor to disconnect this script from a device.\n * Deliberately not exposed over HTTP: resetting the token is an owner action.\n */\nfunction forgetConnection() {\n  return wrConfigureOwner_(true);\n}\n"
@@ -1781,6 +1782,23 @@
   var React = window.React;
   if (!React) { console.error('[WalkthroughCopilot] React not found on window'); return; }
 
+var _alloF2TFn = null;
+function _alloF2T(key, english, params) {
+  var fn = typeof _alloF2TFn === "function" ? _alloF2TFn : typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT : null;
+  var value = "";
+  try {
+    value = fn ? fn(key, params) : "";
+  } catch (_) {
+    value = "";
+  }
+  var out = typeof value === "string" && value && value !== key ? value : english;
+  if (params && typeof params === "object") {
+    return String(out).replace(/\{([^{}]+)\}/g, function(m, k) {
+      return params[k] !== void 0 && params[k] !== null ? String(params[k]) : m;
+    });
+  }
+  return out;
+}
 const WCOP_ADVISORY_QUESTIONS = [
   "Which AI provider may process observation notes, and under what data agreement.",
   "Whether a walkthrough counts as one of the evidence collections in your evaluation system. If it does, this is not formative-only, whatever it is called.",
@@ -1793,31 +1811,65 @@ const WCOP_STEPS = [
   ["Copy", "Paste it into the form your school already uses. Nothing is sent or saved."]
 ];
 const WCOP_STAGES = [
-  { id: "capture", n: "Step 1", label: "Capture notes" },
-  { id: "analyze", n: "Step 2", label: "Your call on each suggestion" },
-  { id: "feedback", n: "Step 3", label: "Read the feedback" },
-  { id: "copy", n: "Step 4", label: "Copy to your form" }
+  { id: "capture", get n() {
+    return _alloF2T("walkthrough_copilot.ui.step_1", "Step 1");
+  }, get label() {
+    return _alloF2T("walkthrough_copilot.ui.capture_notes", "Capture notes");
+  } },
+  { id: "analyze", get n() {
+    return _alloF2T("walkthrough_copilot.ui.step_2", "Step 2");
+  }, get label() {
+    return _alloF2T("walkthrough_copilot.ui.your_call_on_each_suggestion", "Your call on each suggestion");
+  } },
+  { id: "feedback", get n() {
+    return _alloF2T("walkthrough_copilot.ui.step_3", "Step 3");
+  }, get label() {
+    return _alloF2T("walkthrough_copilot.ui.read_the_feedback", "Read the feedback");
+  } },
+  { id: "copy", get n() {
+    return _alloF2T("walkthrough_copilot.ui.step_4", "Step 4");
+  }, get label() {
+    return _alloF2T("walkthrough_copilot.ui.copy_to_your_form", "Copy to your form");
+  } }
 ];
 const WCOP_STORE_KEY = "allo_wcop_delivery_v1";
 const WCOP_TOKEN_KEY = "allo_wcop_delivery_token_v1";
 const WCOP_TIERS = [
   {
     key: "practice",
-    name: "Practice, on this device",
-    cost: "Nothing to set up",
-    body: "Invented scenarios, no AI contacted, nothing saved. This is what you are in now, and what to use for training or a staff meeting."
+    get name() {
+      return _alloF2T("walkthrough_copilot.ui.practice_on_this_device", "Practice, on this device");
+    },
+    get cost() {
+      return _alloF2T("walkthrough_copilot.ui.nothing_to_set_up", "Nothing to set up");
+    },
+    get body() {
+      return _alloF2T("walkthrough_copilot.ui.invented_scenarios_no_ai_contacted_nothing", "Invented scenarios, no AI contacted, nothing saved. This is what you are in now, and what to use for training or a staff meeting.");
+    }
   },
   {
     key: "deliver",
-    name: "Deliver to your teachers",
-    cost: "You deploy a script, about three minutes",
-    body: "A small script in your own Google account saves each finished note to your Drive and shares it with one named teacher. Your district permits it rather than administering it."
+    get name() {
+      return _alloF2T("walkthrough_copilot.ui.deliver_to_your_teachers", "Deliver to your teachers");
+    },
+    get cost() {
+      return _alloF2T("walkthrough_copilot.ui.you_deploy_a_script_about_three", "You deploy a script, about three minutes");
+    },
+    get body() {
+      return _alloF2T("walkthrough_copilot.ui.a_small_script_in_your_own", "A small script in your own Google account saves each finished note to your Drive and shares it with one named teacher. Your district permits it rather than administering it.");
+    }
   },
   {
     key: "district",
-    name: "District system of record",
-    cost: "Your district deploys and runs it",
-    body: "Verified identity, evaluator assignments, teacher acknowledgment and a tamper-evident audit trail. A separate portal your district opens, not something this panel can switch on."
+    get name() {
+      return _alloF2T("walkthrough_copilot.ui.district_system_of_record", "District system of record");
+    },
+    get cost() {
+      return _alloF2T("walkthrough_copilot.ui.your_district_deploys_and_runs_it", "Your district deploys and runs it");
+    },
+    get body() {
+      return _alloF2T("walkthrough_copilot.ui.verified_identity_evaluator_assignments_teac", "Verified identity, evaluator assignments, teacher acknowledgment and a tamper-evident audit trail. A separate portal your district opens, not something this panel can switch on.");
+    }
   }
 ];
 function wcopCore() {
@@ -1958,7 +2010,7 @@ function WcopFrozenNotes(props) {
     React.createElement(
       "p",
       { className: "text-xs uppercase tracking-wider text-stone-600 font-semibold mb-2" },
-      "Source notes, locked"
+      _alloF2T("walkthrough_copilot.ui.source_notes_locked", "Source notes, locked")
     ),
     React.createElement(
       "pre",
@@ -1968,7 +2020,7 @@ function WcopFrozenNotes(props) {
     React.createElement(
       "p",
       { className: "text-xs text-stone-600 mt-2" },
-      "These are never edited by this tool."
+      _alloF2T("walkthrough_copilot.ui.these_are_never_edited_by_this", "These are never edited by this tool.")
     )
   );
 }
@@ -1984,7 +2036,7 @@ function WcopSuggestion(props) {
       key: "h",
       id: titleId,
       className: "text-xs uppercase tracking-wider font-bold text-teal-700 mb-1"
-    }, "Not established by these notes"));
+    }, _alloF2T("walkthrough_copilot.ui.not_established_by_these_notes", "Not established by these notes")));
     body.push(React.createElement("p", { key: "n", className: "text-sm text-slate-700" }, s.note));
   } else {
     body.push(React.createElement("p", {
@@ -1992,13 +2044,13 @@ function WcopSuggestion(props) {
       id: titleId,
       className: "text-xs uppercase tracking-wider font-bold text-teal-700 mb-1"
     }, props.componentLabel));
-    body.push(React.createElement("p", { key: "l1", className: "text-xs uppercase tracking-wider text-slate-600 font-semibold mt-2" }, "What was observed"));
+    body.push(React.createElement("p", { key: "l1", className: "text-xs uppercase tracking-wider text-slate-600 font-semibold mt-2" }, _alloF2T("walkthrough_copilot.ui.what_was_observed", "What was observed")));
     body.push(React.createElement("p", { key: "e", className: "text-sm text-slate-800" }, s.objectiveEvidence));
     if (s.interpretation) {
-      body.push(React.createElement("p", { key: "l2", className: "text-xs uppercase tracking-wider text-slate-600 font-semibold mt-2" }, "What it might mean"));
+      body.push(React.createElement("p", { key: "l2", className: "text-xs uppercase tracking-wider text-slate-600 font-semibold mt-2" }, _alloF2T("walkthrough_copilot.ui.what_it_might_mean", "What it might mean")));
       body.push(React.createElement("p", { key: "i", className: "text-sm text-slate-700 italic" }, s.interpretation));
     }
-    body.push(React.createElement("p", { key: "l3", className: "text-xs uppercase tracking-wider text-slate-600 font-semibold mt-2" }, "Cited from the notes"));
+    body.push(React.createElement("p", { key: "l3", className: "text-xs uppercase tracking-wider text-slate-600 font-semibold mt-2" }, _alloF2T("walkthrough_copilot.ui.cited_from_the_notes", "Cited from the notes")));
     s.sourceSpans.forEach((span, i) => {
       body.push(React.createElement("blockquote", {
         key: "q" + i,
@@ -2010,7 +2062,7 @@ function WcopSuggestion(props) {
     body.push(React.createElement(WcopFlag, { key: "w" + i }, flag.message));
   });
   if (s.decision === "edited" && s.approvedText) {
-    body.push(React.createElement("p", { key: "l4", className: "text-xs uppercase tracking-wider text-slate-600 font-semibold mt-2" }, "Your wording"));
+    body.push(React.createElement("p", { key: "l4", className: "text-xs uppercase tracking-wider text-slate-600 font-semibold mt-2" }, _alloF2T("walkthrough_copilot.ui.your_wording", "Your wording")));
     body.push(React.createElement("p", { key: "a", className: "text-sm text-slate-800" }, s.approvedText));
   }
   if (props.editing) {
@@ -2020,7 +2072,7 @@ function WcopSuggestion(props) {
       React.createElement("label", {
         className: "block text-xs font-semibold mb-1",
         htmlFor: "wcop-edit-" + s.id
-      }, "Your wording for this feedback"),
+      }, _alloF2T("walkthrough_copilot.ui.your_wording_for_this_feedback", "Your wording for this feedback")),
       React.createElement("textarea", {
         id: "wcop-edit-" + s.id,
         className: "w-full rounded border border-slate-300 p-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600",
@@ -2032,7 +2084,7 @@ function WcopSuggestion(props) {
         type: "button",
         className: "mt-2 min-h-11 px-3 py-2 rounded bg-teal-700 text-white text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1",
         onClick: () => props.onDecide(s.id, "edited", props.editText)
-      }, "Save and approve this wording")
+      }, _alloF2T("walkthrough_copilot.ui.save_and_approve_this_wording", "Save and approve this wording"))
     ));
   }
   const controls = React.createElement(
@@ -2044,21 +2096,21 @@ function WcopSuggestion(props) {
       "aria-describedby": titleId,
       className: "min-h-11 min-w-11 px-3 py-2 rounded border text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 " + (s.decision === "accepted" ? "bg-emerald-50 border-emerald-600 text-emerald-800" : "border-slate-300 text-slate-700"),
       onClick: () => props.onDecide(s.id, "accepted")
-    }, "Keep"),
+    }, _alloF2T("walkthrough_copilot.ui.keep", "Keep")),
     React.createElement("button", {
       type: "button",
       "aria-pressed": s.decision === "edited",
       "aria-describedby": titleId,
       className: "min-h-11 min-w-11 px-3 py-2 rounded border text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 " + (s.decision === "edited" ? "bg-amber-50 border-amber-600 text-amber-900" : "border-slate-300 text-slate-700"),
       onClick: () => props.onStartEdit(s)
-    }, "Reword"),
+    }, _alloF2T("walkthrough_copilot.ui.reword", "Reword")),
     React.createElement("button", {
       type: "button",
       "aria-pressed": s.decision === "rejected",
       "aria-describedby": titleId,
       className: "min-h-11 min-w-11 px-3 py-2 rounded border text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 " + (s.decision === "rejected" ? "bg-rose-50 border-rose-600 text-rose-800" : "border-slate-300 text-slate-700"),
       onClick: () => props.onDecide(s.id, "rejected")
-    }, "Throw out")
+    }, _alloF2T("walkthrough_copilot.ui.throw_out", "Throw out"))
   );
   return React.createElement("div", {
     className: "rounded-lg border border-slate-200 bg-white p-3 mb-3 " + border + faded
@@ -2071,19 +2123,19 @@ function WcopIntro(props) {
     React.createElement(
       "div",
       { className: "flex items-start justify-between gap-3" },
-      React.createElement("h3", { className: "font-bold text-slate-800" }, "What this does"),
+      React.createElement("h3", { className: "font-bold text-slate-800" }, _alloF2T("walkthrough_copilot.ui.what_this_does", "What this does")),
       React.createElement("button", {
         type: "button",
         className: "min-h-11 min-w-11 text-sm px-3 py-2 rounded border border-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1",
         onClick: props.onHide
-      }, "Hide this")
+      }, _alloF2T("walkthrough_copilot.ui.hide_this", "Hide this"))
     ),
     React.createElement(
       "p",
       { className: "text-sm text-slate-700 mt-2" },
-      "You type the shorthand you already write during a walkthrough. This organizes it into evidence-based feedback under your framework, shows you the exact line of your notes behind every claim, and lets you keep, reword, or throw out each one. You write and approve the feedback. It never rates anyone."
+      _alloF2T("walkthrough_copilot.ui.you_type_the_shorthand_you_already", "You type the shorthand you already write during a walkthrough. This organizes it into") + " " + (_alloF2T("walkthrough_copilot.ui.evidence_based_feedback_under_your_framework", "evidence-based feedback under your framework, shows you the exact line of your notes behind") + " ") + (_alloF2T("walkthrough_copilot.ui.every_claim_and_lets_you_keep", "every claim, and lets you keep, reword, or throw out each one. You write and approve the") + " ") + _alloF2T("walkthrough_copilot.ui.feedback_it_never_rates_anyone", "feedback. It never rates anyone.")
     ),
-    React.createElement("p", { className: "text-xs uppercase tracking-wider text-slate-600 font-semibold mt-3" }, "Four steps"),
+    React.createElement("p", { className: "text-xs uppercase tracking-wider text-slate-600 font-semibold mt-3" }, _alloF2T("walkthrough_copilot.ui.four_steps", "Four steps")),
     React.createElement(
       "ol",
       { className: "list-decimal ml-5 text-sm text-slate-700" },
@@ -2097,12 +2149,12 @@ function WcopIntro(props) {
     React.createElement(
       "p",
       { className: "text-xs uppercase tracking-wider text-slate-600 font-semibold mt-3" },
-      "Before using this with a real staff member"
+      _alloF2T("walkthrough_copilot.ui.before_using_this_with_a_real", "Before using this with a real staff member")
     ),
     React.createElement(
       "p",
       { className: "text-sm text-slate-700" },
-      "Everything built in here is invented practice material, so you can explore it freely. Using it on a real observation is a district decision, not a settings change. Get answers to:"
+      _alloF2T("walkthrough_copilot.ui.everything_built_in_here_is_invented", "Everything built in here is invented practice material, so you can explore it freely. Using it") + " " + _alloF2T("walkthrough_copilot.ui.on_a_real_observation_is_a", "on a real observation is a district decision, not a settings change. Get answers to:")
     ),
     React.createElement(
       "ul",
@@ -2112,12 +2164,12 @@ function WcopIntro(props) {
     React.createElement(
       "p",
       { className: "text-xs text-slate-600 mt-2" },
-      "This build analyzes the practice scenarios only. Analyzing notes you write yourself needs an approved AI provider, which is a separate decision."
+      _alloF2T("walkthrough_copilot.ui.this_build_analyzes_the_practice_scenarios", "This build analyzes the practice scenarios only. Analyzing notes you write yourself needs an") + " " + _alloF2T("walkthrough_copilot.ui.approved_ai_provider_which_is_a", "approved AI provider, which is a separate decision.")
     ),
     React.createElement(
       "p",
       { className: "text-xs uppercase tracking-wider text-slate-600 font-semibold mt-3" },
-      "Three ways this gets used"
+      _alloF2T("walkthrough_copilot.ui.three_ways_this_gets_used", "Three ways this gets used")
     ),
     React.createElement(
       "div",
@@ -2134,13 +2186,13 @@ function WcopIntro(props) {
         tier.key === "deliver" && props.connected ? React.createElement(
           "p",
           { className: "text-xs text-emerald-800 font-semibold mt-1" },
-          "Connected to " + (props.owner || "your Google account") + "."
+          _alloF2T("walkthrough_copilot.ui.connected_to", "Connected to") + " " + (props.owner || _alloF2T("walkthrough_copilot.ui.your_google_account", "your Google account")) + "."
         ) : null,
         tier.key === "deliver" && !props.connected ? React.createElement("button", {
           type: "button",
           className: "mt-2 min-h-11 px-3 py-2 rounded border border-slate-300 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1",
           onClick: props.onSetup
-        }, "Set up delivery") : null
+        }, _alloF2T("walkthrough_copilot.ui.set_up_delivery", "Set up delivery")) : null
       ))
     )
   );
@@ -2150,7 +2202,7 @@ function WcopAffirm(props) {
   return React.createElement(
     "div",
     null,
-    React.createElement("h3", { className: "font-bold text-slate-800 mb-1" }, "Use this for a real observation"),
+    React.createElement("h3", { className: "font-bold text-slate-800 mb-1" }, _alloF2T("walkthrough_copilot.ui.use_this_for_a_real_observation", "Use this for a real observation")),
     React.createElement("p", { className: "text-xs text-slate-600 mb-3" }, described.note),
     React.createElement(
       "div",
@@ -2158,7 +2210,7 @@ function WcopAffirm(props) {
       React.createElement(
         "p",
         { className: "text-xs uppercase tracking-wider text-slate-600 font-semibold mb-1" },
-        "Confirm each of these"
+        _alloF2T("walkthrough_copilot.ui.confirm_each_of_these", "Confirm each of these")
       ),
       described.terms.map((term) => React.createElement(
         "label",
@@ -2177,7 +2229,7 @@ function WcopAffirm(props) {
       React.createElement(
         "label",
         { className: "block text-xs font-semibold mt-3 mb-1", htmlFor: "wcop-affirm-name" },
-        "Your name, recorded with the affirmation"
+        _alloF2T("walkthrough_copilot.ui.your_name_recorded_with_the_affirmation", "Your name, recorded with the affirmation")
       ),
       React.createElement("input", {
         id: "wcop-affirm-name",
@@ -2194,22 +2246,22 @@ function WcopAffirm(props) {
           type: "button",
           className: "min-h-11 px-4 py-2 rounded bg-teal-700 text-white text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1",
           onClick: props.onAffirm
-        }, "Affirm and continue"),
+        }, _alloF2T("walkthrough_copilot.ui.affirm_and_continue", "Affirm and continue")),
         React.createElement("button", {
           type: "button",
           className: "min-h-11 px-3 py-2 rounded border border-slate-300 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1",
           onClick: props.onCancel
-        }, "Stay in practice mode")
+        }, _alloF2T("walkthrough_copilot.ui.stay_in_practice_mode", "Stay in practice mode"))
       )
     ),
     React.createElement(
       "div",
       { className: "rounded-lg border border-slate-200 bg-white p-4" },
-      React.createElement("h4", { className: "font-semibold text-sm mb-1" }, "What this does and does not change"),
+      React.createElement("h4", { className: "font-semibold text-sm mb-1" }, _alloF2T("walkthrough_copilot.ui.what_this_does_and_does_not", "What this does and does not change")),
       React.createElement(
         "p",
         { className: "text-xs text-slate-600" },
-        "It removes the practice watermark and lets you work from your own notes. It changes nothing about how evidence is checked. It is not remembered after this session, and it is not a substitute for your district actually having approved anything."
+        _alloF2T("walkthrough_copilot.ui.it_removes_the_practice_watermark_and", "It removes the practice watermark and lets you work from your own notes. It changes nothing about") + " " + (_alloF2T("walkthrough_copilot.ui.how_evidence_is_checked_it_is", "how evidence is checked. It is not remembered after this session, and it is not a substitute for") + " ") + _alloF2T("walkthrough_copilot.ui.your_district_actually_having_approved_anyth", "your district actually having approved anything.")
       )
     )
   );
@@ -2218,16 +2270,16 @@ function WcopManualEntry(props) {
   return React.createElement(
     "div",
     { className: "rounded-lg border border-slate-200 bg-white p-3 mb-3" },
-    React.createElement("h4", { className: "font-semibold text-sm mb-1" }, "Add evidence"),
+    React.createElement("h4", { className: "font-semibold text-sm mb-1" }, _alloF2T("walkthrough_copilot.ui.add_evidence", "Add evidence")),
     React.createElement(
       "p",
       { className: "text-xs text-slate-600 mb-2" },
-      "Pick the component, quote the line of your notes it rests on, then say what you observed. Keep any conclusion in the separate interpretation field."
+      _alloF2T("walkthrough_copilot.ui.pick_the_component_quote_the_line", "Pick the component, quote the line of your notes it rests on, then say what you observed.") + " " + _alloF2T("walkthrough_copilot.ui.keep_any_conclusion_in_the_separate", "Keep any conclusion in the separate interpretation field.")
     ),
     React.createElement(
       "label",
       { className: "block text-xs font-semibold mb-1", htmlFor: "wcop-manual-component" },
-      "Component"
+      _alloF2T("walkthrough_copilot.ui.component", "Component")
     ),
     React.createElement(
       "select",
@@ -2237,7 +2289,7 @@ function WcopManualEntry(props) {
         value: props.entry.componentId,
         onChange: (e) => props.onField("componentId", e.target.value)
       },
-      React.createElement("option", { value: "" }, "Choose a component"),
+      React.createElement("option", { value: "" }, _alloF2T("walkthrough_copilot.ui.choose_a_component", "Choose a component")),
       props.components.map((component) => React.createElement(
         "option",
         { key: component.id, value: component.id },
@@ -2270,7 +2322,7 @@ function WcopManualEntry(props) {
       type: "button",
       className: "min-h-11 px-3 py-2 rounded bg-teal-700 text-white text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1",
       onClick: props.onAdd
-    }, "Add this evidence")
+    }, _alloF2T("walkthrough_copilot.ui.add_this_evidence", "Add this evidence"))
   );
 }
 function WcopSetup(props) {
@@ -2282,28 +2334,28 @@ function WcopSetup(props) {
       React.createElement(
         WcopFlag,
         { tone: "stop" },
-        "The script could not be loaded, so the copy button is unavailable. Close and reopen this tool."
+        _alloF2T("walkthrough_copilot.ui.the_script_could_not_be_loaded", "The script could not be loaded, so the copy button is unavailable. Close and reopen this tool.")
       ),
       React.createElement("button", {
         type: "button",
         className: "mt-2 min-h-11 px-3 py-2 rounded border border-slate-300 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1",
         onClick: props.onBack
-      }, "Back")
+      }, _alloF2T("walkthrough_copilot.ui.back", "Back"))
     );
   }
   return React.createElement(
     "div",
     null,
-    React.createElement("h3", { className: "font-bold text-slate-800 mb-1" }, "Set up delivery to your teachers"),
+    React.createElement("h3", { className: "font-bold text-slate-800 mb-1" }, _alloF2T("walkthrough_copilot.ui.set_up_delivery_to_your_teachers", "Set up delivery to your teachers")),
     React.createElement(
       "p",
       { className: "text-xs text-slate-600 mb-3" },
-      "This runs in your own Google account. Finished notes are saved to your Drive and shared with one named teacher at a time. Nothing goes to an AlloFlow server, and there is no AlloFlow database."
+      _alloF2T("walkthrough_copilot.ui.this_runs_in_your_own_google", "This runs in your own Google account. Finished notes are saved to your Drive and shared with one") + " " + _alloF2T("walkthrough_copilot.ui.named_teacher_at_a_time_nothing", "named teacher at a time. Nothing goes to an AlloFlow server, and there is no AlloFlow database.")
     ),
     React.createElement(
       "div",
       { className: "rounded-lg border border-slate-200 bg-white p-4 mb-3" },
-      React.createElement("h4", { className: "font-semibold text-sm mb-1" }, "Deploy the script"),
+      React.createElement("h4", { className: "font-semibold text-sm mb-1" }, _alloF2T("walkthrough_copilot.ui.deploy_the_script", "Deploy the script")),
       React.createElement(
         "ol",
         { className: "list-decimal ml-5 text-sm text-slate-700" },
@@ -2316,27 +2368,27 @@ function WcopSetup(props) {
           type: "button",
           className: "min-h-11 px-3 py-2 rounded bg-teal-700 text-white text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1",
           onClick: () => props.onCopyScript(source.source)
-        }, "Copy script code"),
+        }, _alloF2T("walkthrough_copilot.ui.copy_script_code", "Copy script code")),
         React.createElement("button", {
           type: "button",
           className: "min-h-11 px-3 py-2 rounded border border-slate-300 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1",
           onClick: () => props.onCopyScript(source.manifest, "Manifest")
-        }, "Copy manifest"),
+        }, _alloF2T("walkthrough_copilot.ui.copy_manifest", "Copy manifest")),
         React.createElement(
           "span",
           { className: "text-xs text-slate-600" },
-          source.source.length + " characters. The script ships inside this tool, so this works offline."
+          source.source.length + (" " + _alloF2T("walkthrough_copilot.ui.characters_the_script_ships_inside_this", "characters. The script ships inside this tool, so this works offline."))
         )
       )
     ),
     React.createElement(
       "div",
       { className: "rounded-lg border border-slate-200 bg-white p-4 mb-3" },
-      React.createElement("h4", { className: "font-semibold text-sm mb-1" }, "Connect it"),
+      React.createElement("h4", { className: "font-semibold text-sm mb-1" }, _alloF2T("walkthrough_copilot.ui.connect_it", "Connect it")),
       React.createElement(
         "label",
         { className: "block text-xs font-semibold mb-1", htmlFor: "wcop-exec-url" },
-        "Web app URL (ends in /exec)"
+        _alloF2T("walkthrough_copilot.ui.web_app_url_ends_in_exec", "Web app URL (ends in /exec)")
       ),
       React.createElement("input", {
         id: "wcop-exec-url",
@@ -2346,7 +2398,7 @@ function WcopSetup(props) {
         value: props.execUrl,
         onChange: (e) => props.onExecUrl(e.target.value)
       }),
-      React.createElement("label", { className: "block text-xs font-semibold mt-2 mb-1", htmlFor: "wcop-owner-token" }, "Owner token"),
+      React.createElement("label", { className: "block text-xs font-semibold mt-2 mb-1", htmlFor: "wcop-owner-token" }, _alloF2T("walkthrough_copilot.ui.owner_token", "Owner token")),
       React.createElement("input", {
         id: "wcop-owner-token",
         type: "password",
@@ -2359,7 +2411,7 @@ function WcopSetup(props) {
       React.createElement(
         "p",
         { className: "text-xs text-slate-600 mt-1" },
-        "Run setupWalkthroughOwner in the Apps Script editor as the deploying owner, then copy wr_admin_token from Project Settings > Script properties. Existing tokens still work."
+        _alloF2T("walkthrough_copilot.ui.run_setupwalkthroughowner_in_the_apps_script", "Run setupWalkthroughOwner in the Apps Script editor as the deploying owner, then copy wr_admin_token from Project Settings > Script properties. Existing tokens still work.")
       ),
       React.createElement(
         "div",
@@ -2369,28 +2421,28 @@ function WcopSetup(props) {
           disabled: props.busy,
           onClick: props.onConnect,
           className: "min-h-11 px-3 py-2 rounded bg-teal-700 text-white text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 " + (props.busy ? "opacity-50" : "")
-        }, props.connected ? "Reconnect" : "Connect"),
+        }, props.connected ? _alloF2T("walkthrough_copilot.ui.reconnect", "Reconnect") : _alloF2T("walkthrough_copilot.ui.connect", "Connect")),
         props.connected ? React.createElement("button", {
           type: "button",
           className: "min-h-11 px-3 py-2 rounded border text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 " + (props.armForget ? "border-rose-600 bg-rose-50 text-rose-800 font-semibold" : "border-slate-300"),
           onClick: props.onForget
-        }, props.armForget ? "Confirm forget connection" : "Forget this connection") : null
+        }, props.armForget ? _alloF2T("walkthrough_copilot.ui.confirm_forget_connection", "Confirm forget connection") : _alloF2T("walkthrough_copilot.ui.forget_this_connection", "Forget this connection")) : null
       ),
       props.message ? React.createElement(WcopFlag, { tone: props.tone }, props.message) : null,
       props.selfTest ? React.createElement(
         "p",
         { className: "text-xs text-slate-600 mt-2" },
-        "Owner: " + (props.selfTest.owner || "unknown") + " | folder: " + (props.selfTest.folderName || "not created yet") + " | email quota available: " + (props.selfTest.canSendMail ? "yes" : "no")
+        _alloF2T("walkthrough_copilot.ui.owner", "Owner:") + " " + (props.selfTest.owner || "unknown") + (" " + _alloF2T("walkthrough_copilot.ui.folder", "| folder:") + " ") + (props.selfTest.folderName || _alloF2T("walkthrough_copilot.ui.not_created_yet", "not created yet")) + (" " + _alloF2T("walkthrough_copilot.ui.email_quota_available", "| email quota available:") + " ") + (props.selfTest.canSendMail ? "yes" : "no")
       ) : null
     ),
     React.createElement(
       "div",
       { className: "rounded-lg border border-slate-200 bg-white p-4 mb-3" },
-      React.createElement("h4", { className: "font-semibold text-sm mb-1" }, "Before you use this on a real staff member"),
+      React.createElement("h4", { className: "font-semibold text-sm mb-1" }, _alloF2T("walkthrough_copilot.ui.before_you_use_this_on_a", "Before you use this on a real staff member")),
       React.createElement(
         "p",
         { className: "text-xs text-slate-600" },
-        "This stores feedback you wrote and approved. It does not rate anyone and it is not an evaluation system of record. Using it on real staff is a district decision. Get answers to:"
+        _alloF2T("walkthrough_copilot.ui.this_stores_feedback_you_wrote_and", "This stores feedback you wrote and approved. It does not rate anyone and it is not an evaluation") + " " + _alloF2T("walkthrough_copilot.ui.system_of_record_using_it_on", "system of record. Using it on real staff is a district decision. Get answers to:")
       ),
       React.createElement(
         "ul",
@@ -2402,11 +2454,32 @@ function WcopSetup(props) {
       type: "button",
       className: "min-h-11 px-3 py-2 rounded border border-slate-300 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1",
       onClick: props.onBack
-    }, "Back to the tool")
+    }, _alloF2T("walkthrough_copilot.ui.back_to_the_tool", "Back to the tool"))
   );
 }
+function _wcopWrapT(rawT) {
+  return (k, fb, params) => {
+    const p = fb && typeof fb === "object" ? fb : params;
+    const fallback = typeof fb === "string" ? fb : void 0;
+    if (typeof rawT === "function") {
+      try {
+        const v = p !== void 0 ? rawT(k, p) : rawT(k);
+        if (typeof v === "string" && v.trim() && v !== k) return v;
+      } catch (_) {
+      }
+    }
+    let out = fallback !== void 0 ? fallback : k;
+    if (p && typeof p === "object") {
+      Object.keys(p).forEach((name) => {
+        out = out.split("{" + name + "}").join(String(p[name]));
+      });
+    }
+    return out;
+  };
+}
 function WalkthroughCopilotPanel(props) {
-  const t = props && props.t || ((k, d) => d || k);
+  if (typeof props?.t === "function") _alloF2TFn = props.t;
+  const t = _wcopWrapT(props && props.t);
   const core = wcopCore();
   const fixtures = wcopFixtures();
   const scenarioLib = wcopScenarios();
@@ -2617,7 +2690,7 @@ function WalkthroughCopilotPanel(props) {
     const errPanel = React.createElement(
       "div",
       { className: "p-4 text-sm text-rose-800", role: "alert" },
-      "The Walkthrough Copilot modules did not finish loading. Close and reopen this tool."
+      _alloF2T("walkthrough_copilot.ui.the_walkthrough_copilot_modules_did_not", "The Walkthrough Copilot modules did not finish loading. Close and reopen this tool.")
     );
     if (!hasModalShell) return errPanel;
     return React.createElement("div", {
@@ -2644,7 +2717,7 @@ function WalkthroughCopilotPanel(props) {
       React.createElement(
         "div",
         { className: "flex items-center justify-between gap-3 mb-2" },
-        React.createElement("h2", { id: "wcop-dialog-title", className: "text-base font-bold text-slate-900" }, "Walkthrough Copilot"),
+        React.createElement("h2", { id: "wcop-dialog-title", className: "text-base font-bold text-slate-900" }, _alloF2T("walkthrough_copilot.ui.walkthrough_copilot", "Walkthrough Copilot")),
         React.createElement("button", {
           type: "button",
           "aria-label": t("walkthrough_copilot.close", "Close Walkthrough Copilot"),
@@ -2652,7 +2725,7 @@ function WalkthroughCopilotPanel(props) {
           onClick: () => {
             if (typeof closeRef.current === "function") closeRef.current();
           }
-        }, "Close")
+        }, _alloF2T("walkthrough_copilot.ui.close", "Close"))
       ),
       errPanel
     ));
@@ -2665,7 +2738,7 @@ function WalkthroughCopilotPanel(props) {
     setDraft(null);
     setComparison(null);
     setProblem("");
-    wcopAnnounce("Scenario selected: " + next.title + ". Notes loaded.");
+    wcopAnnounce(_alloF2T("walkthrough_copilot.ui.scenario_selected", "Scenario selected:") + " " + next.title + _alloF2T("walkthrough_copilot.ui.notes_loaded", ". Notes loaded."));
   }
   function lockAndAnalyze() {
     if (!scenario) return;
@@ -2687,7 +2760,7 @@ function WalkthroughCopilotPanel(props) {
     setDraft(analyzed.value);
     setCopiedMap({});
     setStage("analyze");
-    wcopAnnounce("Notes locked. " + analyzed.value.suggestions.length + " suggestions to review.");
+    wcopAnnounce(_alloF2T("walkthrough_copilot.ui.notes_locked", "Notes locked.") + " " + analyzed.value.suggestions.length + (" " + _alloF2T("walkthrough_copilot.ui.suggestions_to_review", "suggestions to review.")));
   }
   function decide(id, decision, text) {
     const report = core.decideSuggestion(draft, id, decision, text);
@@ -2699,12 +2772,12 @@ function WalkthroughCopilotPanel(props) {
     setDraft(report.value);
     setEditingId(null);
     const remaining = report.value.suggestions.filter((s) => s.decision === "pending").length;
-    wcopAnnounce("Marked " + decision + ". " + (remaining === 0 ? "All suggestions decided." : remaining + " still to decide."));
+    wcopAnnounce(_alloF2T("walkthrough_copilot.ui.marked", "Marked") + " " + decision + ". " + (remaining === 0 ? _alloF2T("walkthrough_copilot.ui.all_suggestions_decided", "All suggestions decided.") : remaining + (" " + _alloF2T("walkthrough_copilot.ui.still_to_decide", "still to decide."))));
   }
   function startEdit(suggestion) {
     setEditingId(suggestion.id);
     setEditText(suggestion.approvedText || (suggestion.result === "insufficient_evidence" ? suggestion.note : suggestion.objectiveEvidence));
-    wcopAnnounce("Editing. The cited excerpt does not change when you reword the feedback.");
+    wcopAnnounce(_alloF2T("walkthrough_copilot.ui.editing_the_cited_excerpt_does_not", "Editing. The cited excerpt does not change when you reword the feedback."));
   }
   function setDisclosureText(value) {
     if (!draft) return;
@@ -2728,7 +2801,7 @@ function WalkthroughCopilotPanel(props) {
     }
     setProblem("");
     setComparison(report.value);
-    wcopAnnounce("Comparison ready. " + report.value.agreements.length + " agreements, " + report.value.divergences.length + " differences to talk about.");
+    wcopAnnounce(_alloF2T("walkthrough_copilot.ui.comparison_ready", "Comparison ready.") + " " + report.value.agreements.length + (" " + _alloF2T("walkthrough_copilot.ui.agreements", "agreements,") + " ") + report.value.divergences.length + (" " + _alloF2T("walkthrough_copilot.ui.differences_to_talk_about", "differences to talk about.")));
   }
   function copyText(text, what) {
     try {
@@ -2736,15 +2809,15 @@ function WalkthroughCopilotPanel(props) {
         navigator.clipboard.writeText(text).then(
           () => {
             if (mountedRef.current && what && !wcopIsBlockedKey(what)) setCopiedMap((prev) => Object.assign({}, prev, { [what]: true }));
-            wcopAnnounce(what + " copied.");
+            wcopAnnounce(what + (" " + _alloF2T("walkthrough_copilot.ui.copied", "copied.")));
           },
-          () => wcopAnnounce("Could not copy. Select the text and copy manually.")
+          () => wcopAnnounce(_alloF2T("walkthrough_copilot.ui.could_not_copy_select_the_text", "Could not copy. Select the text and copy manually."))
         );
         return;
       }
     } catch (err) {
     }
-    wcopAnnounce("Could not copy. Select the text and copy manually.");
+    wcopAnnounce(_alloF2T("walkthrough_copilot.ui.could_not_copy_select_the_text", "Could not copy. Select the text and copy manually."));
   }
   const connected = !!connection.execUrl && !!connection.token && connection.verified !== false;
   function deliveryClient(nextToken) {
@@ -2795,7 +2868,7 @@ function WalkthroughCopilotPanel(props) {
       setConnection(next);
       wcopSaveConnection(next);
       setSetupState({ busy: false, message: "Connected to " + (next.owner || "your Google account") + ".", tone: "go", selfTest: result.value });
-      wcopAnnounce("Connected.");
+      wcopAnnounce(_alloF2T("walkthrough_copilot.ui.connected", "Connected."));
     }, (err) => {
       if (!mountedRef.current || connEpochRef.current !== reqEpoch) return;
       setSetupState({
@@ -2809,7 +2882,7 @@ function WalkthroughCopilotPanel(props) {
   function forget() {
     if (!armForget) {
       setArmForget(true);
-      wcopAnnounce("Click Forget this connection again to confirm.");
+      wcopAnnounce(_alloF2T("walkthrough_copilot.ui.click_forget_this_connection_again_to", "Click Forget this connection again to confirm."));
       return;
     }
     setArmForget(false);
@@ -2824,7 +2897,7 @@ function WalkthroughCopilotPanel(props) {
     }
     setConnection({ execUrl: "", token: "", owner: "" });
     setSetupState({ busy: false, message: "", tone: "warn", selfTest: null });
-    wcopAnnounce("Connection forgotten on this device. The script and your Drive files are untouched.");
+    wcopAnnounce(_alloF2T("walkthrough_copilot.ui.connection_forgotten_on_this_device_the", "Connection forgotten on this device. The script and your Drive files are untouched."));
   }
   function deliver() {
     if (deliveringRef.current || !draft) return;
@@ -2875,7 +2948,7 @@ function WalkthroughCopilotPanel(props) {
     setDraft(null);
     setComparison(null);
     setStage("capture");
-    wcopAnnounce("Real observation mode. Affirmed by " + named + " for this session.");
+    wcopAnnounce(_alloF2T("walkthrough_copilot.ui.real_observation_mode_affirmed_by", "Real observation mode. Affirmed by") + " " + named + (" " + _alloF2T("walkthrough_copilot.ui.for_this_session", "for this session.")));
   }
   function lockRealNotes() {
     const created = core.createDraft({
@@ -2893,7 +2966,7 @@ function WalkthroughCopilotPanel(props) {
     setDraft(created.value);
     setCopiedMap({});
     setStage("analyze");
-    wcopAnnounce("Notes locked. Add the evidence you observed.");
+    wcopAnnounce(_alloF2T("walkthrough_copilot.ui.notes_locked_add_the_evidence_you", "Notes locked. Add the evidence you observed."));
   }
   function addManual() {
     const report = core.addManualSuggestion(draft, {
@@ -2910,12 +2983,12 @@ function WalkthroughCopilotPanel(props) {
     setDraft(report.value);
     setManual({ componentId: "", quote: "", evidence: "", interpretation: "" });
     setManualMessage("");
-    wcopAnnounce("Evidence added. " + report.value.suggestions.length + " recorded so far.");
+    wcopAnnounce(_alloF2T("walkthrough_copilot.ui.evidence_added", "Evidence added.") + " " + report.value.suggestions.length + (" " + _alloF2T("walkthrough_copilot.ui.recorded_so_far", "recorded so far.")));
   }
   function clearAll() {
     if (draft && draft.mode === "approved" && !armClearReal) {
       setArmClearReal(true);
-      wcopAnnounce("Click Clear and start over again to clear this observation and teacher email.");
+      wcopAnnounce(_alloF2T("walkthrough_copilot.ui.click_clear_and_start_over_again", "Click Clear and start over again to clear this observation and teacher email."));
       return;
     }
     setArmClearReal(false);
@@ -2936,7 +3009,7 @@ function WalkthroughCopilotPanel(props) {
     setComparison(null);
     setCopiedMap({});
     setStage("capture");
-    wcopAnnounce("Cleared. Nothing was kept.");
+    wcopAnnounce(_alloF2T("walkthrough_copilot.ui.cleared_nothing_was_kept", "Cleared. Nothing was kept."));
   }
   const readiness = draft ? core.exportReadiness(draft) : null;
   function stageReachable(id) {
@@ -2955,15 +3028,15 @@ function WalkthroughCopilotPanel(props) {
     {
       className: "flex flex-wrap gap-x-4 gap-y-1 items-center rounded border px-3 py-2 text-sm font-semibold mb-3 " + (liveMode ? "border-emerald-300 bg-emerald-50 text-emerald-900" : "border-violet-300 bg-violet-50 text-violet-800")
     },
-    React.createElement("span", null, liveMode ? "Real observation" : "Practice mode"),
+    React.createElement("span", null, liveMode ? _alloF2T("walkthrough_copilot.ui.real_observation", "Real observation") : _alloF2T("walkthrough_copilot.ui.practice_mode", "Practice mode")),
     React.createElement("span", { className: "opacity-60 font-normal", "aria-hidden": "true" }, "|"),
     React.createElement(
       "span",
       { className: "font-normal" },
-      liveMode ? "Affirmed by " + affirmedBy + " for this session only." : "Synthetic practice only. Nothing here is a record of a real observation."
+      liveMode ? _alloF2T("walkthrough_copilot.ui.affirmed_by", "Affirmed by") + " " + affirmedBy + (" " + _alloF2T("walkthrough_copilot.ui.for_this_session_only", "for this session only.")) : _alloF2T("walkthrough_copilot.ui.synthetic_practice_only_nothing_here_is", "Synthetic practice only. Nothing here is a record of a real observation.")
     ),
     React.createElement("span", { className: "opacity-60 font-normal", "aria-hidden": "true" }, "|"),
-    React.createElement("span", { className: "font-normal" }, "Nothing is saved. Closing discards everything.")
+    React.createElement("span", { className: "font-normal" }, _alloF2T("walkthrough_copilot.ui.nothing_is_saved_closing_discards_everything", "Nothing is saved. Closing discards everything."))
   );
   const nav = React.createElement(
     "ol",
@@ -3026,11 +3099,11 @@ function WalkthroughCopilotPanel(props) {
       React.createElement(
         "div",
         { className: "rounded-lg border border-slate-200 bg-white p-4 mb-3" },
-        React.createElement("h3", { className: "font-bold text-slate-800 mb-1" }, "Your observation notes"),
+        React.createElement("h3", { className: "font-bold text-slate-800 mb-1" }, _alloF2T("walkthrough_copilot.ui.your_observation_notes", "Your observation notes")),
         React.createElement(
           "p",
           { className: "text-xs text-slate-600 mb-2" },
-          "Type the shorthand you wrote during the visit. Locking it keeps your original wording exactly as written, and every claim you record afterwards has to quote a line from it."
+          _alloF2T("walkthrough_copilot.ui.type_the_shorthand_you_wrote_during", "Type the shorthand you wrote during the visit. Locking it keeps your original wording exactly as") + " " + _alloF2T("walkthrough_copilot.ui.written_and_every_claim_you_record", "written, and every claim you record afterwards has to quote a line from it.")
         ),
         React.createElement("textarea", {
           className: "w-full rounded border border-slate-300 p-2 font-mono text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600",
@@ -3042,7 +3115,7 @@ function WalkthroughCopilotPanel(props) {
         React.createElement("p", {
           "data-wcop-notes-meta": "real",
           className: "mt-1 text-xs text-slate-600 tabular-nums"
-        }, (realNotes.trim() ? realNotes.trim().split(/\r?\n/).filter((l) => l.trim()).length : 0) + " lines · " + (realNotes.trim() ? realNotes.trim().split(/\s+/).length : 0) + " words"),
+        }, (realNotes.trim() ? realNotes.trim().split(/\r?\n/).filter((l) => l.trim()).length : 0) + (" " + _alloF2T("walkthrough_copilot.ui.lines", "lines ·") + " ") + (realNotes.trim() ? realNotes.trim().split(/\s+/).length : 0) + " words"),
         React.createElement(
           "div",
           { className: "flex flex-wrap gap-2 mt-3" },
@@ -3051,7 +3124,7 @@ function WalkthroughCopilotPanel(props) {
             disabled: !realNotes.trim(),
             onClick: lockRealNotes,
             className: "min-h-11 px-4 py-2 rounded bg-teal-700 text-white text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 " + (!realNotes.trim() ? "opacity-50 cursor-not-allowed" : "")
-          }, "Lock these notes"),
+          }, _alloF2T("walkthrough_copilot.ui.lock_these_notes", "Lock these notes")),
           React.createElement("button", {
             type: "button",
             className: "min-h-11 px-3 py-2 rounded border border-slate-300 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1",
@@ -3059,15 +3132,15 @@ function WalkthroughCopilotPanel(props) {
               setApproval(null);
               setRealNotes("");
               setDraft(null);
-              wcopAnnounce("Back in practice mode.");
+              wcopAnnounce(_alloF2T("walkthrough_copilot.ui.back_in_practice_mode", "Back in practice mode."));
             }
-          }, "Back to practice")
+          }, _alloF2T("walkthrough_copilot.ui.back_to_practice", "Back to practice"))
         )
       ),
       React.createElement(
         "p",
         { className: "text-xs text-slate-600" },
-        "There is no AI connected in this build, so you will write each piece of evidence yourself in the next step. The tool still checks that every claim quotes your notes, keeps what you observed separate from what you concluded, and flags language that reaches past the evidence."
+        _alloF2T("walkthrough_copilot.ui.there_is_no_ai_connected_in", "There is no AI connected in this build, so you will write each piece of evidence yourself in the") + " " + (_alloF2T("walkthrough_copilot.ui.next_step_the_tool_still_checks", "next step. The tool still checks that every claim quotes your notes, keeps what you observed") + " ") + _alloF2T("walkthrough_copilot.ui.separate_from_what_you_concluded_and", "separate from what you concluded, and flags language that reaches past the evidence.")
       )
     );
   } else if (stage === "capture") {
@@ -3081,11 +3154,11 @@ function WalkthroughCopilotPanel(props) {
           type: "button",
           className: "min-h-11 px-3 py-2 rounded border border-slate-300 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1",
           onClick: () => setStage("affirm")
-        }, "Use this for a real observation"),
+        }, _alloF2T("walkthrough_copilot.ui.use_this_for_a_real_observation", "Use this for a real observation")),
         React.createElement(
           "span",
           { className: "text-xs text-slate-600" },
-          "Requires confirming what your district has approved."
+          _alloF2T("walkthrough_copilot.ui.requires_confirming_what_your_district_has", "Requires confirming what your district has approved.")
         )
       ),
       introOpen ? React.createElement(WcopIntro, {
@@ -3097,15 +3170,15 @@ function WalkthroughCopilotPanel(props) {
         type: "button",
         className: "mb-4 min-h-11 px-3 py-2 rounded border border-slate-300 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1",
         onClick: () => setIntroOpen(true)
-      }, "What is this?"),
+      }, _alloF2T("walkthrough_copilot.ui.what_is_this", "What is this?")),
       React.createElement(
         "div",
         { className: "rounded-lg border border-slate-200 bg-white p-4 mb-4" },
-        React.createElement("h3", { className: "font-bold text-slate-800 mb-1" }, "Choose a practice scenario"),
+        React.createElement("h3", { className: "font-bold text-slate-800 mb-1" }, _alloF2T("walkthrough_copilot.ui.choose_a_practice_scenario", "Choose a practice scenario")),
         React.createElement(
           "p",
           { className: "text-xs text-slate-600 mb-3" },
-          "Each scenario is a synthetic observation that teaches one habit of evidence-based feedback. They carry their own suggestions, so nothing here calls an AI service."
+          _alloF2T("walkthrough_copilot.ui.each_scenario_is_a_synthetic_observation", "Each scenario is a synthetic observation that teaches one habit of evidence-based feedback.") + " " + _alloF2T("walkthrough_copilot.ui.they_carry_their_own_suggestions_so", "They carry their own suggestions, so nothing here calls an AI service.")
         ),
         scenarioLib.listScenarios().map((meta) => React.createElement(
           "button",
@@ -3120,18 +3193,18 @@ function WalkthroughCopilotPanel(props) {
           React.createElement(
             "span",
             { className: "block text-xs text-slate-600" },
-            meta.setting + " | about " + meta.minutes + " minutes | teaches: " + meta.teaches
+            meta.setting + (" " + _alloF2T("walkthrough_copilot.ui.about", "| about") + " ") + meta.minutes + (" " + _alloF2T("walkthrough_copilot.ui.minutes_teaches", "minutes | teaches:") + " ") + meta.teaches
           )
         ))
       ),
       React.createElement(
         "div",
         { className: "rounded-lg border border-slate-200 bg-white p-4" },
-        React.createElement("h3", { className: "font-bold text-slate-800 mb-1" }, "The observer notes"),
+        React.createElement("h3", { className: "font-bold text-slate-800 mb-1" }, _alloF2T("walkthrough_copilot.ui.the_observer_notes", "The observer notes")),
         React.createElement(
           "p",
           { className: "text-xs text-slate-600 mb-2" },
-          "This is the shorthand someone typed during the visit. Locking it means your original wording is kept exactly as written for the rest of the session, so nothing can quietly tidy it up, summarize it, or put words in your mouth. Every claim later has to point back to a line in here."
+          _alloF2T("walkthrough_copilot.ui.this_is_the_shorthand_someone_typed", "This is the shorthand someone typed during the visit. Locking it means your original wording") + " " + (_alloF2T("walkthrough_copilot.ui.is_kept_exactly_as_written_for", "is kept exactly as written for the rest of the session, so nothing can quietly tidy it up,") + " ") + _alloF2T("walkthrough_copilot.ui.summarize_it_or_put_words_in", "summarize it, or put words in your mouth. Every claim later has to point back to a line in here.")
         ),
         React.createElement("textarea", {
           className: "w-full rounded border border-slate-300 p-2 font-mono text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600",
@@ -3143,7 +3216,7 @@ function WalkthroughCopilotPanel(props) {
         edited ? React.createElement(
           WcopFlag,
           null,
-          "You have changed the scenario notes. The prepared suggestions quote the original wording, so they no longer match and cannot be used. Restore the notes to continue. Analyzing notes you write yourself needs an approved AI provider, which is not connected here."
+          _alloF2T("walkthrough_copilot.ui.you_have_changed_the_scenario_notes", "You have changed the scenario notes. The prepared suggestions quote the original wording, so") + " " + (_alloF2T("walkthrough_copilot.ui.they_no_longer_match_and_cannot", "they no longer match and cannot be used. Restore the notes to continue. Analyzing notes you") + " ") + _alloF2T("walkthrough_copilot.ui.write_yourself_needs_an_approved_ai", "write yourself needs an approved AI provider, which is not connected here.")
         ) : null,
         React.createElement(
           "div",
@@ -3153,19 +3226,19 @@ function WalkthroughCopilotPanel(props) {
             disabled: !scenario || edited,
             onClick: lockAndAnalyze,
             className: "min-h-11 px-4 py-2 rounded bg-teal-700 text-white text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 " + (!scenario || edited ? "opacity-50 cursor-not-allowed" : "")
-          }, "Lock these notes and see suggestions"),
+          }, _alloF2T("walkthrough_copilot.ui.lock_these_notes_and_see_suggestions", "Lock these notes and see suggestions")),
           edited ? React.createElement("button", {
             type: "button",
             className: "min-h-11 px-3 py-2 rounded border border-slate-300 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1",
             onClick: () => {
               setNotes(scenario.notes);
-              wcopAnnounce("Scenario notes restored.");
+              wcopAnnounce(_alloF2T("walkthrough_copilot.ui.scenario_notes_restored", "Scenario notes restored."));
             }
-          }, "Restore scenario notes") : null,
+          }, _alloF2T("walkthrough_copilot.ui.restore_scenario_notes", "Restore scenario notes")) : null,
           !scenario ? React.createElement(
             "span",
             { className: "text-xs text-slate-600 self-center" },
-            "Pick a scenario first."
+            _alloF2T("walkthrough_copilot.ui.pick_a_scenario_first", "Pick a scenario first.")
           ) : null
         )
       )
@@ -3184,11 +3257,11 @@ function WalkthroughCopilotPanel(props) {
       React.createElement(
         "div",
         null,
-        React.createElement("h3", { className: "font-bold text-slate-800" }, "Your call on each suggestion"),
+        React.createElement("h3", { className: "font-bold text-slate-800" }, _alloF2T("walkthrough_copilot.ui.your_call_on_each_suggestion", "Your call on each suggestion")),
         React.createElement(
           "p",
           { className: "text-sm font-bold text-teal-700 mb-1", role: "status", "aria-live": "polite" },
-          total === 0 ? "0 of 0 decided. Add at least one piece of evidence before continuing." : settled === total ? "All " + total + " decided. You can move on." : settled + " of " + total + " decided."
+          total === 0 ? _alloF2T("walkthrough_copilot.ui.0_of_0_decided_add_at", "0 of 0 decided. Add at least one piece of evidence before continuing.") : settled === total ? _alloF2T("walkthrough_copilot.ui.all", "All") + " " + total + (" " + _alloF2T("walkthrough_copilot.ui.decided_you_can_move_on", "decided. You can move on.")) : settled + " of " + total + (" " + _alloF2T("walkthrough_copilot.ui.decided", "decided."))
         ),
         total > 0 ? React.createElement(
           "div",
@@ -3204,13 +3277,13 @@ function WalkthroughCopilotPanel(props) {
           settled > 0 ? React.createElement(
             "p",
             { className: "mt-1 text-xs font-medium text-slate-600 tabular-nums" },
-            keptCount + " kept · " + editedCount + " edited · " + rejectedCount + " rejected"
+            keptCount + (" " + _alloF2T("walkthrough_copilot.ui.kept", "kept ·") + " ") + editedCount + (" " + _alloF2T("walkthrough_copilot.ui.edited", "edited ·") + " ") + rejectedCount + " rejected"
           ) : null
         ) : null,
         React.createElement(
           "p",
           { className: "text-xs text-slate-600 mb-3" },
-          "Nothing reaches your form until you decide on it. Keep what the notes genuinely support, reword anything you would put differently, and throw out the rest. Rejecting a lot is a normal outcome, not a sign something went wrong."
+          _alloF2T("walkthrough_copilot.ui.nothing_reaches_your_form_until_you", "Nothing reaches your form until you decide on it. Keep what the notes genuinely support, reword") + " " + (_alloF2T("walkthrough_copilot.ui.anything_you_would_put_differently_and", "anything you would put differently, and throw out the rest. Rejecting a lot is a normal outcome,") + " ") + _alloF2T("walkthrough_copilot.ui.not_a_sign_something_went_wrong", "not a sign something went wrong.")
         ),
         draft.mode === "approved" ? React.createElement(WcopManualEntry, {
           entry: manual,
@@ -3236,7 +3309,7 @@ function WalkthroughCopilotPanel(props) {
           disabled: total === 0 || settled !== total,
           onClick: () => setStage("feedback"),
           className: "mt-3 min-h-11 px-4 py-2 rounded bg-teal-700 text-white text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 " + (total === 0 || settled !== total ? "opacity-50 cursor-not-allowed" : "")
-        }, "Continue to the feedback")
+        }, _alloF2T("walkthrough_copilot.ui.continue_to_the_feedback", "Continue to the feedback"))
       )
     );
   } else if (stage === "feedback" && draft) {
@@ -3244,20 +3317,20 @@ function WalkthroughCopilotPanel(props) {
     bodyNode = React.createElement(
       "div",
       null,
-      React.createElement("h3", { className: "font-bold text-slate-800 mb-2" }, "The feedback as the teacher will read it"),
+      React.createElement("h3", { className: "font-bold text-slate-800 mb-2" }, _alloF2T("walkthrough_copilot.ui.the_feedback_as_the_teacher_will", "The feedback as the teacher will read it")),
       React.createElement(
         "div",
         { className: "rounded-lg border border-slate-200 bg-white p-4 mb-3" },
-        React.createElement("h4", { className: "font-semibold text-sm mb-1" }, "Disclosure"),
+        React.createElement("h4", { className: "font-semibold text-sm mb-1" }, _alloF2T("walkthrough_copilot.ui.disclosure", "Disclosure")),
         React.createElement(
           "p",
           { className: "text-xs text-slate-600 mb-2" },
-          "This travels with every field you copy. You can reword it, but it cannot be empty, and the last sentence is a claim only your school can make truthfully."
+          _alloF2T("walkthrough_copilot.ui.this_travels_with_every_field_you", "This travels with every field you copy. You can reword it, but it cannot be empty, and the last") + " " + _alloF2T("walkthrough_copilot.ui.sentence_is_a_claim_only_your", "sentence is a claim only your school can make truthfully.")
         ),
         React.createElement(
           "label",
           { className: "block text-xs font-semibold mb-1", htmlFor: "wcop-disclosure" },
-          "Disclosure wording"
+          _alloF2T("walkthrough_copilot.ui.disclosure_wording", "Disclosure wording")
         ),
         React.createElement("textarea", {
           id: "wcop-disclosure",
@@ -3274,14 +3347,14 @@ function WalkthroughCopilotPanel(props) {
             "aria-pressed": draft.disclosure.includeFormativeSentence,
             onClick: toggleFormative,
             className: "min-h-11 px-3 py-2 rounded border border-slate-300 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1"
-          }, draft.disclosure.includeFormativeSentence ? "Formative sentence included" : "Formative sentence removed"),
+          }, draft.disclosure.includeFormativeSentence ? _alloF2T("walkthrough_copilot.ui.formative_sentence_included", "Formative sentence included") : _alloF2T("walkthrough_copilot.ui.formative_sentence_removed", "Formative sentence removed")),
           React.createElement("span", { className: "text-xs text-slate-600" }, draft.disclosure.formativeSentence)
         )
       ),
       readiness.ok ? React.createElement(
         WcopFlag,
         { tone: "go" },
-        "Ready to copy. " + readiness.value.approvedCount + " approved item(s)."
+        _alloF2T("walkthrough_copilot.ui.ready_to_copy", "Ready to copy.") + " " + readiness.value.approvedCount + (" " + _alloF2T("walkthrough_copilot.ui.approved_item_s", "approved item(s)."))
       ) : readiness.errors.map((e, i) => React.createElement(WcopFlag, { key: i, tone: "stop" }, e.message)),
       output ? output.value.fields.map((f) => React.createElement(
         "div",
@@ -3300,17 +3373,17 @@ function WalkthroughCopilotPanel(props) {
           disabled: !readiness.ok,
           onClick: () => setStage("copy"),
           className: "min-h-11 px-4 py-2 rounded bg-teal-700 text-white text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 " + (!readiness.ok ? "opacity-50 cursor-not-allowed" : "")
-        }, "Continue to copy"),
+        }, _alloF2T("walkthrough_copilot.ui.continue_to_copy", "Continue to copy")),
         scenario ? React.createElement("button", {
           type: "button",
           onClick: compare,
           className: "min-h-11 px-4 py-2 rounded border border-slate-300 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1"
-        }, "Compare with the reference reading") : null
+        }, _alloF2T("walkthrough_copilot.ui.compare_with_the_reference_reading", "Compare with the reference reading")) : null
       ),
       comparison ? React.createElement(
         "div",
         { className: "rounded-lg border border-slate-200 bg-white p-4 mt-3" },
-        React.createElement("h4", { className: "font-semibold text-sm" }, "Your reading and the reference reading"),
+        React.createElement("h4", { className: "font-semibold text-sm" }, _alloF2T("walkthrough_copilot.ui.your_reading_and_the_reference_reading", "Your reading and the reference reading")),
         React.createElement("p", { className: "text-xs text-slate-600 mb-2" }, comparison.disclaimer),
         comparison.agreements.map((a, i) => React.createElement(
           WcopFlag,
@@ -3326,7 +3399,7 @@ function WalkthroughCopilotPanel(props) {
         comparison.discussion.length ? React.createElement(
           "div",
           { className: "mt-2" },
-          React.createElement("p", { className: "text-xs uppercase tracking-wider text-slate-600 font-semibold" }, "Worth discussing"),
+          React.createElement("p", { className: "text-xs uppercase tracking-wider text-slate-600 font-semibold" }, _alloF2T("walkthrough_copilot.ui.worth_discussing", "Worth discussing")),
           React.createElement(
             "ul",
             { className: "list-disc ml-5 text-sm text-slate-700" },
@@ -3342,11 +3415,11 @@ function WalkthroughCopilotPanel(props) {
     bodyNode = output.ok ? React.createElement(
       "div",
       null,
-      React.createElement("h3", { className: "font-bold text-slate-800 mb-1" }, "Copy into your walkthrough form"),
+      React.createElement("h3", { className: "font-bold text-slate-800 mb-1" }, _alloF2T("walkthrough_copilot.ui.copy_into_your_walkthrough_form", "Copy into your walkthrough form")),
       React.createElement(
         "p",
         { className: "text-xs text-slate-600 mb-3" },
-        "This tool does not submit anything, send anything, or store anything. You paste these into the form your school already uses."
+        _alloF2T("walkthrough_copilot.ui.this_tool_does_not_submit_anything", "This tool does not submit anything, send anything, or store anything. You paste these into the") + " " + _alloF2T("walkthrough_copilot.ui.form_your_school_already_uses", "form your school already uses.")
       ),
       React.createElement(
         "div",
@@ -3356,11 +3429,11 @@ function WalkthroughCopilotPanel(props) {
           "data-wcop-copy-all": "true",
           onClick: () => copyText(output.value.copyAll, "All fields"),
           className: "min-h-11 px-4 py-2 rounded text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 " + (wcopOwn(copiedMap, "All fields") && copiedMap["All fields"] ? "bg-emerald-700 text-white" : "bg-teal-700 text-white hover:bg-teal-800")
-        }, wcopOwn(copiedMap, "All fields") && copiedMap["All fields"] ? "Copy everything · ✓ Copied" : "Copy everything"),
+        }, wcopOwn(copiedMap, "All fields") && copiedMap["All fields"] ? _alloF2T("walkthrough_copilot.ui.copy_everything_copied", "Copy everything · ✓ Copied") : _alloF2T("walkthrough_copilot.ui.copy_everything", "Copy everything")),
         copiedFieldCount > 0 ? React.createElement("span", {
           "data-wcop-copied-progress": "true",
           className: "rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 tabular-nums"
-        }, copiedFieldCount + "/" + copyFields.length + " fields copied") : null
+        }, copiedFieldCount + "/" + copyFields.length + (" " + _alloF2T("walkthrough_copilot.ui.fields_copied", "fields copied"))) : null
       ),
       copyFields.map((f, i) => {
         const isCopied = !!(wcopOwn(copiedMap, f.key) && copiedMap[f.key]);
@@ -3379,7 +3452,7 @@ function WalkthroughCopilotPanel(props) {
               "data-wcop-copy-field": f.key,
               onClick: () => copyText(f.text, f.key),
               className: "min-h-11 min-w-11 px-3 py-2 rounded border text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 " + (isCopied ? "border-emerald-400 bg-emerald-50 text-emerald-800" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50")
-            }, isCopied ? "Copy · ✓ Copied" : "Copy")
+            }, isCopied ? _alloF2T("walkthrough_copilot.ui.copy_copied", "Copy · ✓ Copied") : _alloF2T("walkthrough_copilot.ui.copy", "Copy"))
           ),
           React.createElement("pre", { className: "whitespace-pre-wrap break-words text-[13px] mt-1 font-mono" }, f.text)
         );
@@ -3387,31 +3460,31 @@ function WalkthroughCopilotPanel(props) {
       React.createElement(
         "div",
         { className: "rounded-lg border border-slate-200 bg-white p-4 mt-3" },
-        React.createElement("h4", { className: "font-semibold text-sm mb-1" }, "Send it to the teacher"),
+        React.createElement("h4", { className: "font-semibold text-sm mb-1" }, _alloF2T("walkthrough_copilot.ui.send_it_to_the_teacher", "Send it to the teacher")),
         !connected ? React.createElement(
           "div",
           null,
           React.createElement(
             "p",
             { className: "text-xs text-slate-600 mb-2" },
-            "You can paste the fields above into whatever form your school uses. If you would rather have this saved to your Drive and shared with the teacher directly, set that up once."
+            _alloF2T("walkthrough_copilot.ui.you_can_paste_the_fields_above", "You can paste the fields above into whatever form your school uses. If you would rather have") + " " + _alloF2T("walkthrough_copilot.ui.this_saved_to_your_drive_and", "this saved to your Drive and shared with the teacher directly, set that up once.")
           ),
           React.createElement("button", {
             type: "button",
             className: "min-h-11 px-3 py-2 rounded border border-slate-300 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1",
             onClick: () => setStage("setup")
-          }, "Set up delivery")
+          }, _alloF2T("walkthrough_copilot.ui.set_up_delivery", "Set up delivery"))
         ) : draft.mode === "demo" ? React.createElement(
           WcopFlag,
           null,
-          "Delivery is connected, but this is a practice scenario. Sending is only available for a real observation, so nothing here can reach a colleague by accident."
+          _alloF2T("walkthrough_copilot.ui.delivery_is_connected_but_this_is", "Delivery is connected, but this is a practice scenario. Sending is only available for a real") + " " + _alloF2T("walkthrough_copilot.ui.observation_so_nothing_here_can_reach", "observation, so nothing here can reach a colleague by accident.")
         ) : React.createElement(
           "div",
           null,
           React.createElement(
             "label",
             { className: "block text-xs font-semibold mb-1", htmlFor: "wcop-send-to" },
-            "Teacher school email"
+            _alloF2T("walkthrough_copilot.ui.teacher_school_email", "Teacher school email")
           ),
           React.createElement("input", {
             id: "wcop-send-to",
@@ -3425,14 +3498,14 @@ function WalkthroughCopilotPanel(props) {
           React.createElement(
             "p",
             { className: "text-xs text-slate-600 my-2" },
-            "The note is saved to your Drive and shared with that one address. Google asks them to sign in to open it, so a forwarded link shows nothing. The notification email contains no feedback text."
+            _alloF2T("walkthrough_copilot.ui.the_note_is_saved_to_your", "The note is saved to your Drive and shared with that one address. Google asks them to sign in") + " " + _alloF2T("walkthrough_copilot.ui.to_open_it_so_a_forwarded", "to open it, so a forwarded link shows nothing. The notification email contains no feedback text.")
           ),
           React.createElement("button", {
             type: "button",
             disabled: setupState.busy,
             onClick: deliver,
             className: "min-h-11 px-3 py-2 rounded bg-teal-700 text-white text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 " + (setupState.busy ? "opacity-50" : "")
-          }, "Save to my Drive and share")
+          }, _alloF2T("walkthrough_copilot.ui.save_to_my_drive_and_share", "Save to my Drive and share"))
         ),
         sendResult ? React.createElement(WcopFlag, { tone: sendResult.ok ? "go" : "stop" }, sendResult.message) : null
       ),
@@ -3440,8 +3513,8 @@ function WalkthroughCopilotPanel(props) {
         type: "button",
         onClick: clearAll,
         className: "mt-3 min-h-11 px-3 py-2 rounded border text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 " + (armClearReal ? "border-rose-600 bg-rose-50 text-rose-800 font-semibold" : "border-slate-300")
-      }, armClearReal ? "Confirm clear and start over" : "Clear and start over")
-    ) : React.createElement(WcopFlag, { tone: "stop" }, output.errors?.[0]?.message || "Could not build form output.");
+      }, armClearReal ? _alloF2T("walkthrough_copilot.ui.confirm_clear_and_start_over", "Confirm clear and start over") : _alloF2T("walkthrough_copilot.ui.clear_and_start_over", "Clear and start over"))
+    ) : React.createElement(WcopFlag, { tone: "stop" }, output.errors?.[0]?.message || _alloF2T("walkthrough_copilot.ui.could_not_build_form_output", "Could not build form output."));
   }
   const panelContent = React.createElement(
     "div",
@@ -3456,12 +3529,12 @@ function WalkthroughCopilotPanel(props) {
       React.createElement(
         "p",
         null,
-        "Formative walkthrough and coaching support. This tool never assigns a rating, calculates a summative score, or makes an employment recommendation."
+        _alloF2T("walkthrough_copilot.ui.formative_walkthrough_and_coaching_support_t", "Formative walkthrough and coaching support. This tool never assigns a rating, calculates a") + " " + _alloF2T("walkthrough_copilot.ui.summative_score_or_makes_an_employment", "summative score, or makes an employment recommendation.")
       ),
       React.createElement(
         "p",
         { className: "mt-1" },
-        "Practice material here is invented. Before using this with a real staff member, confirm with your district which AI provider may process observation notes, whether a walkthrough counts as evidence in your evaluation system, and how long anything typed here is retained."
+        _alloF2T("walkthrough_copilot.ui.practice_material_here_is_invented_before", "Practice material here is invented. Before using this with a real staff member, confirm with your") + " " + (_alloF2T("walkthrough_copilot.ui.district_which_ai_provider_may_process", "district which AI provider may process observation notes, whether a walkthrough counts as") + " ") + _alloF2T("walkthrough_copilot.ui.evidence_in_your_evaluation_system_and", "evidence in your evaluation system, and how long anything typed here is retained.")
       ),
       React.createElement("p", { className: "mt-1" }, scenarioLib.DISCLAIMER)
     )
@@ -3494,7 +3567,7 @@ function WalkthroughCopilotPanel(props) {
       React.createElement(
         "div",
         { className: "sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3" },
-        React.createElement("h2", { id: "wcop-dialog-title", className: "text-base font-bold text-slate-900" }, "Walkthrough Copilot"),
+        React.createElement("h2", { id: "wcop-dialog-title", className: "text-base font-bold text-slate-900" }, _alloF2T("walkthrough_copilot.ui.walkthrough_copilot", "Walkthrough Copilot")),
         React.createElement("button", {
           type: "button",
           "aria-label": t("walkthrough_copilot.close", "Close Walkthrough Copilot"),
@@ -3502,7 +3575,7 @@ function WalkthroughCopilotPanel(props) {
           onClick: () => {
             if (typeof closeRef.current === "function") closeRef.current();
           }
-        }, "Close")
+        }, _alloF2T("walkthrough_copilot.ui.close", "Close"))
       ),
       panelContent
     )

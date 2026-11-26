@@ -363,6 +363,25 @@ function AllobotSearchSettings({ t }) {
     save({ serperApiKey: "" });
   } }, tx("chat_guide.remove_search_key", "Remove personal key"))), /* @__PURE__ */ React.createElement("p", { role: failed ? "alert" : "status", "aria-live": failed ? "assertive" : "polite", "aria-atomic": "true", className: "text-xs " + (failed ? "font-semibold text-red-700" : "text-slate-700") }, failed ? tx("chat_guide.search_save_failed", "Could not save these settings in this browser.") : saved ? tx("chat_guide.search_saved", "Search settings saved.") : ""), /* @__PURE__ */ React.createElement("p", { id: helpId + "-key", className: "text-xs leading-relaxed" }, tx("chat_guide.search_key_help", "Leave blank to use the configured search service or Gemini Google grounding when available. A saved personal key takes priority for Allobot lookups and Serper searches. It is stored in this browser and can be read by code running in the app; use a personal key, not a shared district secret.")), /* @__PURE__ */ React.createElement("p", { className: "text-xs leading-relaxed" }, tx("chat_guide.search_privacy_help", "Serper is outside your district Google environment. Any topic can be searched. A search that looks like it contains an email address, phone number or ID number is not sent, with or without a personal key. Ordinary Allobot replies send your current question; you can include recent messages or a reviewed excerpt for one reply. Other generation workflows use their task inputs. Use a district-approved connection for student information. A Gemini API key alone does not establish district coverage. Local AI requires this lookup option to be enabled.")));
 }
+var _alloS2PropT = null;
+function _alloS2T(key, fallback, params) {
+  var fn = (typeof _alloS2PropT === "function" ? _alloS2PropT : null) || (typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try {
+      val = params !== void 0 ? fn(key, params) : fn(key);
+    } catch (_) {
+      val = null;
+    }
+  }
+  var out = typeof val === "string" && val.trim() && val !== key ? val : fallback;
+  if (params && typeof params === "object" && typeof out === "string") {
+    Object.keys(params).forEach(function(name) {
+      out = out.split("{" + name + "}").join(String(params[name]));
+    });
+  }
+  return out;
+}
 const CANVAS_FALLBACK_URL = "https://alloflow-cdn.pages.dev/launch";
 const CANVAS_RELEASE_JSON_URL = "https://alloflow-cdn.pages.dev/release.json";
 const CANVAS_SHARE_URL_RE = /^https:\/\/(?:gemini\.google\.com\/share\/[a-f0-9]+|share\.gemini\.google\/[A-Za-z0-9]+)$/;
@@ -582,14 +601,14 @@ function AllobotLessonRevision({ revision, operationId, tx, disabled, styles, on
   });
   const humanLabel = (value) => String(value || "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").toLowerCase().replace(/(^|:\s*)([a-z])/g, (_, prefix, first) => prefix + first.toUpperCase());
   const FIELD_LABELS = {
-    question: "Question",
-    expectedAnswer: "Expected answer",
-    correctAnswer: "Correct answer",
-    options: "Answer choices",
-    def: "Definition",
-    definition: "Definition",
+    question: _alloS2T("misc_modals.ui.question", "Question"),
+    expectedAnswer: _alloS2T("misc_modals.ui.expected_answer", "Expected answer"),
+    correctAnswer: _alloS2T("misc_modals.ui.correct_answer", "Correct answer"),
+    options: _alloS2T("misc_modals.ui.answer_choices", "Answer choices"),
+    def: _alloS2T("misc_modals.ui.definition", "Definition"),
+    definition: _alloS2T("misc_modals.ui.definition", "Definition"),
     text: "Prompt",
-    tier: "Vocabulary category"
+    tier: _alloS2T("misc_modals.ui.vocabulary_category", "Vocabulary category")
   };
   const RESPONSE_TYPES = { mcq: "Multiple choice", "short-answer": "Written response", shortAnswer: "Written response" };
   const fieldLabel = (key) => _vmHasOwn.call(FIELD_LABELS, key) ? FIELD_LABELS[key] : humanLabel(key);
@@ -781,6 +800,7 @@ function AlloCommandFields({ fields, params, tx, disabled, styles, onApply, onDi
   );
 }
 function UDLGuideModal(props) {
+  if (props && typeof props.t === "function") _alloS2PropT = props.t;
   const [chatMenuOpen, setChatMenuOpen] = React.useState(false);
   const [voicePaused, setVoicePaused] = React.useState(false);
   const chatMenuRef = React.useRef(null);
@@ -1060,9 +1080,17 @@ function UDLGuideModal(props) {
     return { ...previous, [id]: dirty };
   });
   const hasUnappliedFields = Object.values(dirtyFields).some(Boolean);
-  const tx = (key, fallback) => {
-    const value = typeof t === "function" ? t(key, fallback) : null;
-    return value && value !== key ? value : fallback;
+  const tx = (key, fallback, params) => {
+    const p = fallback && typeof fallback === "object" ? fallback : params;
+    const fb = typeof fallback === "string" ? fallback : void 0;
+    const value = typeof t === "function" ? p !== void 0 ? t(key, p) : t(key) : null;
+    let out = typeof value === "string" && value.trim() && value !== key ? value : fb !== void 0 ? fb : key;
+    if (p && typeof p === "object" && typeof out === "string") {
+      Object.keys(p).forEach((name) => {
+        out = out.split("{" + name + "}").join(String(p[name]));
+      });
+    }
+    return out;
   };
   const latestOperation = [...udlMessages || []].reverse().find((message) => message.operationKind);
   const activeOperation = latestOperation && latestOperation.operationStatus !== "closed" ? latestOperation : null;
@@ -1142,11 +1170,11 @@ function UDLGuideModal(props) {
           }
         },
         className: `hover:bg-white/20 px-2 py-1.5 min-h-[24px] rounded transition-colors mr-1 flex items-center gap-1 text-xs font-bold border ${alloVoiceActive ? voicePaused ? "bg-amber-400 text-indigo-900 border-amber-500" : "bg-red-600 text-white border-red-400 motion-safe:animate-pulse" : "border-white/40"}`,
-        title: alloVoiceActive ? voicePaused ? t("chat_guide.talk_stop_paused_tooltip", "Stop the paused AlloBot voice session") : t("chat_guide.talk_stop_tooltip", "Stop AlloBot command listening") : t("chat_guide.talk_start_tooltip", "Start AlloBot command listening")
+        title: alloVoiceActive ? voicePaused ? tx("chat_guide.talk_stop_paused_tooltip", "Stop the paused AlloBot voice session") : tx("chat_guide.talk_stop_tooltip", "Stop AlloBot command listening") : tx("chat_guide.talk_start_tooltip", "Start AlloBot command listening")
       },
       /* @__PURE__ */ React.createElement(Headphones, { size: 12 }),
       " ",
-      alloVoiceActive ? voicePaused ? t("chat_guide.talk_paused", "Paused") : t("chat_guide.talk_on") || "Listening" : t("chat_guide.talk") || "Talk"
+      alloVoiceActive ? voicePaused ? tx("chat_guide.talk_paused", "Paused") : t("chat_guide.talk_on") || "Listening" : t("chat_guide.talk") || "Talk"
     ), alloVoiceActive && /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -1165,9 +1193,9 @@ function UDLGuideModal(props) {
           }
         },
         className: `hover:bg-white/20 px-2 py-1.5 min-h-[24px] rounded transition-colors mr-1 flex items-center gap-1 text-xs font-bold border ${voicePaused ? "bg-amber-400 text-indigo-900 border-amber-500" : "border-white/40"}`,
-        title: voicePaused ? t("chat_guide.resume_tooltip", "Resume AlloBot command listening") : t("chat_guide.pause_tooltip", "Pause AlloBot command listening and release its microphone session")
+        title: voicePaused ? tx("chat_guide.resume_tooltip", "Resume AlloBot command listening") : tx("chat_guide.pause_tooltip", "Pause AlloBot command listening and release its microphone session")
       },
-      voicePaused ? t("chat_guide.resume", "Resume") : t("chat_guide.pause", "Pause")
+      voicePaused ? tx("chat_guide.resume", "Resume") : tx("chat_guide.pause", "Pause")
     ), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -1176,10 +1204,10 @@ function UDLGuideModal(props) {
         "data-help-key": "chat_more",
         "aria-haspopup": "true",
         "aria-expanded": chatMenuOpen ? "true" : "false",
-        "aria-label": t("chat_guide.more_actions", "More chat options"),
+        "aria-label": tx("chat_guide.more_actions", "More chat options"),
         onClick: () => setChatMenuOpen((v) => !v),
         className: "inline-flex items-center justify-center min-w-[24px] min-h-[24px] hover:bg-white/20 p-1 rounded transition-colors mr-1",
-        title: t("chat_guide.more_actions", "More chat options")
+        title: tx("chat_guide.more_actions", "More chat options")
       },
       /* @__PURE__ */ React.createElement(ChevronDown, { size: 18 })
     ), chatMenuOpen && /* @__PURE__ */ React.createElement(
@@ -1211,7 +1239,7 @@ function UDLGuideModal(props) {
           className: "flex w-full min-h-11 items-start gap-2 rounded-lg px-2 py-2 text-left text-xs hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
         },
         /* @__PURE__ */ React.createElement(Eye, { size: 14, className: "mt-0.5 shrink-0", "aria-hidden": "true" }),
-        /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, t("chat_guide.show_me", "Point things out on screen")), /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-600" }, isShowMeMode ? t("common.on", "On") : t("common.off", "Off"), " \u2014 ", t("chat_guide.show_me_desc", "Asking \u201Cwhere is\u2026\u201D always points, with or without this.")))
+        /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, tx("chat_guide.show_me", "Point things out on screen")), /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-600" }, isShowMeMode ? tx("common.on", "On") : tx("common.off", "Off"), " \u2014 ", tx("chat_guide.show_me_desc", "Asking \u201Cwhere is\u2026\u201D always points, with or without this.")))
       ),
       props.canReviseLesson === true && /* @__PURE__ */ React.createElement(
         "button",
@@ -1241,7 +1269,7 @@ function UDLGuideModal(props) {
           className: "flex w-full min-h-11 items-start gap-2 rounded-lg px-2 py-2 text-left text-xs hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
         },
         /* @__PURE__ */ React.createElement(Save, { size: 14, className: "mt-0.5 shrink-0", "aria-hidden": "true" }),
-        /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, t("chat_guide.save_chat", "Save this chat"))
+        /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, tx("chat_guide.save_chat", "Save this chat"))
       )
     )), /* @__PURE__ */ React.createElement(
       "button",
@@ -1354,11 +1382,11 @@ function UDLGuideModal(props) {
           onBlur: () => {
             if (confirmDeleteTemplateId === tpl.id) setConfirmDeleteTemplateId("");
           },
-          "aria-label": `${confirmDeleteTemplateId === tpl.id ? "Confirm delete template" : t("blueprint.template_delete") || "Delete template"}: ${tpl.name}`,
-          title: confirmDeleteTemplateId === tpl.id ? "Click again to delete template" : t("blueprint.template_delete") || "Delete template",
+          "aria-label": `${confirmDeleteTemplateId === tpl.id ? _alloS2T("misc_modals.ui.confirm_delete_template", "Confirm delete template") : t("blueprint.template_delete") || "Delete template"}: ${tpl.name}`,
+          title: confirmDeleteTemplateId === tpl.id ? _alloS2T("misc_modals.ui.click_again_to_delete_template", "Click again to delete template") : t("blueprint.template_delete") || "Delete template",
           className: `inline-flex items-center justify-center min-w-11 min-h-11 text-xs px-2 py-1.5 rounded border ${confirmDeleteTemplateId === tpl.id ? "border-rose-500 bg-rose-50 text-rose-800 font-bold" : "border-slate-300 text-slate-700 hover:bg-slate-100"}`
         },
-        confirmDeleteTemplateId === tpl.id ? "Delete?" : "\xD7"
+        confirmDeleteTemplateId === tpl.id ? _alloS2T("misc_modals.ui.delete", "Delete?") : "\xD7"
       ))))),
       !activeBlueprint && Array.isArray(archivedPlans) && archivedPlans.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "w-full", "data-testid": "bp-archive-picker" }, /* @__PURE__ */ React.createElement("p", { className: `text-xs mb-1 ${chatStyles.subText}` }, t("blueprint.archive_title") || "Previous plans:"), /* @__PURE__ */ React.createElement("ul", { className: "space-y-1" }, archivedPlans.slice(0, 8).map((rec) => /* @__PURE__ */ React.createElement("li", { key: rec.id, className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(
         "button",
@@ -1388,11 +1416,11 @@ function UDLGuideModal(props) {
           onBlur: () => {
             if (confirmDeleteArchiveId === rec.id) setConfirmDeleteArchiveId("");
           },
-          "aria-label": `${confirmDeleteArchiveId === rec.id ? "Confirm delete archived plan" : t("blueprint.archive_delete") || "Delete archived plan"}: ${rec.name}`,
-          title: confirmDeleteArchiveId === rec.id ? "Click again to delete archived plan" : t("blueprint.archive_delete") || "Delete archived plan",
+          "aria-label": `${confirmDeleteArchiveId === rec.id ? _alloS2T("misc_modals.ui.confirm_delete_archived_plan", "Confirm delete archived plan") : t("blueprint.archive_delete") || "Delete archived plan"}: ${rec.name}`,
+          title: confirmDeleteArchiveId === rec.id ? _alloS2T("misc_modals.ui.click_again_to_delete_archived_plan", "Click again to delete archived plan") : t("blueprint.archive_delete") || "Delete archived plan",
           className: `inline-flex items-center justify-center min-w-11 min-h-11 text-xs px-2 py-1.5 rounded border ${confirmDeleteArchiveId === rec.id ? "border-rose-500 bg-rose-50 text-rose-800 font-bold" : "border-slate-300 text-slate-700 hover:bg-slate-100"}`
         },
-        confirmDeleteArchiveId === rec.id ? "Delete?" : "\xD7"
+        confirmDeleteArchiveId === rec.id ? _alloS2T("misc_modals.ui.delete", "Delete?") : "\xD7"
       ))))),
       isChatProcessing && /* @__PURE__ */ React.createElement("div", { className: "flex items-start" }, /* @__PURE__ */ React.createElement("div", { role: "status", className: `p-3 rounded-xl rounded-bl-none flex items-center gap-2 text-sm ${chatStyles.modelBubble}` }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 14, className: "motion-safe:animate-spin", "aria-hidden": "true" }), " ", t("bot.mood_thinking")))
     ),
@@ -1765,6 +1793,7 @@ function UDLGuideModal(props) {
   );
 }
 function PlatformDiagnosticsSection(props) {
+  if (props && typeof props.t === "function") _alloS2PropT = props.t;
   const { t, onCloseModal } = props;
   const [platProbe, setPlatProbe] = React.useState(null);
   const [probeRunning, setProbeRunning] = React.useState(false);
@@ -1869,7 +1898,7 @@ function PlatformDiagnosticsSection(props) {
       }
       try {
         const idb = await new Promise((resolve) => {
-          const to = setTimeout(() => resolve({ status: "fail", detail: "open timed out (3s)" }), 3e3);
+          const to = setTimeout(() => resolve({ status: "fail", detail: _alloS2T("misc_modals.ui.open_timed_out_3s", "open timed out (3s)") }), 3e3);
           try {
             const req = indexedDB.open("allo_platform_probe", 1);
             req.onupgradeneeded = () => {
@@ -1880,7 +1909,7 @@ function PlatformDiagnosticsSection(props) {
             };
             req.onerror = () => {
               clearTimeout(to);
-              resolve({ status: "fail", detail: "open error: " + (req.error && req.error.message) });
+              resolve({ status: "fail", detail: _alloS2T("misc_modals.ui.open_error", "open error:") + " " + (req.error && req.error.message) });
             };
             req.onsuccess = () => {
               try {
@@ -1899,13 +1928,13 @@ function PlatformDiagnosticsSection(props) {
                     }
                     resolve({
                       status: "pass",
-                      detail: prior ? "works; marker from a previous run found (" + String(prior).slice(0, 19) + ") \u2014 persisted" : "works this session; no prior marker \u2014 first probe here, or wiped between sessions. Re-run in a new session to confirm."
+                      detail: prior ? _alloS2T("misc_modals.ui.works_marker_from_a_previous_run", "works; marker from a previous run found (") + String(prior).slice(0, 19) + _alloS2T("misc_modals.ui.persisted", ") \u2014 persisted") : _alloS2T("misc_modals.ui.works_this_session_no_prior_marker", "works this session; no prior marker \u2014 first probe here, or wiped between sessions. Re-run in a new session to confirm.")
                     });
                   };
                 };
                 get.onerror = () => {
                   clearTimeout(to);
-                  resolve({ status: "fail", detail: "read failed" });
+                  resolve({ status: "fail", detail: _alloS2T("misc_modals.ui.read_failed", "read failed") });
                 };
               } catch (e) {
                 clearTimeout(to);
@@ -1953,7 +1982,7 @@ function PlatformDiagnosticsSection(props) {
       }
       try {
         const ta = document.createElement("textarea");
-        ta.setAttribute("aria-label", "Clipboard fallback text");
+        ta.setAttribute("aria-label", _alloS2T("misc_modals.ui.clipboard_fallback_text", "Clipboard fallback text"));
         ta.value = "AlloFlow platform probe";
         document.body.appendChild(ta);
         ta.select();
@@ -2020,9 +2049,9 @@ function PlatformDiagnosticsSection(props) {
       rows: [
         ...(previous && previous.rows || []).filter((row) => row.name !== "Dialogs (live test)"),
         {
-          name: "Dialogs (live test)",
+          name: _alloS2T("misc_modals.ui.dialogs_live_test", "Dialogs (live test)"),
           status: value === true ? "pass" : value === false ? "warn" : "fail",
-          detail: value === true ? "confirm() returned true after OK \u2014 dialogs work" : value === false ? "confirm() returned FALSE \u2014 either Cancel was clicked or the sandbox suppressed the dialog" : String(value)
+          detail: value === true ? _alloS2T("misc_modals.ui.confirm_returned_true_after_ok_dialogs", "confirm() returned true after OK \u2014 dialogs work") : value === false ? _alloS2T("misc_modals.ui.confirm_returned_false_either_cancel_was", "confirm() returned FALSE \u2014 either Cancel was clicked or the sandbox suppressed the dialog") : String(value)
         }
       ]
     }));
@@ -2040,7 +2069,7 @@ function PlatformDiagnosticsSection(props) {
     }
     try {
       const ta = document.createElement("textarea");
-      ta.setAttribute("aria-label", "Clipboard fallback text");
+      ta.setAttribute("aria-label", _alloS2T("misc_modals.ui.clipboard_fallback_text", "Clipboard fallback text"));
       ta.value = text;
       document.body.appendChild(ta);
       ta.select();
@@ -2049,14 +2078,15 @@ function PlatformDiagnosticsSection(props) {
     } catch (_) {
     }
   };
-  return /* @__PURE__ */ React.createElement("section", { id: "ai-platform-diagnostics-section", "data-help-key": "ai_platform_diagnostics", className: "pt-3 border-t-2 border-violet-50" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-2" }, /* @__PURE__ */ React.createElement("div", { className: "bg-violet-100 p-1.5 rounded-lg" }, /* @__PURE__ */ React.createElement(Cpu, { size: 14, className: "text-violet-600" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { id: "ai-platform-diagnostics-title", className: "text-xs font-black text-slate-700 uppercase tracking-wider" }, t("platform_diag.header") || "Platform & Browser Diagnostics"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-0.5" }, "Check capabilities that affect AI, files, storage, and pop-up workflows."))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: runPlatformProbe, disabled: probeRunning, className: "bg-violet-600 text-white border-2 border-violet-600 px-3 py-2 rounded-xl font-bold text-xs hover:bg-violet-700 disabled:opacity-60" }, "\u{1F52C} ", probeRunning ? "Running platform check\u2026" : t("platform_diag.run") || "Run platform check"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-ignore": "true", "data-a11y-ignore": "diagnostic-confirm", onClick: runDialogProbe, className: "bg-white text-violet-700 border-2 border-violet-200 px-3 py-2 rounded-xl font-bold text-xs hover:bg-violet-50" }, "\u{1F9EA} ", t("platform_diag.dialog") || "Test dialog"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-ignore": "true", onClick: () => {
+  return /* @__PURE__ */ React.createElement("section", { id: "ai-platform-diagnostics-section", "data-help-key": "ai_platform_diagnostics", className: "pt-3 border-t-2 border-violet-50" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-2" }, /* @__PURE__ */ React.createElement("div", { className: "bg-violet-100 p-1.5 rounded-lg" }, /* @__PURE__ */ React.createElement(Cpu, { size: 14, className: "text-violet-600" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { id: "ai-platform-diagnostics-title", className: "text-xs font-black text-slate-700 uppercase tracking-wider" }, t("platform_diag.header") || "Platform & Browser Diagnostics"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-0.5" }, _alloS2T("misc_modals.ui.check_capabilities_that_affect_ai_files", "Check capabilities that affect AI, files, storage, and pop-up workflows.")))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: runPlatformProbe, disabled: probeRunning, className: "bg-violet-600 text-white border-2 border-violet-600 px-3 py-2 rounded-xl font-bold text-xs hover:bg-violet-700 disabled:opacity-60" }, "\u{1F52C} ", probeRunning ? _alloS2T("misc_modals.ui.running_platform_check", "Running platform check\u2026") : t("platform_diag.run") || "Run platform check"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-ignore": "true", "data-a11y-ignore": "diagnostic-confirm", onClick: runDialogProbe, className: "bg-white text-violet-700 border-2 border-violet-200 px-3 py-2 rounded-xl font-bold text-xs hover:bg-violet-50" }, "\u{1F9EA} ", t("platform_diag.dialog") || "Test dialog"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-ignore": "true", onClick: () => {
     if (typeof window.__alloOpenDeviceStorageProbe === "function") {
       if (typeof onCloseModal === "function") onCloseModal();
       window.__alloOpenDeviceStorageProbe();
     }
-  }, className: "bg-white text-violet-700 border-2 border-violet-200 px-3 py-2 rounded-xl font-bold text-xs hover:bg-violet-50" }, "\u{1F4BE} ", t("platform_diag.storage_probe") || "Test device storage")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-2" }, "Use this when a feature behaves differently across environments. Copy the report and include it when asking for help."), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1" }, t("platform_diag.storage_probe_hint") || "Test device storage only checks whether this browser can keep data. To see, restore, or erase your saved resource packs, use Local storage and downloads above."), platProbe && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "mt-3 bg-white border border-slate-300 rounded-lg p-2 text-xs", role: "region", "aria-labelledby": "ai-platform-results-title" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 mb-1" }, /* @__PURE__ */ React.createElement("span", { id: "ai-platform-results-title", className: "font-bold text-slate-700" }, t("platform_diag.results") || "Results", " \u2014 ", platProbe.when), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: copyProbeReport, "aria-label": t("platform_diag.copy") || "Copy report", className: "min-h-11 shrink-0 px-2 py-0.5 bg-slate-100 rounded text-xs font-bold hover:bg-slate-200" }, "\u{1F4CB} ", t("platform_diag.copy") || "Copy report")), /* @__PURE__ */ React.createElement("ul", { className: "space-y-0.5" }, platProbe.rows.map((row, index) => /* @__PURE__ */ React.createElement("li", { key: index, className: "flex gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "shrink-0 font-bold " + (row.status === "pass" ? "text-green-700" : row.status === "fail" ? "text-red-700" : row.status === "warn" ? "text-amber-700" : "text-slate-600") }, row.status === "pass" ? "\u2713" : row.status === "fail" ? "\u2717" : row.status === "warn" ? "\u26A0" : "\u2139"), /* @__PURE__ */ React.createElement("span", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, row.name, ":"), " ", row.detail))))), /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" }, "Platform check complete. ", platProbe.rows.length, " results available.")));
+  }, className: "bg-white text-violet-700 border-2 border-violet-200 px-3 py-2 rounded-xl font-bold text-xs hover:bg-violet-50" }, "\u{1F4BE} ", t("platform_diag.storage_probe") || "Test device storage")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-2" }, _alloS2T("misc_modals.ui.use_this_when_a_feature_behaves", "Use this when a feature behaves differently across environments. Copy the report and include it when asking for help.")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1" }, t("platform_diag.storage_probe_hint") || "Test device storage only checks whether this browser can keep data. To see, restore, or erase your saved resource packs, use Local storage and downloads above."), platProbe && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "mt-3 bg-white border border-slate-300 rounded-lg p-2 text-xs", role: "region", "aria-labelledby": "ai-platform-results-title" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 mb-1" }, /* @__PURE__ */ React.createElement("span", { id: "ai-platform-results-title", className: "font-bold text-slate-700" }, t("platform_diag.results") || "Results", " \u2014 ", platProbe.when), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: copyProbeReport, "aria-label": t("platform_diag.copy") || "Copy report", className: "min-h-11 shrink-0 px-2 py-0.5 bg-slate-100 rounded text-xs font-bold hover:bg-slate-200" }, "\u{1F4CB} ", t("platform_diag.copy") || "Copy report")), /* @__PURE__ */ React.createElement("ul", { className: "space-y-0.5" }, platProbe.rows.map((row, index) => /* @__PURE__ */ React.createElement("li", { key: index, className: "flex gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "shrink-0 font-bold " + (row.status === "pass" ? "text-green-700" : row.status === "fail" ? "text-red-700" : row.status === "warn" ? "text-amber-700" : "text-slate-600") }, row.status === "pass" ? "\u2713" : row.status === "fail" ? "\u2717" : row.status === "warn" ? "\u26A0" : "\u2139"), /* @__PURE__ */ React.createElement("span", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, row.name, ":"), " ", row.detail))))), /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" }, _alloS2T("misc_modals.ui.platform_check_complete", "Platform check complete."), " ", platProbe.rows.length, " ", _alloS2T("misc_modals.ui.results_available", "results available."))));
 }
 function ModelDiagnosticsSection(props) {
+  if (props && typeof props.t === "function") _alloS2PropT = props.t;
   const { t, _isCanvasEnv, GEMINI_MODELS } = props;
   const [catalog, setCatalog] = useState([]);
   const [catalogError, setCatalogError] = useState(null);
@@ -2183,10 +2213,12 @@ function ModelDiagnosticsSection(props) {
   })), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1.5 italic" }, "\u26A1 ", t("model_diag.reload_hint") || "Reload the page after changing a model override for it to take effect."), _isCanvasEnv && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-0.5 italic" }, t("model_diag.canvas_hint") || "In Gemini Canvas, available models are determined by Google and may be a narrower set than public GA.")));
 }
 function AIBackendModal(props) {
+  if (props && typeof props.t === "function") _alloS2PropT = props.t;
   if (!(props.showAIBackendModal && !props._isCanvasEnv)) return null;
   return /* @__PURE__ */ React.createElement(AIBackendModalBody, { ...props });
 }
 function AIBackendModalBody(props) {
+  if (props && typeof props.t === "function") _alloS2PropT = props.t;
   const {
     _isCanvasEnv,
     ai,
@@ -2740,15 +2772,15 @@ function AIBackendModalBody(props) {
     setTimeout(refreshEngineStrip, 0);
   };
   const GUIDED_BACKEND_LABELS = {
-    gemini: "Google Gemini",
+    gemini: _alloS2T("misc_modals.ui.google_gemini", "Google Gemini"),
     "alloflow-local": t("ai_backend.guided_backend_private_label") || "the built-in private AI",
-    lmstudio: "LM Studio",
+    lmstudio: _alloS2T("misc_modals.ui.lm_studio", "LM Studio"),
     ollama: "Ollama",
     localai: "LocalAI",
     custom: t("ai_backend.guided_backend_custom_label") || "your custom endpoint"
   };
   const GUIDED_CONNECT_APPS = [
-    { id: "lmstudio", title: "LM Studio", body: t("ai_backend.guided_connect_lmstudio_body") || "Desktop app with a friendly model browser.", keyProps: { "data-help-key": "ai_backend_guided_connect_lmstudio" }, link: "https://lmstudio.ai", steps: [t("ai_backend.guided_connect_lmstudio_step1") || "Install LM Studio from lmstudio.ai (free).", t("ai_backend.guided_connect_lmstudio_step2") || 'Use its search to download a model \u2014 "Qwen 2.5 7B Instruct" is a good start.', t("ai_backend.guided_connect_lmstudio_step3") || "Open the Developer / Local Server tab, turn on Enable CORS (for browser use), and press Start.", t("ai_backend.guided_connect_lmstudio_step4") || "Press Test Connection below."] },
+    { id: "lmstudio", title: _alloS2T("misc_modals.ui.lm_studio", "LM Studio"), body: t("ai_backend.guided_connect_lmstudio_body") || "Desktop app with a friendly model browser.", keyProps: { "data-help-key": "ai_backend_guided_connect_lmstudio" }, link: "https://lmstudio.ai", steps: [t("ai_backend.guided_connect_lmstudio_step1") || "Install LM Studio from lmstudio.ai (free).", t("ai_backend.guided_connect_lmstudio_step2") || 'Use its search to download a model \u2014 "Qwen 2.5 7B Instruct" is a good start.', t("ai_backend.guided_connect_lmstudio_step3") || "Open the Developer / Local Server tab, turn on Enable CORS (for browser use), and press Start.", t("ai_backend.guided_connect_lmstudio_step4") || "Press Test Connection below."] },
     { id: "ollama", title: "Ollama", body: t("ai_backend.guided_connect_ollama_body") || "Lightweight command-line runner.", keyProps: { "data-help-key": "ai_backend_guided_connect_ollama" }, link: "https://ollama.com", steps: [t("ai_backend.guided_connect_ollama_step1") || "Install Ollama from ollama.com (free).", t("ai_backend.guided_connect_ollama_step2") || "In a terminal, run: ollama run llama3.2 (or ollama pull qwen2.5)", t("ai_backend.guided_connect_ollama_step3") || "Leave it running. If using AlloFlow in a web browser, set OLLAMA_ORIGINS=* and restart Ollama so the browser can connect.", t("ai_backend.guided_connect_ollama_step4") || "Press Test Connection below."] },
     { id: "localai", title: "LocalAI", body: t("ai_backend.guided_connect_localai_body") || "Self-hosted server (advanced).", keyProps: { "data-help-key": "ai_backend_guided_connect_localai" }, link: "https://localai.io", steps: [t("ai_backend.guided_connect_localai_step1") || "Follow the LocalAI install guide at localai.io.", t("ai_backend.guided_connect_localai_step2") || "Start the server with at least one text model.", t("ai_backend.guided_connect_localai_step3") || "Press Test Connection below."] },
     { id: "custom", title: t("ai_backend.guided_connect_custom_title") || "Custom endpoint", body: t("ai_backend.guided_connect_custom_body") || "Any OpenAI-compatible server.", keyProps: { "data-help-key": "ai_backend_guided_connect_custom" }, link: "", steps: [t("ai_backend.guided_connect_custom_step1") || "Enter your server address below.", t("ai_backend.guided_connect_custom_step2") || "Add an API key only if your server requires one.", t("ai_backend.guided_connect_custom_step3") || "Press Test Connection below."] }
@@ -2763,7 +2795,7 @@ function AIBackendModalBody(props) {
     setConfigRevision((revision) => revision + 1);
     const status = document.getElementById("ai-backend-status");
     if (status) {
-      status.textContent = "Gemini cloud-services key forgotten on this device.";
+      status.textContent = _alloS2T("misc_modals.ui.gemini_cloud_services_key_forgotten_on", "Gemini cloud-services key forgotten on this device.");
       status.className = "text-xs font-bold mt-2 text-emerald-800 bg-emerald-50 p-2.5 rounded-xl border border-emerald-100";
     }
   };
@@ -2853,12 +2885,12 @@ function AIBackendModalBody(props) {
       },
       className: `mt-2 min-h-11 rounded-lg border px-3 py-2 text-xs font-bold ${confirmForgetCloudKey ? "border-rose-500 bg-rose-50 text-rose-800 hover:bg-rose-100" : "border-slate-300 bg-white text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-800"}`
     },
-    confirmForgetCloudKey ? "Confirm forget saved Gemini key" : "Forget saved Gemini key"
+    confirmForgetCloudKey ? _alloS2T("misc_modals.ui.confirm_forget_saved_gemini_key", "Confirm forget saved Gemini key") : _alloS2T("misc_modals.ui.forget_saved_gemini_key", "Forget saved Gemini key")
   ));
   const renderGeminiCloudServicesField = () => {
     const cfg = readAIBackendConfig();
     if (isStudentAiSetup || String(cfg.backend || "gemini") === "gemini") return null;
-    return /* @__PURE__ */ React.createElement("div", { id: "ai-backend-gemini-services-section", tabIndex: -1, className: "rounded-xl border-2 border-sky-100 bg-sky-50/70 p-3" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "ai-backend-gemini-services-key", className: "block text-xs font-bold text-sky-900 uppercase tracking-wider mb-1.5" }, "Gemini cloud-services key ", /* @__PURE__ */ React.createElement("span", { className: "normal-case font-normal text-sky-800" }, "(optional)")), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { id: "ai-backend-gemini-services-section", tabIndex: -1, className: "rounded-xl border-2 border-sky-100 bg-sky-50/70 p-3" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "ai-backend-gemini-services-key", className: "block text-xs font-bold text-sky-900 uppercase tracking-wider mb-1.5" }, _alloS2T("misc_modals.ui.gemini_cloud_services_key", "Gemini cloud-services key"), " ", /* @__PURE__ */ React.createElement("span", { className: "normal-case font-normal text-sky-800" }, _alloS2T("misc_modals.ui.optional", "(optional)"))), /* @__PURE__ */ React.createElement(
       "input",
       {
         "data-help-key": "ai_backend_gemini_services_key_input",
@@ -2866,7 +2898,7 @@ function AIBackendModalBody(props) {
         "aria-describedby": "ai-backend-gemini-services-help",
         type: "password",
         autoComplete: "off",
-        placeholder: "Gemini API key...",
+        placeholder: _alloS2T("misc_modals.ui.gemini_api_key", "Gemini API key..."),
         key: "gemini-cloud-services-key-" + configRevision,
         defaultValue: cfg.geminiApiKey || "",
         onChange: (event) => {
@@ -2894,8 +2926,8 @@ function AIBackendModalBody(props) {
         },
         className: `mt-2 min-h-11 rounded-lg border px-3 py-2 text-xs font-bold ${confirmForgetCloudKey ? "border-rose-500 bg-rose-50 text-rose-800 hover:bg-rose-100" : "border-sky-300 bg-white text-sky-900 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-800"}`
       },
-      confirmForgetCloudKey ? "Confirm forget saved Gemini key" : "Forget saved Gemini key"
-    ), /* @__PURE__ */ React.createElement("p", { id: "ai-backend-gemini-services-help", className: "mt-1 text-xs leading-relaxed text-sky-900" }, "Used only for Gemini cloud features you explicitly select, including Gemini voice transcription. Your primary text AI remains ", _vmHasOwn.call(GUIDED_BACKEND_LABELS, String(cfg.backend || "")) ? GUIDED_BACKEND_LABELS[String(cfg.backend || "")] : String(cfg.backend || "the selected backend"), "."));
+      confirmForgetCloudKey ? _alloS2T("misc_modals.ui.confirm_forget_saved_gemini_key", "Confirm forget saved Gemini key") : _alloS2T("misc_modals.ui.forget_saved_gemini_key", "Forget saved Gemini key")
+    ), /* @__PURE__ */ React.createElement("p", { id: "ai-backend-gemini-services-help", className: "mt-1 text-xs leading-relaxed text-sky-900" }, _alloS2T("misc_modals.ui.used_only_for_gemini_cloud_features", "Used only for Gemini cloud features you explicitly select, including Gemini voice transcription. Your primary text AI remains"), " ", _vmHasOwn.call(GUIDED_BACKEND_LABELS, String(cfg.backend || "")) ? GUIDED_BACKEND_LABELS[String(cfg.backend || "")] : String(cfg.backend || "the selected backend"), "."));
   };
   const renderEngineStrip = () => /* @__PURE__ */ React.createElement("div", { id: "ai-backend-engine-strip", style: { display: "none" }, "aria-live": "polite", ref: (node) => {
     if (node && !node.dataset.engineInit) {
@@ -3147,11 +3179,11 @@ function AIBackendModalBody(props) {
         onChange: (e) => applyBackendChoice(e.target.value, { showStatus: true }),
         className: "w-full p-2.5 border-2 border-slate-200 rounded-xl focus:border-violet-500 focus:ring-4 focus:ring-violet-500/20 outline-none text-sm font-bold text-slate-700 bg-white cursor-pointer"
       },
-      /* @__PURE__ */ React.createElement("option", { value: "gemini" }, "\u2728 Gemini (Google) \u2014 Default"),
-      !isStudentAiSetup && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("option", { value: "alloflow-local" }, "\u{1F3EB} AlloFlow Built-in Engine (this computer \u2014 no account)"), /* @__PURE__ */ React.createElement("option", { value: "lmstudio" }, "LM Studio (Local)"), /* @__PURE__ */ React.createElement("option", { value: "localai" }, "\u{1F5A5}\uFE0F LocalAI (Self-Hosted GPU)"), /* @__PURE__ */ React.createElement("option", { value: "ollama" }, "\u{1F999} Ollama (Local)")),
+      /* @__PURE__ */ React.createElement("option", { value: "gemini" }, _alloS2T("misc_modals.ui.gemini_google_default", "\u2728 Gemini (Google) \u2014 Default")),
+      !isStudentAiSetup && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("option", { value: "alloflow-local" }, _alloS2T("misc_modals.ui.alloflow_built_in_engine_this_computer", "\u{1F3EB} AlloFlow Built-in Engine (this computer \u2014 no account)")), /* @__PURE__ */ React.createElement("option", { value: "lmstudio" }, _alloS2T("misc_modals.ui.lm_studio_local", "LM Studio (Local)")), /* @__PURE__ */ React.createElement("option", { value: "localai" }, _alloS2T("misc_modals.ui.localai_self_hosted_gpu", "\u{1F5A5}\uFE0F LocalAI (Self-Hosted GPU)")), /* @__PURE__ */ React.createElement("option", { value: "ollama" }, _alloS2T("misc_modals.ui.ollama_local", "\u{1F999} Ollama (Local)"))),
       /* @__PURE__ */ React.createElement("option", { value: "openai" }, "\u{1F916} OpenAI"),
-      !isStudentAiSetup && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("option", { value: "claude" }, "\u{1F9E0} Claude (Anthropic)"), /* @__PURE__ */ React.createElement("option", { value: "onnx-npu" }, "\u{1F9E0} On-Device NPU (Snapdragon)")),
-      /* @__PURE__ */ React.createElement("option", { value: "custom" }, "\u2699\uFE0F Custom Endpoint")
+      !isStudentAiSetup && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("option", { value: "claude" }, _alloS2T("misc_modals.ui.claude_anthropic", "\u{1F9E0} Claude (Anthropic)")), /* @__PURE__ */ React.createElement("option", { value: "onnx-npu" }, _alloS2T("misc_modals.ui.on_device_npu_snapdragon", "\u{1F9E0} On-Device NPU (Snapdragon)"))),
+      /* @__PURE__ */ React.createElement("option", { value: "custom" }, _alloS2T("misc_modals.ui.custom_endpoint", "\u2699\uFE0F Custom Endpoint"))
     )), renderUrlField(), renderEngineStrip(), /* @__PURE__ */ React.createElement("div", { id: "ai-backend-sdturbo-strip", style: { display: "none" }, "aria-live": "polite", ref: (node) => {
       if (node && !node.dataset.sdInit) {
         node.dataset.sdInit = "1";
@@ -3194,9 +3226,9 @@ function AIBackendModalBody(props) {
           lockedControls.forEach((control) => {
             control.disabled = true;
           });
-          btn.textContent = "\u23F3 Testing...";
+          btn.textContent = _alloS2T("misc_modals.ui.testing", "\u23F3 Testing...");
           if (status) {
-            status.textContent = "Testing AI connection...";
+            status.textContent = _alloS2T("misc_modals.ui.testing_ai_connection", "Testing AI connection...");
             status.className = "text-xs font-bold mt-2 text-slate-700 bg-slate-50 p-2.5 rounded-xl border border-slate-200";
           }
           try {
@@ -3247,7 +3279,7 @@ function AIBackendModalBody(props) {
               setGuidedReady(true);
               const _localMetaSuffix = result.localModelProfile ? " (ctx " + Number(result.localModelProfile.contextWindow || 4096) + (result.capabilities?.vision ? ", vision" : "") + ")" : "";
               if (status) {
-                status.textContent = "Connected! " + result.modelCount + " model(s) available" + _localMetaSuffix + (firstModel && cfg.models?.default !== firstModel ? ". Verified model selected." : "");
+                status.textContent = _alloS2T("misc_modals.ui.connected", "Connected!") + " " + result.modelCount + (" " + _alloS2T("misc_modals.ui.model_s_available", "model(s) available")) + _localMetaSuffix + (firstModel && cfg.models?.default !== firstModel ? _alloS2T("misc_modals.ui.verified_model_selected", ". Verified model selected.") : "");
                 status.className = "text-xs font-bold mt-2 text-green-800 bg-green-50 p-2.5 rounded-xl border border-green-100";
               }
               if (modelSelect && result.models?.length > 0) {
@@ -3262,14 +3294,14 @@ function AIBackendModalBody(props) {
             } else {
               const _safeErr = typeof window !== "undefined" && typeof window.__alloRedactSecrets === "function" ? window.__alloRedactSecrets(result.error) : String(result.error || "").replace(/AIza[0-9A-Za-z_-]{20,}/g, "[redacted-key]").replace(/\bsk-(?:ant-|proj-|live-|test-)?[0-9A-Za-z_-]{16,}/g, "[redacted-key]").replace(/([?&#](?:key|api_?key|token|access_token|auth|allo_mbp|allo_pack)=)[^&\s#'"]+/gi, "$1[redacted]");
               if (status) {
-                status.textContent = "\u274C Failed: " + _safeErr;
+                status.textContent = _alloS2T("misc_modals.ui.failed", "\u274C Failed:") + " " + _safeErr;
                 status.className = "text-xs font-bold mt-2 text-red-800 bg-red-50 p-2.5 rounded-xl border border-red-100";
               }
             }
           } catch (err) {
             const _safeCatch = typeof window !== "undefined" && typeof window.__alloRedactSecrets === "function" ? window.__alloRedactSecrets(err && err.message ? err.message : err) : String(err && err.message ? err.message : err || "").replace(/AIza[0-9A-Za-z_-]{20,}/g, "[redacted-key]").replace(/\bsk-(?:ant-|proj-|live-|test-)?[0-9A-Za-z_-]{16,}/g, "[redacted-key]").replace(/([?&#](?:key|api_?key|token|access_token|auth|allo_mbp|allo_pack)=)[^&\s#'"]+/gi, "$1[redacted]");
             if (status) {
-              status.textContent = "\u274C Error: " + _safeCatch;
+              status.textContent = _alloS2T("misc_modals.ui.error", "\u274C Error:") + " " + _safeCatch;
               status.className = "text-xs font-bold mt-2 text-red-800 bg-red-50 p-2.5 rounded-xl border border-red-100";
             }
           }
@@ -3278,11 +3310,11 @@ function AIBackendModalBody(props) {
           });
           btn.removeAttribute("aria-disabled");
           btn.removeAttribute("aria-busy");
-          btn.textContent = "\u{1F50C} Test Connection";
+          btn.textContent = _alloS2T("misc_modals.ui.test_connection", "\u{1F50C} Test Connection");
         },
         className: "flex-1 min-h-11 bg-violet-700 text-white px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-violet-800 transition-all motion-reduce:transition-none shadow-lg shadow-violet-200 active:scale-95 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2"
       },
-      "\u{1F50C} Test Connection"
+      _alloS2T("misc_modals.ui.test_connection", "\u{1F50C} Test Connection")
     ), advancedOpen && /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -3310,13 +3342,13 @@ function AIBackendModalBody(props) {
           if (tt) tt.value = "auto";
           if (ig) ig.value = "auto";
           if (s) {
-            s.textContent = isStudentAiSetup ? "Disconnected. The session key was erased." : "\u{1F504} Reset to defaults \u2014 reload page to apply";
+            s.textContent = isStudentAiSetup ? _alloS2T("misc_modals.ui.disconnected_the_session_key_was_erased", "Disconnected. The session key was erased.") : _alloS2T("misc_modals.ui.reset_to_defaults_reload_page_to", "\u{1F504} Reset to defaults \u2014 reload page to apply");
             s.className = "text-xs font-bold mt-2 text-amber-800 bg-amber-50 p-2.5 rounded-xl border border-amber-100";
           }
         },
         className: "min-h-11 bg-slate-200 text-slate-800 px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-300 transition-all motion-reduce:transition-none active:scale-95 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700 focus-visible:ring-offset-2"
       },
-      isStudentAiSetup ? "Disconnect & erase key" : "\u21A9 Reset"
+      isStudentAiSetup ? _alloS2T("misc_modals.ui.disconnect_erase_key", "Disconnect & erase key") : _alloS2T("misc_modals.ui.reset", "\u21A9 Reset")
     )), /* @__PURE__ */ React.createElement("div", { id: "ai-backend-status", role: "status", "aria-live": "polite", "aria-atomic": "true" })), advancedOpen && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "pt-3 border-t-2 border-violet-50" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "bg-blue-100 p-1.5 rounded-lg", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Cpu, { size: 14, className: "text-blue-600", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-black text-slate-700 uppercase tracking-wider" }, t("ai_backend.model_selection_header") || "Model Selection")), /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: "ai-backend-model-default", className: "block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1" }, t("ai_backend.default_model_label") || "Default Model", " ", /* @__PURE__ */ React.createElement("span", { className: "normal-case font-normal text-slate-600" }, t("ai_backend.default_model_hint") || "(text generation)")), /* @__PURE__ */ React.createElement(
       "select",
       {
@@ -3375,7 +3407,7 @@ function AIBackendModalBody(props) {
       },
       /* @__PURE__ */ React.createElement("option", { value: "" }, t("ai_backend.auto_vision_model") || "Auto (match default / moondream for Ollama)"),
       readAIBackendConfig().models?.vision ? /* @__PURE__ */ React.createElement("option", { value: readAIBackendConfig().models.vision }, readAIBackendConfig().models.vision) : null
-    )), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 italic" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4A1} "), 'Click "Test Connection" above to auto-populate available models from your backend.'), !isStudentAiSetup && ["ollama", "localai", "lmstudio", "alloflow-local", "onnx-npu", "custom"].includes(String(readAIBackendConfig().backend || "gemini")) && /* @__PURE__ */ React.createElement("div", { id: "ai-backend-local-options", className: "mt-2 rounded-xl border-2 border-indigo-100 bg-indigo-50/50 p-3 space-y-2.5" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-black text-indigo-900 uppercase tracking-wider" }, "Local Model Tools"), /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 italic" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4A1} "), _alloS2T("misc_modals.ui.click_test_connection_above_to_auto", 'Click "Test Connection" above to auto-populate available models from your backend.')), !isStudentAiSetup && ["ollama", "localai", "lmstudio", "alloflow-local", "onnx-npu", "custom"].includes(String(readAIBackendConfig().backend || "gemini")) && /* @__PURE__ */ React.createElement("div", { id: "ai-backend-local-options", className: "mt-2 rounded-xl border-2 border-indigo-100 bg-indigo-50/50 p-3 space-y-2.5" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-black text-indigo-900 uppercase tracking-wider" }, _alloS2T("misc_modals.ui.local_model_tools", "Local Model Tools")), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -3385,8 +3417,8 @@ function AIBackendModalBody(props) {
           const probeOut = document.getElementById("ai-backend-local-probe-result");
           if (!probeBtn || probeBtn.disabled) return;
           probeBtn.disabled = true;
-          probeBtn.textContent = "\u23F3 Checking...";
-          if (probeOut) probeOut.textContent = "Running 3 quick local capability checks (text, JSON, nested JSON)...";
+          probeBtn.textContent = _alloS2T("misc_modals.ui.checking", "\u23F3 Checking...");
+          if (probeOut) probeOut.textContent = _alloS2T("misc_modals.ui.running_3_quick_local_capability_checks", "Running 3 quick local capability checks (text, JSON, nested JSON)...");
           try {
             const provider = createAIProviderFromSettings(readAIBackendConfig());
             if (!provider || typeof provider.probeLocalCapabilities !== "function") {
@@ -3404,18 +3436,18 @@ function AIBackendModalBody(props) {
             if (probeOut) {
               const detailLines = (probe.tests || []).map((item) => (item.ok ? "\u2713 " : "\u2717 ") + item.label + " (" + item.latencyMs + " ms)");
               const ctxNote = probe.localModelProfile ? " \xB7 ctx " + probe.localModelProfile.contextWindow : "";
-              probeOut.textContent = (probe.summary || "Check finished.") + ctxNote + (detailLines.length ? " \u2014 " + detailLines.join(" | ") : "");
+              probeOut.textContent = (probe.summary || _alloS2T("misc_modals.ui.check_finished", "Check finished.")) + ctxNote + (detailLines.length ? " \u2014 " + detailLines.join(" | ") : "");
             }
           } catch (err) {
-            if (probeOut) probeOut.textContent = "Check failed: " + (err && err.message ? err.message : String(err));
+            if (probeOut) probeOut.textContent = _alloS2T("misc_modals.ui.check_failed", "Check failed:") + " " + (err && err.message ? err.message : String(err));
           } finally {
             probeBtn.disabled = false;
-            probeBtn.textContent = "Run local model check";
+            probeBtn.textContent = _alloS2T("misc_modals.ui.run_local_model_check", "Run local model check");
           }
         },
         className: "min-h-9 rounded-lg bg-indigo-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-60"
       },
-      "Run local model check"
+      _alloS2T("misc_modals.ui.run_local_model_check", "Run local model check")
     )), /* @__PURE__ */ React.createElement("p", { id: "ai-backend-local-probe-result", role: "status", "aria-live": "polite", className: "text-xs text-indigo-900 leading-relaxed" }, (() => {
       const lp = readAIBackendConfig().localModelProfile;
       if (!lp) return "Tests plain text, strict JSON, and nested JSON on your active local server so AlloFlow adapts automatically.";
@@ -3443,7 +3475,7 @@ function AIBackendModalBody(props) {
           }
         }
       }
-    ), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-indigo-950 leading-relaxed" }, /* @__PURE__ */ React.createElement("strong", null, "Constrained JSON schema decoding"), " (llama.cpp / LM Studio / Ollama). Enforces exact output keys for 11 supported local resources (glossary, FAQ, brainstorm, lesson plan, visual organizer, sentence frames, timeline, concept sort, adventure, persona, simulation guide)."))))), /* @__PURE__ */ React.createElement("div", { className: "pt-3 border-t-2 border-violet-50" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "bg-emerald-100 p-1.5 rounded-lg", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Headphones, { size: 14, className: "text-emerald-600", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-black text-slate-700 uppercase tracking-wider" }, "Text-to-Speech")), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-indigo-950 leading-relaxed" }, /* @__PURE__ */ React.createElement("strong", null, _alloS2T("misc_modals.ui.constrained_json_schema_decoding", "Constrained JSON schema decoding")), " ", _alloS2T("misc_modals.ui.llama_cpp_lm_studio_ollama_enforces", "(llama.cpp / LM Studio / Ollama). Enforces exact output keys for 11 supported local resources (glossary, FAQ, brainstorm, lesson plan, visual organizer, sentence frames, timeline, concept sort, adventure, persona, simulation guide).")))))), /* @__PURE__ */ React.createElement("div", { className: "pt-3 border-t-2 border-violet-50" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "bg-emerald-100 p-1.5 rounded-lg", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Headphones, { size: 14, className: "text-emerald-600", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-black text-slate-700 uppercase tracking-wider" }, _alloS2T("misc_modals.ui.text_to_speech", "Text-to-Speech"))), /* @__PURE__ */ React.createElement(
       "select",
       {
         "data-help-key": "ai_backend_tts_provider_select",
@@ -3456,12 +3488,12 @@ function AIBackendModalBody(props) {
         },
         className: "w-full min-h-11 p-2 border-2 border-slate-200 rounded-xl focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/20 outline-none text-xs font-bold text-slate-700 bg-white cursor-pointer"
       },
-      /* @__PURE__ */ React.createElement("option", { value: "auto" }, "\u{1F504} Auto (match backend)"),
-      /* @__PURE__ */ React.createElement("option", { value: "gemini" }, "\u2728 Gemini Cloud TTS"),
-      /* @__PURE__ */ React.createElement("option", { value: "local" }, "\u{1F5A5}\uFE0F Local TTS (Kokoro \u2192 Edge TTS cascade)"),
-      /* @__PURE__ */ React.createElement("option", { value: "browser" }, "\u{1F310} Browser Built-in (speechSynthesis)"),
-      /* @__PURE__ */ React.createElement("option", { value: "off" }, "\u{1F507} Off (disable narration)")
-    ), /* @__PURE__ */ React.createElement("div", { className: "mt-2 bg-emerald-50 p-2 rounded-lg border border-emerald-100" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-emerald-800 font-medium leading-relaxed" }, /* @__PURE__ */ React.createElement("strong", null, "Auto:"), " Gemini voices for cloud backends, Edge TTS voices for local backends. Narrator voice selection is in the header bar (\u{1F3A7} button)."), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-emerald-800 mt-1" }, /* @__PURE__ */ React.createElement("strong", null, t("ai_backend.local_cascade_label") || "Local cascade:"), " Kokoro (:8880, 8 langs) \u2192 Edge TTS (:5500, 40+ langs) \u2192 Browser fallback"))), /* @__PURE__ */ React.createElement("div", { className: "pt-3 border-t-2 border-violet-50" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "bg-amber-100 p-1.5 rounded-lg", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(ImageIcon, { size: 14, className: "text-amber-600", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-black text-slate-700 uppercase tracking-wider" }, t("ai_backend.image_generation_header") || "Image Generation")), /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("option", { value: "auto" }, _alloS2T("misc_modals.ui.auto_match_backend", "\u{1F504} Auto (match backend)")),
+      /* @__PURE__ */ React.createElement("option", { value: "gemini" }, _alloS2T("misc_modals.ui.gemini_cloud_tts", "\u2728 Gemini Cloud TTS")),
+      /* @__PURE__ */ React.createElement("option", { value: "local" }, _alloS2T("misc_modals.ui.local_tts_kokoro_edge_tts_cascade", "\u{1F5A5}\uFE0F Local TTS (Kokoro \u2192 Edge TTS cascade)")),
+      /* @__PURE__ */ React.createElement("option", { value: "browser" }, _alloS2T("misc_modals.ui.browser_built_in_speechsynthesis", "\u{1F310} Browser Built-in (speechSynthesis)")),
+      /* @__PURE__ */ React.createElement("option", { value: "off" }, _alloS2T("misc_modals.ui.off_disable_narration", "\u{1F507} Off (disable narration)"))
+    ), /* @__PURE__ */ React.createElement("div", { className: "mt-2 bg-emerald-50 p-2 rounded-lg border border-emerald-100" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-emerald-800 font-medium leading-relaxed" }, /* @__PURE__ */ React.createElement("strong", null, _alloS2T("misc_modals.ui.auto", "Auto:")), " ", _alloS2T("misc_modals.ui.gemini_voices_for_cloud_backends_edge", "Gemini voices for cloud backends, Edge TTS voices for local backends. Narrator voice selection is in the header bar (\u{1F3A7} button).")), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-emerald-800 mt-1" }, /* @__PURE__ */ React.createElement("strong", null, t("ai_backend.local_cascade_label") || "Local cascade:"), " ", _alloS2T("misc_modals.ui.kokoro_8880_8_langs_edge_tts", "Kokoro (:8880, 8 langs) \u2192 Edge TTS (:5500, 40+ langs) \u2192 Browser fallback")))), /* @__PURE__ */ React.createElement("div", { className: "pt-3 border-t-2 border-violet-50" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "bg-amber-100 p-1.5 rounded-lg", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(ImageIcon, { size: 14, className: "text-amber-600", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-black text-slate-700 uppercase tracking-wider" }, t("ai_backend.image_generation_header") || "Image Generation")), /* @__PURE__ */ React.createElement(
       "select",
       {
         "aria-label": t("ai_backend.image_provider_aria") || "Image generation provider",
@@ -3473,13 +3505,13 @@ function AIBackendModalBody(props) {
         },
         className: "w-full min-h-11 p-2 border-2 border-slate-200 rounded-xl focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 outline-none text-xs font-bold text-slate-700 bg-white cursor-pointer"
       },
-      /* @__PURE__ */ React.createElement("option", { value: "auto" }, "\u{1F504} Auto (match backend)"),
-      /* @__PURE__ */ React.createElement("option", { value: "sd-local" }, "\u{1F3EB} SD-Turbo (this computer \u2014 no account)"),
-      /* @__PURE__ */ React.createElement("option", { value: "sana" }, "\u{1F3A8} SANA-Sprint (Local GPU \u2014 token required)"),
-      /* @__PURE__ */ React.createElement("option", { value: "imagen" }, "\u{1F3A8} Imagen 4.0 (Google Cloud)"),
-      /* @__PURE__ */ React.createElement("option", { value: "flux" }, "\u{1F5BC}\uFE0F FLUX (Local \u2014 port 7860)"),
-      /* @__PURE__ */ React.createElement("option", { value: "off" }, "\u{1F6AB} Off (disable image generation)")
-    ), /* @__PURE__ */ React.createElement("div", { className: "mt-2 bg-amber-50 p-2 rounded-lg border border-amber-100" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-amber-900 font-medium leading-relaxed" }, /* @__PURE__ */ React.createElement("strong", null, "Imagen:"), " Google Cloud (requires Blaze plan). High quality, fast."), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-amber-800 mt-1" }, /* @__PURE__ */ React.createElement("strong", null, "SANA-Sprint / FLUX:"), " Self-hosted local GPU image servers (managed in Desktop Command Center or at localhost:7860). No cloud dependency."))), !isStudentAiSetup && !diagnosticsBlocked && /* @__PURE__ */ React.createElement(AllobotSearchSettings, { t }), !isStudentAiSetup && !diagnosticsBlocked && /* @__PURE__ */ React.createElement(ModelDiagnosticsSection, { t, _isCanvasEnv, GEMINI_MODELS }), !isStudentAiSetup && !diagnosticsBlocked && /* @__PURE__ */ React.createElement(PlatformDiagnosticsSection, { t, onCloseModal: () => {
+      /* @__PURE__ */ React.createElement("option", { value: "auto" }, _alloS2T("misc_modals.ui.auto_match_backend", "\u{1F504} Auto (match backend)")),
+      /* @__PURE__ */ React.createElement("option", { value: "sd-local" }, _alloS2T("misc_modals.ui.sd_turbo_this_computer_no_account", "\u{1F3EB} SD-Turbo (this computer \u2014 no account)")),
+      /* @__PURE__ */ React.createElement("option", { value: "sana" }, _alloS2T("misc_modals.ui.sana_sprint_local_gpu_token_required", "\u{1F3A8} SANA-Sprint (Local GPU \u2014 token required)")),
+      /* @__PURE__ */ React.createElement("option", { value: "imagen" }, _alloS2T("misc_modals.ui.imagen_4_0_google_cloud", "\u{1F3A8} Imagen 4.0 (Google Cloud)")),
+      /* @__PURE__ */ React.createElement("option", { value: "flux" }, _alloS2T("misc_modals.ui.flux_local_port_7860", "\u{1F5BC}\uFE0F FLUX (Local \u2014 port 7860)")),
+      /* @__PURE__ */ React.createElement("option", { value: "off" }, _alloS2T("misc_modals.ui.off_disable_image_generation", "\u{1F6AB} Off (disable image generation)"))
+    ), /* @__PURE__ */ React.createElement("div", { className: "mt-2 bg-amber-50 p-2 rounded-lg border border-amber-100" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-amber-900 font-medium leading-relaxed" }, /* @__PURE__ */ React.createElement("strong", null, _alloS2T("misc_modals.ui.imagen", "Imagen:")), " ", _alloS2T("misc_modals.ui.google_cloud_requires_blaze_plan_high", "Google Cloud (requires Blaze plan). High quality, fast.")), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-amber-800 mt-1" }, /* @__PURE__ */ React.createElement("strong", null, _alloS2T("misc_modals.ui.sana_sprint_flux", "SANA-Sprint / FLUX:")), " ", _alloS2T("misc_modals.ui.self_hosted_local_gpu_image_servers", "Self-hosted local GPU image servers (managed in Desktop Command Center or at localhost:7860). No cloud dependency.")))), !isStudentAiSetup && !diagnosticsBlocked && /* @__PURE__ */ React.createElement(AllobotSearchSettings, { t }), !isStudentAiSetup && !diagnosticsBlocked && /* @__PURE__ */ React.createElement(ModelDiagnosticsSection, { t, _isCanvasEnv, GEMINI_MODELS }), !isStudentAiSetup && !diagnosticsBlocked && /* @__PURE__ */ React.createElement(PlatformDiagnosticsSection, { t, onCloseModal: () => {
       if (typeof setShowAIBackendModal === "function") setShowAIBackendModal(false);
     } }), /* @__PURE__ */ React.createElement("div", { id: "ai-backend-device-storage-section", className: "border-t border-slate-100 pt-4" }, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5" }, t("canvas_settings.device_storage_label") || "Device Storage"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 mb-2" }, t("canvas_settings.device_storage_hint") || "Work and settings are saved on this device only \u2014 nothing goes to a server. Review, export, or erase what is stored here."), /* @__PURE__ */ React.createElement(
       "button",
@@ -3508,7 +3540,7 @@ function AIBackendModalBody(props) {
       },
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1FA7A} "),
       t("canvas_settings.diagnostics_btn") || "Open error & read-aloud log"
-    )), /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 p-3 rounded-xl border border-slate-100" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 font-medium leading-relaxed" }, /* @__PURE__ */ React.createElement("strong", { className: "text-slate-800" }, "Active:"), " ", (() => {
+    )), /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 p-3 rounded-xl border border-slate-100" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 font-medium leading-relaxed" }, /* @__PURE__ */ React.createElement("strong", { className: "text-slate-800" }, _alloS2T("misc_modals.ui.active", "Active:")), " ", (() => {
       try {
         const c = readAIBackendConfig();
         return c.backend ? c.backend.charAt(0).toUpperCase() + c.backend.slice(1) + (c.baseUrl ? " \u2192 " + c.baseUrl : "") : "Gemini (default)";

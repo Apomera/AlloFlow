@@ -15926,7 +15926,7 @@ For each suggestion, rate the effort level (Low/Medium/High) and expected impact
         };
 
         const handleDelete = async (id) => {
-            if (!await askBehaviorLensConfirmation(tt('behavior_lens.notes.delete_confirm', 'Delete this note?'), { title: 'Delete note', confirmText: 'Delete' })) return;
+            if (!await askBehaviorLensConfirmation(tt('behavior_lens.notes_delete_confirm', 'Delete this note?'), { title: 'Delete note', confirmText: 'Delete' })) return;
             onUpdateNotes((notes || []).filter(n => n.id !== id));
             if (addToast) addToast(tt('behavior_lens.toast.note_deleted', 'Note deleted'), 'info');
         };

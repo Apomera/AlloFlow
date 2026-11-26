@@ -13,7 +13,22 @@
 (function () {
   'use strict';
 
-  if (typeof window === 'undefined') return;
+  
+var _alloF2TFn = null;
+function _alloF2T(key, english, params) {
+  var fn = typeof _alloF2TFn === 'function'
+    ? _alloF2TFn
+    : (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var value = '';
+  try { value = fn ? fn(key, params) : ''; } catch (_) { value = ''; }
+  var out = (typeof value === 'string' && value && value !== key) ? value : english;
+  if (params && typeof params === 'object') {
+    return String(out).replace(/\{([^{}]+)\}/g, function (m, k) { return params[k] !== undefined && params[k] !== null ? String(params[k]) : m; });
+  }
+  return out;
+}
+
+if (typeof window === 'undefined') return;
   if (window.AlloModules && window.AlloModules.PoetTree) {
     console.log('[CDN] PoetTree already loaded, skipping');
     return;
@@ -1049,7 +1064,7 @@
     return true;
   }
   if (typeof React === 'undefined') return;
-  var PoetTree = React.memo(function PoetTree(props) {
+  var PoetTree = React.memo(function PoetTree(props) { if (typeof props?.t === "function") _alloF2TFn = props.t;
     var onClose = props.onClose;
     var _rawOnCallGemini = props.onCallGemini;
     var onSafetyFlag = props.onSafetyFlag || null;
@@ -1074,7 +1089,7 @@
         if (typeof onSafetyFlag === 'function') {
           try { onSafetyFlag(Object.assign({}, hit, { source: 'poet_tree_ai', context: msg.slice(0, 100), aiGenerated: false })); } catch (_) {}
         }
-        if (props.addToast) props.addToast('We paused PoetTree AI for a moment because what was written sounds heavy. Please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 for immediate danger. You are not alone.', 'warn');
+        if (props.addToast) props.addToast(_alloF2T("poet_tree.ui.we_paused_poettree_ai_for_a", "We paused PoetTree AI for a moment because what was written sounds heavy. Please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 for immediate danger. You are not alone."), 'warn');
         if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') {
           try { window.SelHub.showCrisisModal({ toolName: 'PoetTree', contentSnippet: msg.slice(0, 200) }); } catch (_) {}
         }
@@ -1337,11 +1352,11 @@
 
     // Built-in poetry rubric for Self-Assessment (5 criteria, age-responsive language)
     var POETRY_RUBRIC_CRITERIA = [
-      { id: 'imagery',   label: tr('Imagery & Sensory Detail'),  desc: 'Concrete, specific images that engage the senses' },
-      { id: 'sound',     label: tr('Sound & Music'),             desc: 'Rhythm, alliteration, assonance, line breaks that earn their place' },
-      { id: 'structure', label: tr('Structure & Form'),          desc: 'Form rules met (or broken on purpose); shape supports meaning' },
-      { id: 'voice',     label: tr('Voice & Emotion'),           desc: 'A real feeling lives in the poem; it sounds like you' },
-      { id: 'wordChoice',label: tr('Word Choice'),               desc: 'Strong verbs, specific nouns, no filler words' }
+      { id: 'imagery',   label: tr('Imagery & Sensory Detail'),  desc: _alloF2T("poet_tree.ui.concrete_specific_images_that_engage_the", "Concrete, specific images that engage the senses") },
+      { id: 'sound',     label: tr('Sound & Music'),             desc: _alloF2T("poet_tree.ui.rhythm_alliteration_assonance_line_breaks_th", "Rhythm, alliteration, assonance, line breaks that earn their place") },
+      { id: 'structure', label: tr('Structure & Form'),          desc: _alloF2T("poet_tree.ui.form_rules_met_or_broken_on", "Form rules met (or broken on purpose); shape supports meaning") },
+      { id: 'voice',     label: tr('Voice & Emotion'),           desc: _alloF2T("poet_tree.ui.a_real_feeling_lives_in_the", "A real feeling lives in the poem; it sounds like you") },
+      { id: 'wordChoice',label: tr('Word Choice'),               desc: _alloF2T("poet_tree.ui.strong_verbs_specific_nouns_no_filler", "Strong verbs, specific nouns, no filler words") }
     ];
 
     // Teacher-scaffold fields (saved into the resource-history config payload).
@@ -1388,7 +1403,7 @@
       if (revisionHistory.some(function (item) { return (item.revisionId === revisionId && item.text === text) || (item.text === text && (item.formId || 'free') === formId && (item.targetWord || '') === targetWord); })) return false;
       var entry = {
         id: 'rev-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
-        label: label || 'Saved version',
+        label: label || _alloF2T("poet_tree.ui.saved_version", "Saved version"),
         title: title,
         text: text,
         formId: formId,
@@ -1404,11 +1419,11 @@
 
     var saveRevisionCheckpoint = useCallback(function () {
       if (!poemText.trim()) {
-        addToast && addToast('Write something before saving a checkpoint.', 'info');
+        addToast && addToast(_alloF2T("poet_tree.ui.write_something_before_saving_a_checkpoint", "Write something before saving a checkpoint."), 'info');
         return;
       }
       var added = recordRevision('Checkpoint', {
-        title: poemTitle.trim() || 'Untitled',
+        title: poemTitle.trim() || _alloF2T("poet_tree.ui.untitled", "Untitled"),
         text: poemText,
         formId: form ? form.id : 'free',
         targetWord: acrosticTarget,
@@ -1447,13 +1462,13 @@
         return item.revisionId === currentRevisionId || (item.text === poemText && (item.formId || 'free') === currentFormId && (item.targetWord || '') === (acrosticTarget || ''));
       });
       if (alreadySaved) {
-        addToast && addToast('This version is already in your Library.', 'info');
+        addToast && addToast(_alloF2T("poet_tree.ui.this_version_is_already_in_your", "This version is already in your Library."), 'info');
         announcePT('This poem version is already saved.');
         return;
       }
       var entry = {
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        title: poemTitle.trim() || 'Untitled',
+        title: poemTitle.trim() || _alloF2T("poet_tree.ui.untitled", "Untitled"),
         text: poemText,
         formId: currentFormId,
         targetWord: acrosticTarget,
@@ -1487,10 +1502,10 @@
         link.remove();
         setTimeout(function () { if (urlApi.revokeObjectURL) urlApi.revokeObjectURL(url); }, 0);
         announcePT('Library exported.');
-        addToast && addToast('Library backup downloaded.', 'success');
+        addToast && addToast(_alloF2T("poet_tree.ui.library_backup_downloaded", "Library backup downloaded."), 'success');
       } catch (err) {
         warnLog('Library export failed:', err && err.message);
-        addToast && addToast('Could not export the Library.', 'error');
+        addToast && addToast(_alloF2T("poet_tree.ui.could_not_export_the_library", "Could not export the Library."), 'error');
       }
     }, [saved, addToast]);
 
@@ -1505,10 +1520,10 @@
       try {
         downloadJsonPayload(getLocalBackupPayload(), 'poettree-local-backup.json');
         announcePT('Local writing data exported.');
-        addToast && addToast('Complete local backup downloaded.', 'success');
+        addToast && addToast(_alloF2T("poet_tree.ui.complete_local_backup_downloaded", "Complete local backup downloaded."), 'success');
       } catch (err) {
         warnLog('Local data export failed:', err && err.message);
-        addToast && addToast('Could not export local writing data.', 'error');
+        addToast && addToast(_alloF2T("poet_tree.ui.could_not_export_local_writing_data", "Could not export local writing data."), 'error');
       }
     }, [saved, draftCandidate, poemTitle, poemText, form, acrosticTarget, revisionHistory, workspaces, activeWorkspaceId, addToast]);
 
@@ -1520,7 +1535,7 @@
       if (file.size > 10 * 1024 * 1024) {
         setBackupPreview(null);
         setBackupPreviewError('Backup file exceeds the 10 MB safety limit.');
-        addToast && addToast('Backup file exceeds the 10 MB safety limit.', 'error');
+        addToast && addToast(_alloF2T("poet_tree.ui.backup_file_exceeds_the_10_mb", "Backup file exceeds the 10 MB safety limit."), 'error');
         return;
       }
       var reader = new FileReader();
@@ -1530,18 +1545,18 @@
           setBackupPreview({ fileName: String(file.name || 'poettree-local-backup.json').slice(0, 160), backup: prepared });
           setBackupPreviewError('');
           announcePT('Backup loaded for review.');
-          addToast && addToast('Backup loaded. Review it before restoring.', 'info');
+          addToast && addToast(_alloF2T("poet_tree.ui.backup_loaded_review_it_before_restoring", "Backup loaded. Review it before restoring."), 'info');
         } catch (err) {
           setBackupPreview(null);
           setBackupPreviewError('Could not read that backup. Existing writing data was kept.');
           warnLog('Local data preview failed:', err && err.message);
-          addToast && addToast('Could not read that backup. Existing writing data was kept.', 'error');
+          addToast && addToast(_alloF2T("poet_tree.ui.could_not_read_that_backup_existing", "Could not read that backup. Existing writing data was kept."), 'error');
         }
       };
       reader.onerror = function () {
         setBackupPreview(null);
         setBackupPreviewError('Could not read that backup. Existing writing data was kept.');
-        addToast && addToast('Could not read that backup. Existing writing data was kept.', 'error');
+        addToast && addToast(_alloF2T("poet_tree.ui.could_not_read_that_backup_existing", "Could not read that backup. Existing writing data was kept."), 'error');
       };
       reader.readAsText(file);
     }, [addToast]);
@@ -1594,7 +1609,7 @@
         downloadJsonPayload(getLocalBackupPayload(), 'poettree-pre-' + (undoing ? 'undo' : 'restore') + '-safety-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json');
       } catch (err) {
         warnLog('Pre-restore safety backup failed:', err && err.message);
-        addToast && addToast('Could not create the safety backup. Nothing was restored.', 'error');
+        addToast && addToast(_alloF2T("poet_tree.ui.could_not_create_the_safety_backup", "Could not create the safety backup. Nothing was restored."), 'error');
         return;
       }
       if (merge) {
@@ -1625,7 +1640,7 @@
         setRestoreUndoSnapshot(previousBackup);
         setBackupPreview(null); setBackupPreviewError('');
         announcePT('Local backup merged.');
-        addToast && addToast('Backup merged. Your current draft and privacy settings were unchanged. You can undo this merge once.', 'success');
+        addToast && addToast(_alloF2T("poet_tree.ui.backup_merged_your_current_draft_and", "Backup merged. Your current draft and privacy settings were unchanged. You can undo this merge once."), 'success');
         return;
       }
       var current = backup.activeWorkspace || backup.draft;
@@ -1655,7 +1670,7 @@
       setRestoreUndoSnapshot(undoing ? null : previousBackup);
       setBackupPreview(null); setBackupPreviewError('');
       announcePT(undoing ? 'Previous local writing data restored.' : 'Local writing data restored from backup.');
-      addToast && addToast(undoing ? 'Undo complete. Your previous writing state is back.' : 'Local backup restored. Cloud and privacy preferences were unchanged. You can undo this restore once.', 'success');
+      addToast && addToast(undoing ? _alloF2T("poet_tree.ui.undo_complete_your_previous_writing_state", "Undo complete. Your previous writing state is back.") : _alloF2T("poet_tree.ui.local_backup_restored_cloud_and_privacy", "Local backup restored. Cloud and privacy preferences were unchanged. You can undo this restore once."), 'success');
     }, [backupPreview, saved, draftCandidate, poemTitle, poemText, form, acrosticTarget, revisionHistory, workspaces, activeWorkspaceId, addToast]);
 
     var undoLocalRestore = useCallback(function () {
@@ -1670,7 +1685,7 @@
       if (!file) return;
       if (input) input.value = '';
       if (file.size > 10 * 1024 * 1024) {
-        addToast && addToast('Library file exceeds the 10 MB safety limit.', 'error');
+        addToast && addToast(_alloF2T("poet_tree.ui.library_file_exceeds_the_10_mb", "Library file exceeds the 10 MB safety limit."), 'error');
         return;
       }
       var reader = new FileReader();
@@ -1707,21 +1722,21 @@
           setSaved(merged);
           storeJson(STORAGE_POEMS, merged);
           announcePT('Imported ' + added + ' poem' + (added === 1 ? '' : 's') + '.');
-          addToast && addToast('Library imported.' + (skipped ? ' Skipped ' + skipped + ' invalid entr' + (skipped === 1 ? 'y.' : 'ies.') : ''), 'success');
+          addToast && addToast(_alloF2T("poet_tree.ui.library_imported", "Library imported.") + (skipped ? (" " + _alloF2T("poet_tree.ui.skipped", "Skipped") + " ") + skipped + (" " + _alloF2T("poet_tree.ui.invalid_entr", "invalid entr")) + (skipped === 1 ? 'y.' : _alloF2T("poet_tree.ui.ies", "ies.")) : ''), 'success');
         } catch (err) {
           warnLog('Library import failed:', err && err.message);
-          addToast && addToast('Could not import the Library. Existing poems were kept.', 'error');
+          addToast && addToast(_alloF2T("poet_tree.ui.could_not_import_the_library_existing", "Could not import the Library. Existing poems were kept."), 'error');
         }
       };
       reader.onerror = function () {
-        addToast && addToast('Could not read that Library file. Existing poems were kept.', 'error');
+        addToast && addToast(_alloF2T("poet_tree.ui.could_not_read_that_library_file", "Could not read that Library file. Existing poems were kept."), 'error');
       };
       reader.readAsText(file);
     }, [saved, addToast]);
 
     var saveCurrentWorkspace = useCallback(function () {
       if (!poemText.trim()) {
-        addToast && addToast('Write something before saving a workspace.', 'info');
+        addToast && addToast(_alloF2T("poet_tree.ui.write_something_before_saving_a_workspace", "Write something before saving a workspace."), 'info');
         return;
       }
       var existing = workspaces.find(function (workspace) { return workspace.id === activeWorkspaceId; });
@@ -1750,7 +1765,7 @@
       setDraftStatus('');
       setWorkspaceStatus((existing ? 'Updated ' : 'Saved ') + entry.name + '.');
       announcePT((existing ? 'Updated workspace: ' : 'Saved workspace: ') + entry.name + '.');
-      addToast && addToast((existing ? 'Workspace updated.' : 'Workspace saved.'), 'success');
+      addToast && addToast((existing ? _alloF2T("poet_tree.ui.workspace_updated", "Workspace updated.") : _alloF2T("poet_tree.ui.workspace_saved", "Workspace saved.")), 'success');
     }, [workspaces, activeWorkspaceId, poemTitle, poemText, form, acrosticTarget, addToast]);
 
     var startNewWorkspace = useCallback(async function () {
@@ -1979,7 +1994,7 @@
       setLlTranslating(false);
       setActiveTab('form');
       announcePT('All local Poet Tree content was erased from this device.');
-      addToast && addToast('All local Poet Tree content was erased from this device.', 'success');
+      addToast && addToast(_alloF2T("poet_tree.ui.all_local_poet_tree_content_was", "All local Poet Tree content was erased from this device."), 'success');
     }, [addToast]);
 
 
@@ -2052,7 +2067,7 @@
           source: 'poettree',
           sourceLabel: 'PoetTree',
           kindLabel: 'Poem',
-          title: submission.poemTitle || 'My Poem',
+          title: submission.poemTitle || _alloF2T("poet_tree.ui.my_poem", "My Poem"),
           summary: 'Student-controlled poem with ' + submission.lineCount + ' lines and ' + submission.wordCount + ' words',
           privacy: 'student-controlled',
           privacySummary: 'Student-controlled. Full poem text is saved on this device for the AlloHaven Portfolio.',
@@ -2062,7 +2077,7 @@
           createdAt: createdAt,
           updatedAt: createdAt,
           itemCount: 1,
-          items: [{ id: 'poem', title: submission.poemTitle || 'My Poem', text: submission.poemText, toolLabel: 'PoetTree', privacy: 'full' }],
+          items: [{ id: 'poem', title: submission.poemTitle || _alloF2T("poet_tree.ui.my_poem", "My Poem"), text: submission.poemText, toolLabel: 'PoetTree', privacy: 'full' }],
           artifact: submission
         };
         var artifactStore = window.AlloModules && window.AlloModules.StudentArtifactStore;
@@ -2081,7 +2096,7 @@
         }
       } catch (e) {}
       announcePT('Saved new student-controlled PoetTree poem to AlloHaven Portfolio.');
-      addToast && addToast('Saved new student-controlled PoetTree poem to AlloHaven Portfolio. Open AlloHaven > Portfolio to view it.', 'success');
+      addToast && addToast(_alloF2T("poet_tree.ui.saved_new_student_controlled_poettree_poem", "Saved new student-controlled PoetTree poem to AlloHaven Portfolio. Open AlloHaven > Portfolio to view it."), 'success');
     }, [onSaveSubmission, poemText, poemTitle, form, acrosticTarget, aiFeedback, meterAnalysis, studentNickname, gradeLevel, addToast]);
 
     var deletePoem = useCallback(function (id) {
@@ -2278,7 +2293,7 @@
       } catch (err) {
         if (!aiRequestIsCurrent('dailyPrompt', request)) return;
         warnLog('Daily prompt failed:', err && err.message);
-        addToast && addToast('Couldn\'t fetch a prompt right now.', 'error');
+        addToast && addToast(_alloF2T("poet_tree.ui.couldnt_fetch_a_prompt_right_now", "Couldn't fetch a prompt right now."), 'error');
       } finally {
         if (aiRequestIsLatest('dailyPrompt', request)) setDailyPromptLoading(false);
       }
@@ -2311,7 +2326,7 @@
     var copyRhyme = useCallback(function (word) {
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         Promise.resolve(navigator.clipboard.writeText(word)).then(function () {
-          addToast && addToast('"' + word + '" copied to clipboard.', 'success');
+          addToast && addToast('"' + word + _alloF2T("poet_tree.ui.copied_to_clipboard", "\" copied to clipboard."), 'success');
           announcePT('Copied ' + word + ' to clipboard.');
         }, function () {
           addToast && addToast(tr('Copy failed — long-press the word instead.'), 'info');
@@ -2492,7 +2507,7 @@
       var existing = metaphorImages[m.id];
       var instruction = (metaphorEditText[m.id] || '').trim();
       if (!existing) { addToast && addToast(tr('Generate an image first, then edit it.'), 'info'); return; }
-      if (!instruction) { addToast && addToast('Type a tweak (e.g. "make it sunset", "add stars").', 'info'); return; }
+      if (!instruction) { addToast && addToast(_alloF2T("poet_tree.ui.type_a_tweak_e_g_make", "Type a tweak (e.g. \"make it sunset\", \"add stars\")."), 'info'); return; }
       var requestKey = 'metaphorEdit:' + m.id;
       var request = beginAiRequest(requestKey);
       setMetaphorImgLoading(function (prev) { var n = Object.assign({}, prev); n[m.id] = true; return n; });
@@ -2604,7 +2619,7 @@
           if (n[idx]) n[idx] = Object.assign({}, n[idx], { loading: false });
           return n;
         });
-        addToast && addToast('Re-roll failed.', 'error');
+        addToast && addToast(_alloF2T("poet_tree.ui.re_roll_failed", "Re-roll failed."), 'error');
       } finally {
         if (aiRequestIsLatest(requestKey, request)) {
           setStanzaImages(function (prev) {
@@ -2733,7 +2748,7 @@
       } catch (err) {
         if (!aiRequestIsCurrent('sparks', request)) return;
         warnLog('Spark words failed:', err && err.message);
-        addToast && addToast('Couldn\'t fetch spark words.', 'error');
+        addToast && addToast(_alloF2T("poet_tree.ui.couldnt_fetch_spark_words", "Couldn't fetch spark words."), 'error');
       } finally {
         if (aiRequestIsLatest('sparks', request)) setSparkLoading(false);
       }
@@ -2760,7 +2775,7 @@
       } catch (err) {
         if (!aiRequestIsCurrent('titles', request)) return;
         warnLog('Title gen failed:', err && err.message);
-        addToast && addToast('Couldn\'t generate titles.', 'error');
+        addToast && addToast(_alloF2T("poet_tree.ui.couldnt_generate_titles", "Couldn't generate titles."), 'error');
       } finally {
         if (aiRequestIsLatest('titles', request)) setTitleLoading(false);
       }
@@ -2807,7 +2822,7 @@
       if (rewriteResult.targetForm) setForm(rewriteResult.targetForm);
       setRewriteResult(null);
       setRewriteTargetId('');
-      addToast && addToast('Rewrite applied. Your original is available with Undo rewrite.', 'info');
+      addToast && addToast(_alloF2T("poet_tree.ui.rewrite_applied_your_original_is_available", "Rewrite applied. Your original is available with Undo rewrite."), 'info');
       announcePT(tr('Replaced with ') + (rewriteResult.targetForm ? rewriteResult.targetForm.name : 'rewrite') + '.');
     }, [rewriteResult, poemTitle, poemText, form, acrosticTarget, addToast, recordRevision]);
 
@@ -2838,7 +2853,7 @@
       setForm(restoredForm || null);
       setActiveTab('write');
       announcePT('Restored ' + (revision.label || 'an earlier version') + '.');
-      addToast && addToast('Earlier version restored.', 'success');
+      addToast && addToast(_alloF2T("poet_tree.ui.earlier_version_restored", "Earlier version restored."), 'success');
     }, [recordRevision, poemTitle, poemText, form, acrosticTarget, addToast]);
 
     var exportRevisionHistory = useCallback(function () {
@@ -2857,10 +2872,10 @@
         link.remove();
         setTimeout(function () { if (urlApi.revokeObjectURL) urlApi.revokeObjectURL(url); }, 0);
         announcePT('Revision history exported.');
-        addToast && addToast('Revision history downloaded.', 'success');
+        addToast && addToast(_alloF2T("poet_tree.ui.revision_history_downloaded", "Revision history downloaded."), 'success');
       } catch (err) {
         warnLog('Revision history export failed:', err && err.message);
-        addToast && addToast('Could not export revision history.', 'error');
+        addToast && addToast(_alloF2T("poet_tree.ui.could_not_export_revision_history", "Could not export revision history."), 'error');
       }
     }, [revisionHistory, addToast]);
 
@@ -2870,7 +2885,7 @@
       setRevisionHistory([]);
       storeJson(STORAGE_VERSIONS, []);
       announcePT('Revision history cleared.');
-      addToast && addToast('Revision history cleared from this device.', 'info');
+      addToast && addToast(_alloF2T("poet_tree.ui.revision_history_cleared_from_this_device", "Revision history cleared from this device."), 'info');
     }, [revisionHistory, addToast]);
 
     var importRevisionHistory = useCallback(function (event) {
@@ -2879,7 +2894,7 @@
       if (!file) return;
       if (input) input.value = '';
       if (file.size > 10 * 1024 * 1024) {
-        addToast && addToast('Revision history file exceeds the 10 MB safety limit.', 'error');
+        addToast && addToast(_alloF2T("poet_tree.ui.revision_history_file_exceeds_the_10", "Revision history file exceeds the 10 MB safety limit."), 'error');
         return;
       }
       var reader = new FileReader();
@@ -2919,14 +2934,14 @@
           setRevisionHistory(merged);
           storeJson(STORAGE_VERSIONS, merged);
           announcePT('Imported ' + Math.max(0, added) + ' revision' + (added === 1 ? '' : 's') + '.');
-          addToast && addToast('Revision history imported.' + (skipped ? ' Skipped ' + skipped + ' invalid entr' + (skipped === 1 ? 'y.' : 'ies.') : ''), 'success');
+          addToast && addToast(_alloF2T("poet_tree.ui.revision_history_imported", "Revision history imported.") + (skipped ? (" " + _alloF2T("poet_tree.ui.skipped", "Skipped") + " ") + skipped + (" " + _alloF2T("poet_tree.ui.invalid_entr", "invalid entr")) + (skipped === 1 ? 'y.' : _alloF2T("poet_tree.ui.ies", "ies.")) : ''), 'success');
         } catch (err) {
           warnLog('Revision history import failed:', err && err.message);
-          addToast && addToast('Could not import revision history. Existing versions were kept.', 'error');
+          addToast && addToast(_alloF2T("poet_tree.ui.could_not_import_revision_history_existing", "Could not import revision history. Existing versions were kept."), 'error');
         }
       };
       reader.onerror = function () {
-        addToast && addToast('Could not read that revision-history file. Existing versions were kept.', 'error');
+        addToast && addToast(_alloF2T("poet_tree.ui.could_not_read_that_revision_history", "Could not read that revision-history file. Existing versions were kept."), 'error');
       };
       reader.readAsText(file);
     }, [revisionHistory, addToast]);
@@ -3333,7 +3348,7 @@
       if (chapbookCurating) {
         pool = pool.filter(function (p) { return chapbookSelectedIds.indexOf(p.id) >= 0; });
       }
-      if (!pool.length) { addToast && addToast(chapbookCurating ? 'Select at least one poem for this chapbook.' : tr('No poems to print yet.'), 'info'); return; }
+      if (!pool.length) { addToast && addToast(chapbookCurating ? _alloF2T("poet_tree.ui.select_at_least_one_poem_for", "Select at least one poem for this chapbook.") : tr('No poems to print yet.'), 'info'); return; }
       var w = window.open('', '_blank', 'width=720,height=900');
       if (!w) { addToast && addToast(tr('Pop-up blocked. Allow pop-ups to print.'), 'error'); return; }
       try { w.opener = null; } catch (_) {}
@@ -3495,7 +3510,7 @@
       if (!requireCloudFeature('Mentor match')) return;
       if (typeof window !== 'undefined' && window.WebSearchProvider && !mentorSearchConsent) {
         setMentorConsentNeeded(true);
-        addToast && addToast('Please approve the public web keyword search first.', 'info');
+        addToast && addToast(_alloF2T("poet_tree.ui.please_approve_the_public_web_keyword", "Please approve the public web keyword search first."), 'info');
         return;
       }
       var request = beginAiRequest('mentor');
@@ -3590,11 +3605,11 @@
     var draftReadingMinutes = draftWordCount ? Math.max(1, Math.ceil(draftWordCount / 180)) : 0;
 
     var TABS = [
-      { id: 'form',     icon: '📐', label: 'Form' },
-      { id: 'write',    icon: '✍️', label: 'Write' },
-      { id: 'feedback', icon: '✨', label: 'Feedback' },
-      { id: 'perform',  icon: '🎙️', label: 'Perform' },
-      { id: 'share',    icon: '📚', label: 'Library' }
+      { id: 'form',     icon: '📐', label: _alloF2T("poet_tree.ui.form", "Form") },
+      { id: 'write',    icon: '✍️', label: _alloF2T("poet_tree.ui.write", "Write") },
+      { id: 'feedback', icon: '✨', label: _alloF2T("poet_tree.ui.feedback", "Feedback") },
+      { id: 'perform',  icon: '🎙️', label: _alloF2T("poet_tree.ui.perform", "Perform") },
+      { id: 'share',    icon: '📚', label: _alloF2T("poet_tree.ui.library", "Library") }
     ];
 
     var modalStyle = {
@@ -3608,8 +3623,8 @@
     };
     var currentDraftCompare = poemText.trim() ? {
       id: CURRENT_DRAFT_COMPARE_ID,
-      label: 'Current draft',
-      title: poemTitle || 'Untitled',
+      label: _alloF2T("poet_tree.ui.current_draft", "Current draft"),
+      title: poemTitle || _alloF2T("poet_tree.ui.untitled", "Untitled"),
       text: poemText,
       formId: form ? form.id : 'free',
       targetWord: acrosticTarget,
@@ -3838,7 +3853,7 @@
                 id: 'pt-teacher-prompt',
                 value: teacherPrompt,
                 onChange: function (ev) { setTeacherPrompt(ev.target.value); },
-                placeholder: 'e.g. "Write about a place that feels like home — use at least three concrete sensory details."',
+                placeholder: _alloF2T("poet_tree.ui.e_g_write_about_a_place", "e.g. \"Write about a place that feels like home — use at least three concrete sensory details.\""),
                 rows: 3,
                 style: { width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #bfdbfe', fontSize: '13px', fontFamily: 'inherit', resize: 'vertical', background: '#fff', boxSizing: 'border-box' }
               }),
@@ -3848,7 +3863,7 @@
                 type: 'text',
                 value: suggestedTitle,
                 onChange: function (ev) { setSuggestedTitle(ev.target.value); },
-                placeholder: 'e.g. "Where I\'m From"',
+                placeholder: _alloF2T("poet_tree.ui.e_g_where_im_from", "e.g. \"Where I'm From\""),
                 style: { width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #bfdbfe', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }
               }),
               e('button', { type: 'button',
@@ -3975,7 +3990,7 @@
               }, titleLoading ? '⏳…' : '✨ Suggest titles')
             ),
             e('input', { id: 'pt-title', type: 'text', value: poemTitle, onChange: function (ev) { setPoemTitle(ev.target.value); },
-              placeholder: 'Untitled',
+              placeholder: _alloF2T("poet_tree.ui.untitled", "Untitled"),
               style: { padding: '8px 12px', borderRadius: '8px', border: '1px solid #94a3b8', fontSize: largeText ? '15px' : '13px', fontFamily: largeText ? 'system-ui, -apple-system, sans-serif' : 'inherit' }
             }),
             // Title suggestions chips
@@ -3997,7 +4012,7 @@
                 e('span', { style: { fontSize: '10px', color: '#475569', fontStyle: 'italic' } }, '📰 Or pick a starter source:'),
                 [
                   {
-                    label: '🌤️ Weather forecast',
+                    label: _alloF2T("poet_tree.ui.weather_forecast", "🌤️ Weather forecast"),
                     text: 'A coastal storm will bring widespread rain, gusty winds, and the threat of minor flooding to the region tonight into Tuesday morning. Expect rainfall amounts of one to two inches, with locally higher amounts possible in heavier downpours. Wind gusts may exceed forty miles per hour, especially near the coast. Power outages are possible. By Tuesday afternoon, the storm will move offshore and conditions will gradually improve. Sunshine returns Wednesday with cooler temperatures and a brisk northwesterly breeze.'
                   },
                   {
@@ -4005,7 +4020,7 @@
                     text: 'Four score and seven years ago our fathers brought forth on this continent, a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal. Now we are engaged in a great civil war, testing whether that nation, or any nation so conceived and so dedicated, can long endure. We are met on a great battle-field of that war. We have come to dedicate a portion of that field, as a final resting place for those who here gave their lives that that nation might live. It is altogether fitting and proper that we should do this.\n\n— Abraham Lincoln, 1863'
                   },
                   {
-                    label: '🥣 Recipe',
+                    label: _alloF2T("poet_tree.ui.recipe", "🥣 Recipe"),
                     text: 'Combine flour, sugar, baking powder, and salt in a large bowl. Whisk together milk, melted butter, and eggs in a separate bowl. Pour the wet ingredients into the dry and stir gently until just combined. Do not overmix. The batter should be slightly lumpy. Heat a griddle or non-stick pan over medium heat. Pour a quarter cup of batter for each pancake. Cook until bubbles form on the surface and the edges look set, about two to three minutes. Flip and cook the other side until golden brown.'
                   }
                 ].map(function (src, si) {
@@ -4051,9 +4066,9 @@
                 e('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '10px', color: '#475569' } },
                   e('span', { style: { fontStyle: 'italic' } }, 'Or seed from:'),
                   [
-                    { label: '🌤️ Weather', text: 'A coastal storm will bring widespread rain, gusty winds, and the threat of minor flooding to the region tonight into Tuesday morning. Wind gusts may exceed forty miles per hour, especially near the coast. By Tuesday afternoon, the storm will move offshore and conditions will gradually improve. Sunshine returns Wednesday with cooler temperatures and a brisk northwesterly breeze.' },
-                    { label: '📜 Old Letter', text: 'My dearest friend, the leaves are falling now, and the wind has a sound I had forgotten. Yesterday I walked the old path and found a single white feather caught in the brambles. I tell myself I am content here, though some nights I still listen for the bell.' },
-                    { label: '📰 News brief', text: 'The town council voted unanimously last night to preserve the abandoned lot at the corner of Maple and Third as a community garden. Residents had petitioned for the change for over a year. Volunteers will begin planting in the spring; until then, the lot will be cleared of debris and the soil tested for contamination.' }
+                    { label: _alloF2T("poet_tree.ui.weather", "🌤️ Weather"), text: 'A coastal storm will bring widespread rain, gusty winds, and the threat of minor flooding to the region tonight into Tuesday morning. Wind gusts may exceed forty miles per hour, especially near the coast. By Tuesday afternoon, the storm will move offshore and conditions will gradually improve. Sunshine returns Wednesday with cooler temperatures and a brisk northwesterly breeze.' },
+                    { label: _alloF2T("poet_tree.ui.old_letter", "📜 Old Letter"), text: 'My dearest friend, the leaves are falling now, and the wind has a sound I had forgotten. Yesterday I walked the old path and found a single white feather caught in the brambles. I tell myself I am content here, though some nights I still listen for the bell.' },
+                    { label: _alloF2T("poet_tree.ui.news_brief", "📰 News brief"), text: 'The town council voted unanimously last night to preserve the abandoned lot at the corner of Maple and Third as a community garden. Residents had petitioned for the change for over a year. Volunteers will begin planting in the spring; until then, the lot will be cleared of debris and the soil tested for contamination.' }
                   ].map(function (seed) {
                     return e('button', { type: 'button', key: seed.label,
                       onClick: function () { setErasureSource(seed.text); setErasureKept({}); announcePT(tr('Seed source loaded.')); },
@@ -4166,7 +4181,7 @@
 
             form && form.id === 'acrostic' && e('div', { style: { background: '#f0fdfa', border: '1px solid #99f6e4', borderRadius: '10px', padding: '10px 12px' } },
               e('label', { htmlFor: 'pt-acrostic-target', style: { display: 'block', fontSize: '11px', fontWeight: 800, color: TEAL_DARK, marginBottom: '4px' } }, 'Acrostic target word or phrase'),
-              e('input', { id: 'pt-acrostic-target', value: acrosticTarget, onChange: function (ev) { setAcrosticTarget(ev.target.value); }, placeholder: 'e.g. HOPE', 'aria-describedby': 'pt-acrostic-help', style: { width: '100%', padding: '7px 9px', borderRadius: '7px', border: '1px solid #5eead4', fontSize: '13px', boxSizing: 'border-box' } }),
+              e('input', { id: 'pt-acrostic-target', value: acrosticTarget, onChange: function (ev) { setAcrosticTarget(ev.target.value); }, placeholder: _alloF2T("poet_tree.ui.e_g_hope", "e.g. HOPE"), 'aria-describedby': 'pt-acrostic-help', style: { width: '100%', padding: '7px 9px', borderRadius: '7px', border: '1px solid #5eead4', fontSize: '13px', boxSizing: 'border-box' } }),
               e('p', { id: 'pt-acrostic-help', style: { margin: '5px 0 0', color: '#475569', fontSize: '10px' } }, 'The first letter of each non-blank line should spell this target.')
             ),
 
@@ -4249,7 +4264,7 @@
                 onClick: verifyWithCMU,
                 disabled: !poemText.trim() || cmuLoading,
                 'aria-busy': cmuLoading ? 'true' : 'false',
-                title: 'Checks line count, syllables and the form\'s rules, with syllable counts from the CMU Pronouncing Dictionary',
+                title: _alloF2T("poet_tree.ui.checks_line_count_syllables_and_the", "Checks line count, syllables and the form's rules, with syllable counts from the CMU Pronouncing Dictionary"),
                 style: { padding: '8px 14px', background: poemText.trim() && !cmuLoading ? '#a21caf' : '#cbd5e1', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 700, fontSize: '12px', cursor: poemText.trim() && !cmuLoading ? 'pointer' : 'not-allowed' }
               }, cmuLoading ? '⏳ Verifying…' : '📖 Verify with CMU'),
               onCallTTS && e('button', { type: 'button', onClick: function () { setActiveTab('perform'); },
@@ -4425,7 +4440,7 @@
                     e('input', { id: 'pt-rhyme-input', type: 'text', value: rhymeQuery,
                       onChange: function (ev) { setRhymeQuery(ev.target.value); },
                       onKeyDown: function (ev) { if (ev && !ev.isComposing && !(ev.nativeEvent && ev.nativeEvent.isComposing) && ev.keyCode !== 229 && !ev.ctrlKey && !ev.metaKey && !ev.altKey && ev.key === 'Enter') { ev.preventDefault(); fetchRhymes(); } },
-                      placeholder: 'word to rhyme (e.g. orange, light, hope)',
+                      placeholder: _alloF2T("poet_tree.ui.word_to_rhyme_e_g_orange", "word to rhyme (e.g. orange, light, hope)"),
                       style: { flex: 1, padding: '6px 10px', borderRadius: '6px', border: '1px solid #94a3b8', fontSize: '12px' }
                     }),
                     e('button', { type: 'button', onClick: fetchRhymes, disabled: !rhymeQuery.trim() || rhymeLoading,
@@ -4549,10 +4564,10 @@
                   soundDeviceResult && !soundDeviceResult.error && e('div', { role: 'region', 'aria-label': 'Sound device coach results', 'aria-live': 'polite', style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
                     // Per-device sections
                     [
-                      { key: 'alliteration', label: 'Alliteration', icon: '🔤', desc: 'same starting consonant' },
-                      { key: 'assonance', label: 'Assonance', icon: '🎵', desc: 'same internal vowel' },
-                      { key: 'consonance', label: 'Consonance', icon: '🔁', desc: 'same internal/ending consonant' },
-                      { key: 'internalRhyme', label: 'Internal Rhyme', icon: '🪶', desc: 'rhyme inside a line' }
+                      { key: 'alliteration', label: _alloF2T("poet_tree.ui.alliteration", "Alliteration"), icon: '🔤', desc: _alloF2T("poet_tree.ui.same_starting_consonant", "same starting consonant") },
+                      { key: 'assonance', label: _alloF2T("poet_tree.ui.assonance", "Assonance"), icon: '🎵', desc: _alloF2T("poet_tree.ui.same_internal_vowel", "same internal vowel") },
+                      { key: 'consonance', label: _alloF2T("poet_tree.ui.consonance", "Consonance"), icon: '🔁', desc: _alloF2T("poet_tree.ui.same_internal_ending_consonant", "same internal/ending consonant") },
+                      { key: 'internalRhyme', label: _alloF2T("poet_tree.ui.internal_rhyme", "Internal Rhyme"), icon: '🪶', desc: _alloF2T("poet_tree.ui.rhyme_inside_a_line", "rhyme inside a line") }
                     ].map(function (d) {
                       var items = Array.isArray(soundDeviceResult[d.key]) ? soundDeviceResult[d.key] : [];
                       var isWeakest = soundDeviceResult.weakest && soundDeviceResult.weakest.toLowerCase().indexOf(d.key.toLowerCase()) >= 0;
@@ -4633,7 +4648,7 @@
                                 setMetaphorEditText(function (prev) { var n = Object.assign({}, prev); n[m.id] = v; return n; });
                               },
                               onKeyDown: function (ev) { if (ev && !ev.isComposing && !(ev.nativeEvent && ev.nativeEvent.isComposing) && ev.keyCode !== 229 && !ev.ctrlKey && !ev.metaKey && !ev.altKey && ev.key === 'Enter' && edit.trim() && !loading) { ev.preventDefault(); refineMetaphorImage(m); } },
-                              placeholder: 'Tweak this image (e.g. "make it sunset", "add stars")',
+                              placeholder: _alloF2T("poet_tree.ui.tweak_this_image_e_g_make", "Tweak this image (e.g. \"make it sunset\", \"add stars\")"),
                               'aria-label': 'Image edit instruction for ' + (m.vehicle || m.excerpt),
                               disabled: loading,
                               style: { flex: 1, minWidth: '140px', padding: '5px 10px', borderRadius: '6px', border: '1px solid #94a3b8', fontSize: '11px', background: '#fff' }
@@ -5077,7 +5092,7 @@
                     libraryBackupPanel,
                     e('div', { role: 'search', 'aria-label': 'Search and sort saved poems', style: { display: 'flex', alignItems: 'center', gap: '7px', flexWrap: 'wrap', padding: '9px 10px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '9px' } },
                       e('label', { htmlFor: 'pt-library-search', style: { fontSize: '11px', fontWeight: 800, color: '#334155' } }, 'Search'),
-                      e('input', { id: 'pt-library-search', value: libraryQuery, onChange: function (ev) { setLibraryQuery(ev.target.value); }, placeholder: 'Title, words, or form', 'aria-label': 'Search saved poems by title, words, or form', style: { flex: 1, minWidth: '150px', padding: '6px 8px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '11px' } }),
+                      e('input', { id: 'pt-library-search', value: libraryQuery, onChange: function (ev) { setLibraryQuery(ev.target.value); }, placeholder: _alloF2T("poet_tree.ui.title_words_or_form", "Title, words, or form"), 'aria-label': 'Search saved poems by title, words, or form', style: { flex: 1, minWidth: '150px', padding: '6px 8px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '11px' } }),
                       e('select', { id: 'pt-library-sort', value: librarySort, onChange: function (ev) { setLibrarySort(ev.target.value); }, 'aria-label': 'Sort saved poems', style: { padding: '6px 8px', border: '1px solid #cbd5e1', borderRadius: '6px', background: '#fff', fontSize: '11px' } },
                         e('option', { value: 'newest' }, 'Newest'),
                         e('option', { value: 'oldest' }, 'Oldest'),

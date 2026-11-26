@@ -48,6 +48,25 @@
   // ANCHOR CHART COMPONENTS (JSX pre-transformed by esbuild)
   // ═══════════════════════════════════════════════════════════════
 
+var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === "function" ? _alloW2PropT : null) || (typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try {
+      val = params !== void 0 ? fn(key, params) : fn(key);
+    } catch (_) {
+      val = null;
+    }
+  }
+  var out = typeof val === "string" && val.trim() && val !== key ? val : fallback;
+  if (params && typeof params === "object" && typeof out === "string") {
+    Object.keys(params).forEach(function(name) {
+      out = out.split("{" + name + "}").join(String(params[name]));
+    });
+  }
+  return out;
+}
 const t = function() {
   if (typeof window !== "undefined" && typeof window.__alloT === "function") {
     try {
@@ -170,17 +189,61 @@ const MARKER_PALETTE = [
 ];
 const _markerFor = (idx) => MARKER_PALETTE[idx % MARKER_PALETTE.length];
 const ANCHOR_CHART_TYPE_META = {
-  reference: { label: "Reference", layout: "reference", caption: "Keep this visible for quick reminders during the lesson." },
-  process: { label: "Process", layout: "process", caption: "Follow the steps in order.", badge: "number", badgeColor: "#9a3412" },
-  "concept-map": { label: "Concept map", layout: "concept-map", caption: "Central idea branches into..." },
-  comparison: { label: "Comparison", layout: "comparison", caption: "Compare side by side." },
-  strategy: { label: "Strategy", layout: "reference", caption: "Choose a move, try it, then check your thinking.", badge: "GO", badgeColor: "#1d4ed8" },
-  vocabulary: { label: "Vocabulary", layout: "grid", caption: "Connect each term to a student-friendly meaning." },
-  routine: { label: "Routine", layout: "process", caption: "Use this routine the same way each time.", badge: "number", badgeColor: "#0f766e" },
-  "worked-example": { label: "Worked example", layout: "process", caption: "Model the thinking from start to finish.", badge: "number", badgeColor: "#6d28d9" },
-  "criteria-success": { label: "Success criteria", layout: "reference", caption: "Look for these signs of strong work.", badge: "OK", badgeColor: "#15803d" },
-  misconception: { label: "Misconceptions", layout: "grid", caption: "Spot the mix-up, then fix it.", badge: "FIX", badgeColor: "#b91c1c" },
-  "question-guide": { label: "Question guide", layout: "reference", caption: "Use these questions to deepen thinking.", badge: "?", badgeColor: "#7e22ce" }
+  reference: { get label() {
+    return _alloW2T("anchor_chart.ui.reference", "Reference");
+  }, layout: "reference", get caption() {
+    return _alloW2T("anchor_chart.ui.keep_this_visible_for_quick_reminders", "Keep this visible for quick reminders during the lesson.");
+  } },
+  process: { get label() {
+    return _alloW2T("anchor_chart.ui.process", "Process");
+  }, layout: "process", get caption() {
+    return _alloW2T("anchor_chart.ui.follow_the_steps_in_order", "Follow the steps in order.");
+  }, badge: "number", badgeColor: "#9a3412" },
+  "concept-map": { get label() {
+    return _alloW2T("anchor_chart.ui.concept_map", "Concept map");
+  }, layout: "concept-map", get caption() {
+    return _alloW2T("anchor_chart.ui.central_idea_branches_into", "Central idea branches into...");
+  } },
+  comparison: { get label() {
+    return _alloW2T("anchor_chart.ui.comparison", "Comparison");
+  }, layout: "comparison", get caption() {
+    return _alloW2T("anchor_chart.ui.compare_side_by_side", "Compare side by side.");
+  } },
+  strategy: { get label() {
+    return _alloW2T("anchor_chart.ui.strategy", "Strategy");
+  }, layout: "reference", get caption() {
+    return _alloW2T("anchor_chart.ui.choose_a_move_try_it_then", "Choose a move, try it, then check your thinking.");
+  }, badge: "GO", badgeColor: "#1d4ed8" },
+  vocabulary: { get label() {
+    return _alloW2T("anchor_chart.ui.vocabulary", "Vocabulary");
+  }, layout: "grid", get caption() {
+    return _alloW2T("anchor_chart.ui.connect_each_term_to_a_student", "Connect each term to a student-friendly meaning.");
+  } },
+  routine: { get label() {
+    return _alloW2T("anchor_chart.ui.routine", "Routine");
+  }, layout: "process", get caption() {
+    return _alloW2T("anchor_chart.ui.use_this_routine_the_same_way", "Use this routine the same way each time.");
+  }, badge: "number", badgeColor: "#0f766e" },
+  "worked-example": { get label() {
+    return _alloW2T("anchor_chart.ui.worked_example", "Worked example");
+  }, layout: "process", get caption() {
+    return _alloW2T("anchor_chart.ui.model_the_thinking_from_start_to", "Model the thinking from start to finish.");
+  }, badge: "number", badgeColor: "#6d28d9" },
+  "criteria-success": { get label() {
+    return _alloW2T("anchor_chart.ui.success_criteria", "Success criteria");
+  }, layout: "reference", get caption() {
+    return _alloW2T("anchor_chart.ui.look_for_these_signs_of_strong", "Look for these signs of strong work.");
+  }, badge: "OK", badgeColor: "#15803d" },
+  misconception: { get label() {
+    return _alloW2T("anchor_chart.ui.misconceptions", "Misconceptions");
+  }, layout: "grid", get caption() {
+    return _alloW2T("anchor_chart.ui.spot_the_mix_up_then_fix", "Spot the mix-up, then fix it.");
+  }, badge: "FIX", badgeColor: "#b91c1c" },
+  "question-guide": { get label() {
+    return _alloW2T("anchor_chart.ui.question_guide", "Question guide");
+  }, layout: "reference", get caption() {
+    return _alloW2T("anchor_chart.ui.use_these_questions_to_deepen_thinking", "Use these questions to deepen thinking.");
+  }, badge: "?", badgeColor: "#7e22ce" }
 };
 if (typeof window !== "undefined") {
   window.AlloModules = window.AlloModules || {};
@@ -209,6 +272,7 @@ const _iconPromptBiased = (basePrompt, markerName) => {
   return `${safe}. Simple hand-drawn classroom-anchor-chart marker sketch in ${markerName} ink. White background. No text or letters. Single subject, centered, clean outline, no shading. Thick marker strokes. Children's classroom poster style.`;
 };
 const AnchorChartSection = React.memo((props) => {
+  if (props && typeof props.t === "function") _alloW2PropT = props.t;
   const section = props.section || {};
   const sectionIndex = props.sectionIndex || 0;
   const marker = _markerFor(sectionIndex);
@@ -345,7 +409,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
       alignItems: "center",
       justifyContent: "center",
       position: "relative"
-    } }, _ac_isSafeIconUrl(iconUrl) ? /* @__PURE__ */ React.createElement("img", { src: iconUrl, alt: iconAlt, role: iconAlt ? void 0 : "presentation", style: { maxWidth: "100%", maxHeight: "100%", objectFit: "contain" } }) : isRegeneratingIcon ? /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600 animate-pulse motion-reduce:animate-none", role: "status" }, "Drawing\u2026") : viewerIsStudent ? null : /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600 italic text-center leading-tight" }, iconPrompt || "icon"), isEditing && onRegenIcon ? /* @__PURE__ */ React.createElement(
+    } }, _ac_isSafeIconUrl(iconUrl) ? /* @__PURE__ */ React.createElement("img", { src: iconUrl, alt: iconAlt, role: iconAlt ? void 0 : "presentation", style: { maxWidth: "100%", maxHeight: "100%", objectFit: "contain" } }) : isRegeneratingIcon ? /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600 animate-pulse motion-reduce:animate-none", role: "status" }, _alloW2T("anchor_chart.ui.drawing", "Drawing\u2026")) : viewerIsStudent ? null : /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600 italic text-center leading-tight" }, iconPrompt || "icon"), isEditing && onRegenIcon ? /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -354,8 +418,8 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
           onRegenIcon(sectionIndex, (iconPromptDraft || "").trim());
         },
         disabled: isRegeneratingIcon || iconGenDisabled,
-        title: iconGenDisabled ? iconGenDisabledTitle : "Regenerate icon",
-        "aria-label": `Regenerate icon for ${label || `section ${sectionIndex + 1}`}`,
+        title: iconGenDisabled ? iconGenDisabledTitle : _alloW2T("anchor_chart.ui.regenerate_icon", "Regenerate icon"),
+        "aria-label": _alloW2T("anchor_chart.ui.regenerate_icon_for", "Regenerate icon for {v1}", { v1: label || `section ${sectionIndex + 1}` }),
         className: "absolute -bottom-2 -right-2 w-6 h-6 rounded-full bg-white border-2 text-xs flex items-center justify-center hover:bg-amber-50 disabled:opacity-50",
         style: { borderColor: marker.hex, color: marker.ink }
       },
@@ -374,7 +438,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
           color: marker.ink,
           letterSpacing: "0.02em"
         },
-        "aria-label": "Section label"
+        "aria-label": _alloW2T("anchor_chart.ui.section_label", "Section label")
       }
     ) : /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between gap-2" }, /* @__PURE__ */ React.createElement(
       "h2",
@@ -412,14 +476,14 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
           } catch (_) {
           }
         },
-        "aria-label": `Listen to section ${label}`,
-        title: "Listen to section",
+        "aria-label": _alloW2T("anchor_chart.ui.listen_to_section", "Listen to section {v1}", { v1: label }),
+        title: _alloW2T("anchor_chart.ui.listen_to_section_2", "Listen to section"),
         className: "no-print shrink-0 inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white/80 px-2 py-0.5 text-xs font-semibold text-slate-700 hover:bg-amber-50 focus-visible:ring-2 focus-visible:ring-amber-600",
         style: { fontFamily: "system-ui, sans-serif" }
       },
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F50A}"),
-      /* @__PURE__ */ React.createElement("span", null, "Listen")
-    )), /* @__PURE__ */ React.createElement("ul", { className: "ac-bullets mt-2 space-y-1" }, bullets.length === 0 && !isEditing && !isInteractiveStudent ? /* @__PURE__ */ React.createElement("li", { className: "text-xs text-slate-600 italic" }, "(no items yet)") : null, isInteractiveStudent ? bullets.length === 0 ? /* @__PURE__ */ React.createElement("li", { className: "text-xs text-slate-600 italic" }, "(your teacher left this section blank)") : bullets.map((_, idx) => {
+      /* @__PURE__ */ React.createElement("span", null, _alloW2T("anchor_chart.ui.listen", "Listen"))
+    )), /* @__PURE__ */ React.createElement("ul", { className: "ac-bullets mt-2 space-y-1" }, bullets.length === 0 && !isEditing && !isInteractiveStudent ? /* @__PURE__ */ React.createElement("li", { className: "text-xs text-slate-600 italic" }, _alloW2T("anchor_chart.ui.no_items_yet", "(no items yet)")) : null, isInteractiveStudent ? bullets.length === 0 ? /* @__PURE__ */ React.createElement("li", { className: "text-xs text-slate-600 italic" }, _alloW2T("anchor_chart.ui.your_teacher_left_this_section_blank", "(your teacher left this section blank)")) : bullets.map((_, idx) => {
       const DictationBtn = typeof window !== "undefined" && (window.AlloModules?.DictationButton || window.AlloDictationButton);
       return /* @__PURE__ */ React.createElement("li", { key: idx, className: "flex items-start gap-2" }, /* @__PURE__ */ React.createElement("span", { style: { color: marker.hex, fontWeight: "bold", marginTop: 4 } }, "\u2022"), /* @__PURE__ */ React.createElement(
         "input",
@@ -434,13 +498,13 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
             fontSize: "1.125rem",
             borderColor: marker.hex + "60"
           },
-          "aria-label": `Your answer ${idx + 1} for section ${label}`
+          "aria-label": _alloW2T("anchor_chart.ui.your_answer_for_section", "Your answer {v1} for section {v2}", { v1: idx + 1, v2: label })
         }
       ), DictationBtn ? /* @__PURE__ */ React.createElement(
         DictationBtn,
         {
           t: t2,
-          label: `Dictate answer ${idx + 1}`,
+          label: _alloW2T("anchor_chart.ui.dictate_answer", "Dictate answer {v1}", { v1: idx + 1 }),
           onTranscript: (spoken) => {
             const prev = String(studentAnswers[idx] || "").trimEnd();
             onStudentAnswerChange(idx, (prev ? prev + " " : "") + spoken);
@@ -467,7 +531,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         onChange: (e) => updateBullet(idx, e.target.value),
         className: "flex-1 min-w-0 text-slate-800 bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 focus:ring-2 focus:ring-amber-600 focus:ring-offset-1 border-b border-dotted border-slate-200 focus:border-slate-400 py-0.5",
         style: { fontFamily: "inherit", fontSize: "1.125rem" },
-        "aria-label": `Bullet ${idx + 1}`
+        "aria-label": _alloW2T("anchor_chart.ui.bullet", "Bullet {v1}", { v1: idx + 1 })
       }
     ), /* @__PURE__ */ React.createElement(
       "button",
@@ -475,7 +539,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         type: "button",
         onClick: () => removeBullet(idx),
         className: "inline-flex min-h-6 min-w-6 items-center justify-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 text-slate-600 hover:text-red-700 text-xs px-1 rounded",
-        "aria-label": `Remove bullet ${idx + 1} from ${label || `section ${sectionIndex + 1}`}`
+        "aria-label": _alloW2T("anchor_chart.ui.remove_bullet_from", "Remove bullet {v1} from {v2}", { v1: idx + 1, v2: label || `section ${sectionIndex + 1}` })
       },
       "\u2715"
     )) : /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "inherit", fontSize: "1.125rem", color: "#2d3748", lineHeight: 1.3 } }, b)))), isEditing ? /* @__PURE__ */ React.createElement(
@@ -485,9 +549,9 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         onClick: addBullet,
         className: "mt-2 min-h-6 text-xs font-bold px-2 py-0.5 rounded-full border",
         style: { color: marker.ink, borderColor: marker.hex, background: "white" },
-        "aria-label": `Add bullet to ${label || `section ${sectionIndex + 1}`}`
+        "aria-label": _alloW2T("anchor_chart.ui.add_bullet_to", "Add bullet to {v1}", { v1: label || `section ${sectionIndex + 1}` })
       },
-      "+ Add bullet"
+      _alloW2T("anchor_chart.ui.add_bullet", "+ Add bullet")
     ) : null, isEditing ? /* @__PURE__ */ React.createElement("div", { className: "mt-2 pt-2 border-t border-dashed border-slate-300" }, /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -497,9 +561,9 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         style: { color: marker.ink, background: marker.soft },
         "aria-expanded": showIconEditor,
         "aria-controls": `ac-icon-editor-${section.id || sectionIndex}`,
-        "aria-label": `${showIconEditor ? "Hide" : "Show"} icon prompt editor for ${label || `section ${sectionIndex + 1}`}`
+        "aria-label": _alloW2T("anchor_chart.ui.icon_prompt_editor_for", "{v1} icon prompt editor for {v2}", { v1: showIconEditor ? "Hide" : "Show", v2: label || `section ${sectionIndex + 1}` })
       },
-      showIconEditor ? "\u25BC Hide icon prompt" : "\u25B8 Edit icon prompt"
+      showIconEditor ? _alloW2T("anchor_chart.ui.hide_icon_prompt", "\u25BC Hide icon prompt") : _alloW2T("anchor_chart.ui.edit_icon_prompt", "\u25B8 Edit icon prompt")
     ), showIconEditor ? /* @__PURE__ */ React.createElement("div", { id: `ac-icon-editor-${section.id || sectionIndex}`, className: "space-y-2 mt-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col sm:flex-row gap-2" }, /* @__PURE__ */ React.createElement(
       "input",
       {
@@ -507,9 +571,9 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         value: iconPromptDraft,
         onChange: (e) => setIconPromptDraft(e.target.value),
         onBlur: commitIconPrompt,
-        placeholder: "Describe the icon (e.g., 'a friendly dragon doodle')",
+        placeholder: _alloW2T("anchor_chart.ui.describe_the_icon_e_g_a", "Describe the icon (e.g., 'a friendly dragon doodle')"),
         className: "flex-1 bg-white/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 focus:ring-2 focus:ring-amber-600 focus:ring-offset-1 border border-slate-300 focus:border-slate-500 rounded px-2 py-1 text-[12px]",
-        "aria-label": "Icon prompt"
+        "aria-label": _alloW2T("anchor_chart.ui.icon_prompt", "Icon prompt")
       }
     ), onRegenIcon ? /* @__PURE__ */ React.createElement(
       "button",
@@ -523,9 +587,9 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         title: iconGenDisabled ? iconGenDisabledTitle : void 0,
         className: "min-h-6 text-[11px] font-bold px-3 py-1 rounded border whitespace-nowrap disabled:opacity-50",
         style: { color: marker.ink, borderColor: marker.hex, background: "white" },
-        "aria-label": `Generate icon for ${label || `section ${sectionIndex + 1}`}`
+        "aria-label": _alloW2T("anchor_chart.ui.generate_icon_for", "Generate icon for {v1}", { v1: label || `section ${sectionIndex + 1}` })
       },
-      isRegeneratingIcon ? "\u23F3 Generating\u2026" : "\u2728 Generate icon"
+      isRegeneratingIcon ? _alloW2T("anchor_chart.ui.generating", "\u23F3 Generating\u2026") : _alloW2T("anchor_chart.ui.generate_icon", "\u2728 Generate icon")
     ) : null), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col sm:flex-row gap-2 items-stretch sm:items-center pt-1" }, /* @__PURE__ */ React.createElement(
       "input",
       {
@@ -535,7 +599,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         onChange: (e) => onChange({ ...section, iconAlt: e.target.value }),
         placeholder: tx("anchor_chart.icon_alt_placeholder", "Icon alt text (leave blank if decorative)"),
         className: "flex-1 bg-white/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 focus:ring-2 focus:ring-amber-600 focus:ring-offset-1 border border-slate-300 focus:border-slate-500 rounded px-2 py-1 text-[12px]",
-        "aria-label": `Icon alt text for ${label || `section ${sectionIndex + 1}`}`
+        "aria-label": _alloW2T("anchor_chart.ui.icon_alt_text_for", "Icon alt text for {v1}", { v1: label || `section ${sectionIndex + 1}` })
       }
     ), /* @__PURE__ */ React.createElement(
       "label",
@@ -543,7 +607,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         "data-ac-upload-icon": sectionIndex,
         className: "inline-flex min-h-8 cursor-pointer items-center justify-center rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50 focus-within:ring-2 focus-within:ring-amber-600 whitespace-nowrap"
       },
-      "\u{1F4C1} Upload icon",
+      _alloW2T("anchor_chart.ui.upload_icon", "\u{1F4C1} Upload icon"),
       /* @__PURE__ */ React.createElement(
         "input",
         {
@@ -596,9 +660,9 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
           else onChange({ ...section, iconUrl: "" });
         },
         className: "inline-flex min-h-8 items-center justify-center rounded border border-rose-200 bg-white px-2.5 py-1 text-xs font-bold text-rose-700 hover:bg-rose-50 whitespace-nowrap",
-        "aria-label": `Remove icon for ${label || `section ${sectionIndex + 1}`}`
+        "aria-label": _alloW2T("anchor_chart.ui.remove_icon_for", "Remove icon for {v1}", { v1: label || `section ${sectionIndex + 1}` })
       },
-      "Remove icon"
+      _alloW2T("anchor_chart.ui.remove_icon", "Remove icon")
     )), iconUrl && rawImageEdit && /* @__PURE__ */ React.createElement("div", { className: "flex flex-col sm:flex-row gap-2 pt-2 border-t border-slate-200/50" }, /* @__PURE__ */ React.createElement(
       "input",
       {
@@ -618,13 +682,14 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         title: imageEditDoorway?.disabled ? imageEditDoorway.title : void 0,
         className: "min-h-6 text-[11px] font-bold px-3 py-1 rounded border whitespace-nowrap disabled:opacity-50",
         style: { color: "#0369a1", borderColor: "#38bdf8", background: "white" },
-        "aria-label": `Refine icon for ${label || `section ${sectionIndex + 1}`}`
+        "aria-label": _alloW2T("anchor_chart.ui.refine_icon_for", "Refine icon for {v1}", { v1: label || `section ${sectionIndex + 1}` })
       },
-      isRefining ? "\u23F3 Refining\u2026" : "\u{1FA84} Refine with AI"
+      isRefining ? _alloW2T("anchor_chart.ui.refining", "\u23F3 Refining\u2026") : _alloW2T("anchor_chart.ui.refine_with_ai", "\u{1FA84} Refine with AI")
     ))) : null) : null))
   );
 });
 const AnchorChartView = React.memo((props) => {
+  if (props && typeof props.t === "function") _alloW2PropT = props.t;
   const generatedContent = props.generatedContent;
   const handleNoteUpdate = props.handleNoteUpdate || (() => {
   });
@@ -634,11 +699,26 @@ const AnchorChartView = React.memo((props) => {
   const callImagen = _ac_aiUsable("images", rawImagen) ? rawImagen : null;
   const rawImageEdit = allowRuntimeAi && isTeacherMode ? props.callGeminiImageEdit === void 0 ? typeof window !== "undefined" && window.callGeminiImageEdit : props.callGeminiImageEdit : null;
   const callGeminiImageEdit = _ac_aiUsable("imageEdit", rawImageEdit) ? rawImageEdit : null;
-  const t2 = props.t || ((k, d) => d || k);
-  const tx = (key, fallback) => {
-    const value = t2(key);
-    return value && value !== key ? value : fallback;
+  const rawT = props.t;
+  const t2 = (k, fb, params) => {
+    const p = fb && typeof fb === "object" ? fb : params;
+    const fallback = typeof fb === "string" ? fb : void 0;
+    if (typeof rawT === "function") {
+      try {
+        const v = p !== void 0 ? rawT(k, p) : rawT(k);
+        if (typeof v === "string" && v.trim() && v !== k) return v;
+      } catch (_) {
+      }
+    }
+    let out = fallback !== void 0 ? fallback : k;
+    if (p && typeof p === "object") {
+      Object.keys(p).forEach((name) => {
+        out = out.split("{" + name + "}").join(String(p[name]));
+      });
+    }
+    return out;
   };
+  const tx = (key, fallback, params) => t2(key, fallback, params);
   const activeSessionCode = props.activeSessionCode || null;
   const onPlayPictionary = typeof props.onPlayPictionary === "function" ? props.onPlayPictionary : null;
   const data = generatedContent && generatedContent.data || {};
@@ -989,7 +1069,7 @@ ${bulletText}`;
   };
   const handleTitleChange = (e) => handleNoteUpdate("title", e.target.value);
   const handleAddSection = () => {
-    const next = sections.concat([{ id: _ac_genId("sec"), label: "NEW SECTION", bullets: [""], iconPrompt: "", iconUrl: "" }]);
+    const next = sections.concat([{ id: _ac_genId("sec"), label: _alloW2T("anchor_chart.ui.new_section", "NEW SECTION"), bullets: [""], iconPrompt: "", iconUrl: "" }]);
     handleNoteUpdate("sections", next);
   };
   const handleRemoveSection = (idx) => {
@@ -1453,7 +1533,7 @@ ${bulletText}`;
           "div",
           {
             className: "absolute top-3 -left-1 text-amber-700 text-base opacity-30 group-hover:opacity-90 cursor-grab active:cursor-grabbing select-none ac-no-print",
-            title: "Drag to reorder",
+            title: _alloW2T("anchor_chart.ui.drag_to_reorder", "Drag to reorder"),
             "aria-hidden": "true",
             "data-keyboard-alternative": "Use the adjacent Move section up and Move section down buttons",
             draggable: true,
@@ -1477,15 +1557,15 @@ ${bulletText}`;
           },
           "\u22EE\u22EE"
         ) : null,
-        isEditing ? /* @__PURE__ */ React.createElement("div", { className: "absolute top-1 right-1 z-10 flex items-center gap-1 ac-no-print", role: "group", "aria-label": `Reorder or remove section ${idx + 1}` }, /* @__PURE__ */ React.createElement(
+        isEditing ? /* @__PURE__ */ React.createElement("div", { className: "absolute top-1 right-1 z-10 flex items-center gap-1 ac-no-print", role: "group", "aria-label": _alloW2T("anchor_chart.ui.reorder_or_remove_section", "Reorder or remove section {v1}", { v1: idx + 1 }) }, /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",
             onClick: () => handleMoveSection(idx, "up"),
             disabled: idx === 0,
             className: "w-7 h-7 text-xs font-black rounded-full border bg-white text-slate-700 border-slate-300 hover:bg-slate-100 disabled:opacity-45",
-            "aria-label": `Move section ${idx + 1} up`,
-            title: "Move section up"
+            "aria-label": _alloW2T("anchor_chart.ui.move_section_up", "Move section {v1} up", { v1: idx + 1 }),
+            title: _alloW2T("anchor_chart.ui.move_section_up_2", "Move section up")
           },
           "\u2191"
         ), /* @__PURE__ */ React.createElement(
@@ -1495,8 +1575,8 @@ ${bulletText}`;
             onClick: () => handleMoveSection(idx, "down"),
             disabled: idx === sections.length - 1,
             className: "w-7 h-7 text-xs font-black rounded-full border bg-white text-slate-700 border-slate-300 hover:bg-slate-100 disabled:opacity-45",
-            "aria-label": `Move section ${idx + 1} down`,
-            title: "Move section down"
+            "aria-label": _alloW2T("anchor_chart.ui.move_section_down", "Move section {v1} down", { v1: idx + 1 }),
+            title: _alloW2T("anchor_chart.ui.move_section_down_2", "Move section down")
           },
           "\u2193"
         ), /* @__PURE__ */ React.createElement(
@@ -1505,8 +1585,8 @@ ${bulletText}`;
             type: "button",
             onClick: () => handleRemoveSection(idx),
             className: "h-7 px-2 text-xs font-bold rounded-full border bg-white text-red-700 border-red-300 hover:bg-red-50",
-            "aria-label": `Remove section ${idx + 1}`,
-            title: "Remove section"
+            "aria-label": _alloW2T("anchor_chart.ui.remove_section", "Remove section {v1}", { v1: idx + 1 }),
+            title: _alloW2T("anchor_chart.ui.remove_section_2", "Remove section")
           },
           "\u2715"
         )) : null,

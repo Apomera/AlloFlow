@@ -1206,7 +1206,7 @@ function BrainstormView(props) {
     onClick: () => handleBrainstormChange(idx, 'rubric', {
       ...idea.rubric,
       criteria: idea.rubric.criteria.concat([{
-        criterion: 'New Criterion',
+        criterion: label('brainstorm.new_criterion', 'New Criterion'),
         weight: 25,
         levels: {
           '4': '',
@@ -1217,7 +1217,7 @@ function BrainstormView(props) {
       }])
     }),
     className: "inline-flex min-h-11 items-center gap-1 rounded-lg border border-violet-300 bg-white px-3 py-1 text-xs font-bold text-violet-800 hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-  }, "+ Add criterion")) : /*#__PURE__*/React.createElement("table", {
+  }, label('brainstorm.add_criterion', '+ Add criterion'))) : /*#__PURE__*/React.createElement("table", {
     className: "min-w-[760px] w-full text-xs text-left text-slate-700"
   }, /*#__PURE__*/React.createElement("caption", {
     className: "sr-only"
@@ -1280,9 +1280,9 @@ function BrainstormView(props) {
     type: "button",
     "data-brainstorm-blank-rubric": idx,
     onClick: () => handleBrainstormChange(idx, 'rubric', {
-      title: idea.title ? idea.title + ' Rubric' : 'Activity Rubric',
+      title: idea.title ? label('brainstorm.idea_rubric_title', '{title} Rubric').replace('{title}', idea.title) : label('brainstorm.activity_rubric_title', 'Activity Rubric'),
       criteria: [{
-        criterion: 'Understanding & Evidence',
+        criterion: label('brainstorm.criterion_understanding', 'Understanding & Evidence'),
         weight: 50,
         levels: {
           '4': '',
@@ -1291,7 +1291,7 @@ function BrainstormView(props) {
           '1': ''
         }
       }, {
-        criterion: 'Communication & Collaboration',
+        criterion: label('brainstorm.criterion_communication', 'Communication & Collaboration'),
         weight: 50,
         levels: {
           '4': '',
@@ -1302,19 +1302,19 @@ function BrainstormView(props) {
       }]
     }),
     className: "min-h-11 flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 px-3 py-1.5 rounded-full border border-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-  }, "+ Start blank rubric")) : null, isTeacherMode && isEditingBrainstorm && items.length > 1 && typeof handleBrainstormChange === 'function' && /*#__PURE__*/React.createElement("div", {
+  }, label('brainstorm.start_blank_rubric', '+ Start blank rubric'))) : null, isTeacherMode && isEditingBrainstorm && items.length > 1 && typeof handleBrainstormChange === 'function' && /*#__PURE__*/React.createElement("div", {
     className: "mt-4 pt-3 border-t border-slate-100 flex justify-end"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-brainstorm-remove-card": idx,
     onClick: () => handleBrainstormChange(idx, 'remove-card'),
     className: "inline-flex min-h-11 items-center gap-1 rounded-lg border border-rose-200 bg-white px-3 py-1 text-xs font-bold text-rose-700 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-  }, "Remove activity card")))))), isTeacherMode && isEditingBrainstorm && typeof handleBrainstormChange === 'function' && /*#__PURE__*/React.createElement("button", {
+  }, label('brainstorm.remove_activity_card', 'Remove activity card'))))))), isTeacherMode && isEditingBrainstorm && typeof handleBrainstormChange === 'function' && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-brainstorm-add-card": "true",
     onClick: () => handleBrainstormChange(null, 'add-card'),
     className: "w-full min-h-11 py-3 border-2 border-dashed border-amber-300 rounded-xl text-amber-900 font-bold text-xs hover:bg-amber-50 transition-colors motion-reduce:transition-none flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-  }, "+ Add activity card"));
+  }, label('brainstorm.add_activity_card', '+ Add activity card')));
 }
 BrainstormView.projectStudentActivityResource = projectStudentActivityResource;
 BrainstormView.activityResponseKey = activityResponseKey;

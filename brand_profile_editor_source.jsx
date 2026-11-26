@@ -14,43 +14,57 @@
 // React auto-escapes the text, so no XSS in the preview). All persistence goes
 // through the data module's validated API — this file never touches localStorage.
 
+let _alloW2DTFn = null;
+function _alloW2DT(key, english, params) {
+  const fn = typeof _alloW2DTFn === 'function'
+    ? _alloW2DTFn
+    : (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  let value = '';
+  try { value = fn ? fn(key, params) : ''; } catch (_) { value = ''; }
+  const out = (typeof value === 'string' && value && value !== key) ? value : english;
+  if (params && typeof params === 'object') {
+    return String(out).replace(/\{([^{}]+)\}/g, (m, k) => (params[k] !== undefined && params[k] !== null ? String(params[k]) : m));
+  }
+  return out;
+}
+
 const FONT_CHOICES = [
-  { label: 'Inter / system sans', value: "'Inter', system-ui, sans-serif" },
-  { label: 'Georgia serif', value: "Georgia, 'Times New Roman', serif" },
-  { label: 'System serif', value: "ui-serif, Georgia, serif" },
-  { label: 'Verdana (high legibility)', value: "Verdana, Geneva, sans-serif" },
-  { label: 'Atkinson Hyperlegible', value: "'Atkinson Hyperlegible', system-ui, sans-serif" },
-  { label: 'Monospace', value: "ui-monospace, 'Cascadia Code', monospace" },
+  { get label() { return _alloW2DT('brand_profile.ui.font_inter', 'Inter / system sans'); }, value: "'Inter', system-ui, sans-serif" },
+  { get label() { return _alloW2DT('brand_profile.ui.font_georgia', 'Georgia serif'); }, value: "Georgia, 'Times New Roman', serif" },
+  { get label() { return _alloW2DT('brand_profile.ui.font_system_serif', 'System serif'); }, value: "ui-serif, Georgia, serif" },
+  { get label() { return _alloW2DT('brand_profile.ui.font_verdana', 'Verdana (high legibility)'); }, value: "Verdana, Geneva, sans-serif" },
+  { get label() { return _alloW2DT('brand_profile.ui.font_atkinson', 'Atkinson Hyperlegible'); }, value: "'Atkinson Hyperlegible', system-ui, sans-serif" },
+  { get label() { return _alloW2DT('brand_profile.ui.font_monospace', 'Monospace'); }, value: "ui-monospace, 'Cascadia Code', monospace" },
 ];
 
 const COLOR_FIELDS = [
-  { key: 'heading', label: 'Heading' },
-  { key: 'body', label: 'Body text' },
-  { key: 'accent', label: 'Accent / links' },
-  { key: 'bg', label: 'Page background' },
-  { key: 'cardBg', label: 'Card background' },
-  { key: 'cardBorder', label: 'Card border' },
+  { key: 'heading', get label() { return _alloW2DT('brand_profile.ui.color_heading', 'Heading'); } },
+  { key: 'body', get label() { return _alloW2DT('brand_profile.ui.color_body', 'Body text'); } },
+  { key: 'accent', get label() { return _alloW2DT('brand_profile.ui.color_accent', 'Accent / links'); } },
+  { key: 'bg', get label() { return _alloW2DT('brand_profile.ui.color_bg', 'Page background'); } },
+  { key: 'cardBg', get label() { return _alloW2DT('brand_profile.ui.color_card_bg', 'Card background'); } },
+  { key: 'cardBorder', get label() { return _alloW2DT('brand_profile.ui.color_card_border', 'Card border'); } },
 ];
 
 const BRAND_PALETTE_PRESETS = [
   {
     id: 'classic_navy',
-    label: 'Classic Navy',
+    get label() { return _alloW2DT('brand_profile.ui.preset_classic_navy', 'Classic Navy'); },
     colors: { heading: '#1e3a5f', accent: '#1d4ed8', body: '#1f2937', bg: '#ffffff', cardBg: '#f8fafc', cardBorder: '#cbd5e1' },
   },
   {
     id: 'forest_slate',
-    label: 'Forest Slate',
+    get label() { return _alloW2DT('brand_profile.ui.preset_forest_slate', 'Forest Slate'); },
     colors: { heading: '#14532d', accent: '#0f766e', body: '#1e293b', bg: '#ffffff', cardBg: '#f0fdf4', cardBorder: '#bbf7d0' },
   },
   {
     id: 'warm_burgundy',
-    label: 'Warm Heritage',
+    get label() { return _alloW2DT('brand_profile.ui.preset_warm_heritage', 'Warm Heritage'); },
     colors: { heading: '#7f1d1d', accent: '#9a3412', body: '#292524', bg: '#fffdf9', cardBg: '#fef7ed', cardBorder: '#fed7aa' },
   },
   {
     id: 'high_contrast_ink',
-    label: 'High-Contrast Ink',
+    get label() { return _alloW2DT('brand_profile.ui.preset_high_contrast_ink', 'High-Contrast Ink'); },
     colors: { heading: '#0f172a', accent: '#4338ca', body: '#000000', bg: '#ffffff', cardBg: '#f1f5f9', cardBorder: '#94a3b8' },
   },
 ];
@@ -84,9 +98,11 @@ function toPickerHex(v) {
 
 function BrandProfileEditor(props) {
   const onClose = props.onClose || function () {};
-  const t = function (k, d) {
-    const raw = typeof props.t === 'function' ? props.t(k, d) : null;
-    return raw && raw !== k ? raw : (d || k);
+  if (typeof props.t === 'function') _alloW2DTFn = props.t;
+  const t = function (k, d, params) {
+    const p = (params && typeof params === 'object') ? params : (d && typeof d === 'object' ? d : undefined);
+    const fb = typeof d === 'string' ? d : k;
+    return _alloW2DT(k, fb, p);
   };
   const addToast = typeof props.addToast === 'function' ? props.addToast : function () {};
 
@@ -585,7 +601,7 @@ function BrandProfileEditor(props) {
                 return (
                   <div key={p.id} className={'mb-1 rounded-lg border px-2 py-2 ' + (isEditing ? 'border-blue-400 bg-blue-50' : 'border-transparent hover:bg-white')}>
                     <div className="flex items-center justify-between gap-1">
-                      <button type="button" onClick={function () { editProfile(p); }} aria-pressed={isEditing} style={{ minHeight: '44px' }} className="text-left text-sm font-semibold text-slate-800 truncate flex-1 min-h-6" title={p.name}>{p.name || '(unnamed)'}</button>
+                      <button type="button" onClick={function () { editProfile(p); }} aria-pressed={isEditing} style={{ minHeight: '44px' }} className="text-left text-sm font-semibold text-slate-800 truncate flex-1 min-h-6" title={p.name}>{p.name || _alloW2DT("brand_profile.ui.unnamed", "(unnamed)")}</button>
                       {isActive && <span className="text-xs font-bold uppercase text-green-700 bg-green-100 px-1.5 py-0.5 rounded">{t('brand.active', 'Active')}</span>}
                     </div>
                     <div className="flex flex-wrap items-center gap-2 mt-1">
@@ -641,7 +657,7 @@ function BrandProfileEditor(props) {
                       <input type="color" aria-label={f.label} value={valid ? toPickerHex(val) : '#000000'} onChange={function (e) { setColor(f.key, e.target.value); }} className="w-11 h-11 rounded border border-slate-300 shrink-0 cursor-pointer" />
                       <div className="flex-1 min-w-0">
                         <div className="text-xs text-slate-600 truncate">{f.label}</div>
-                        <input value={val} aria-label={f.label + ' hex value'} aria-invalid={!valid} aria-describedby={!valid ? 'brand-validation-status' : undefined} onChange={function (e) { setColor(f.key, e.target.value); }} className={'w-full min-h-11 px-2 py-1 border rounded text-xs font-mono ' + (valid ? 'border-slate-300 text-slate-800' : 'border-red-400 text-red-700')} />
+                        <input value={val} aria-label={f.label + (" " + _alloW2DT("brand_profile.ui.hex_value", "hex value"))} aria-invalid={!valid} aria-describedby={!valid ? 'brand-validation-status' : undefined} onChange={function (e) { setColor(f.key, e.target.value); }} className={'w-full min-h-11 px-2 py-1 border rounded text-xs font-mono ' + (valid ? 'border-slate-300 text-slate-800' : 'border-red-400 text-red-700')} />
                       </div>
                     </div>
                   );
@@ -653,7 +669,7 @@ function BrandProfileEditor(props) {
             <label className="block mb-4">
               <span className="text-xs font-bold uppercase tracking-wide text-slate-600">{t('brand.font', 'Body font')}</span>
               <select value={bodyFont} aria-label={t('brand.font', 'Body font')} onChange={function (e) { setDraft(function (d) { return Object.assign({}, d, { fonts: Object.assign({}, d.fonts, { body: e.target.value }) }); }); }} className="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 bg-white focus:ring-2 focus:ring-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600">
-                {FONT_CHOICES.concat(FONT_CHOICES.some(function (x) { return x.value === bodyFont; }) ? [] : [{ label: 'Current', value: bodyFont }]).map(function (f) {
+                {FONT_CHOICES.concat(FONT_CHOICES.some(function (x) { return x.value === bodyFont; }) ? [] : [{ label: _alloW2DT("brand_profile.ui.current", "Current"), value: bodyFont }]).map(function (f) {
                   return <option key={f.value} value={f.value}>{f.label}</option>;
                 })}
               </select>
@@ -733,7 +749,7 @@ function BrandProfileEditor(props) {
                         <div key={item.key} className={'rounded border px-1.5 py-1 text-center ' + (item.passesAA ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-300 bg-amber-50 text-amber-900')}>
                           <div className="text-xs font-semibold truncate">{item.label}</div>
                           <div className="text-xs font-extrabold font-mono">{item.formatted}</div>
-                          <div className="text-xs font-bold">{item.passesAAA ? 'AAA' : item.passesAA ? 'AA ✓' : 'Low'}</div>
+                          <div className="text-xs font-bold">{item.passesAAA ? 'AAA' : item.passesAA ? 'AA ✓' : _alloW2DT("brand_profile.ui.low", "Low")}</div>
                         </div>
                       );
                     })}

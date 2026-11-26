@@ -1,3 +1,16 @@
+var _alloE2PropT = null;
+function _alloE2T(key, fallback, params) {
+  var fn = (typeof _alloE2PropT === 'function' ? _alloE2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 /**
  * AlloFlow — Research Hub Educator Dashboard (V2)
  *
@@ -161,18 +174,15 @@
         gap: '12px', flexWrap: 'wrap',
       }}>
         <div style={{ flex: 1, minWidth: '220px' }}>
-          <div style={{ fontSize: '11px', opacity: 0.7, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-            Inquiry Health
-          </div>
+          <div style={{ fontSize: '11px', opacity: 0.7, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px' }}>{_alloE2T("research_hub_ed.ui.inquiry_health", "Inquiry Health")}</div>
           <div style={{ fontSize: '15px', fontWeight: 800, marginTop: '2px' }}>
-            {j.questionTitle ? clip(j.questionTitle, 80) : <em style={{ opacity: 0.7 }}>(no question authored yet)</em>}
+            {j.questionTitle ? clip(j.questionTitle, 80) : <em style={{ opacity: 0.7 }}>{_alloE2T("research_hub_ed.ui.no_question_authored_yet", "(no question authored yet)")}</em>}
           </div>
-          <div style={{ fontSize: '11px', opacity: 0.8, marginTop: '4px' }}>
-            Lane: <strong>{laneLabel(j.activeLane)}</strong>
-            <span> · Approach: <strong>{methodPackLabel(j.activeMethodPack)}</strong></span>
-            {j.activeStage && (<span> · Stage: <strong>{j.activeStage}</strong></span>)}
-            <span> · Active: <strong>{fmtDuration(elapsed)}</strong></span>
-            <span> · Loop-backs: <strong>{(j.loopBacks || []).length}</strong></span>
+          <div style={{ fontSize: '11px', opacity: 0.8, marginTop: '4px' }}>{_alloE2T("research_hub_ed.ui.lane", "Lane:")} <strong>{laneLabel(j.activeLane)}</strong>
+            <span> {_alloE2T("research_hub_ed.ui.approach", "· Approach:")} <strong>{methodPackLabel(j.activeMethodPack)}</strong></span>
+            {j.activeStage && (<span> {_alloE2T("research_hub_ed.ui.stage", "· Stage:")} <strong>{j.activeStage}</strong></span>)}
+            <span> {_alloE2T("research_hub_ed.ui.active", "· Active:")} <strong>{fmtDuration(elapsed)}</strong></span>
+            <span> {_alloE2T("research_hub_ed.ui.loop_backs", "· Loop-backs:")} <strong>{(j.loopBacks || []).length}</strong></span>
           </div>
         </div>
       </div>
@@ -190,13 +200,8 @@
         fontSize: '12px', color: '#065f46', lineHeight: 1.55,
       }}>
         <strong>
-          <span aria-hidden="true">{'\u{1F3AF} '}</span>
-          Grade FROM the trajectories below.
-        </strong>{' '}
-        A clean walk through every stage with zero loop-backs is{' '}
-        <strong>worse</strong> inquiry than three failure-loops with measured revisions. Polish is not rigor.
-        Loop-backs, qualifier contractions, and source tier downgrades are evidence of real thinking — never penalize them.
-      </div>
+          <span aria-hidden="true">{'\u{1F3AF} '}</span>{_alloE2T("research_hub_ed.ui.grade_from_the_trajectories_below", "Grade FROM the trajectories below.")}</strong>{' '}{_alloE2T("research_hub_ed.ui.a_clean_walk_through_every_stage", "A clean walk through every stage with zero loop-backs is")}{' '}
+        <strong>{_alloE2T("research_hub_ed.ui.worse", "worse")}</strong> {_alloE2T("research_hub_ed.ui.inquiry_than_three_failure_loops_with", "inquiry than three failure-loops with measured revisions. Polish is not rigor. Loop-backs, qualifier contractions, and source tier downgrades are evidence of real thinking — never penalize them.")}</div>
     );
   }
 
@@ -211,7 +216,7 @@
       return EmptyTrajectory('Model trajectory', 'modelSnapshots[] is empty. Student has not saved a model yet.');
     }
     return (
-      <Panel title="Model trajectory" subtitle={snaps.length + ' snapshot(s)'}>
+      <Panel title={_alloE2T("research_hub_ed.ui.model_trajectory", "Model trajectory")} subtitle={snaps.length + (" " + _alloE2T("research_hub_ed.ui.snapshot_s", "snapshot(s)"))}>
         <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '6px' }}>
           {snaps.map(function (s, i) {
             var prior = i > 0 ? snaps[i - 1] : null;
@@ -232,13 +237,11 @@
                   display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                   {s.text || ''}
                 </div>
-                <div style={{ marginTop: '4px', fontSize: '10px', color: '#475569' }}>
-                  confidence: {s.confidence || '?'}
+                <div style={{ marginTop: '4px', fontSize: '10px', color: '#475569' }}>{_alloE2T("research_hub_ed.ui.confidence", "confidence:")} {s.confidence || '?'}
                   {confDelta && <span style={{ marginLeft: '6px', color: '#7c3aed', fontStyle: 'italic' }}>({confDelta})</span>}
                 </div>
                 {s.knownUnknowns && (
-                  <div style={{ marginTop: '4px', fontSize: '10px', color: '#475569', fontStyle: 'italic' }}>
-                    unknowns: {clip(s.knownUnknowns, 60)}
+                  <div style={{ marginTop: '4px', fontSize: '10px', color: '#475569', fontStyle: 'italic' }}>{_alloE2T("research_hub_ed.ui.unknowns", "unknowns:")} {clip(s.knownUnknowns, 60)}
                   </div>
                 )}
               </div>
@@ -247,14 +250,14 @@
         </div>
         {claims.length > 0 && (
           <div style={{ marginTop: '8px' }}>
-            <strong style={{ fontSize: '11px', color: '#475569' }}>Final claims ({claims.length}):</strong>
+            <strong style={{ fontSize: '11px', color: '#475569' }}>{_alloE2T("research_hub_ed.ui.final_claims", "Final claims (")}{claims.length}):</strong>
             <ul style={{ margin: '4px 0 0', paddingLeft: '20px', fontSize: '11px', color: '#1e293b' }}>
               {claims.map(function (c, i) {
                 return (
                   <li key={i}>
                     {clip(c.text, 100)}
                     {c.label && (<span style={{ marginLeft: '6px', color: c.staleLabel ? '#92400e' : '#166534', fontWeight: 700 }}>
-                      [{c.label}{c.staleLabel ? ' — STALE' : ''}]
+                      [{c.label}{c.staleLabel ? (" " + _alloE2T("research_hub_ed.ui.stale", "— STALE")) : ''}]
                     </span>)}
                   </li>
                 );
@@ -262,7 +265,7 @@
             </ul>
           </div>
         )}
-        <Note>v:1 vs v:N delta is the artifact — not v:N alone. Confidence movement (high→medium IS revision) and {'\u{1F501}'} loop-origin badges show real thinking.</Note>
+        <Note>{_alloE2T("research_hub_ed.ui.v_1_vs_v_n_delta", "v:1 vs v:N delta is the artifact — not v:N alone. Confidence movement (high→medium IS revision) and")} {'\u{1F501}'} {_alloE2T("research_hub_ed.ui.loop_origin_badges_show_real_thinking", "loop-origin badges show real thinking.")}</Note>
       </Panel>
     );
   }
@@ -282,7 +285,7 @@
     }
     var weightGameFlag = criteriaWeightLog.some(function (e) { return e.afterMatrixFilled; });
     return (
-      <Panel title="Build × failure trajectory" subtitle={builds.length + ' build(s), ' + failureLog.length + ' failure-loop(s)'}>
+      <Panel title={_alloE2T("research_hub_ed.ui.build_failure_trajectory", "Build × failure trajectory")} subtitle={builds.length + (" " + _alloE2T("research_hub_ed.ui.build_s", "build(s),") + " ") + failureLog.length + (" " + _alloE2T("research_hub_ed.ui.failure_loop_s", "failure-loop(s)"))}>
         <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '6px' }}>
           {builds.map(function (b) {
             var bRuns = runs.filter(function (r) { return r.buildLogV === b.v; });
@@ -307,8 +310,8 @@
                   {b.buildText || ''}
                 </div>
                 <div style={{ marginTop: '4px', display: 'flex', gap: '6px', fontSize: '10px' }}>
-                  {passes > 0 && (<span style={{ color: '#166534', fontWeight: 700 }}>{passes} pass</span>)}
-                  {fails > 0 && (<span style={{ color: '#991b1b', fontWeight: 700 }}>{fails} fail</span>)}
+                  {passes > 0 && (<span style={{ color: '#166534', fontWeight: 700 }}>{passes} {_alloE2T("research_hub_ed.ui.pass", "pass")}</span>)}
+                  {fails > 0 && (<span style={{ color: '#991b1b', fontWeight: 700 }}>{fails} {_alloE2T("research_hub_ed.ui.fail", "fail")}</span>)}
                   {linkedFail > 0 && (<span style={{ color: '#92400e', fontWeight: 700 }}>{'\u{1F501} ' + linkedFail}</span>)}
                 </div>
               </div>
@@ -317,7 +320,7 @@
         </div>
         {failureLog.length > 0 && (
           <div style={{ marginTop: '8px' }}>
-            <strong style={{ fontSize: '11px', color: '#475569' }}>Failure loops ({failureLog.length}):</strong>
+            <strong style={{ fontSize: '11px', color: '#475569' }}>{_alloE2T("research_hub_ed.ui.failure_loops", "Failure loops (")}{failureLog.length}):</strong>
             <ul style={{ margin: '4px 0 0', paddingLeft: '20px', fontSize: '11px', color: '#1e293b' }}>
               {failureLog.map(function (f, i) {
                 var src = (j.testRun || []).filter(function (r) { return r.id === f.fromTestRunId; })[0];
@@ -348,19 +351,18 @@
           <div role="status" style={{ marginTop: '8px', padding: '8px 10px', borderRadius: '8px',
             background: '#fef3c7', border: '1px solid #fbbf24',
             fontSize: '11px', color: '#92400e' }}>
-            <strong>{'\u{26A0}\u{FE0F} '}criteriaWeightLog flag:</strong> at least one weight changed AFTER the decision matrix was filled (potential weight-gaming pattern; ask student to walk through why).
-          </div>
+            <strong>{'\u{26A0}\u{FE0F} '}{_alloE2T("research_hub_ed.ui.criteriaweightlog_flag", "criteriaWeightLog flag:")}</strong> {_alloE2T("research_hub_ed.ui.at_least_one_weight_changed_after", "at least one weight changed AFTER the decision matrix was filled (potential weight-gaming pattern; ask student to walk through why).")}</div>
         )}
         {designClaims.length > 0 && (
           <div style={{ marginTop: '8px' }}>
-            <strong style={{ fontSize: '11px', color: '#475569' }}>Final design claims ({designClaims.length}):</strong>
+            <strong style={{ fontSize: '11px', color: '#475569' }}>{_alloE2T("research_hub_ed.ui.final_design_claims", "Final design claims (")}{designClaims.length}):</strong>
             <ul style={{ margin: '4px 0 0', paddingLeft: '20px', fontSize: '11px', color: '#1e293b' }}>
               {designClaims.map(function (c, i) {
                 return (
                   <li key={i}>
                     {clip(c.text, 100)}
                     {c.label && (<span style={{ marginLeft: '6px', color: c.staleLabel ? '#92400e' : '#166534', fontWeight: 700 }}>
-                      [{c.label}{c.staleLabel ? ' — STALE' : ''}]
+                      [{c.label}{c.staleLabel ? (" " + _alloE2T("research_hub_ed.ui.stale", "— STALE")) : ''}]
                     </span>)}
                   </li>
                 );
@@ -368,7 +370,7 @@
             </ul>
           </div>
         )}
-        <Note>Failure loops with predictionVsRealityRadio set to refuted/partially are HONEST RECONCILIATIONS. A clean v:1-meets-all-criteria session is usually the UNDER-iterated submission.</Note>
+        <Note>{_alloE2T("research_hub_ed.ui.failure_loops_with_predictionvsrealityradio", "Failure loops with predictionVsRealityRadio set to refuted/partially are HONEST RECONCILIATIONS. A clean v:1-meets-all-criteria session is usually the UNDER-iterated submission.")}</Note>
       </Panel>
     );
   }
@@ -412,21 +414,20 @@
       !probes.some(function (p) { return p.allSurvivesJustification && p.allSurvivesJustification.length >= 120; });
 
     return (
-      <Panel title="Warrant trajectory" subtitle={
-        qualifierContractionsTotal + ' qualifier contraction(s), ' +
-        warrantRevisionsTotal + ' warrant revision(s), ' +
-        positionalitySnapshots.length + ' positionality snapshot(s)'}>
+      <Panel title={_alloE2T("research_hub_ed.ui.warrant_trajectory", "Warrant trajectory")} subtitle={
+        qualifierContractionsTotal + (" " + _alloE2T("research_hub_ed.ui.qualifier_contraction_s", "qualifier contraction(s),") + " ") +
+        warrantRevisionsTotal + (" " + _alloE2T("research_hub_ed.ui.warrant_revision_s", "warrant revision(s),") + " ") +
+        positionalitySnapshots.length + (" " + _alloE2T("research_hub_ed.ui.positionality_snapshot_s", "positionality snapshot(s)"))}>
         <div data-humanities-source-context-health="true" style={{ marginBottom: '9px', padding: '7px 9px', borderRadius: '8px', background: '#faf5ff', border: '1px solid #d8b4fe', fontSize: '10px', color: '#6b21a8' }}>
-          <strong>Humanistic source context:</strong> {sources.filter(function (s) { var c = s.humanitiesContext || {}; return c.relationshipType && c.historicalContext; }).length}/{sources.length} sources identify their relationship and historical/material context; {sources.filter(function (s) { var r = (s.humanitiesContext || {}).inquiryRelationship; return r === 'challenges' || r === 'complicates'; }).length} challenge or complicate the current position.
-        </div>        {/* Source tier movement */}
+          <strong>{_alloE2T("research_hub_ed.ui.humanistic_source_context", "Humanistic source context:")}</strong> {sources.filter(function (s) { var c = s.humanitiesContext || {}; return c.relationshipType && c.historicalContext; }).length}/{sources.length} {_alloE2T("research_hub_ed.ui.sources_identify_their_relationship_and_hist", "sources identify their relationship and historical/material context;")} {sources.filter(function (s) { var r = (s.humanitiesContext || {}).inquiryRelationship; return r === 'challenges' || r === 'complicates'; }).length} {_alloE2T("research_hub_ed.ui.challenge_or_complicate_the_current_position", "challenge or complicate the current position.")}</div>        {/* Source tier movement */}
         <div style={{ marginBottom: '10px' }}>
-          <strong style={{ fontSize: '11px', color: '#475569' }}>Source tier movement:</strong>
+          <strong style={{ fontSize: '11px', color: '#475569' }}>{_alloE2T("research_hub_ed.ui.source_tier_movement", "Source tier movement:")}</strong>
           <div style={{ marginTop: '4px', display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
-            <Pill color="#166534" label={tierPromotions + ' promotion(s)'} />
-            <Pill color="#92400e" label={tierDowngrades + ' downgrade(s) — good data'} />
-            <Pill color="#991b1b" label={failedSIFT + ' failed SIFT'} />
+            <Pill color="#166534" label={tierPromotions + (" " + _alloE2T("research_hub_ed.ui.promotion_s", "promotion(s)"))} />
+            <Pill color="#92400e" label={tierDowngrades + (" " + _alloE2T("research_hub_ed.ui.downgrade_s_good_data", "downgrade(s) — good data"))} />
+            <Pill color="#991b1b" label={failedSIFT + (" " + _alloE2T("research_hub_ed.ui.failed_sift", "failed SIFT"))} />
           </div>
-          <Note small>Downgrades and failed-SIFT entries are the lateral reading working as intended. Never penalize them.</Note>
+          <Note small>{_alloE2T("research_hub_ed.ui.downgrades_and_failed_sift_entries_are", "Downgrades and failed-SIFT entries are the lateral reading working as intended. Never penalize them.")}</Note>
         </div>
         {/* Per-link trajectory */}
         {links.map(function (l) {
@@ -436,17 +437,16 @@
           return (
             <div key={l.id} style={{ marginBottom: '8px', padding: '8px 10px',
               borderRadius: '8px', background: '#fdf2f8', border: '1px solid #fbcfe8' }}>
-              <div style={{ fontSize: '11px', color: '#9d174d', fontWeight: 700 }}>
-                Link · warrant: {clip(l.warrant, 80)}
+              <div style={{ fontSize: '11px', color: '#9d174d', fontWeight: 700 }}>{_alloE2T("research_hub_ed.ui.link_warrant", "Link · warrant:")} {clip(l.warrant, 80)}
               </div>
               <div style={{ marginTop: '4px', display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
                 {qLog.map(function (q, qi) {
                   return <Pill key={'q' + qi} color="#92400e"
-                    label={'qual v' + (qi + 2) + (typeof q.deltaJaccard === 'number' && Number.isFinite(q.deltaJaccard) ? (' Δ' + (q.deltaJaccard).toFixed(2)) : '')} />;
+                    label={_alloE2T("research_hub_ed.ui.qual_v", "qual v") + (qi + 2) + (typeof q.deltaJaccard === 'number' && Number.isFinite(q.deltaJaccard) ? (' Δ' + (q.deltaJaccard).toFixed(2)) : '')} />;
                 })}
                 {wLog.map(function (w, wi) {
                   return <Pill key={'w' + wi} color="#6b21a8"
-                    label={'warrant v' + (wi + 2)} />;
+                    label={_alloE2T("research_hub_ed.ui.warrant_v", "warrant v") + (wi + 2)} />;
                 })}
                 {linkProbes.map(function (p, pi) {
                   var color = p.verdict === 'warrant_survives' ? '#166534' :
@@ -461,25 +461,24 @@
         {/* Framing probe distribution */}
         {probes.length > 0 && (
           <div style={{ marginTop: '8px' }}>
-            <strong style={{ fontSize: '11px', color: '#475569' }}>Framing probes ({probes.length}):</strong>
+            <strong style={{ fontSize: '11px', color: '#475569' }}>{_alloE2T("research_hub_ed.ui.framing_probes", "Framing probes (")}{probes.length}):</strong>
             <div style={{ marginTop: '4px', display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
-              <Pill color="#166534" label={byVerdict.warrant_survives + ' survives'} />
-              <Pill color="#92400e" label={byVerdict.warrant_contracts + ' contracts'} />
-              <Pill color="#991b1b" label={byVerdict.warrant_fails + ' fails'} />
+              <Pill color="#166534" label={byVerdict.warrant_survives + (" " + _alloE2T("research_hub_ed.ui.survives", "survives"))} />
+              <Pill color="#92400e" label={byVerdict.warrant_contracts + (" " + _alloE2T("research_hub_ed.ui.contracts", "contracts"))} />
+              <Pill color="#991b1b" label={byVerdict.warrant_fails + (" " + _alloE2T("research_hub_ed.ui.fails", "fails"))} />
             </div>
             {allSurvivesFlag && (
               <div role="status" style={{ marginTop: '6px', padding: '6px 8px', borderRadius: '6px',
                 background: '#fef3c7', border: '1px solid #fbbf24',
                 fontSize: '11px', color: '#92400e' }}>
-                <strong>{'\u{26A0}\u{FE0F} '}All-survives without justification:</strong> Every framing probe verdict is "warrant survives" but no allSurvivesJustification ≥120c was authored. Frameworks usually contract under at least one alternative — ask student why theirs did not.
-              </div>
+                <strong>{'\u{26A0}\u{FE0F} '}{_alloE2T("research_hub_ed.ui.all_survives_without_justification", "All-survives without justification:")}</strong> {_alloE2T("research_hub_ed.ui.every_framing_probe_verdict_is_warrant", "Every framing probe verdict is \"warrant survives\" but no allSurvivesJustification ≥120c was authored. Frameworks usually contract under at least one alternative — ask student why theirs did not.")}</div>
             )}
           </div>
         )}
         {/* Foreclosure Coda completeness */}
         {compositions.length > 0 && (
           <div style={{ marginTop: '8px' }}>
-            <strong style={{ fontSize: '11px', color: '#475569' }}>Composition + Foreclosure Coda:</strong>
+            <strong style={{ fontSize: '11px', color: '#475569' }}>{_alloE2T("research_hub_ed.ui.composition_foreclosure_coda", "Composition + Foreclosure Coda:")}</strong>
             <ul style={{ margin: '4px 0 0', paddingLeft: '20px', fontSize: '11px', color: '#1e293b' }}>
               {compositions.map(function (c, i) {
                 var av = j.absentVoices || [];
@@ -487,9 +486,8 @@
                 var avMissing = av.filter(function (a) { return a && typeof a.whoseVoiceText === 'string' && a.whoseVoiceText && coda.indexOf(a.whoseVoiceText.slice(0, 20)) === -1; }).length;
                 return (
                   <li key={i}>
-                    v{c.v} · genre: {c.genreChoice} ·{' '}
-                    <span style={{ color: avMissing > 0 ? '#991b1b' : '#166534' }}>
-                      Foreclosure Coda {avMissing > 0 ? 'missing ' + avMissing + ' absent voice(s)' : 'complete'}
+                    v{c.v} {_alloE2T("research_hub_ed.ui.genre", "· genre:")} {c.genreChoice} ·{' '}
+                    <span style={{ color: avMissing > 0 ? '#991b1b' : '#166534' }}>{_alloE2T("research_hub_ed.ui.foreclosure_coda", "Foreclosure Coda")} {avMissing > 0 ? 'missing ' + avMissing + (" " + _alloE2T("research_hub_ed.ui.absent_voice_s", "absent voice(s)")) : 'complete'}
                     </span>
                   </li>
                 );
@@ -497,7 +495,7 @@
             </ul>
           </div>
         )}
-        <Note>qualifierRevisionLog is THE assessment artifact for humanities. Multiple contractions under framing pressure = real warrant work. Source tier downgrades are good data; never penalize.</Note>
+        <Note>{_alloE2T("research_hub_ed.ui.qualifierrevisionlog_is_the_assessment_artif", "qualifierRevisionLog is THE assessment artifact for humanities. Multiple contractions under framing pressure = real warrant work. Source tier downgrades are good data; never penalize.")}</Note>
       </Panel>
     );
   }
@@ -520,13 +518,13 @@
     var returnedCount = loops.filter(function (l) { return l.returnedToOrigin; }).length;
     var chips = Object.keys(dist).sort(function (a, b) { return dist[b] - dist[a]; });
     return (
-      <Panel title="Loop-back trajectory" subtitle={loops.length + ' loop-back(s), ' + returnedCount + ' returned-to-origin'}>
+      <Panel title={_alloE2T("research_hub_ed.ui.loop_back_trajectory", "Loop-back trajectory")} subtitle={loops.length + (" " + _alloE2T("research_hub_ed.ui.loop_back_s", "loop-back(s),") + " ") + returnedCount + ' returned-to-origin'}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
           {chips.map(function (c) {
             return <Pill key={c} color="#7c3aed" label={c + ' × ' + dist[c]} />;
           })}
         </div>
-        <Note>returnedToOrigin shows the student came back with revised work — confirms the loop completed. Frequent chips reveal coaching opportunities.</Note>
+        <Note>{_alloE2T("research_hub_ed.ui.returnedtoorigin_shows_the_student_came_back", "returnedToOrigin shows the student came back with revised work — confirms the loop completed. Frequent chips reveal coaching opportunities.")}</Note>
       </Panel>
     );
   }
@@ -557,19 +555,19 @@
     var qFmtRej = hist.reduce(function (sum, h) { return sum + (h.qFormatRejected || 0); }, 0);
     var pasteEvents = (j.authorshipLog || []).length;
     return (
-      <Panel title="AI usage trajectory" subtitle={ok + ' completed, ' + blocked + ' blocked-by-gate'}>
+      <Panel title={_alloE2T("research_hub_ed.ui.ai_usage_trajectory", "AI usage trajectory")} subtitle={ok + (" " + _alloE2T("research_hub_ed.ui.completed", "completed,") + " ") + blocked + ' blocked-by-gate'}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginBottom: '6px' }}>
           {Object.keys(byTp).sort().map(function (k) {
             var v = byTp[k];
             return (
               <Pill key={k} color="#475569"
-                label={k + ': ' + v.ok + (v.blocked > 0 ? '/' + v.blocked + ' blk' : '')} />
+                label={k + ': ' + v.ok + (v.blocked > 0 ? '/' + v.blocked + (" " + _alloE2T("research_hub_ed.ui.blk", "blk")) : '')} />
             );
           })}
         </div>
         {topBypass.length > 0 && (
           <div style={{ marginTop: '6px' }}>
-            <strong style={{ fontSize: '11px', color: '#475569' }}>Top bypass signals (gate-reasons):</strong>
+            <strong style={{ fontSize: '11px', color: '#475569' }}>{_alloE2T("research_hub_ed.ui.top_bypass_signals_gate_reasons", "Top bypass signals (gate-reasons):")}</strong>
             <div style={{ marginTop: '4px', display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
               {topBypass.map(function (b) {
                 return <Pill key={b} color="#92400e" label={b + ' × ' + bypassDist[b]} />;
@@ -579,17 +577,15 @@
         )}
         {qFmtRej > 0 && (
           <div style={{ marginTop: '6px', fontSize: '11px', color: '#475569' }}>
-            <strong>qFormatRejected count:</strong> {qFmtRej} — substrate-level question-format validator caught AI output drift. Healthy.
-          </div>
+            <strong>{_alloE2T("research_hub_ed.ui.qformatrejected_count", "qFormatRejected count:")}</strong> {qFmtRej} {_alloE2T("research_hub_ed.ui.substrate_level_question_format_validator_ca", "— substrate-level question-format validator caught AI output drift. Healthy.")}</div>
         )}
         {pasteEvents > 0 && (
           <div role="status" style={{ marginTop: '8px', padding: '6px 8px', borderRadius: '6px',
             background: '#fef3c7', border: '1px solid #fbbf24',
             fontSize: '11px', color: '#92400e' }}>
-            <strong>authorshipLog: {pasteEvents} paste event(s).</strong> Worth discussing with student — where did pasted content come from?
-          </div>
+            <strong>{_alloE2T("research_hub_ed.ui.authorshiplog", "authorshipLog:")} {pasteEvents} {_alloE2T("research_hub_ed.ui.paste_event_s", "paste event(s).")}</strong> {_alloE2T("research_hub_ed.ui.worth_discussing_with_student_where_did", "Worth discussing with student — where did pasted content come from?")}</div>
         )}
-        <Note>Blocked calls are NOT a problem — the student-first gates fired. Compare students by trajectory, not aiCallCount.</Note>
+        <Note>{_alloE2T("research_hub_ed.ui.blocked_calls_are_not_a_problem", "Blocked calls are NOT a problem — the student-first gates fired. Compare students by trajectory, not aiCallCount.")}</Note>
       </Panel>
     );
   }
@@ -602,16 +598,14 @@
       <details style={{ padding: '10px 12px', borderRadius: '10px',
         background: '#fef2f2', border: '1px solid #fecaca' }}>
         <summary className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-700 rounded" style={{ cursor: 'pointer', fontSize: '11px', fontWeight: 800, color: '#991b1b', minHeight: '44px', display: 'flex', alignItems: 'center' }}>
-          <span aria-hidden="true">{'\u{1F6AB} '}</span>
-          What NOT to grade on (click to expand)
-        </summary>
+          <span aria-hidden="true">{'\u{1F6AB} '}</span>{_alloE2T("research_hub_ed.ui.what_not_to_grade_on_click", "What NOT to grade on (click to expand)")}</summary>
         <ul style={{ margin: '8px 0 0', paddingLeft: '20px', fontSize: '11px', color: '#7f1d1d', lineHeight: 1.6 }}>
-          <li>"How polished is the op-ed / model / design" — all three lanes are designed so polish does not require thinking</li>
-          <li>Mark down loop-backs — they are <em>the</em> signal of real revision</li>
-          <li>Count source tier downgrades as failure — downgrades = lateral reading working as intended</li>
-          <li>Treat blocked AI calls as student failure — means the student-first gate enforced thinking-first</li>
-          <li>Read bodyText alone — the humanities artifact is bodyText + ForeclosureCoda + warrant trajectory + standpoint snapshots <em>together</em></li>
-          <li>Compare students by aiCallCount — the cap is per-session; usage is not a quality signal</li>
+          <li>{_alloE2T("research_hub_ed.ui.how_polished_is_the_op_ed", "\"How polished is the op-ed / model / design\" — all three lanes are designed so polish does not require thinking")}</li>
+          <li>{_alloE2T("research_hub_ed.ui.mark_down_loop_backs_they_are", "Mark down loop-backs — they are")} <em>{_alloE2T("research_hub_ed.ui.the", "the")}</em> {_alloE2T("research_hub_ed.ui.signal_of_real_revision", "signal of real revision")}</li>
+          <li>{_alloE2T("research_hub_ed.ui.count_source_tier_downgrades_as_failure", "Count source tier downgrades as failure — downgrades = lateral reading working as intended")}</li>
+          <li>{_alloE2T("research_hub_ed.ui.treat_blocked_ai_calls_as_student", "Treat blocked AI calls as student failure — means the student-first gate enforced thinking-first")}</li>
+          <li>{_alloE2T("research_hub_ed.ui.read_bodytext_alone_the_humanities_artifact", "Read bodyText alone — the humanities artifact is bodyText + ForeclosureCoda + warrant trajectory + standpoint snapshots")} <em>{_alloE2T("research_hub_ed.ui.together", "together")}</em></li>
+          <li>{_alloE2T("research_hub_ed.ui.compare_students_by_aicallcount_the_cap", "Compare students by aiCallCount — the cap is per-session; usage is not a quality signal")}</li>
         </ul>
       </details>
     );
@@ -670,11 +664,11 @@
     var qualitative = frame.qualitativeMethod || null;
     var creative = frame.creativeMethod || null;
     return (
-      <Panel title="Method, episodes, and tool provenance">
+      <Panel title={_alloE2T("research_hub_ed.ui.method_episodes_and_tool_provenance", "Method, episodes, and tool provenance")}>
         <div style={{ fontSize: '11px', color: '#475569', lineHeight: 1.55 }}>
-          <strong>Current approach:</strong> {methodPackLabel(j.activeMethodPack)}
-          <span> · Episodes: <strong>{episodes.length}</strong></span>
-          <span> · Approved tool artifacts: <strong>{artifacts.length}</strong></span>
+          <strong>{_alloE2T("research_hub_ed.ui.current_approach", "Current approach:")}</strong> {methodPackLabel(j.activeMethodPack)}
+          <span> {_alloE2T("research_hub_ed.ui.episodes", "· Episodes:")} <strong>{episodes.length}</strong></span>
+          <span> {_alloE2T("research_hub_ed.ui.approved_tool_artifacts", "· Approved tool artifacts:")} <strong>{artifacts.length}</strong></span>
         </div>
         {episodes.length > 0 && (
           <ol style={{ margin: '9px 0 0', paddingLeft: '20px', fontSize: '10px', color: '#475569' }}>
@@ -690,16 +684,16 @@
                 <div key={artifact.id} style={{ padding: '8px', borderRadius: '9px', border: '1px solid #cbd5e1', background: '#f8fafc' }}>
                   <div style={{ fontSize: '10px', fontWeight: 800, color: '#1e293b' }}>{artifact.title}</div>
                   <div style={{ fontSize: '9px', color: '#64748b' }}>{artifact.sourceToolName || artifact.sourceToolId} · {methodPackLabel(artifact.methodPackId)}</div>
-                  {artifact.learnerNote && <div style={{ marginTop: '3px', fontSize: '10px', color: '#334155' }}><strong>Learner interpretation:</strong> {clip(artifact.learnerNote, 220)}</div>}
-                  {artifact.uncertaintyNote && <div style={{ marginTop: '3px', fontSize: '10px', color: '#92400e' }}><strong>Uncertainty:</strong> {clip(artifact.uncertaintyNote, 220)}</div>}
+                  {artifact.learnerNote && <div style={{ marginTop: '3px', fontSize: '10px', color: '#334155' }}><strong>{_alloE2T("research_hub_ed.ui.learner_interpretation", "Learner interpretation:")}</strong> {clip(artifact.learnerNote, 220)}</div>}
+                  {artifact.uncertaintyNote && <div style={{ marginTop: '3px', fontSize: '10px', color: '#92400e' }}><strong>{_alloE2T("research_hub_ed.ui.uncertainty", "Uncertainty:")}</strong> {clip(artifact.uncertaintyNote, 220)}</div>}
                 </div>
               );
             })}
           </div>
         )}
-        {qualitative && <div style={{ marginTop: '9px', padding: '8px', borderRadius: '9px', background: '#fdf2f8', fontSize: '10px', color: '#831843' }}><strong>Qualitative plan:</strong> boundary {qualitative.evidenceBoundary || 'not selected'}; safeguarding {qualitative.safeguardingAcknowledged ? 'acknowledged' : 'not yet acknowledged'}; selection rationale {qualitative.selectionRationale ? 'present' : 'missing'}; discrepant-case plan {qualitative.discrepantCasePlan ? 'present' : 'missing'}.</div>}
-        {creative && <div style={{ marginTop: '9px', padding: '8px', borderRadius: '9px', background: '#fff7ed', fontSize: '10px', color: '#9a3412' }}><strong>Creative/cultural plan:</strong> mode {creative.inquiryMode || 'not selected'}; attribution plan {creative.attributionPlan ? 'present' : 'missing'}; critique plan {creative.critiquePlan ? 'present' : 'missing'}.</div>}
-        {!episodes.length && !artifacts.length && !qualitative && !creative && <p style={{ margin: '8px 0 0', fontSize: '10px', color: '#64748b', fontStyle: 'italic' }}>No method episode or cross-tool provenance has been recorded yet.</p>}
+        {qualitative && <div style={{ marginTop: '9px', padding: '8px', borderRadius: '9px', background: '#fdf2f8', fontSize: '10px', color: '#831843' }}><strong>{_alloE2T("research_hub_ed.ui.qualitative_plan", "Qualitative plan:")}</strong> {_alloE2T("research_hub_ed.ui.boundary", "boundary")} {qualitative.evidenceBoundary || _alloE2T("research_hub_ed.ui.not_selected", "not selected")}{_alloE2T("research_hub_ed.ui.safeguarding", "; safeguarding")} {qualitative.safeguardingAcknowledged ? 'acknowledged' : _alloE2T("research_hub_ed.ui.not_yet_acknowledged", "not yet acknowledged")}{_alloE2T("research_hub_ed.ui.selection_rationale", "; selection rationale")} {qualitative.selectionRationale ? 'present' : 'missing'}{_alloE2T("research_hub_ed.ui.discrepant_case_plan", "; discrepant-case plan")} {qualitative.discrepantCasePlan ? 'present' : 'missing'}.</div>}
+        {creative && <div style={{ marginTop: '9px', padding: '8px', borderRadius: '9px', background: '#fff7ed', fontSize: '10px', color: '#9a3412' }}><strong>{_alloE2T("research_hub_ed.ui.creative_cultural_plan", "Creative/cultural plan:")}</strong> {_alloE2T("research_hub_ed.ui.mode", "mode")} {creative.inquiryMode || _alloE2T("research_hub_ed.ui.not_selected", "not selected")}{_alloE2T("research_hub_ed.ui.attribution_plan", "; attribution plan")} {creative.attributionPlan ? 'present' : 'missing'}{_alloE2T("research_hub_ed.ui.critique_plan", "; critique plan")} {creative.critiquePlan ? 'present' : 'missing'}.</div>}
+        {!episodes.length && !artifacts.length && !qualitative && !creative && <p style={{ margin: '8px 0 0', fontSize: '10px', color: '#64748b', fontStyle: 'italic' }}>{_alloE2T("research_hub_ed.ui.no_method_episode_or_cross_tool", "No method episode or cross-tool provenance has been recorded yet.")}</p>}
       </Panel>
     );
   }
@@ -709,9 +703,9 @@
     var health = helper(props.journal);
     var color = health.status === 'healthy' ? '#1d4ed8' : health.status === 'warning' ? '#92400e' : '#991b1b';
     return (
-      <Panel title="Local portfolio storage" subtitle={health.percent + '% of 4 MB safety budget'}>
+      <Panel title={_alloE2T("research_hub_ed.ui.local_portfolio_storage", "Local portfolio storage")} subtitle={health.percent + _alloE2T("research_hub_ed.ui.of_4_mb_safety_budget", "% of 4 MB safety budget")}>
         <div data-educator-storage-health="true" style={{ height: '7px', borderRadius: '999px', overflow: 'hidden', background: '#e2e8f0' }}><div style={{ height: '100%', width: Math.min(100, health.percent) + '%', background: color }} /></div>
-        <div style={{ marginTop: '6px', fontSize: '10px', color: health.status === 'healthy' ? '#475569' : color }}>{health.status === 'healthy' ? 'Storage is within the local safety budget.' : 'Recommend portfolio export or artifact archiving before additional audio or tool captures.'}</div>
+        <div style={{ marginTop: '6px', fontSize: '10px', color: health.status === 'healthy' ? '#475569' : color }}>{health.status === 'healthy' ? _alloE2T("research_hub_ed.ui.storage_is_within_the_local_safety", "Storage is within the local safety budget.") : _alloE2T("research_hub_ed.ui.recommend_portfolio_export_or_artifact_archi", "Recommend portfolio export or artifact archiving before additional audio or tool captures.")}</div>
       </Panel>
     );
   }
@@ -727,7 +721,7 @@
     var review = rows.filter(function (row) { return row.health.status === 'needs_review'; }).length;
     var action = rows.filter(function (row) { return row.health.status === 'action_needed'; }).length;
     return (
-      <Panel title="Open-source integration health" subtitle={healthy + ' healthy · ' + review + ' review · ' + action + ' action needed'}>
+      <Panel title={_alloE2T("research_hub_ed.ui.open_source_integration_health", "Open-source integration health")} subtitle={healthy + (" " + _alloE2T("research_hub_ed.ui.healthy", "healthy ·") + " ") + review + (" " + _alloE2T("research_hub_ed.ui.review", "review ·") + " ") + action + (" " + _alloE2T("research_hub_ed.ui.action_needed", "action needed"))}>
         <div data-educator-integration-health="true" style={{ display: 'grid', gap: '7px' }}>
           {rows.slice(-10).map(function (row) {
             var artifact = row.artifact;
@@ -737,22 +731,21 @@
             return (
               <div key={artifact.id} style={{ padding: '8px 10px', borderRadius: '9px', border: '1px solid ' + color, background: color + '0d' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
-                  <strong style={{ fontSize: '10px', color: '#1e293b' }}>{artifact.sourceToolName || artifact.sourceToolId} · {artifact.sourceToolVersion || 'version unknown'}</strong>
+                  <strong style={{ fontSize: '10px', color: '#1e293b' }}>{artifact.sourceToolName || artifact.sourceToolId} · {artifact.sourceToolVersion || _alloE2T("research_hub_ed.ui.version_unknown", "version unknown")}</strong>
                   <span style={{ fontSize: '9px', fontWeight: 900, color: color }}>{String((row.health && row.health.status) || '').replace('_', ' ')}</span>
                 </div>
-                <div style={{ marginTop: '3px', fontSize: '9px', color: '#64748b' }}>
-                  Contract v{contract.schemaVersion || '?'} · license: {(contract.license && (contract.license.spdx || contract.license.name)) || 'missing'} · citation: {contract.citation && contract.citation.text ? 'declared' : 'missing'} · reproducibility: {receipt.status || 'missing'}
-                  <span> · review after: {contract.reviewAfter || 'unknown'}</span>
+                <div style={{ marginTop: '3px', fontSize: '9px', color: '#64748b' }}>{_alloE2T("research_hub_ed.ui.contract_v", "Contract v")}{contract.schemaVersion || '?'} {_alloE2T("research_hub_ed.ui.license", "· license:")} {(contract.license && (contract.license.spdx || contract.license.name)) || 'missing'} {_alloE2T("research_hub_ed.ui.citation", "· citation:")} {contract.citation && contract.citation.text ? 'declared' : 'missing'} {_alloE2T("research_hub_ed.ui.reproducibility", "· reproducibility:")} {receipt.status || 'missing'}
+                  <span> {_alloE2T("research_hub_ed.ui.review_after", "· review after:")} {contract.reviewAfter || 'unknown'}</span>
                 </div>
-                {receipt.missingFields && receipt.missingFields.length > 0 && <div style={{ marginTop: '3px', fontSize: '9px', color: '#92400e' }}><strong>Receipt gaps:</strong> {receipt.missingFields.join(', ')}</div>}
-                {artifact.privacyFindings && artifact.privacyFindings.length > 0 && <div style={{ marginTop: '3px', fontSize: '9px', color: '#5b21b6' }}><strong>Privacy controls:</strong> {artifact.privacyFindings.map(function (finding) { return finding.code; }).join(', ')}</div>}
-                {artifact.legacyProvenance && <div style={{ marginTop: '3px', fontSize: '9px', color: '#92400e' }}><strong>Legacy metadata:</strong> {artifact.legacyProvenance.reason}{artifact.legacyContextNote ? ' Learner context attached.' : ''}</div>}
+                {receipt.missingFields && receipt.missingFields.length > 0 && <div style={{ marginTop: '3px', fontSize: '9px', color: '#92400e' }}><strong>{_alloE2T("research_hub_ed.ui.receipt_gaps", "Receipt gaps:")}</strong> {receipt.missingFields.join(', ')}</div>}
+                {artifact.privacyFindings && artifact.privacyFindings.length > 0 && <div style={{ marginTop: '3px', fontSize: '9px', color: '#5b21b6' }}><strong>{_alloE2T("research_hub_ed.ui.privacy_controls", "Privacy controls:")}</strong> {artifact.privacyFindings.map(function (finding) { return finding.code; }).join(', ')}</div>}
+                {artifact.legacyProvenance && <div style={{ marginTop: '3px', fontSize: '9px', color: '#92400e' }}><strong>{_alloE2T("research_hub_ed.ui.legacy_metadata", "Legacy metadata:")}</strong> {artifact.legacyProvenance.reason}{artifact.legacyContextNote ? (" " + _alloE2T("research_hub_ed.ui.learner_context_attached", "Learner context attached.")) : ''}</div>}
                 {row.health.issues && row.health.issues.length > 0 && <ul style={{ margin: '4px 0 0', paddingLeft: '17px', fontSize: '9px', color: '#475569' }}>{row.health.issues.map(function (issue) { return <li key={issue.code}>{issue.message}</li>; })}</ul>}
               </div>
             );
           })}
         </div>
-        <Note>Health reflects declared metadata and portfolio completeness; it does not independently certify a tool’s scientific validity or security.</Note>
+        <Note>{_alloE2T("research_hub_ed.ui.health_reflects_declared_metadata_and_portfo", "Health reflects declared metadata and portfolio completeness; it does not independently certify a tool’s scientific validity or security.")}</Note>
       </Panel>
     );
   }
@@ -828,26 +821,26 @@
               color: copiedSummary ? '#065f46' : '#1e293b',
               border: '1px solid ' + (copiedSummary ? '#34d399' : '#cbd5e1'),
               fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}>
-            {copiedSummary ? '✓ Copied summary' : '📋 Copy inquiry summary'}
+            {copiedSummary ? _alloE2T("research_hub_ed.ui.copied_summary", "✓ Copied summary") : _alloE2T("research_hub_ed.ui.copy_inquiry_summary", "📋 Copy inquiry summary")}
           </button>
         </div>
 
-        <div data-educator-scorecard="true" role="group" aria-label="Inquiry health snapshot" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '8px' }}>
+        <div data-educator-scorecard="true" role="group" aria-label={_alloE2T("research_hub_ed.ui.inquiry_health_snapshot", "Inquiry health snapshot")} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '8px' }}>
           <div style={{ padding: '10px 12px', borderRadius: '10px', background: '#f5f3ff', border: '1px solid #ddd6fe' }}>
             <div style={{ fontSize: '18px', fontWeight: 800, color: '#5b21b6' }}>{scorecard.loopCount}</div>
-            <div style={{ fontSize: '11px', fontWeight: 700, color: '#4c1d95' }}>Loop-backs</div>
+            <div style={{ fontSize: '11px', fontWeight: 700, color: '#4c1d95' }}>{_alloE2T("research_hub_ed.ui.loop_backs_2", "Loop-backs")}</div>
           </div>
           <div style={{ padding: '10px 12px', borderRadius: '10px', background: '#ecfeff', border: '1px solid #a5f3fc' }}>
             <div style={{ fontSize: '18px', fontWeight: 800, color: '#155e75' }}>{scorecard.revisionCount}</div>
-            <div style={{ fontSize: '11px', fontWeight: 700, color: '#164e63' }}>Revisions & builds</div>
+            <div style={{ fontSize: '11px', fontWeight: 700, color: '#164e63' }}>{_alloE2T("research_hub_ed.ui.revisions_builds", "Revisions & builds")}</div>
           </div>
           <div style={{ padding: '10px 12px', borderRadius: '10px', background: '#f0fdf4', border: '1px solid #bbf7d0' }}>
             <div style={{ fontSize: '18px', fontWeight: 800, color: '#166534' }}>{scorecard.evidenceCount}</div>
-            <div style={{ fontSize: '11px', fontWeight: 700, color: '#14532d' }}>Sources & artifacts</div>
+            <div style={{ fontSize: '11px', fontWeight: 700, color: '#14532d' }}>{_alloE2T("research_hub_ed.ui.sources_artifacts", "Sources & artifacts")}</div>
           </div>
           <div style={{ padding: '10px 12px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #cbd5e1' }}>
             <div style={{ fontSize: '18px', fontWeight: 800, color: '#1e293b' }}>{scorecard.aiDone}{scorecard.aiBlocked > 0 ? ' / ' + scorecard.aiBlocked + ' gated' : ''}</div>
-            <div style={{ fontSize: '11px', fontWeight: 700, color: '#475569' }}>AI scaffolding</div>
+            <div style={{ fontSize: '11px', fontWeight: 700, color: '#475569' }}>{_alloE2T("research_hub_ed.ui.ai_scaffolding", "AI scaffolding")}</div>
           </div>
         </div>
 
@@ -863,9 +856,7 @@
         {!lane && (
           <div style={{ padding: '12px', borderRadius: '12px',
             background: '#f8fafc', border: '1px solid #cbd5e1',
-            fontSize: '11px', color: '#475569', fontStyle: 'italic' }}>
-            No active lane. Cross-lane panels below still show loop-back density and AI usage shape across whichever lanes the student has worked in.
-          </div>
+            fontSize: '11px', color: '#475569', fontStyle: 'italic' }}>{_alloE2T("research_hub_ed.ui.no_active_lane_cross_lane_panels", "No active lane. Cross-lane panels below still show loop-back density and AI usage shape across whichever lanes the student has worked in.")}</div>
         )}
 
         {/* Cross-lane panels (always shown) */}
@@ -892,7 +883,7 @@
   // Register
   // ───────────────────────────────────────────────────────────────────────
   window.ResearchHub.registerEducatorView({
-    label: 'Inquiry Health Dashboard',
+    label: _alloE2T("research_hub_ed.ui.inquiry_health_dashboard", "Inquiry Health Dashboard"),
     render: function (ctx) {
       return <DashboardRoot ctx={ctx} />;
     },

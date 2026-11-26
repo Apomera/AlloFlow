@@ -1,3 +1,16 @@
+var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 function _ensureSharedActivityA11yCss() {
     if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
     if (document.getElementById('allo-shared-activity-a11y-css')) return;
@@ -124,7 +137,7 @@ const AlloQuestionBoardPanel = React.memo(function AlloQuestionBoardPanel({
             ? messages[result.reason]
             : 'That could not be saved. Try again.';
         setError(result.transport
-            ? 'The board could not reach the class mailbox. Check the connection and try again.'
+            ? _alloW2T("shared_activity.ui.the_board_could_not_reach_the", "The board could not reach the class mailbox. Check the connection and try again.")
             : safeReason);
         return true;
     }, []);
@@ -171,7 +184,7 @@ const AlloQuestionBoardPanel = React.memo(function AlloQuestionBoardPanel({
                 if (result.board) setBoard(result.board);
                 else await refresh(true);
                 if (transportRef.current !== transport || mutationRef.current !== token) return;
-                if (posted) { setDraft(''); addToast('Question posted', 'success'); }
+                if (posted) { setDraft(''); addToast(_alloW2T("shared_activity.ui.question_posted", "Question posted"), 'success'); }
             } else {
                 report(result || { transport: true });
             }
@@ -192,10 +205,10 @@ const AlloQuestionBoardPanel = React.memo(function AlloQuestionBoardPanel({
     const toggleAnswered = React.useCallback((item, next) => mutate(() => transport.setAnswered(item.uid, item.id, next === true, '')), [transport, mutate]);
 
     if (!Transport || !Contract || !Views) {
-        return <p className="rounded border border-slate-300 bg-slate-50 p-3 text-xs text-slate-700">The questions board is still loading. Give it a moment, then reopen this panel.</p>;
+        return <p className="rounded border border-slate-300 bg-slate-50 p-3 text-xs text-slate-700">{_alloW2T("shared_activity.ui.the_questions_board_is_still_loading", "The questions board is still loading. Give it a moment, then reopen this panel.")}</p>;
     }
     if (!transport || !board) {
-        return <div className="space-y-2 p-3"><p className="text-sm text-slate-700" role={error ? 'alert' : 'status'}>{error || 'Loading the board...'}</p>{error && <button type="button" onClick={() => refresh()} className="min-h-11 rounded border border-indigo-500 bg-white px-3 font-bold text-indigo-800">Retry loading board</button>}</div>;
+        return <div className="space-y-2 p-3"><p className="text-sm text-slate-700" role={error ? 'alert' : 'status'}>{error || _alloW2T("shared_activity.ui.loading_the_board", "Loading the board...")}</p>{error && <button type="button" onClick={() => refresh()} className="min-h-11 rounded border border-indigo-500 bg-white px-3 font-bold text-indigo-800">{_alloW2T("shared_activity.ui.retry_loading_board", "Retry loading board")}</button>}</div>;
     }
 
     const actor = transport.actor();
@@ -205,27 +218,21 @@ const AlloQuestionBoardPanel = React.memo(function AlloQuestionBoardPanel({
 
     return (
         <div data-shared-activity="true" className="space-y-2" aria-busy={busy}>
-            {busy && <p role="status" className="text-sm font-bold text-indigo-800">Saving…</p>}
-            <fieldset disabled={busy} className="min-w-0 space-y-2"><legend className="sr-only">Question board controls</legend>
+            {busy && <p role="status" className="text-sm font-bold text-indigo-800">{_alloW2T("shared_activity.ui.saving", "Saving…")}</p>}
+            <fieldset disabled={busy} className="min-w-0 space-y-2"><legend className="sr-only">{_alloW2T("shared_activity.ui.question_board_controls", "Question board controls")}</legend>
             {error && <p role="alert" className="rounded border border-rose-300 bg-rose-50 p-2 text-xs text-rose-900">{error}</p>}
             {!isTeacher && (
                 <div className="space-y-1">
                     <div className="flex items-center justify-between gap-2">
-                        <label htmlFor={`qb-name-${activityId}`} className="text-xs font-bold text-slate-700">Your name</label>
+                        <label htmlFor={`qb-name-${activityId}`} className="text-xs font-bold text-slate-700">{_alloW2T("shared_activity.ui.your_name", "Your name")}</label>
                         {(displayName || actor?.uid) && (
                             armStartFresh ? (
                                 <span className="inline-flex items-center gap-1" onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setArmStartFresh(false); } }}>
-                                    <button type="button" onClick={handleQuestionBoardStartFresh} className="min-h-11 rounded border border-rose-300 bg-rose-50 px-2.5 text-xs font-bold text-rose-900 hover:bg-rose-100">
-                                        Confirm start fresh
-                                    </button>
-                                    <button type="button" onClick={() => setArmStartFresh(false)} className="min-h-11 rounded border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50">
-                                        Cancel
-                                    </button>
+                                    <button type="button" onClick={handleQuestionBoardStartFresh} className="min-h-11 rounded border border-rose-300 bg-rose-50 px-2.5 text-xs font-bold text-rose-900 hover:bg-rose-100">{_alloW2T("shared_activity.ui.confirm_start_fresh", "Confirm start fresh")}</button>
+                                    <button type="button" onClick={() => setArmStartFresh(false)} className="min-h-11 rounded border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50">{_alloW2T("shared_activity.ui.cancel", "Cancel")}</button>
                                 </span>
                             ) : (
-                                <button type="button" onClick={() => setArmStartFresh(true)} className="min-h-11 px-2 inline-flex items-center text-xs font-bold text-sky-700 underline hover:text-sky-900">
-                                    Not you? Start fresh
-                                </button>
+                                <button type="button" onClick={() => setArmStartFresh(true)} className="min-h-11 px-2 inline-flex items-center text-xs font-bold text-sky-700 underline hover:text-sky-900">{_alloW2T("shared_activity.ui.not_you_start_fresh", "Not you? Start fresh")}</button>
                             )
                         )}
                     </div>
@@ -235,7 +242,7 @@ const AlloQuestionBoardPanel = React.memo(function AlloQuestionBoardPanel({
                         value={displayName}
                         onChange={event => rememberName(event.target.value)}
                         maxLength={40}
-                        placeholder="So your teacher knows who asked"
+                        placeholder={_alloW2T("shared_activity.ui.so_your_teacher_knows_who_asked", "So your teacher knows who asked")}
                         className="w-full rounded border border-slate-300 p-2 text-sm font-normal"
                     />
                 </div>
@@ -278,21 +285,21 @@ function _alloSharedActivityUiMeta(activity) {
     // sidecar, so it needs its own label, short badge and dialog id here or it
     // would open under the word-cloud heading.
     if (activity?.type === 'question_board') {
-        return { isRating: false, isBoard: true, shortLabel: 'QB', title: 'Driving questions board', dialogId: 'shared-assignment-question-board-title' };
+        return { isRating: false, isBoard: true, shortLabel: 'QB', title: _alloW2T("shared_activity.ui.driving_questions_board", "Driving questions board"), dialogId: 'shared-assignment-question-board-title' };
     }
     if (activity?.type === 'survey') {
-        return { isRating: false, isSurvey: true, shortLabel: 'SV', title: 'Survey', dialogId: 'shared-assignment-survey-title' };
+        return { isRating: false, isSurvey: true, shortLabel: 'SV', title: _alloW2T("shared_activity.ui.survey", "Survey"), dialogId: 'shared-assignment-survey-title' };
     }
     if (activity?.type === 'availability') {
-        return { isRating: false, shortLabel: 'AP', title: 'Availability poll', dialogId: 'shared-assignment-availability-title' };
+        return { isRating: false, shortLabel: 'AP', title: _alloW2T("shared_activity.ui.availability_poll", "Availability poll"), dialogId: 'shared-assignment-availability-title' };
     }
     if (activity?.type === 'signup') {
-        return { isRating: false, shortLabel: 'SU', title: 'Sign-up sheet', dialogId: 'shared-assignment-signup-title' };
+        return { isRating: false, shortLabel: 'SU', title: _alloW2T("shared_activity.ui.sign_up_sheet", "Sign-up sheet"), dialogId: 'shared-assignment-signup-title' };
     }
     const isRating = activity?.type === 'rating';
     return isRating
-        ? { isRating: true, shortLabel: 'RT', title: 'Class rating', dialogId: 'shared-assignment-rating-title' }
-        : { isRating: false, shortLabel: 'WC', title: 'Class word cloud', dialogId: 'shared-assignment-word-cloud-title' };
+        ? { isRating: true, shortLabel: 'RT', title: _alloW2T("shared_activity.ui.class_rating", "Class rating"), dialogId: 'shared-assignment-rating-title' }
+        : { isRating: false, shortLabel: 'WC', title: _alloW2T("shared_activity.ui.class_word_cloud", "Class word cloud"), dialogId: 'shared-assignment-word-cloud-title' };
 }
 
 function _alloAssignmentCenterActivityStatus(input) {
@@ -573,7 +580,7 @@ async function _alloBuildAssignmentPackEncoded(options = {}, dependencies = {}) 
     const studentAiPolicy = (request.aiPolicy === undefined ? studentAiPolicyForShare : request.aiPolicy) === 'student-byok' ? 'student-byok' : 'off';
     const requestedIds = Array.isArray(resourceIds) ? Array.from(new Set(resourceIds.map(id => String(id || '').trim().slice(0, 160)).filter(Boolean))) : null;
     if (requestedIds && requestedIds.length > 25) {
-        addToast('Select at most 25 resources for one homework link. Create another link for the remaining resources.', 'info');
+        addToast(_alloW2T("shared_activity.ui.select_at_most_25_resources_for", "Select at most 25 resources for one homework link. Create another link for the remaining resources."), 'info');
         return null;
     }
     const resolvedAssignmentResources = resolveAssignmentResources(resourceIds);
@@ -582,7 +589,7 @@ async function _alloBuildAssignmentPackEncoded(options = {}, dependencies = {}) 
     // Do not replace missing members with the teacher's current shared activity.
     if (Array.isArray(resourceIds) && resourceIds.length > 0
         && (!requestedIds.length || requestedIds.some(id => !resourcesToAssign.some(item => String(item.id) === id)))) {
-        addToast('These selected resources are no longer available. Select the resources again in History before creating another link.', 'info');
+        addToast(_alloW2T("shared_activity.ui.these_selected_resources_are_no_longer", "These selected resources are no longer available. Select the resources again in History before creating another link."), 'info');
         return null;
     }
     // An activity can stand alone. A scheduling poll or sign-up sheet has no
@@ -591,7 +598,7 @@ async function _alloBuildAssignmentPackEncoded(options = {}, dependencies = {}) 
         && sharedAssignmentActivity?.enabled === true
         && !resourcesToAssign.length;
     if (!resourcesToAssign.length && !activityOnly) {
-        addToast('Create or restore a teacher resource before making a homework link, or add a shared activity to send on its own.', 'info');
+        addToast(_alloW2T("shared_activity.ui.create_or_restore_a_teacher_resource", "Create or restore a teacher resource before making a homework link, or add a shared activity to send on its own."), 'info');
         return null;
     }
     const explicitSelection = Array.isArray(resourceIds);
@@ -603,11 +610,11 @@ async function _alloBuildAssignmentPackEncoded(options = {}, dependencies = {}) 
     // Paired originals are part of an explicit reading assignment too. The
     // privacy boundary may reject an item, but a link must not hide its loss.
     if (explicitSelection && resourcesToAssign.some(item => !resources.some(resource => String(resource.id) === String(item.id)))) {
-        addToast('Some selected resources cannot be shared with students. Choose different resources in History before creating a link.', 'info');
+        addToast(_alloW2T("shared_activity.ui.some_selected_resources_cannot_be_shared", "Some selected resources cannot be shared with students. Choose different resources in History before creating a link."), 'info');
         return null;
     }
     if (!resources.length && !activityOnly) {
-        addToast('None of the selected resources can be shared with students. Choose a different History resource.', 'info');
+        addToast(_alloW2T("shared_activity.ui.none_of_the_selected_resources_can", "None of the selected resources can be shared with students. Choose a different History resource."), 'info');
         return null;
     }
     const safeExpiryDays = Math.max(1, Math.min(365, Number.isFinite(Number(homeworkExpiryDays)) ? Number(homeworkExpiryDays) : 7));
@@ -720,21 +727,21 @@ async function _alloBuildAssignmentPackEncoded(options = {}, dependencies = {}) 
     if (sharedActivity && sharedActivity.type === 'survey') {
         if (surveyIssue) { addToast(surveyIssue, 'info'); return null; }
         if (!surveyWireItems.length) {
-            addToast('Add at least one survey question first.', 'info');
+            addToast(_alloW2T("shared_activity.ui.add_at_least_one_survey_question", "Add at least one survey question first."), 'info');
             return null;
         }
         if (!sharedActivity.identityMode) {
-            addToast('Pick who is answering before you share this survey.', 'info');
+            addToast(_alloW2T("shared_activity.ui.pick_who_is_answering_before_you", "Pick who is answering before you share this survey."), 'info');
             return null;
         }
     }
     if (sharedActivity && (sharedActivity.type === 'availability' || sharedActivity.type === 'signup')) {
         if (!pollOptions.length) {
-            addToast('Add at least one option first.', 'info');
+            addToast(_alloW2T("shared_activity.ui.add_at_least_one_option_first", "Add at least one option first."), 'info');
             return null;
         }
         if (!sharedActivity.identityMode) {
-            addToast('Pick who is answering before you share this activity.', 'info');
+            addToast(_alloW2T("shared_activity.ui.pick_who_is_answering_before_you_2", "Pick who is answering before you share this activity."), 'info');
             return null;
         }
     }
@@ -1149,7 +1156,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
         } catch (requestError) {
             const currentOrder = lastAppliedSummaryRef.current || { sequence: 0 };
             if (!quiet && activeActivityScopeRef.current === activityScope && scopeTokenRef.current === scopeToken && requestSequence >= currentOrder.sequence) {
-                setError(`The ${activityMeta.title.toLowerCase()} could not update. Check the connection and try again.`);
+                setError(_alloW2T("shared_activity.ui.the_could_not_update_check_the", "The {v1} could not update. Check the connection and try again.", { v1: activityMeta.title.toLowerCase() }));
             }
             return null;
         } finally {
@@ -1201,7 +1208,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
             }
         } catch (_) {
             if (activeActivityScopeRef.current === activityScope && scopeTokenRef.current === scopeToken) {
-                setError('Could not start a fresh session on this device. Check the connection and try again.');
+                setError(_alloW2T("shared_activity.ui.could_not_start_a_fresh_session", "Could not start a fresh session on this device. Check the connection and try again."));
             }
         } finally {
             if (mutationRef.current === mutation) mutationRef.current = null;
@@ -1217,7 +1224,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
             ? polling.normalizeWordCloudTerm(term)
             : String(term || '').replace(/\s+/g, ' ').trim().slice(0, 60);
         if (!normalized) {
-            setError('Enter one word or a short phrase first.');
+            setError(_alloW2T("shared_activity.ui.enter_one_word_or_a_short", "Enter one word or a short phrase first."));
             return;
         }
         const mutation = { scopeToken };
@@ -1234,12 +1241,12 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
             }
             if (activeActivityScopeRef.current === activityScope && scopeTokenRef.current === scopeToken) {
                 addToast(result?.own?.status === 'approved'
-                    ? 'Your word is now part of the anonymous class cloud.'
-                    : 'Your word was saved and is waiting for teacher review.', 'success');
+                    ? _alloW2T("shared_activity.ui.your_word_is_now_part_of", "Your word is now part of the anonymous class cloud.")
+                    : _alloW2T("shared_activity.ui.your_word_was_saved_and_is", "Your word was saved and is waiting for teacher review."), 'success');
             }
         } catch (requestError) {
             if (activeActivityScopeRef.current === activityScope && scopeTokenRef.current === scopeToken) {
-                setError('Your word was not saved. Check the connection and use Save again.');
+                setError(_alloW2T("shared_activity.ui.your_word_was_not_saved_check", "Your word was not saved. Check the connection and use Save again."));
             }
         } finally {
             if (mutationRef.current === mutation) mutationRef.current = null;
@@ -1253,7 +1260,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
         if (!ratingActivity || !Number.isInteger(ratingValue)
             || ratingValue < ratingActivity.minValue
             || ratingValue > ratingActivity.maxValue) {
-            setError('Choose one rating before saving.');
+            setError(_alloW2T("shared_activity.ui.choose_one_rating_before_saving", "Choose one rating before saving."));
             return;
         }
         const mutation = { scopeToken };
@@ -1269,11 +1276,11 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                 setError('');
             }
             if (activeActivityScopeRef.current === activityScope && scopeTokenRef.current === scopeToken) {
-                addToast('Your rating was saved anonymously. You can update it while the assignment is open.', 'success');
+                addToast(_alloW2T("shared_activity.ui.your_rating_was_saved_anonymously_you", "Your rating was saved anonymously. You can update it while the assignment is open."), 'success');
             }
         } catch (requestError) {
             if (activeActivityScopeRef.current === activityScope && scopeTokenRef.current === scopeToken) {
-                setError('Your rating was not saved. Check the connection and use Save again.');
+                setError(_alloW2T("shared_activity.ui.your_rating_was_not_saved_check", "Your rating was not saved. Check the connection and use Save again."));
             }
         } finally {
             if (mutationRef.current === mutation) mutationRef.current = null;
@@ -1295,11 +1302,11 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
             mutationRef.current = null;
             const refreshed = await refresh({ quiet: true });
             if (activeActivityScopeRef.current === activityScope && scopeTokenRef.current === scopeToken) {
-                setError(refreshed ? '' : 'That change saved, but the moderation list could not refresh. Check the connection and refresh again.');
+                setError(refreshed ? '' : _alloW2T("shared_activity.ui.that_change_saved_but_the_moderation", "That change saved, but the moderation list could not refresh. Check the connection and refresh again."));
             }
         } catch (requestError) {
             if (activeActivityScopeRef.current === activityScope && scopeTokenRef.current === scopeToken) {
-                setError('That moderation change did not save. Please try again.');
+                setError(_alloW2T("shared_activity.ui.that_moderation_change_did_not_save", "That moderation change did not save. Please try again."));
             }
         } finally {
             if (mutationRef.current === mutation) mutationRef.current = null;
@@ -1394,40 +1401,40 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     }
 
     return (
-      <section data-shared-activity="true" aria-busy={busy} className="min-w-0 break-words rounded-2xl border border-sky-200 bg-gradient-to-b from-sky-50 to-white p-4 text-left" aria-label={`Shared ${activityMeta.title.toLowerCase()}`}>
+      <section data-shared-activity="true" aria-busy={busy} className="min-w-0 break-words rounded-2xl border border-sky-200 bg-gradient-to-b from-sky-50 to-white p-4 text-left" aria-label={_alloW2T("shared_activity.ui.shared", "Shared {v1}", { v1: activityMeta.title.toLowerCase() })}>
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-700 text-xs font-black text-white" aria-hidden="true">{activityMeta.shortLabel}</div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-sm font-black text-slate-900">{activityMeta.title}</h3>
-              <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-black uppercase tracking-wide text-sky-800">Shared assignment</span>
-              {isRating && <span className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-black uppercase tracking-wide text-violet-800">Not scored</span>}
+              <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-black uppercase tracking-wide text-sky-800">{_alloW2T("shared_activity.ui.shared_assignment", "Shared assignment")}</span>
+              {isRating && <span className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-black uppercase tracking-wide text-violet-800">{_alloW2T("shared_activity.ui.not_scored", "Not scored")}</span>}
             </div>
             <p className="mt-1 text-sm font-bold leading-snug text-slate-800">{effectiveActivity?.prompt || summary?.prompt}</p>
             <p className="mt-1 text-xs leading-relaxed text-slate-600">
               {(isPoll || isSignup || isSurvey)
-                ? (isTeacher ? 'Review responses here as participants complete this assignment.' : 'Answer in your own time. Saved responses remain available when you reopen this assignment.')
+                ? (isTeacher ? _alloW2T("shared_activity.ui.review_responses_here_as_participants_comple", "Review responses here as participants complete this assignment.") : _alloW2T("shared_activity.ui.answer_in_your_own_time_saved", "Answer in your own time. Saved responses remain available when you reopen this assignment."))
                 : isRating
-                ? 'Anonymous class totals update while this assignment is open. Ratings are formative and never marked correct or incorrect.'
-                : 'Anonymous class totals update while this assignment is open. The teacher does not need to be logged in.'}
+                ? _alloW2T("shared_activity.ui.anonymous_class_totals_update_while_this", "Anonymous class totals update while this assignment is open. Ratings are formative and never marked correct or incorrect.")
+                : _alloW2T("shared_activity.ui.anonymous_class_totals_update_while_this_2", "Anonymous class totals update while this assignment is open. The teacher does not need to be logged in.")}
             </p>
           </div>
         </div>
 
-        {!summary && <p role="status" className="mt-3 text-sm text-slate-700">{busy ? 'Loading activity…' : 'Activity unavailable. Use Refresh to try again.'}</p>}
+        {!summary && <p role="status" className="mt-3 text-sm text-slate-700">{busy ? _alloW2T("shared_activity.ui.loading_activity", "Loading activity…") : _alloW2T("shared_activity.ui.activity_unavailable_use_refresh_to_try", "Activity unavailable. Use Refresh to try again.")}</p>}
         {saveNotice && <p role="status" className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm font-bold text-emerald-800">{saveNotice}</p>}
         {(isPoll || isSignup || isSurvey) && summary && (() => {
           const closesMs = summary.closesAt ? Date.parse(summary.closesAt) : NaN;
-          return <p className="mt-3 text-xs text-slate-600">{summary.identityMode === 'real_name' ? (isTeacher ? 'Names are shown with individual responses.' : 'The organizer can see your name and responses.') : summary.identityMode === 'codename' ? (isTeacher ? 'Individual responses are shown under assigned codenames.' : 'The organizer can see responses under your assigned codename.') : 'The organizer sees anonymous combined results.'}{Number.isFinite(closesMs) ? ' Closes ' + new Date(closesMs).toLocaleString() + '.' : ''}</p>;
+          return <p className="mt-3 text-xs text-slate-600">{summary.identityMode === 'real_name' ? (isTeacher ? _alloW2T("shared_activity.ui.names_are_shown_with_individual_responses", "Names are shown with individual responses.") : _alloW2T("shared_activity.ui.the_organizer_can_see_your_name", "The organizer can see your name and responses.")) : summary.identityMode === 'codename' ? (isTeacher ? _alloW2T("shared_activity.ui.individual_responses_are_shown_under_assigne", "Individual responses are shown under assigned codenames.") : _alloW2T("shared_activity.ui.the_organizer_can_see_responses_under", "The organizer can see responses under your assigned codename.")) : _alloW2T("shared_activity.ui.the_organizer_sees_anonymous_combined_result", "The organizer sees anonymous combined results.")}{Number.isFinite(closesMs) ? (" " + _alloW2T("shared_activity.ui.closes", "Closes") + " ") + new Date(closesMs).toLocaleString() + '.' : ''}</p>;
         })()}
         {!isTeacher && summary && (credentialRoster.length > 0 || summary?.own) && (
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white/80 px-2.5 py-1.5 text-xs text-slate-700">
             <span>
               {activeCredentialSlot?.label
-                ? `Responding as ${activeCredentialSlot.label}`
+                ? _alloW2T("shared_activity.ui.responding_as", "Responding as {v1}", { v1: activeCredentialSlot.label })
                 : ((summary?.identityMode === 'anonymous' || isRating || (!isPoll && !isSignup && !isSurvey))
-                    ? 'Active session on this device (clears when tab closes)'
-                    : 'Active session saved on this device')}
+                    ? _alloW2T("shared_activity.ui.active_session_on_this_device_clears", "Active session on this device (clears when tab closes)")
+                    : _alloW2T("shared_activity.ui.active_session_saved_on_this_device", "Active session saved on this device"))}
             </span>
             <div className="flex flex-wrap items-center gap-1.5">
               {credentialRoster.filter(item => item.label && !item.active).slice(0, 4).map(item => (
@@ -1437,17 +1444,11 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
               ))}
               {armStartFresh ? (
                 <span className="inline-flex items-center gap-1" onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setArmStartFresh(false); } }}>
-                  <button type="button" disabled={busy} onClick={() => { setArmStartFresh(false); handleSwitchRespondent(summary?.identityMode || identityModeHint || 'anonymous', ''); }} className="min-h-11 rounded border border-rose-300 bg-rose-50 px-3 py-1 font-bold text-rose-900 hover:bg-rose-100 disabled:opacity-50">
-                    Confirm start fresh
-                  </button>
-                  <button type="button" disabled={busy} onClick={() => setArmStartFresh(false)} className="min-h-11 rounded border border-slate-300 bg-white px-3 py-1 font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
-                    Cancel
-                  </button>
+                  <button type="button" disabled={busy} onClick={() => { setArmStartFresh(false); handleSwitchRespondent(summary?.identityMode || identityModeHint || 'anonymous', ''); }} className="min-h-11 rounded border border-rose-300 bg-rose-50 px-3 py-1 font-bold text-rose-900 hover:bg-rose-100 disabled:opacity-50">{_alloW2T("shared_activity.ui.confirm_start_fresh", "Confirm start fresh")}</button>
+                  <button type="button" disabled={busy} onClick={() => setArmStartFresh(false)} className="min-h-11 rounded border border-slate-300 bg-white px-3 py-1 font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50">{_alloW2T("shared_activity.ui.cancel", "Cancel")}</button>
                 </span>
               ) : (
-                <button type="button" disabled={busy} onClick={() => setArmStartFresh(true)} className="min-h-11 rounded border border-slate-300 bg-slate-50 px-3 py-1 font-bold text-slate-800 hover:bg-slate-100 disabled:opacity-50">
-                  Not you? Start fresh
-                </button>
+                <button type="button" disabled={busy} onClick={() => setArmStartFresh(true)} className="min-h-11 rounded border border-slate-300 bg-slate-50 px-3 py-1 font-bold text-slate-800 hover:bg-slate-100 disabled:opacity-50">{_alloW2T("shared_activity.ui.not_you_start_fresh", "Not you? Start fresh")}</button>
               )}
             </div>
           </div>
@@ -1456,7 +1457,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
         {!isTeacher && isRating && (
           <form onSubmit={submitRating} className="mt-4 rounded-xl border border-sky-100 bg-white p-3">
             <fieldset>
-              <legend className="block text-xs font-black text-slate-800">Your rating</legend>
+              <legend className="block text-xs font-black text-slate-800">{_alloW2T("shared_activity.ui.your_rating", "Your rating")}</legend>
               <div className="mt-2 grid gap-2" style={{ gridTemplateColumns: `repeat(${Math.min(ratingValues.length, 5)}, minmax(0, 1fr))` }}>
                 {ratingValues.map(value => {
                     const label = ratingLabel(value);
@@ -1472,7 +1473,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
               </div>
             </fieldset>
             <button type="submit" disabled={busy || !Number.isInteger(ratingValue)} className="mt-3 min-h-11 w-full rounded-lg bg-violet-700 px-4 py-2 text-sm font-black text-white hover:bg-violet-800 disabled:cursor-wait disabled:opacity-60">
-              {busy ? 'Saving...' : (summary?.own ? 'Update my rating' : 'Save my rating')}
+              {busy ? 'Saving...' : (summary?.own ? _alloW2T("shared_activity.ui.update_my_rating", "Update my rating") : _alloW2T("shared_activity.ui.save_my_rating", "Save my rating"))}
             </button>
             <p className="mt-2 text-xs font-bold text-slate-600">{statusText}</p>
           </form>
@@ -1492,19 +1493,17 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                 const pick = ownVal(pollPicks, opt.id);
                 if (pick) marks[opt.id] = pick;
               });
-              if (!Object.keys(marks).length) { addToast('Mark at least one option first.', 'info'); return; }
-              if (summary?.identityMode === 'real_name' && !pollName.trim()) { addToast('Add your name so the organizer knows who can make it.', 'info'); return; }
+              if (!Object.keys(marks).length) { addToast(_alloW2T("shared_activity.ui.mark_at_least_one_option_first", "Mark at least one option first."), 'info'); return; }
+              if (summary?.identityMode === 'real_name' && !pollName.trim()) { addToast(_alloW2T("shared_activity.ui.add_your_name_so_the_organizer", "Add your name so the organizer knows who can make it."), 'info'); return; }
               await saveSharedResponse({ picks: marks, nm: summary?.identityMode === 'real_name' ? pollName.trim().slice(0, 40) : '' }, 'Your availability was saved. You can change it until the poll closes.');
             }}
           >
             <fieldset disabled={busy || !summary || summary?.closed} className="min-w-0">
               <legend className="block text-xs font-black text-slate-800">
-                {summary?.closed ? 'This poll has closed' : 'Which of these could you make?'}
+                {summary?.closed ? _alloW2T("shared_activity.ui.this_poll_has_closed", "This poll has closed") : _alloW2T("shared_activity.ui.which_of_these_could_you_make", "Which of these could you make?")}
               </legend>
               {summary?.identityMode === 'real_name' && (
-                <label className="mt-2 block text-xs font-black text-slate-700">
-                  Your name
-                  <input
+                <label className="mt-2 block text-xs font-black text-slate-700">{_alloW2T("shared_activity.ui.your_name", "Your name")}<input
                     type="text"
                     value={pollName}
                     onChange={(event) => setPollName(event.target.value.slice(0, 40))}
@@ -1513,7 +1512,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                 </label>
               )}
               {summary?.identityMode === 'anonymous' && (
-                <p className="mt-1 text-xs font-bold text-slate-600">You are answering anonymously. The organizer sees totals only.</p>
+                <p className="mt-1 text-xs font-bold text-slate-600">{_alloW2T("shared_activity.ui.you_are_answering_anonymously_the_organizer", "You are answering anonymously. The organizer sees totals only.")}</p>
               )}
               <div className="mt-3 space-y-2">
                 {(summary?.options || []).map((opt) => (
@@ -1537,7 +1536,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                           })}
                           className={`min-h-11 min-w-11 rounded-md px-2 py-1 text-xs font-black ${ownVal(pollPicks, opt.id) === mark ? 'bg-sky-700 text-white' : 'bg-slate-100 text-slate-700'}`}
                         >
-                          {mark === 'yes' ? 'Yes' : mark === 'maybe' ? 'Maybe' : 'No'}
+                          {mark === 'yes' ? _alloW2T("shared_activity.ui.yes", "Yes") : mark === 'maybe' ? _alloW2T("shared_activity.ui.maybe", "Maybe") : _alloW2T("shared_activity.ui.no", "No")}
                         </button>
                       ))}
                     </div>
@@ -1545,7 +1544,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                 ))}
               </div>
               <button type="submit" className="mt-3 min-h-11 w-full rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-black text-white disabled:opacity-50">
-                {busy ? 'Saving...' : 'Save my availability'}
+                {busy ? 'Saving...' : _alloW2T("shared_activity.ui.save_my_availability", "Save my availability")}
               </button>
             </fieldset>
           </form>
@@ -1555,13 +1554,13 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
           <div className="mt-4 rounded-xl border border-sky-100 bg-white p-3">
             <p className="text-xs font-black text-slate-800">
               {summary?.participantCount || 0} {(summary?.participantCount === 1) ? 'response' : 'responses'}
-              {summary?.closed ? ' - closed' : ''}
+              {summary?.closed ? (" " + _alloW2T("shared_activity.ui.closed", "- closed")) : ''}
             </p>
             {!(summary?.tally || []).length && (
               <p className="mt-2 text-xs font-bold text-slate-600">
                 {summary?.identityMode === 'anonymous'
-                  ? `Totals appear once ${summary?.minParticipants || 3} people have answered, so no single answer can be picked out.`
-                  : 'No responses yet.'}
+                  ? _alloW2T("shared_activity.ui.totals_appear_once_people_have_answered", "Totals appear once {v1} people have answered, so no single answer can be picked out.", { v1: summary?.minParticipants || 3 })
+                  : _alloW2T("shared_activity.ui.no_responses_yet", "No responses yet.")}
               </p>
             )}
             <div className="mt-2 space-y-1">
@@ -1570,23 +1569,23 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                 return (
                   <div key={opt.id} className={`flex flex-wrap items-center justify-between gap-2 rounded-lg px-2 py-1.5 ${isBest ? 'bg-emerald-50 ring-1 ring-emerald-300' : 'bg-slate-50'}`}>
                     <span className="text-xs font-bold text-slate-800">
-                      {opt.label}{isBest ? ' - best so far' : ''}
+                      {opt.label}{isBest ? (" " + _alloW2T("shared_activity.ui.best_so_far", "- best so far")) : ''}
                     </span>
-                    <span className="text-xs font-black text-slate-700">{opt.yes} yes / {opt.maybe} maybe / {opt.no} no</span>
+                    <span className="text-xs font-black text-slate-700">{opt.yes} {_alloW2T("shared_activity.ui.yes_2", "yes /")} {opt.maybe} {_alloW2T("shared_activity.ui.maybe_2", "maybe /")} {opt.no} {_alloW2T("shared_activity.ui.no_2", "no")}</span>
                   </div>
                 );
               })}
             </div>
             {(summary?.best || []).length > 1 && (
-              <p className="mt-2 text-xs font-bold text-amber-700">Those options are tied. Pick whichever suits you.</p>
+              <p className="mt-2 text-xs font-bold text-amber-700">{_alloW2T("shared_activity.ui.those_options_are_tied_pick_whichever", "Those options are tied. Pick whichever suits you.")}</p>
             )}
             {!!(summary?.rows || []).length && (
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <caption className="sr-only">Who chose what</caption>
+                  <caption className="sr-only">{_alloW2T("shared_activity.ui.who_chose_what", "Who chose what")}</caption>
                   <thead>
                     <tr>
-                      <th scope="col" className="px-2 py-1 font-black text-slate-700">Name</th>
+                      <th scope="col" className="px-2 py-1 font-black text-slate-700">{_alloW2T("shared_activity.ui.name", "Name")}</th>
                       {(summary?.options || []).map((opt) => (
                         <th key={opt.id} scope="col" className="px-2 py-1 font-black text-slate-700">{opt.label}</th>
                       ))}
@@ -1595,12 +1594,12 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                   <tbody>
                     {(summary?.rows || []).filter(Boolean).map((row, index) => (
                       <tr key={`${row.label || 'row'}-${index}`} className="border-t border-slate-200">
-                        <th scope="row" className="px-2 py-1 font-bold text-slate-800">{row.label || 'Someone'}</th>
+                        <th scope="row" className="px-2 py-1 font-bold text-slate-800">{row.label || _alloW2T("shared_activity.ui.someone", "Someone")}</th>
                         {(summary?.options || []).filter(Boolean).map((opt) => {
                           const pick = ownVal(row.picks, opt.id);
                           return (
                           <td key={opt.id} className="px-2 py-1 text-slate-700">
-                            {pick === 'yes' ? 'Yes' : pick === 'maybe' ? 'Maybe' : pick === 'no' ? 'No' : '-'}
+                            {pick === 'yes' ? _alloW2T("shared_activity.ui.yes", "Yes") : pick === 'maybe' ? _alloW2T("shared_activity.ui.maybe", "Maybe") : pick === 'no' ? _alloW2T("shared_activity.ui.no", "No") : '-'}
                           </td>
                           );
                         })}
@@ -1642,20 +1641,20 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
               const problem = missing[0] || invalid;
               if (problem) {
                 setSurveyInvalidId(problem.id);
-                setError(missing.length ? `Answer the required question: ${problem.text}` : `Check your answer to “${problem.text}”${problem.type === 'numeric' ? `. Enter a number${problem.min != null ? ' at least ' + problem.min : ''}${problem.max != null ? ' no greater than ' + problem.max : ''}.` : '.'}`);
+                setError(missing.length ? _alloW2T("shared_activity.ui.answer_the_required_question", "Answer the required question: {v1}", { v1: problem.text }) : _alloW2T("shared_activity.ui.check_your_answer_to", "Check your answer to “{v1}”{v2}", { v1: problem.text, v2: problem.type === 'numeric' ? `. Enter a number${problem.min != null ? ' at least ' + problem.min : ''}${problem.max != null ? ' no greater than ' + problem.max : ''}.` : '.' }));
                 const row = [...event.currentTarget.querySelectorAll('[data-survey-item]')].find(node => node.dataset.surveyItem === problem.id);
                 (row?.querySelector('input, textarea') || row?.querySelector('button'))?.focus();
                 return;
               }
               formItems.forEach(item => { if (item.type === 'numeric' && safeKey(item.id) && ownVal(payload, item.id) !== undefined) payload[item.id] = Number(payload[item.id]); });
-              if (!Object.keys(payload).length) { addToast('Answer at least one question first.', 'info'); return; }
-              if (summary?.identityMode === 'real_name' && !surveyName.trim()) { addToast('Add your name so the organizer knows who answered.', 'info'); return; }
+              if (!Object.keys(payload).length) { addToast(_alloW2T("shared_activity.ui.answer_at_least_one_question_first", "Answer at least one question first."), 'info'); return; }
+              if (summary?.identityMode === 'real_name' && !surveyName.trim()) { addToast(_alloW2T("shared_activity.ui.add_your_name_so_the_organizer_2", "Add your name so the organizer knows who answered."), 'info'); return; }
               await saveSharedResponse({ answers: JSON.stringify(payload), nm: summary?.identityMode === 'real_name' ? surveyName.trim().slice(0, 40) : '' }, 'Your answers were saved. You can change them until this closes.');
             }}
           >
             <fieldset disabled={busy || !summary || summary?.closed} className="min-w-0">
               <legend className="block text-xs font-black text-slate-800">
-                {summary?.closed ? 'This survey has closed' : 'A few quick questions'}
+                {summary?.closed ? _alloW2T("shared_activity.ui.this_survey_has_closed", "This survey has closed") : _alloW2T("shared_activity.ui.a_few_quick_questions", "A few quick questions")}
               </legend>
               {(summary?.info || effectiveActivity?.info) && (
                 <p className="mt-2 rounded-lg bg-slate-50 px-2 py-1.5 text-xs leading-relaxed text-slate-700">
@@ -1663,9 +1662,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                 </p>
               )}
               {summary?.identityMode === 'real_name' && (
-                <label className="mt-2 block text-xs font-black text-slate-700">
-                  Your name
-                  <input
+                <label className="mt-2 block text-xs font-black text-slate-700">{_alloW2T("shared_activity.ui.your_name", "Your name")}<input
                     type="text"
                     value={surveyName}
                     onChange={(event) => setSurveyName(event.target.value.slice(0, 40))}
@@ -1674,7 +1671,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                 </label>
               )}
               {summary?.identityMode === 'anonymous' && (
-                <p className="mt-1 text-xs font-bold text-slate-600">You are answering anonymously. The organizer sees combined results only.</p>
+                <p className="mt-1 text-xs font-bold text-slate-600">{_alloW2T("shared_activity.ui.you_are_answering_anonymously_the_organizer_2", "You are answering anonymously. The organizer sees combined results only.")}</p>
               )}
               <div className="mt-3 space-y-3">
                 {((summary?.items && summary.items.length ? summary.items : (effectiveActivity?.items || []))).map((rawItem, itemIdx) => {
@@ -1683,7 +1680,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                   <div key={formItem.id} data-survey-item={formItem.id} className="rounded-lg border border-slate-200 px-2 py-2">
                     <p className="text-xs font-bold text-slate-800">
                       {formItem.text}
-                      {formItem.required && <><span className="ml-1 text-rose-600" title="Required" aria-hidden="true">*</span><span className="sr-only"> (required)</span></>}
+                      {formItem.required && <><span className="ml-1 text-rose-600" title={_alloW2T("shared_activity.ui.required", "Required")} aria-hidden="true">*</span><span className="sr-only"> {_alloW2T("shared_activity.ui.required_2", "(required)")}</span></>}
                     </p>
                     {formItem.type === 'likert' && (
                       <div className="mt-2">
@@ -1750,16 +1747,16 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                         className="mt-2 w-32 rounded-md border border-slate-300 px-2 py-1.5 text-xs text-slate-800"
                       />
                     )}
-                    {!formItem.required && ownVal(surveyAnswers, formItem.id) !== undefined && String(ownVal(surveyAnswers, formItem.id)).trim() !== '' && <button type="button" className="mt-2 min-h-11 rounded border border-slate-300 px-3 text-xs font-bold text-slate-700" aria-label={`Clear answer: ${formItem.text}`} onClick={() => setSurveyAnswers(previous => { const next = Object.assign(Object.create(null), previous); if (safeKey(formItem.id)) delete next[formItem.id]; return next; })}>Clear answer</button>}
+                    {!formItem.required && ownVal(surveyAnswers, formItem.id) !== undefined && String(ownVal(surveyAnswers, formItem.id)).trim() !== '' && <button type="button" className="mt-2 min-h-11 rounded border border-slate-300 px-3 text-xs font-bold text-slate-700" aria-label={_alloW2T("shared_activity.ui.clear_answer", "Clear answer: {v1}", { v1: formItem.text })} onClick={() => setSurveyAnswers(previous => { const next = Object.assign(Object.create(null), previous); if (safeKey(formItem.id)) delete next[formItem.id]; return next; })}>{_alloW2T("shared_activity.ui.clear_answer_2", "Clear answer")}</button>}
                   </div>
                   );
                 })}
               </div>
               {summary?.own && (
-                <p className="mt-2 text-xs font-bold text-emerald-700">{draftDirtyRef.current ? 'You have unsaved changes. Save to replace your recorded answers.' : 'Your answers are recorded. Submitting again replaces them.'}</p>
+                <p className="mt-2 text-xs font-bold text-emerald-700">{draftDirtyRef.current ? _alloW2T("shared_activity.ui.you_have_unsaved_changes_save_to", "You have unsaved changes. Save to replace your recorded answers.") : _alloW2T("shared_activity.ui.your_answers_are_recorded_submitting_again", "Your answers are recorded. Submitting again replaces them.")}</p>
               )}
               <button type="submit" className="mt-3 min-h-11 w-full rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-black text-white disabled:opacity-50">
-                {busy ? 'Saving...' : (summary?.own ? 'Update my answers' : 'Send my answers')}
+                {busy ? 'Saving...' : (summary?.own ? _alloW2T("shared_activity.ui.update_my_answers", "Update my answers") : _alloW2T("shared_activity.ui.send_my_answers", "Send my answers"))}
               </button>
             </fieldset>
           </form>
@@ -1769,11 +1766,11 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
           <div className="mt-4 rounded-xl border border-sky-100 bg-white p-3">
             <p className="text-xs font-black text-slate-800">
               {summary?.participantCount || 0} {(summary?.participantCount === 1) ? 'response' : 'responses'}
-              {summary?.closed ? ' - closed' : ''}
+              {summary?.closed ? (" " + _alloW2T("shared_activity.ui.closed", "- closed")) : ''}
             </p>
             {!summary?.revealed && summary?.identityMode === 'anonymous' && (
               <p className="mt-2 text-xs font-bold text-slate-600">
-                {`Results appear once ${summary?.minParticipants || 3} people have answered, so no single answer can be picked out.`}
+                {_alloW2T("shared_activity.ui.results_appear_once_people_have_answered", "Results appear once {v1} people have answered, so no single answer can be picked out.", { v1: summary?.minParticipants || 3 })}
               </p>
             )}
             <div className="mt-2 space-y-2">
@@ -1782,7 +1779,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                   <p className="text-xs font-bold text-slate-800">{resultItem.text}</p>
                   {resultItem.aggregate && resultItem.type === 'likert' && (
                     <p className="mt-1 text-xs font-black text-slate-700">
-                      {`Mean ${resultItem.aggregate.mean ?? '-'} of ${resultItem.steps} · ` + (resultItem.aggregate.counts || []).map((tickCount, at) => `${at + 1}: ${tickCount}`).join('  ')}
+                      {(_alloW2T("shared_activity.ui.mean_of", "Mean {v1} of {v2} ·", { v1: resultItem.aggregate.mean ?? '-', v2: resultItem.steps }) + " ") + (resultItem.aggregate.counts || []).map((tickCount, at) => `${at + 1}: ${tickCount}`).join('  ')}
                     </p>
                   )}
                   {resultItem.aggregate && resultItem.type === 'choice' && (
@@ -1792,7 +1789,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                   )}
                   {resultItem.aggregate && resultItem.type === 'numeric' && (
                     <p className="mt-1 text-xs font-black text-slate-700">
-                      {`n ${resultItem.aggregate.n} · mean ${resultItem.aggregate.mean ?? '-'} · min ${resultItem.aggregate.min ?? '-'} · max ${resultItem.aggregate.max ?? '-'}`}
+                      {_alloW2T("shared_activity.ui.n_mean_min_max", "n {v1} · mean {v2} · min {v3} · max {v4}", { v1: resultItem.aggregate.n, v2: resultItem.aggregate.mean ?? '-', v3: resultItem.aggregate.min ?? '-', v4: resultItem.aggregate.max ?? '-' })}
                     </p>
                   )}
                   {resultItem.type === 'freetext' && Array.isArray(resultItem.texts) && (
@@ -1801,7 +1798,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                     </ul>
                   )}
                   {resultItem.type === 'freetext' && !Array.isArray(resultItem.texts) && resultItem.aggregate && (
-                    <p className="mt-1 text-xs font-bold text-slate-600">{resultItem.aggregate.n} written {resultItem.aggregate.n === 1 ? 'answer' : 'answers'}</p>
+                    <p className="mt-1 text-xs font-bold text-slate-600">{resultItem.aggregate.n} {_alloW2T("shared_activity.ui.written", "written")} {resultItem.aggregate.n === 1 ? 'answer' : 'answers'}</p>
                   )}
                 </div>
               ))}
@@ -1809,10 +1806,10 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
             {!!(summary?.rows || []).length && (
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <caption className="sr-only">Individual responses</caption>
+                  <caption className="sr-only">{_alloW2T("shared_activity.ui.individual_responses", "Individual responses")}</caption>
                   <thead>
                     <tr>
-                      <th scope="col" className="px-2 py-1 font-black text-slate-700">Name</th>
+                      <th scope="col" className="px-2 py-1 font-black text-slate-700">{_alloW2T("shared_activity.ui.name", "Name")}</th>
                       {(summary?.items || []).filter(Boolean).map((resultItem) => (
                         <th key={resultItem.id} scope="col" className="px-2 py-1 font-black text-slate-700">{String(resultItem.text || '').slice(0, 30)}</th>
                       ))}
@@ -1821,7 +1818,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                   <tbody>
                     {(summary?.rows || []).filter(Boolean).map((row, rowIndex) => (
                       <tr key={`${row.label || 'row'}-${rowIndex}`} className="border-t border-slate-200">
-                        <th scope="row" className="px-2 py-1 font-bold text-slate-800">{row.label || 'Someone'}</th>
+                        <th scope="row" className="px-2 py-1 font-bold text-slate-800">{row.label || _alloW2T("shared_activity.ui.someone", "Someone")}</th>
                         {(summary?.items || []).filter(Boolean).map((resultItem) => {
                           const answer = ownVal(row.answers, resultItem.id);
                           const shown = resultItem.type === 'choice'
@@ -1847,7 +1844,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
               event.preventDefault();
               if (busy) return;
               if (summary?.identityMode === 'real_name' && !signupName.trim() && signupClaims.length) {
-                addToast('Add your name so the organizer knows who has the slot.', 'info');
+                addToast(_alloW2T("shared_activity.ui.add_your_name_so_the_organizer_3", "Add your name so the organizer knows who has the slot."), 'info');
                 return;
               }
               await saveSharedResponse({ claims: signupClaims, nm: summary?.identityMode === 'real_name' ? signupName.trim().slice(0, 40) : '' }, signupClaims.length ? 'Your reservation is saved.' : 'Your slot was released.');
@@ -1855,12 +1852,10 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
           >
             <fieldset disabled={busy || !summary || summary?.closed} className="min-w-0">
               <legend className="block text-xs font-black text-slate-800">
-                {summary?.closed ? 'Sign-ups have closed' : 'Choose a slot'}
+                {summary?.closed ? _alloW2T("shared_activity.ui.sign_ups_have_closed", "Sign-ups have closed") : _alloW2T("shared_activity.ui.choose_a_slot", "Choose a slot")}
               </legend>
               {summary?.identityMode === 'real_name' && (
-                <label className="mt-2 block text-xs font-black text-slate-700">
-                  Your name
-                  <input type="text" value={signupName} onChange={(event) => setSignupName(event.target.value.slice(0, 40))}
+                <label className="mt-2 block text-xs font-black text-slate-700">{_alloW2T("shared_activity.ui.your_name", "Your name")}<input type="text" value={signupName} onChange={(event) => setSignupName(event.target.value.slice(0, 40))}
                     className="mt-1 w-full rounded-md border border-sky-300 px-2 py-1.5 text-xs font-semibold text-slate-800" />
                 </label>
               )}
@@ -1875,7 +1870,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                       <span className={`text-xs font-bold ${gone ? 'text-slate-600 line-through' : 'text-slate-800'}`}>
                         {slot.label}
                         <span className="ml-2 text-xs font-black uppercase tracking-wide">
-                          {gone ? 'Full' : slot.remaining + ' of ' + slot.capacity + ' left'}
+                          {gone ? _alloW2T("shared_activity.ui.full", "Full") : slot.remaining + ' of ' + slot.capacity + ' left'}
                         </span>
                       </span>
                       <button
@@ -1891,18 +1886,17 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                         })}
                         className={`min-h-11 min-w-11 rounded-md px-2 py-1 text-xs font-black disabled:opacity-40 ${mine ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-700'}`}
                       >
-                        {mine ? (reserved ? 'Reserved · deselect' : 'Selected · remove') : reserved ? 'Keep reservation' : gone ? 'Full' : 'Select slot'}
+                        {mine ? (reserved ? _alloW2T("shared_activity.ui.reserved_deselect", "Reserved · deselect") : _alloW2T("shared_activity.ui.selected_remove", "Selected · remove")) : reserved ? _alloW2T("shared_activity.ui.keep_reservation", "Keep reservation") : gone ? _alloW2T("shared_activity.ui.full", "Full") : _alloW2T("shared_activity.ui.select_slot", "Select slot")}
                       </button>
                     </div>
                   );
                 })}
               </div>
               <button type="submit" className="mt-3 min-h-11 w-full rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-black text-white disabled:opacity-50">
-                {busy ? 'Saving...' : 'Save my choice'}
+                {busy ? 'Saving...' : _alloW2T("shared_activity.ui.save_my_choice", "Save my choice")}
               </button>
-              <p className="mt-1 text-xs text-slate-600">
-                Select or deselect slots, then save to confirm your changes.{' '}
-                {(summary?.maxPerPerson || 1) > 1 ? 'You can take up to ' + summary.maxPerPerson + ' slots.' : 'You can hold one slot at a time.'}
+              <p className="mt-1 text-xs text-slate-600">{_alloW2T("shared_activity.ui.select_or_deselect_slots_then_save", "Select or deselect slots, then save to confirm your changes.")}{' '}
+                {(summary?.maxPerPerson || 1) > 1 ? (_alloW2T("shared_activity.ui.you_can_take_up_to", "You can take up to") + " ") + summary.maxPerPerson + (" " + _alloW2T("shared_activity.ui.slots", "slots.")) : _alloW2T("shared_activity.ui.you_can_hold_one_slot_at", "You can hold one slot at a time.")}
               </p>
             </fieldset>
           </form>
@@ -1915,7 +1909,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                 <div key={slot.id} className="rounded-lg bg-slate-50 px-2 py-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-bold text-slate-800">{slot.label}</span>
-                    <span className="text-xs font-black text-slate-700">{slot.taken} of {slot.capacity} taken</span>
+                    <span className="text-xs font-black text-slate-700">{slot.taken} {_alloW2T("shared_activity.ui.of", "of")} {slot.capacity} {_alloW2T("shared_activity.ui.taken", "taken")}</span>
                   </div>
                   {!!(slot.who || []).length && (
                     <p className="mt-1 text-xs text-slate-600">{slot.who.map((person) => (person && person.label) || 'Someone').join(', ')}</p>
@@ -1924,14 +1918,14 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
               ))}
             </div>
             {summary?.identityMode === 'anonymous' && (
-              <p className="mt-2 text-xs text-slate-600">This sheet is anonymous, so you see counts but not names.</p>
+              <p className="mt-2 text-xs text-slate-600">{_alloW2T("shared_activity.ui.this_sheet_is_anonymous_so_you", "This sheet is anonymous, so you see counts but not names.")}</p>
             )}
           </div>
         )}
 
         {!isTeacher && !isRating && !isPoll && !isSignup && !isSurvey && (
           <form onSubmit={submitTerm} className="mt-4 rounded-xl border border-sky-100 bg-white p-3">
-            <label htmlFor={`shared-word-cloud-${activityId}`} className="block text-xs font-black text-slate-800">Your word or short phrase</label>
+            <label htmlFor={`shared-word-cloud-${activityId}`} className="block text-xs font-black text-slate-800">{_alloW2T("shared_activity.ui.your_word_or_short_phrase", "Your word or short phrase")}</label>
             <div className="mt-2 flex flex-col gap-2 sm:flex-row">
               <input
                 id={`shared-word-cloud-${activityId}`}
@@ -1939,15 +1933,15 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                 onChange={event => setTerm(event.target.value.slice(0, 60))}
                 maxLength={60}
                 autoComplete="off"
-                placeholder="Type your response"
+                placeholder={_alloW2T("shared_activity.ui.type_your_response", "Type your response")}
                 className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-sky-500"
               />
               <button type="submit" disabled={busy} className="min-h-11 rounded-lg bg-sky-700 px-4 py-2 text-sm font-black text-white hover:bg-sky-800 disabled:cursor-wait disabled:opacity-60">
-                {busy ? 'Saving...' : (summary?.own ? 'Update my word' : 'Add my word')}
+                {busy ? 'Saving...' : (summary?.own ? _alloW2T("shared_activity.ui.update_my_word", "Update my word") : _alloW2T("shared_activity.ui.add_my_word", "Add my word"))}
               </button>
             </div>
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-bold text-slate-600">{statusText || 'Submit before viewing the class cloud.'}</span>
+              <span className="font-bold text-slate-600">{statusText || _alloW2T("shared_activity.ui.submit_before_viewing_the_class_cloud", "Submit before viewing the class cloud.")}</span>
               <span className="text-slate-600">{term.length}/60</span>
             </div>
           </form>
@@ -1957,11 +1951,11 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
           {isRating
             ? (summary?.revealed && distribution.length > 0
                 ? (
-                  <div role="group" className="space-y-2 rounded-xl border border-violet-100 bg-white p-4" aria-label="Anonymous class rating distribution">
+                  <div role="group" className="space-y-2 rounded-xl border border-violet-100 bg-white p-4" aria-label={_alloW2T("shared_activity.ui.anonymous_class_rating_distribution", "Anonymous class rating distribution")}>
                     {distribution.map(item => (
                       <div key={item.value} className="grid grid-cols-[minmax(5rem,auto)_1fr_auto] items-center gap-2">
                         <span className="text-xs font-black text-slate-800">{item.value}{item.label !== String(item.value) ? ` · ${item.label}` : ''}</span>
-                        <div className="h-3 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label={`${item.label}: ${item.count} responses`} aria-valuemin={0} aria-valuemax={summary.participantCount || 0} aria-valuenow={item.count}>
+                        <div className="h-3 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label={_alloW2T("shared_activity.ui.responses", "{v1}: {v2} responses", { v1: item.label, v2: item.count })} aria-valuemin={0} aria-valuemax={summary.participantCount || 0} aria-valuenow={item.count}>
                           <div className="h-full rounded-full bg-violet-600" style={{ width: `${Math.max(0, Math.min(100, Number(item.percent) || 0))}%` }}></div>
                         </div>
                         <span className="text-xs font-black text-violet-900">{item.count}</span>
@@ -1971,8 +1965,8 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                 )
                 : (
                   <div className="rounded-xl border border-dashed border-violet-300 bg-white p-4 text-center">
-                    <p className="text-sm font-black text-violet-900">{`${summary?.participantCount || 0} of ${threshold} ratings needed before the class distribution appears.`}</p>
-                    <p className="mt-1 text-xs text-slate-600">Only the aggregate is revealed; individual ratings are not shown to the teacher or class.</p>
+                    <p className="text-sm font-black text-violet-900">{_alloW2T("shared_activity.ui.of_ratings_needed_before_the_class", "{v1} of {v2} ratings needed before the class distribution appears.", { v1: summary?.participantCount || 0, v2: threshold })}</p>
+                    <p className="mt-1 text-xs text-slate-600">{_alloW2T("shared_activity.ui.only_the_aggregate_is_revealed_individual", "Only the aggregate is revealed; individual ratings are not shown to the teacher or class.")}</p>
                   </div>
                 ))
             : (summary?.revealed && terms.length > 0
@@ -1983,41 +1977,41 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                   <div className="rounded-xl border border-dashed border-sky-300 bg-white p-4 text-center">
                     <p className="text-sm font-black text-sky-900">
                       {summary?.participantCount >= threshold
-                        ? 'No responses are published yet.'
-                        : `${summary?.participantCount || 0} of ${threshold} responses needed before the cloud appears.`}
+                        ? _alloW2T("shared_activity.ui.no_responses_are_published_yet", "No responses are published yet.")
+                        : _alloW2T("shared_activity.ui.of_responses_needed_before_the_cloud", "{v1} of {v2} responses needed before the cloud appears.", { v1: summary?.participantCount || 0, v2: threshold })}
                     </p>
-                    <p className="mt-1 text-xs text-slate-600">The participation threshold helps prevent singling out one student's response.</p>
+                    <p className="mt-1 text-xs text-slate-600">{_alloW2T("shared_activity.ui.the_participation_threshold_helps_prevent_si", "The participation threshold helps prevent singling out one student's response.")}</p>
                   </div>
                 ))}
         </div>}
 
         {isTeacher && isRating && (
           <div className="mt-4 rounded-xl border border-violet-200 bg-white p-3">
-            <p className="text-xs font-black text-violet-950">Aggregate-only formative rating</p>
-            <p className="mt-1 text-xs leading-relaxed text-slate-600">{summary?.participantCount || 0} responses recorded. Individual ratings and identities are not listed, and this activity has no correctness or score.</p>
+            <p className="text-xs font-black text-violet-950">{_alloW2T("shared_activity.ui.aggregate_only_formative_rating", "Aggregate-only formative rating")}</p>
+            <p className="mt-1 text-xs leading-relaxed text-slate-600">{summary?.participantCount || 0} {_alloW2T("shared_activity.ui.responses_recorded_individual_ratings_and_id", "responses recorded. Individual ratings and identities are not listed, and this activity has no correctness or score.")}</p>
           </div>
         )}
 
         {isTeacher && !isRating && !isPoll && !isSignup && !isSurvey && (
           <div className="mt-4 rounded-xl border border-slate-200 bg-white p-3">
             <div className="flex flex-wrap gap-2 text-xs font-black">
-              <span className="rounded-full bg-amber-100 px-2 py-1 text-amber-900">Held {heldCount}</span>
-              <span className="rounded-full bg-emerald-100 px-2 py-1 text-emerald-900">Approved {approvedCount}</span>
-              <span className="rounded-full bg-slate-100 px-2 py-1 text-slate-700">Hidden {hiddenCount}</span>
+              <span className="rounded-full bg-amber-100 px-2 py-1 text-amber-900">{_alloW2T("shared_activity.ui.held", "Held")} {heldCount}</span>
+              <span className="rounded-full bg-emerald-100 px-2 py-1 text-emerald-900">{_alloW2T("shared_activity.ui.approved", "Approved")} {approvedCount}</span>
+              <span className="rounded-full bg-slate-100 px-2 py-1 text-slate-700">{_alloW2T("shared_activity.ui.hidden", "Hidden")} {hiddenCount}</span>
             </div>
-            <p className="mt-2 text-xs text-slate-600">Entries are pseudonymous and stored in your Class Mailbox Drive folder. Expiration blocks access; revoking the homework link removes the stored activity.</p>
-            <div className="mt-3 max-h-64 space-y-2 overflow-y-auto" role="list" aria-label="Word cloud moderation queue">
-              {responses.length === 0 && <p className="rounded-lg bg-slate-50 p-3 text-center text-xs text-slate-600">Waiting for student responses.</p>}
+            <p className="mt-2 text-xs text-slate-600">{_alloW2T("shared_activity.ui.entries_are_pseudonymous_and_stored_in", "Entries are pseudonymous and stored in your Class Mailbox Drive folder. Expiration blocks access; revoking the homework link removes the stored activity.")}</p>
+            <div className="mt-3 max-h-64 space-y-2 overflow-y-auto" role="list" aria-label={_alloW2T("shared_activity.ui.word_cloud_moderation_queue", "Word cloud moderation queue")}>
+              {responses.length === 0 && <p className="rounded-lg bg-slate-50 p-3 text-center text-xs text-slate-600">{_alloW2T("shared_activity.ui.waiting_for_student_responses", "Waiting for student responses.")}</p>}
               {responses.filter(Boolean).map((row, index) => (
                 <div key={row.uid || index} role="listitem" className="flex items-center gap-2 rounded-lg border border-slate-200 p-2">
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-xs font-black text-slate-900">{row.text}</div>
-                    <div className="text-xs text-slate-600">Anonymous entry {responses.length - index}</div>
+                    <div className="text-xs text-slate-600">{_alloW2T("shared_activity.ui.anonymous_entry", "Anonymous entry")} {responses.length - index}</div>
                   </div>
-                  <select value={row.status} disabled={busy} onChange={event => moderate(row.uid, event.target.value)} aria-label={`Moderation status for ${row.text}`} className="min-h-11 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800">
-                    <option value="pending">Hold</option>
-                    <option value="approved">Approve</option>
-                    <option value="hidden">Hide</option>
+                  <select value={row.status} disabled={busy} onChange={event => moderate(row.uid, event.target.value)} aria-label={_alloW2T("shared_activity.ui.moderation_status_for", "Moderation status for {v1}", { v1: row.text })} className="min-h-11 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800">
+                    <option value="pending">{_alloW2T("shared_activity.ui.hold", "Hold")}</option>
+                    <option value="approved">{_alloW2T("shared_activity.ui.approve", "Approve")}</option>
+                    <option value="hidden">{_alloW2T("shared_activity.ui.hide", "Hide")}</option>
                   </select>
                 </div>
               ))}
@@ -2028,12 +2022,12 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
         {error && (
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-200 bg-rose-50 p-2 text-xs font-bold text-rose-800">
             <span role="alert">{error}</span>
-            <button type="button" onClick={() => refresh()} disabled={busy} className="min-h-11 rounded-md border border-rose-300 bg-white px-3 py-2 text-xs font-black text-rose-800 disabled:opacity-50">Refresh status</button>
+            <button type="button" onClick={() => refresh()} disabled={busy} className="min-h-11 rounded-md border border-rose-300 bg-white px-3 py-2 text-xs font-black text-rose-800 disabled:opacity-50">{_alloW2T("shared_activity.ui.refresh_status", "Refresh status")}</button>
           </div>
         )}
         <div className="mt-3 flex items-center justify-between gap-2 text-xs text-slate-600">
-          <span>{(isPoll || isSignup || isSurvey) ? (summary?.closed ? 'Closed for responses' : isTeacher ? 'Results update automatically' : draftDirtyRef.current ? 'Unsaved changes · save to confirm' : 'Changes take effect when you save') : isRating ? 'Anonymous aggregate only · not scored' : (summary?.revealPolicy === 'auto_publish' ? 'Automatic publishing with basic contact/profanity holds' : 'Teacher review required before publishing')}</span>
-          <button type="button" onClick={() => refresh()} disabled={busy} className="min-h-11 rounded-md border border-slate-300 bg-white px-3 py-2 font-bold text-slate-700 hover:border-sky-400 disabled:opacity-50">Refresh{lastUpdatedAt ? ` at ${new Date(lastUpdatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}</button>
+          <span>{(isPoll || isSignup || isSurvey) ? (summary?.closed ? _alloW2T("shared_activity.ui.closed_for_responses", "Closed for responses") : isTeacher ? _alloW2T("shared_activity.ui.results_update_automatically", "Results update automatically") : draftDirtyRef.current ? _alloW2T("shared_activity.ui.unsaved_changes_save_to_confirm", "Unsaved changes · save to confirm") : _alloW2T("shared_activity.ui.changes_take_effect_when_you_save", "Changes take effect when you save")) : isRating ? _alloW2T("shared_activity.ui.anonymous_aggregate_only_not_scored", "Anonymous aggregate only · not scored") : (summary?.revealPolicy === 'auto_publish' ? _alloW2T("shared_activity.ui.automatic_publishing_with_basic_contact_prof", "Automatic publishing with basic contact/profanity holds") : _alloW2T("shared_activity.ui.teacher_review_required_before_publishing", "Teacher review required before publishing"))}</span>
+          <button type="button" onClick={() => refresh()} disabled={busy} className="min-h-11 rounded-md border border-slate-300 bg-white px-3 py-2 font-bold text-slate-700 hover:border-sky-400 disabled:opacity-50">{_alloW2T("shared_activity.ui.refresh", "Refresh")}{lastUpdatedAt ? ` at ${new Date(lastUpdatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}</button>
         </div>
       </section>
     );
@@ -2041,7 +2035,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
 
 // Recomputed from received resources on each resource replacement. Sender
 // summaries and teacher caches are deliberately not accepted as inputs.
-function ReceivedReadingDelivery({ resources, currentResourceId, enabled, assetStatus, t }) {
+function ReceivedReadingDelivery({ resources, currentResourceId, enabled, assetStatus, t }) { if (typeof t === 'function') _alloW2PropT = t; 
     const summary = React.useMemo(() => _alloDescribeAssignmentDelivery(resources, currentResourceId, null, { received: true, assetStatus }), [resources, currentResourceId, assetStatus]);
     const text = (key, fallback) => { const value = typeof t === 'function' ? t('share_collect.' + key) : null; return typeof value === 'string' && value && value !== 'share_collect.' + key ? value : fallback; };
     const reading = summary.readings.find(item => item.id === String(currentResourceId));

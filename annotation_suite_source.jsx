@@ -1,3 +1,16 @@
+var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 // annotation_suite_source.jsx — extracted from AlloFlowANTI.txt as the
 // foundation of the in-app annotation suite.
 //
@@ -51,7 +64,7 @@ const ANNOTATION_KINDS = ['sticker', 'note', 'highlight', 'voice', 'draw'];
 // (Proper prop-threading of t down to each node is a follow-up; this restores both
 // crash-safety AND translation.)
 let _hostT = null;
-const _captureHostT = (props) => { if (props && typeof props.t === 'function') _hostT = props.t; };
+const _captureHostT = (props) => { if (props && typeof props.t === 'function') _alloW2PropT = props.t;  if (props && typeof props.t === 'function') _hostT = props.t; };
 function t(key, vars) { return _hostT ? _hostT(key, vars) : key; }
 
 // Drawing palette — same 4 colors as note/highlight so the tool families
@@ -121,23 +134,23 @@ const NOTE_COLOR_KEYS = ['yellow', 'green', 'blue', 'pink'];
 // get grading-oriented phrases and students get reflection-oriented ones.
 // Stays editable after placement — these are starting points, not locks.
 const TEACHER_NOTE_TEMPLATES = [
-  { label: 'Great work!',       content: '⭐ Great work!' },
-  { label: 'Strong evidence',   content: '✅ Strong use of evidence here.' },
-  { label: 'Clear writing',     content: '✅ Clear, well-organized writing.' },
-  { label: 'Add detail',        content: '✏️ Can you add more specific detail or an example?' },
-  { label: 'Cite your source',  content: '📚 Where did this come from? Add a citation.' },
-  { label: 'Try again',         content: '🔁 Take another look at this — something is off.' },
-  { label: 'Show your work',    content: '🧮 Show the steps that got you to this answer.' },
-  { label: 'Reflect',           content: '🤔 How would you explain this in your own words?' },
-  { label: 'Talk to me',        content: '💬 Let’s discuss this together at our next check-in.' },
+  { get label() { return _alloW2T("annotation.ui.great_work", "Great work!"); },       content: '⭐ Great work!' },
+  { get label() { return _alloW2T("annotation.ui.strong_evidence", "Strong evidence"); },   content: '✅ Strong use of evidence here.' },
+  { get label() { return _alloW2T("annotation.ui.clear_writing", "Clear writing"); },     content: '✅ Clear, well-organized writing.' },
+  { get label() { return _alloW2T("annotation.ui.add_detail", "Add detail"); },        content: '✏️ Can you add more specific detail or an example?' },
+  { get label() { return _alloW2T("annotation.ui.cite_your_source", "Cite your source"); },  content: '📚 Where did this come from? Add a citation.' },
+  { get label() { return _alloW2T("annotation.ui.try_again", "Try again"); },         content: '🔁 Take another look at this — something is off.' },
+  { get label() { return _alloW2T("annotation.ui.show_your_work", "Show your work"); },    content: '🧮 Show the steps that got you to this answer.' },
+  { get label() { return _alloW2T("annotation.ui.reflect", "Reflect"); },           content: '🤔 How would you explain this in your own words?' },
+  { get label() { return _alloW2T("annotation.ui.talk_to_me", "Talk to me"); },        content: '💬 Let’s discuss this together at our next check-in.' },
 ];
 const STUDENT_NOTE_TEMPLATES = [
-  { label: 'Question',          content: '❓ I have a question about this.' },
-  { label: 'Important',         content: '⭐ This part feels important.' },
-  { label: 'Unclear',           content: '🤔 I’m not sure I understand this.' },
-  { label: 'Surprised',         content: '😯 This surprised me — I didn’t expect this.' },
-  { label: 'Reminds me of',     content: '💡 This reminds me of…' },
-  { label: 'Need help',         content: '🙋 Can you help me with this part?' },
+  { get label() { return _alloW2T("annotation.ui.question", "Question"); },          content: '❓ I have a question about this.' },
+  { get label() { return _alloW2T("annotation.ui.important", "Important"); },         content: '⭐ This part feels important.' },
+  { get label() { return _alloW2T("annotation.ui.unclear", "Unclear"); },           content: '🤔 I’m not sure I understand this.' },
+  { get label() { return _alloW2T("annotation.ui.surprised", "Surprised"); },         content: '😯 This surprised me — I didn’t expect this.' },
+  { get label() { return _alloW2T("annotation.ui.reminds_me_of", "Reminds me of"); },     content: '💡 This reminds me of…' },
+  { get label() { return _alloW2T("annotation.ui.need_help", "Need help"); },         content: '🙋 Can you help me with this part?' },
 ];
 
 // Highlight color palette. Semi-transparent fills so the underlying text
@@ -353,7 +366,7 @@ function StickerNode({ s, draggable, onMove }) {
       className={'absolute text-3xl drop-shadow-md animate-[ping_0.4s_ease-out_reverse_forwards] motion-reduce:animate-none select-none z-50 hover:scale-110 transition-transform motion-reduce:transition-none motion-reduce:transform-none' + pointerClass + dragClass + ringClass}
       style={{ top: s.y - 15, left: s.x - 15, touchAction: isDraggable ? 'none' : undefined }}
       title={title || icon}
-      aria-label={(title ? (icon + ' — ' + title) : icon) + (isDraggable ? '. Use arrow keys to move; hold Shift for a larger step.' : '')}
+      aria-label={(title ? (icon + ' — ' + title) : icon) + (isDraggable ? _alloW2T("annotation.ui.use_arrow_keys_to_move_hold", ". Use arrow keys to move; hold Shift for a larger step.") : '')}
       onPointerDown={isDraggable ? makeDragHandler(s, findAnnoHost, onMove) : undefined}
       onKeyDown={isDraggable ? makeKeyboardMoveHandler(s, findAnnoHost, onMove) : undefined}
       tabIndex={isDraggable ? 0 : undefined}
@@ -411,7 +424,7 @@ function NoteBubble({ a, onChange, onDelete, draggable, onMove }) {
         className={'absolute z-50 select-none transition-transform motion-reduce:transition-none motion-reduce:transform-none ' + (isDraggable ? 'cursor-grab active:cursor-grabbing hover:scale-110' : 'cursor-pointer hover:scale-110')}
         style={{ top: a.y - 14, left: a.x - 14, width: 28, height: 28, touchAction: isDraggable ? 'none' : undefined }}
         title={(a.content ? a.content + ' — ' : '') + title}
-        aria-label={'Sticky note from ' + title + (a.content ? ': ' + a.content : '') + (isDraggable ? '. Use arrow keys to move; hold Shift for a larger step.' : '')}
+        aria-label={(_alloW2T("annotation.ui.sticky_note_from", "Sticky note from") + " ") + title + (a.content ? ': ' + a.content : '') + (isDraggable ? _alloW2T("annotation.ui.use_arrow_keys_to_move_hold", ". Use arrow keys to move; hold Shift for a larger step.") : '')}
         onPointerDown={handleDown}
         onClick={handleClick}
         onKeyDown={makeKeyboardMoveHandler(a, findAnnoHost, isDraggable ? onMove : null, function () { setExpanded(true); })}
@@ -446,14 +459,14 @@ function NoteBubble({ a, onChange, onDelete, draggable, onMove }) {
         className="flex items-center justify-between gap-2 px-2 py-1 text-xs font-bold uppercase tracking-wide rounded-t-lg"
         style={{ background: palette.border, color: palette.text }}
       >
-        <span><span aria-hidden="true">📝 </span>{a.author === 'teacher' ? 'Teacher note' : (a.authorName || 'Student note')}</span>
+        <span><span aria-hidden="true">📝 </span>{a.author === 'teacher' ? _alloW2T("annotation.ui.teacher_note", "Teacher note") : (a.authorName || _alloW2T("annotation.ui.student_note", "Student note"))}</span>
         <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={commit}
             className="inline-flex min-h-6 min-w-6 items-center justify-center px-1.5 py-0.5 rounded bg-white/70 hover:bg-white text-xs font-bold"
             aria-label={t("a11y.save_note")}
-            title={isEditable ? 'Save & close' : 'Close'}
+            title={isEditable ? _alloW2T("annotation.ui.save_close", "Save & close") : _alloW2T("annotation.ui.close", "Close")}
           >✓</button>
           {typeof onDelete === 'function' && (
             <button
@@ -467,7 +480,7 @@ function NoteBubble({ a, onChange, onDelete, draggable, onMove }) {
               onClick={function () { onDelete(a.id); }}
               className="inline-flex min-h-6 min-w-6 items-center justify-center px-1.5 py-0.5 rounded bg-white/70 hover:bg-red-100 text-xs font-bold"
               aria-label={t("a11y.delete_note")}
-              title="Delete"
+              title={_alloW2T("annotation.ui.delete", "Delete")}
             >✕</button>
           )}
         </div>
@@ -498,8 +511,8 @@ function NoteBubble({ a, onChange, onDelete, draggable, onMove }) {
           className="flex items-center justify-between gap-2 px-2 pb-1.5 text-xs opacity-80"
           style={{ color: palette.text }}
         >
-          <span>Esc to save</span>
-          {draft.length > 0 && <span className="tabular-nums">{draft.length} chars</span>}
+          <span>{_alloW2T("annotation.ui.esc_to_save", "Esc to save")}</span>
+          {draft.length > 0 && <span className="tabular-nums">{draft.length} {_alloW2T("annotation.ui.chars", "chars")}</span>}
         </div>
       )}
     </div>
@@ -535,7 +548,7 @@ function VoiceNoteBubble({ a, onDelete, draggable, onMove }) {
         className={'absolute z-50 select-none transition-transform motion-reduce:transition-none motion-reduce:transform-none ' + (isDraggable ? 'cursor-grab active:cursor-grabbing hover:scale-110' : 'cursor-pointer hover:scale-110')}
         style={{ top: a.y - 14, left: a.x - 14, width: 28, height: 28, touchAction: isDraggable ? 'none' : undefined }}
         title={title + (dur != null ? ' • ' + dur + 's' : '')}
-        aria-label={'Voice note from ' + title + (dur != null ? ', ' + dur + ' seconds' : '') + (isDraggable ? '. Use arrow keys to move; hold Shift for a larger step.' : '')}
+        aria-label={(_alloW2T("annotation.ui.voice_note_from", "Voice note from") + " ") + title + (dur != null ? ', ' + dur + (" " + _alloW2T("annotation.ui.seconds", "seconds")) : '') + (isDraggable ? _alloW2T("annotation.ui.use_arrow_keys_to_move_hold", ". Use arrow keys to move; hold Shift for a larger step.") : '')}
         onPointerDown={handleDown}
         onClick={handleClick}
         onKeyDown={makeKeyboardMoveHandler(a, findAnnoHost, isDraggable ? onMove : null, function () { setExpanded(true); })}
@@ -569,7 +582,7 @@ function VoiceNoteBubble({ a, onDelete, draggable, onMove }) {
         className="flex items-center justify-between gap-2 px-2 py-1 text-xs font-bold uppercase tracking-wide rounded-t-lg"
         style={{ background: accent, color: 'white' }}
       >
-        <span>🎤 {isT ? 'Teacher voice note' : (a.authorName || 'Voice note')}{dur != null ? ' • ' + dur + 's' : ''}</span>
+        <span>🎤 {isT ? _alloW2T("annotation.ui.teacher_voice_note", "Teacher voice note") : (a.authorName || _alloW2T("annotation.ui.voice_note", "Voice note"))}{dur != null ? ' • ' + dur + 's' : ''}</span>
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -577,7 +590,7 @@ function VoiceNoteBubble({ a, onDelete, draggable, onMove }) {
             className="inline-flex min-h-6 min-w-6 items-center justify-center px-1.5 py-0.5 rounded bg-white/70 hover:bg-white text-xs font-bold"
             style={{ color: accent }}
             aria-label={t("a11y.close_voice_note")}
-            title="Close"
+            title={_alloW2T("annotation.ui.close", "Close")}
           >✓</button>
           {typeof onDelete === 'function' && (
             <button
@@ -586,7 +599,7 @@ function VoiceNoteBubble({ a, onDelete, draggable, onMove }) {
               className="inline-flex min-h-6 min-w-6 items-center justify-center px-1.5 py-0.5 rounded bg-white/70 hover:bg-red-100 text-xs font-bold"
               style={{ color: accent }}
               aria-label={t("a11y.delete_voice_note")}
-              title="Delete"
+              title={_alloW2T("annotation.ui.delete", "Delete")}
             >✕</button>
           )}
         </div>
@@ -601,7 +614,7 @@ function VoiceNoteBubble({ a, onDelete, draggable, onMove }) {
             style={{ height: 32 }}
           />
         ) : (
-          <div className="text-xs text-slate-600 italic px-1 py-2">No audio attached (recording may have failed).</div>
+          <div className="text-xs text-slate-600 italic px-1 py-2">{_alloW2T("annotation.ui.no_audio_attached_recording_may_have", "No audio attached (recording may have failed).")}</div>
         )}
       </div>
     </div>
@@ -618,7 +631,7 @@ function RecordingOverlay({ x, y, elapsedSec, onStop, onCancel }) {
     <div
       className="absolute z-[55] shadow-xl rounded-lg"
       role="region"
-      aria-label="Voice note recording in progress"
+      aria-label={_alloW2T("annotation.ui.voice_note_recording_in_progress", "Voice note recording in progress")}
       style={{
         top: (y || 0) - 14, left: (x || 0) - 14,
         minWidth: 220, maxWidth: 280,
@@ -629,11 +642,11 @@ function RecordingOverlay({ x, y, elapsedSec, onStop, onCancel }) {
     >
       <div className="flex items-center gap-2 px-3 py-2 text-xs font-bold rounded-t-lg" style={{ background: '#dc2626', color: 'white' }}>
         <span className="inline-block w-2 h-2 rounded-full bg-white animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
-        <span>RECORDING</span>
+        <span>{_alloW2T("annotation.ui.recording", "RECORDING")}</span>
         <span className="ms-auto font-mono">{Math.floor(elapsedSec || 0)}s / {VOICE_MAX_SECONDS}s</span>
       </div>
       <div className="px-3 py-2">
-        <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden" role="progressbar" aria-label="Voice note recording time" aria-valuemin={0} aria-valuemax={VOICE_MAX_SECONDS} aria-valuenow={Math.min(VOICE_MAX_SECONDS, Math.floor(elapsedSec || 0))}>
+        <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden" role="progressbar" aria-label={_alloW2T("annotation.ui.voice_note_recording_time", "Voice note recording time")} aria-valuemin={0} aria-valuemax={VOICE_MAX_SECONDS} aria-valuenow={Math.min(VOICE_MAX_SECONDS, Math.floor(elapsedSec || 0))}>
           <div className="h-full bg-red-500 transition-all motion-reduce:transition-none" style={{ width: pct + '%' }}></div>
         </div>
         <div className="flex items-center justify-end gap-2 mt-2">
@@ -642,13 +655,13 @@ function RecordingOverlay({ x, y, elapsedSec, onStop, onCancel }) {
             onClick={onCancel}
             className="min-h-6 px-2 py-1 rounded text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200"
             aria-label={t("a11y.cancel_recording")}
-          >Cancel</button>
+          >{_alloW2T("annotation.ui.cancel", "Cancel")}</button>
           <button
             type="button"
             onClick={onStop}
             className="min-h-6 px-3 py-1 rounded text-xs font-bold text-white bg-red-600 hover:bg-red-700 flex items-center gap-1"
             aria-label={t("a11y.stop_save_recording")}
-          ><span className="inline-block w-2 h-2 bg-white"></span> Stop</button>
+          ><span className="inline-block w-2 h-2 bg-white"></span> {_alloW2T("annotation.ui.stop", "Stop")}</button>
         </div>
       </div>
     </div>
@@ -682,7 +695,7 @@ function HighlightOverlay({ a, onDelete }) {
               boxShadow: 'inset 0 -1px 0 ' + palette.border,
             }}
             title={titleText}
-            aria-label={'Highlight: ' + titleText}
+            aria-label={(_alloW2T("annotation.ui.highlight", "Highlight:") + " ") + titleText}
           />
         );
       })}
@@ -720,7 +733,7 @@ function HighlightOverlay({ a, onDelete }) {
               zIndex: 50,
             }}
             aria-label={t("a11y.delete_highlight")}
-            title="Delete highlight"
+            title={_alloW2T("annotation.ui.delete_highlight", "Delete highlight")}
           >✕</button>
         )}
       </div>
@@ -849,7 +862,7 @@ function DrawingOverlay({ a, onDelete }) {
             color: '#475569', lineHeight: 1,
           }}
           aria-label={t("a11y.delete_drawing")}
-          title="Delete drawing"
+          title={_alloW2T("annotation.ui.delete_drawing", "Delete drawing")}
         >✕</button>
       )}
     </div>
@@ -1087,7 +1100,7 @@ function DrawingCapture({ active, color, width, shape, onCommit, onErase, annota
       onPointerUp={pointerUp}
       onPointerCancel={pointerUp}
       onPointerLeave={pointerLeave}
-      aria-label={isErase ? 'Eraser surface' : 'Drawing surface'}
+      aria-label={isErase ? _alloW2T("annotation.ui.eraser_surface", "Eraser surface") : _alloW2T("annotation.ui.drawing_surface", "Drawing surface")}
     >
       {stroke && (
         <svg width="100%" height="100%" style={{ display: 'block', position: 'absolute', inset: 0, overflow: 'visible', pointerEvents: 'none' }} aria-hidden="true">
@@ -1119,7 +1132,7 @@ function DrawingCapture({ active, color, width, shape, onCommit, onErase, annota
 // `kind`. The parent content area must be position:relative so absolute
 // children land in the right place. Migrates legacy shape on the fly so
 // projects saved before Phase 3 still render correctly.
-function Overlay({ annotations, mode, isTeacher, onNoteChange, onNoteDelete, onHighlightDelete, onVoiceDelete, onDrawDelete, onMove, t: hostT }) {
+function Overlay({ annotations, mode, isTeacher, onNoteChange, onNoteDelete, onHighlightDelete, onVoiceDelete, onDrawDelete, onMove, t: hostT }) { if (typeof hostT === 'function') _alloW2PropT = hostT; 
   if (typeof hostT === 'function') _captureHostT({ t: hostT });
   if (!Array.isArray(annotations) || annotations.length === 0) return null;
   const migrated = migrateLegacyShape(annotations);
@@ -1172,7 +1185,7 @@ function Overlay({ annotations, mode, isTeacher, onNoteChange, onNoteDelete, onH
 // pass `onSetMode(newMode)` — clicking the active mode again toggles it
 // off. Back-compat: if `isStickerMode` (legacy boolean) is passed instead
 // of `mode`, it's translated to mode = 'sticker' | ''.
-function Toolbar(props) {
+function Toolbar(props) { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
   const Smile = (window.AlloIcons && window.AlloIcons.Smile) || null;
   const StickyNote = (window.AlloIcons && window.AlloIcons.StickyNote) || null;
   const Highlighter = (window.AlloIcons && window.AlloIcons.Highlighter) || null;
@@ -1240,46 +1253,38 @@ function Toolbar(props) {
       <button type="button"
         onClick={toggleNoteMode}
         className={'min-h-11 min-w-11 py-2 rounded-full transition-all motion-reduce:transition-none flex items-center justify-center gap-1 text-xs font-bold px-2.5 me-1 ' + (mode === 'note' ? 'bg-amber-100 text-amber-700 ring-2 ring-amber-200' : 'text-slate-600 hover:bg-slate-100')}
-        title="Sticky note: click anywhere to leave a note"
+        title={_alloW2T("annotation.ui.sticky_note_click_anywhere_to_leave", "Sticky note: click anywhere to leave a note")}
         aria-pressed={mode === 'note'}
       >
         {StickyNote ? <StickyNote size={14} /> : <span>📝</span>}
-        {' '}
-        Note
-      </button>
+        {' '}{_alloW2T("annotation.ui.note", "Note")}</button>
       {/* Highlight mode toggle */}
       <button type="button"
         onClick={toggleHighlightMode}
         className={'min-h-11 min-w-11 py-2 rounded-full transition-all motion-reduce:transition-none flex items-center justify-center gap-1 text-xs font-bold px-2.5 me-1 ' + (mode === 'highlight' ? 'bg-yellow-100 text-yellow-800 ring-2 ring-yellow-300' : 'text-slate-600 hover:bg-slate-100')}
-        title="Highlighter: select text to highlight"
+        title={_alloW2T("annotation.ui.highlighter_select_text_to_highlight", "Highlighter: select text to highlight")}
         aria-pressed={mode === 'highlight'}
       >
         {Highlighter ? <Highlighter size={14} /> : <span>🖍</span>}
-        {' '}
-        Highlight
-      </button>
+        {' '}{_alloW2T("annotation.ui.highlight_2", "Highlight")}</button>
       {/* Voice mode toggle */}
       <button type="button"
         onClick={toggleVoiceMode}
         className={'min-h-11 min-w-11 py-2 rounded-full transition-all motion-reduce:transition-none flex items-center justify-center gap-1 text-xs font-bold px-2.5 me-1 ' + (mode === 'voice' ? 'bg-red-100 text-red-700 ring-2 ring-red-200' : 'text-slate-600 hover:bg-slate-100')}
-        title="Voice note: click to start recording (max 60s, stays local)"
+        title={_alloW2T("annotation.ui.voice_note_click_to_start_recording", "Voice note: click to start recording (max 60s, stays local)")}
         aria-pressed={mode === 'voice'}
       >
         {Mic ? <Mic size={14} /> : <span>🎤</span>}
-        {' '}
-        Voice
-      </button>
+        {' '}{_alloW2T("annotation.ui.voice", "Voice")}</button>
       {/* Draw mode toggle */}
       <button type="button"
         onClick={toggleDrawMode}
         className={'min-h-11 min-w-11 py-2 rounded-full transition-all motion-reduce:transition-none flex items-center justify-center gap-1 text-xs font-bold px-2.5 me-1 ' + (mode === 'draw' ? 'bg-fuchsia-100 text-fuchsia-700 ring-2 ring-fuchsia-200' : 'text-slate-600 hover:bg-slate-100')}
-        title="Drawing: freehand pen overlay"
+        title={_alloW2T("annotation.ui.drawing_freehand_pen_overlay", "Drawing: freehand pen overlay")}
         aria-pressed={mode === 'draw'}
       >
         <span>✏️</span>
-        {' '}
-        Draw
-      </button>
+        {' '}{_alloW2T("annotation.ui.draw", "Draw")}</button>
       {/* Sticker sub-controls */}
       {mode === 'sticker' && (
         <div className="flex items-center gap-1 animate-in motion-reduce:animate-none slide-in-from-left-2 duration-200 border-s border-slate-200 ps-1">
@@ -1315,7 +1320,7 @@ function Toolbar(props) {
             return (
               <button type="button"
                 key={key}
-                aria-label={'Note color ' + key}
+                aria-label={(_alloW2T("annotation.ui.note_color", "Note color") + " ") + key}
                 aria-pressed={noteColor === key}
                 onClick={function () { onPickNoteColor(key); }}
                 className={'w-6 h-6 rounded transition-transform motion-reduce:transition-none motion-reduce:transform-none hover:scale-125 ' + (noteColor === key ? 'ring-2 ring-amber-500 scale-110' : 'opacity-70 hover:opacity-100')}
@@ -1333,10 +1338,10 @@ function Toolbar(props) {
             onChange={function (e) { onPickTemplate(e.target.value); }}
             className="text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 rounded px-1.5 py-0.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400 max-w-[150px]"
             aria-label={tt("a11y.note_template")}
-            title={noteTemplate ? 'Template active: next note auto-fills' : 'Pick a template to auto-fill the next note'}
+            title={noteTemplate ? _alloW2T("annotation.ui.template_active_next_note_auto_fills", "Template active: next note auto-fills") : _alloW2T("annotation.ui.pick_a_template_to_auto_fill", "Pick a template to auto-fill the next note")}
             style={{ minHeight: 24 }}
           >
-            <option value="">Custom (type)</option>
+            <option value="">{_alloW2T("annotation.ui.custom_type", "Custom (type)")}</option>
             {templateSet.map(function (tmpl) {
               return <option key={tmpl.label} value={tmpl.content}>{tmpl.label}</option>;
             })}
@@ -1345,7 +1350,7 @@ function Toolbar(props) {
           <button type="button"
             onClick={onClear}
             className="w-6 h-6 inline-flex items-center justify-center text-slate-600 hover:text-red-500 rounded-full"
-            title="Clear all annotations"
+            title={_alloW2T("annotation.ui.clear_all_annotations", "Clear all annotations")}
             aria-label={tt("a11y.clear_all_annotations")}
           >
             {Trash2 ? <Trash2 size={12} /> : <span>🗑</span>}
@@ -1360,7 +1365,7 @@ function Toolbar(props) {
             return (
               <button type="button"
                 key={key}
-                aria-label={'Highlight color ' + key}
+                aria-label={(_alloW2T("annotation.ui.highlight_color", "Highlight color") + " ") + key}
                 aria-pressed={highlightColor === key}
                 onClick={function () { onPickHighlightColor(key); }}
                 className={'w-6 h-6 rounded transition-transform motion-reduce:transition-none motion-reduce:transform-none hover:scale-125 ' + (highlightColor === key ? 'ring-2 ring-yellow-500 scale-110' : 'opacity-70 hover:opacity-100')}
@@ -1373,7 +1378,7 @@ function Toolbar(props) {
           <button type="button"
             onClick={onClear}
             className="w-6 h-6 inline-flex items-center justify-center text-slate-600 hover:text-red-500 rounded-full"
-            title="Clear all annotations"
+            title={_alloW2T("annotation.ui.clear_all_annotations", "Clear all annotations")}
             aria-label={tt("a11y.clear_all_annotations")}
           >
             {Trash2 ? <Trash2 size={12} /> : <span>🗑</span>}
@@ -1410,7 +1415,7 @@ function Toolbar(props) {
                 return (
                   <button type="button"
                     key={key}
-                    aria-label={'Draw color ' + key}
+                    aria-label={(_alloW2T("annotation.ui.draw_color", "Draw color") + " ") + key}
                     aria-pressed={drawColor === key}
                     onClick={function () { onPickDrawColor(key); }}
                     className={'w-6 h-6 rounded-full transition-transform motion-reduce:transition-none motion-reduce:transform-none hover:scale-125 ' + (drawColor === key ? 'ring-2 ring-fuchsia-500 scale-110' : 'opacity-70 hover:opacity-100')}
@@ -1433,8 +1438,8 @@ function Toolbar(props) {
                       background: 'conic-gradient(red, yellow, lime, cyan, blue, magenta, red)',
                       border: '2px solid ' + (isCustom ? currentHex : '#94a3b8'),
                     }}
-                    title="Pick any color"
-                    aria-label="Pick a custom draw color"
+                    title={_alloW2T("annotation.ui.pick_any_color", "Pick any color")}
+                    aria-label={_alloW2T("annotation.ui.pick_a_custom_draw_color", "Pick a custom draw color")}
                   >
                     {isCustom ? (
                       <span
@@ -1453,7 +1458,7 @@ function Toolbar(props) {
                       onChange={function (e) { onPickDrawColor(e.target.value); }}
                       className="absolute inset-0 opacity-0 cursor-pointer"
                       style={{ width: '100%', height: '100%' }}
-                      aria-label="Pick any color"
+                      aria-label={_alloW2T("annotation.ui.pick_any_color", "Pick any color")}
                     />
                   </label>
                 );
@@ -1463,7 +1468,7 @@ function Toolbar(props) {
                 return (
                   <button type="button"
                     key={'w' + w}
-                    aria-label={'Line width ' + w + 'px'}
+                    aria-label={(_alloW2T("annotation.ui.line_width", "Line width") + " ") + w + 'px'}
                     aria-pressed={drawWidth === w}
                     onClick={function () { onPickDrawWidth(w); }}
                     className={'flex items-center justify-center rounded transition-transform motion-reduce:transition-none motion-reduce:transform-none hover:scale-125 ' + (drawWidth === w ? 'ring-2 ring-fuchsia-500 scale-110 bg-fuchsia-50' : 'opacity-70 hover:opacity-100')}
@@ -1480,7 +1485,7 @@ function Toolbar(props) {
           <button type="button"
             onClick={onClear}
             className="w-6 h-6 inline-flex items-center justify-center text-slate-600 hover:text-red-500 rounded-full"
-            title="Clear all annotations"
+            title={_alloW2T("annotation.ui.clear_all_annotations", "Clear all annotations")}
             aria-label={tt("a11y.clear_all_annotations")}
           >
             {Trash2 ? <Trash2 size={12} /> : <span>🗑</span>}
@@ -1905,7 +1910,7 @@ function annotationPreview(a) {
 // floating fixed panel. Permission rule: a user can delete annotations
 // they authored. `isTeacher=true` callers can also delete student
 // annotations (teacher reviewing a submission, for instance).
-function Sidebar(props) {
+function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
   const ChevronRight = (window.AlloIcons && window.AlloIcons.ChevronRight) || null;
   const X = (window.AlloIcons && window.AlloIcons.X) || null;
   const annotations = Array.isArray(props.annotations) ? migrateLegacyShape(props.annotations) : [];
@@ -1926,11 +1931,11 @@ function Sidebar(props) {
   });
   const activeKinds = ANNOTATION_KINDS.filter(function (k) { return kindCounts[k] > 0; });
   const kindMeta = {
-    note: { icon: '📝', label: 'Notes' },
-    highlight: { icon: '🖍', label: 'Highlights' },
-    sticker: { icon: '⭐', label: 'Stickers' },
-    voice: { icon: '🎤', label: 'Voice' },
-    draw: { icon: '✏️', label: 'Drawings' },
+    note: { icon: '📝', label: _alloW2T("annotation.ui.notes", "Notes") },
+    highlight: { icon: '🖍', label: _alloW2T("annotation.ui.highlights", "Highlights") },
+    sticker: { icon: '⭐', label: _alloW2T("annotation.ui.stickers", "Stickers") },
+    voice: { icon: '🎤', label: _alloW2T("annotation.ui.voice", "Voice") },
+    draw: { icon: '✏️', label: _alloW2T("annotation.ui.drawings", "Drawings") },
   };
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const visible = annotations.filter(function (a) {
@@ -1998,7 +2003,7 @@ function Sidebar(props) {
     >
       <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-slate-200 bg-slate-50 rounded-t-xl">
         <h2 id="annotation-list-title" className="text-xs font-bold text-slate-700">
-          <span aria-hidden="true">📋 </span>Annotations <span className="text-slate-600 font-normal">({hasSidebarFilters ? visible.length + '/' + counts.total : counts.total})</span>
+          <span aria-hidden="true">📋 </span>{_alloW2T("annotation.ui.annotations", "Annotations")} <span className="text-slate-600 font-normal">({hasSidebarFilters ? visible.length + '/' + counts.total : counts.total})</span>
         </h2>
         <div className="flex items-center gap-1">
           {onImport && (
@@ -2006,26 +2011,26 @@ function Sidebar(props) {
               type="button"
               onClick={onImport}
               className="min-h-6 px-2 py-0.5 text-xs font-bold text-slate-600 hover:text-indigo-700 rounded hover:bg-white border border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
-              aria-label="Import annotations from a saved file"
-              title="Import annotations from a file (e.g., a student's downloaded annotations)"
-            ><span aria-hidden="true">📂 </span>Import</button>
+              aria-label={_alloW2T("annotation.ui.import_annotations_from_a_saved_file", "Import annotations from a saved file")}
+              title={_alloW2T("annotation.ui.import_annotations_from_a_file_e", "Import annotations from a file (e.g., a student's downloaded annotations)")}
+            ><span aria-hidden="true">📂 </span>{_alloW2T("annotation.ui.import", "Import")}</button>
           )}
           <button
             type="button"
             onClick={onClose}
             className="inline-flex min-h-6 min-w-6 items-center justify-center p-1 text-slate-600 hover:text-red-500 rounded-full hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
-            aria-label="Close annotation list"
-            title="Close"
+            aria-label={_alloW2T("annotation.ui.close_annotation_list", "Close annotation list")}
+            title={_alloW2T("annotation.ui.close", "Close")}
           >{X ? <X size={14} aria-hidden="true" /> : <span aria-hidden="true">✕</span>}</button>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-1 px-3 py-2 border-b border-slate-200" role="group" aria-label="Filter annotations">
+      <div className="flex flex-wrap items-center gap-1 px-3 py-2 border-b border-slate-200" role="group" aria-label={_alloW2T("annotation.ui.filter_annotations", "Filter annotations")}>
         {Pill('all', 'All', counts.total)}
         {Pill('teacher', 'Teacher', counts.teacher)}
         {isTeacher ? Pill('student', 'Students', counts.student) : Pill('mine', 'Mine', mineCount)}
       </div>
       {activeKinds.length >= 2 && (
-        <div className="flex flex-wrap items-center gap-1 px-3 py-1.5 border-b border-slate-200 bg-slate-50/70" role="group" aria-label="Filter by annotation type" data-anno-kind-filters="true">
+        <div className="flex flex-wrap items-center gap-1 px-3 py-1.5 border-b border-slate-200 bg-slate-50/70" role="group" aria-label={_alloW2T("annotation.ui.filter_by_annotation_type", "Filter by annotation type")} data-anno-kind-filters="true">
           {activeKinds.map(function (k) {
             const info = kindMeta[k];
             const active = kindFilter === k;
@@ -2052,8 +2057,8 @@ function Sidebar(props) {
               data-anno-sidebar-search="true"
               value={searchQuery}
               onChange={function (e) { setSearchQuery(e.target.value); }}
-              placeholder="Find annotation…"
-              aria-label="Search annotations"
+              placeholder={_alloW2T("annotation.ui.find_annotation", "Find annotation…")}
+              aria-label={_alloW2T("annotation.ui.search_annotations", "Search annotations")}
               className="w-full min-h-8 rounded-lg border border-slate-300 bg-white px-2.5 pr-8 text-xs text-slate-800 placeholder:text-slate-600 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
             />
             {searchQuery && (
@@ -2061,7 +2066,7 @@ function Sidebar(props) {
                 type="button"
                 data-anno-sidebar-search-clear="true"
                 onClick={function () { setSearchQuery(''); }}
-                aria-label="Clear annotation search"
+                aria-label={_alloW2T("annotation.ui.clear_annotation_search", "Clear annotation search")}
                 className="absolute right-1 inline-flex min-h-6 min-w-6 items-center justify-center rounded text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
               >
                 {X ? <X size={12} aria-hidden="true" /> : <span aria-hidden="true">✕</span>}
@@ -2070,19 +2075,17 @@ function Sidebar(props) {
           </div>
         </div>
       )}
-      <div className="overflow-y-auto flex-1 px-1 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-indigo-600" style={{ minHeight: 100 }} role="list" aria-label="Annotations" tabIndex={0}>
+      <div className="overflow-y-auto flex-1 px-1 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-indigo-600" style={{ minHeight: 100 }} role="list" aria-label={_alloW2T("annotation.ui.annotations", "Annotations")} tabIndex={0}>
         {visible.length === 0 && (
           <div role="listitem" className="px-3 py-6 text-center text-xs text-slate-600 italic">
-            <div>No annotations match this filter.</div>
+            <div>{_alloW2T("annotation.ui.no_annotations_match_this_filter", "No annotations match this filter.")}</div>
             {hasSidebarFilters && (
               <button
                 type="button"
                 data-anno-sidebar-reset="true"
                 onClick={resetSidebarFilters}
                 className="mt-2 inline-flex min-h-8 items-center justify-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-bold not-italic text-indigo-700 hover:bg-indigo-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
-              >
-                Reset filters
-              </button>
+              >{_alloW2T("annotation.ui.reset_filters", "Reset filters")}</button>
             )}
           </div>
         )}
@@ -2101,18 +2104,18 @@ function Sidebar(props) {
                   type="button"
                   onClick={function () { onFocus(a.id); }}
                   className="min-h-6 flex-1 min-w-0 rounded text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                  aria-label={'Jump to ' + annotationPreview(a) + ' from ' + title}
+                  aria-label={(_alloW2T("annotation.ui.jump_to", "Jump to") + " ") + annotationPreview(a) + (" " + _alloW2T("annotation.ui.from", "from") + " ") + title}
                 >
                   <div className="font-medium text-slate-800 truncate">{annotationPreview(a)}</div>
-                  <div className="text-xs text-slate-600 mt-0.5 truncate">{title || (isTeacherAnno ? 'Teacher' : 'Student')}</div>
+                  <div className="text-xs text-slate-600 mt-0.5 truncate">{title || (isTeacherAnno ? _alloW2T("annotation.ui.teacher", "Teacher") : _alloW2T("annotation.ui.student", "Student"))}</div>
                 </button>
                 {canDelete && (
                   <button
                     type="button"
                     onClick={function (e) { e.stopPropagation(); onDelete(a.id); }}
                     className="inline-flex min-h-6 min-w-6 items-center justify-center opacity-70 group-hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 transition-opacity motion-reduce:transition-none p-0.5 text-slate-600 hover:text-red-500 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
-                    aria-label={'Delete ' + annotationPreview(a)}
-                    title="Delete"
+                    aria-label={(_alloW2T("annotation.ui.delete", "Delete") + " ") + annotationPreview(a)}
+                    title={_alloW2T("annotation.ui.delete", "Delete")}
                   >{X ? <X size={12} aria-hidden="true" /> : <span aria-hidden="true">✕</span>}</button>
                 )}
               </div>
@@ -2343,7 +2346,7 @@ function useCardHighlightLayout(content, host, annotations, recoveryCache) {
 // its own tool state. The caller keeps the annotations (`annotations` +
 // `onChange`); `layerEl` holds the overlay inside `hostEl`, the element the
 // coordinates are measured against.
-function Workspace(props) {
+function Workspace(props) { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
   const hostEl = props.hostEl || null;
   const layerEl = props.layerEl || hostEl;
   const annotations = Array.isArray(props.annotations) ? props.annotations : [];

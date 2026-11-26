@@ -32,6 +32,19 @@
  */
 (function () {
   'use strict';
+var _alloS2PropT = null;
+function _alloS2T(key, fallback, params) {
+  var fn = (typeof _alloS2PropT === 'function' ? _alloS2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
   if (typeof window === 'undefined') return;
   if (window.AlloModules && window.AlloModules.ErrorReporter) {
     console.log('[ErrorReporter] Already loaded, skipping');
@@ -1399,7 +1412,7 @@
       var linked = false, printable = false;
       try { linked = popup.opener === window; } catch (_) {}
       try { printable = typeof popup.print === 'function'; } catch (_) {}
-      try { popup.document.title = 'AlloFlow check'; popup.document.body.textContent = 'AlloFlow compatibility check. This window closes by itself.'; } catch (_) {}
+      try { popup.document.title = _alloS2T("error_reporter.ui.alloflow_check", "AlloFlow check"); popup.document.body.textContent = _alloS2T("error_reporter.ui.alloflow_compatibility_check_this_window_clo", "AlloFlow compatibility check. This window closes by itself."); } catch (_) {}
       popupRow.status = 'ok';
       popupRow.detail = 'A window opened.';
       linkRow.status = linked ? 'ok' : 'no';
@@ -1949,7 +1962,7 @@
     panel.tabIndex = -1;
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-modal', 'true');
-    panel.setAttribute('aria-label', quietStudentView() ? _errT('error_reporter_student_title', 'Report a problem') : 'AlloFlow Error Reporter');
+    panel.setAttribute('aria-label', quietStudentView() ? _errT('error_reporter_student_title', 'Report a problem') : _alloS2T("error_reporter.ui.alloflow_error_reporter", "AlloFlow Error Reporter"));
     panel.style.cssText = [
       'position:fixed', 'inset:0', 'z-index:2147483647',
       'background:rgba(15,23,42,0.55)',
@@ -2095,12 +2108,12 @@
       var b = $(btnId);
       if (!b) return;
       b.textContent = label;
-      setTimeout(function () { var b2 = $(btnId); if (b2) b2.textContent = resetLabel || 'Copy diagnostics'; }, 1500);
+      setTimeout(function () { var b2 = $(btnId); if (b2) b2.textContent = resetLabel || _alloS2T("error_reporter.ui.copy_diagnostics", "Copy diagnostics"); }, 1500);
     };
     var fallback = function () {
       try {
         var ta = document.createElement('textarea');
-        ta.setAttribute('aria-label', 'Temporary field for copying diagnostics');
+        ta.setAttribute('aria-label', _alloS2T("error_reporter.ui.temporary_field_for_copying_diagnostics", "Temporary field for copying diagnostics"));
         ta.value = text;
         ta.style.position = 'fixed'; ta.style.opacity = '0';
         document.body.appendChild(ta);
@@ -2149,12 +2162,12 @@
       if (!p || typeof p.selfTest !== 'function') {
         window.__alloSearchSelfTest = {
           ok: false, reason: 'provider-missing', elapsedMs: 0,
-          message: 'WebSearchProvider is not loaded, so no search can be attempted.'
+          message: _alloS2T("error_reporter.ui.websearchprovider_is_not_loaded_so_no", "WebSearchProvider is not loaded, so no search can be attempted.")
         };
         refreshPanelIfOpen();
         return;
       }
-      if (btn) { btn.disabled = true; btn.textContent = 'Searching...'; }
+      if (btn) { btn.disabled = true; btn.textContent = _alloS2T("error_reporter.ui.searching", "Searching..."); }
       Promise.resolve().then(function () { return p.selfTest(); }).then(function (res) {
         window.__alloSearchSelfTest = res;
       }).catch(function (err) {
@@ -2207,7 +2220,7 @@
       function copyFallback(txt) {
         try {
           var ta = document.createElement('textarea');
-          ta.setAttribute('aria-label', 'Temporary field for copying the error report');
+          ta.setAttribute('aria-label', _alloS2T("error_reporter.ui.temporary_field_for_copying_the_error", "Temporary field for copying the error report"));
           ta.value = txt;
           ta.style.position = 'fixed'; ta.style.opacity = '0';
           document.body.appendChild(ta);
@@ -2215,20 +2228,20 @@
           var ok = document.execCommand('copy');
           document.body.removeChild(ta);
           var copyBtn = $('aer-copy');
-          if (copyBtn) copyBtn.textContent = ok ? 'Copied ✓' : 'Copy failed';
+          if (copyBtn) copyBtn.textContent = ok ? _alloS2T("error_reporter.ui.copied", "Copied ✓") : _alloS2T("error_reporter.ui.copy_failed", "Copy failed");
         } catch (_) {
           var copyBtnErr = $('aer-copy');
-          if (copyBtnErr) copyBtnErr.textContent = 'Copy failed';
+          if (copyBtnErr) copyBtnErr.textContent = _alloS2T("error_reporter.ui.copy_failed", "Copy failed");
         }
-        setTimeout(function () { if ($('aer-copy')) $('aer-copy').textContent = 'Copy log'; }, 1500);
+        setTimeout(function () { if ($('aer-copy')) $('aer-copy').textContent = _alloS2T("error_reporter.ui.copy_log", "Copy log"); }, 1500);
       }
 
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(function () {
             var copyBtnOk = $('aer-copy');
-            if (copyBtnOk) copyBtnOk.textContent = 'Copied ✓';
-            setTimeout(function () { if ($('aer-copy')) $('aer-copy').textContent = 'Copy log'; }, 1500);
+            if (copyBtnOk) copyBtnOk.textContent = _alloS2T("error_reporter.ui.copied", "Copied ✓");
+            setTimeout(function () { if ($('aer-copy')) $('aer-copy').textContent = _alloS2T("error_reporter.ui.copy_log", "Copy log"); }, 1500);
           }).catch(function () {
             copyFallback(text);
           });

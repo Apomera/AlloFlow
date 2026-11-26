@@ -1030,12 +1030,22 @@ function _pdfVerificationContext(reasons, verificationState) {
   if (verificationState === 'complete') return { message: '', next: '' };
   return { message: 'Review the available verification evidence.', next: 'Use the details below to decide which checks or findings need attention.' };
 }
-function _PdfAuditVerificationEngineList({ coverage, engineLabel, reasons }) {
+function _pdfSafeT(tFn, key, english, params) {
+  let v = '';
+  try { v = typeof tFn === 'function' ? tFn(key, params) : ''; } catch (_) { v = ''; }
+  const out = (typeof v === 'string' && v && v !== key) ? v : english;
+  if (params && typeof params === 'object') {
+    return String(out).replace(/\{([^{}]+)\}/g, (m, k) => (params[k] !== undefined && params[k] !== null ? String(params[k]) : m));
+  }
+  return out;
+}
+function _PdfAuditVerificationEngineList({ coverage, engineLabel, reasons, t }) {
+  const __t = (key, english, params) => _pdfSafeT(t, key, english, params);
   const value = coverage || {};
-  const names = { complete: 'complete', 'complete-with-review': 'complete with review — human judgment needed', partial: 'incomplete check', unavailable: 'unavailable' };
-  const label = typeof engineLabel === 'function' ? engineLabel : state => names[state] || 'unavailable';
+  const names = { complete: __t('pdf_audit.ui.complete', 'complete'), 'complete-with-review': __t('pdf_audit.ui.complete_with_review_human_judgment_needed', 'complete with review — human judgment needed'), partial: __t('pdf_audit.ui.incomplete_check', 'incomplete check'), unavailable: __t('pdf_audit.ui.unavailable', 'unavailable') };
+  const label = typeof engineLabel === 'function' ? engineLabel : state => names[state] || __t('pdf_audit.ui.unavailable', 'unavailable');
   const freshness = _pdfVerificationFreshness(reasons);
-  const qualifier = freshness === 'changed' ? 'Check predates the latest edit; run again.' : 'Not confirmed for this document version.';
+  const qualifier = freshness === 'changed' ? __t('pdf_audit.ui.check_predates_the_latest_edit_run', 'Check predates the latest edit; run again.') : __t('pdf_audit.ui.not_confirmed_for_this_document_version', 'Not confirmed for this document version.');
   return (
     <ul data-testid="pdf-verification-engine-list" className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-1 text-[11px]">
       {[
@@ -1047,13 +1057,14 @@ function _PdfAuditVerificationEngineList({ coverage, engineLabel, reasons }) {
     </ul>
   );
 }
-function _PdfAuditVerificationReasons({ reasons, verificationState }) {
+function _PdfAuditVerificationReasons({ reasons, verificationState, t }) {
+  const __t = (key, english, params) => _pdfSafeT(t, key, english, params);
   const context = _pdfVerificationContext(reasons, verificationState);
   const messages = Array.from(new Set(_pdfVerificationReasonValues(reasons).map(_pdfVerificationReasonText).filter(Boolean)));
   return <div data-testid="pdf-verification-explanation" className="mt-2 text-xs">
     {context.message && <p className="font-semibold">{context.message}</p>}
     {context.next && <p className="mt-1">{context.next}</p>}
-    {messages.length > 0 && <details className="mt-2"><summary className="font-bold cursor-pointer">Why this status?</summary><ul className="mt-1 ml-5 list-disc space-y-1">{messages.map(message => <li key={message}>{message}</li>)}</ul></details>}
+    {messages.length > 0 && <details className="mt-2"><summary className="font-bold cursor-pointer">{__t("pdf_audit.ui.why_this_status", "Why this status?")}</summary><ul className="mt-1 ml-5 list-disc space-y-1">{messages.map(message => <li key={message}>{message}</li>)}</ul></details>}
   </div>;
 }
 
@@ -1192,7 +1203,8 @@ function _viewFoundationEvidence(foundations, result) {
   return { ...foundations, evidenceVersion: 1, items };
 }
 
-function _PdfHtmlFoundationMatrix({ foundations, imageConcern, imageDetail, onClose, onFix, onFixAll, fixingIds, disabled }) {
+function _PdfHtmlFoundationMatrix({ foundations, imageConcern, imageDetail, onClose, onFix, onFixAll, fixingIds, disabled, t }) {
+  const __t = (key, english, params) => _pdfSafeT(t, key, english, params);
   if (!foundations) return null;
   const items = Array.isArray(foundations.items) ? foundations.items : [];
   const computed = items.reduce((acc, item) => {
@@ -1205,16 +1217,16 @@ function _PdfHtmlFoundationMatrix({ foundations, imageConcern, imageDetail, onCl
     ? foundations.summary
     : computed;
   const statusMeta = {
-    passed: { label: 'Passed / detected', className: 'border-emerald-200 bg-emerald-50 text-emerald-900' },
-    missing: { label: 'Missing', className: 'border-rose-200 bg-rose-50 text-rose-900' },
-    'not-applicable': { label: 'Not applicable', className: 'border-slate-200 bg-slate-100 text-slate-800' },
+    passed: { label: __t("pdf_audit.ui.passed_detected", "Passed / detected"), className: 'border-emerald-200 bg-emerald-50 text-emerald-900' },
+    missing: { label: __t("pdf_audit.ui.missing", "Missing"), className: 'border-rose-200 bg-rose-50 text-rose-900' },
+    'not-applicable': { label: __t("pdf_audit.ui.not_applicable", "Not applicable"), className: 'border-slate-200 bg-slate-100 text-slate-800' },
   };
   const evidenceMeta = {
-    pass: { label: 'Pass', className: 'border-emerald-200 bg-emerald-50 text-emerald-900' },
-    fail: { label: 'Finding', className: 'border-rose-200 bg-rose-50 text-rose-900' },
-    review: { label: 'Review', className: 'border-amber-200 bg-amber-50 text-amber-950' },
-    'not-tested': { label: 'Not tested', className: 'border-slate-200 bg-slate-50 text-slate-700' },
-    unavailable: { label: 'Unavailable', className: 'border-slate-200 bg-slate-100 text-slate-600' },
+    pass: { label: __t("pdf_audit.ui.pass", "Pass"), className: 'border-emerald-200 bg-emerald-50 text-emerald-900' },
+    fail: { label: __t("pdf_audit.ui.finding", "Finding"), className: 'border-rose-200 bg-rose-50 text-rose-900' },
+    review: { label: __t("pdf_audit.ui.review", "Review"), className: 'border-amber-200 bg-amber-50 text-amber-950' },
+    'not-tested': { label: __t("pdf_audit.ui.not_tested", "Not tested"), className: 'border-slate-200 bg-slate-50 text-slate-700' },
+    unavailable: { label: __t("pdf_audit.ui.unavailable", "Unavailable"), className: 'border-slate-200 bg-slate-100 text-slate-600' },
     'not-applicable': { label: 'N/A', className: 'border-slate-200 bg-slate-100 text-slate-600' },
   };
   const fixingSet = new Set(Array.isArray(fixingIds) ? fixingIds : []);
@@ -1230,17 +1242,13 @@ function _PdfHtmlFoundationMatrix({ foundations, imageConcern, imageDetail, onCl
     >
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h3 id="pdf-html-structure-details-heading" className="text-sm font-black text-sky-950">HTML foundations: all 18 checks</h3>
-          <p data-testid="pdf-html-foundation-explanation" className="mt-1 text-xs leading-relaxed">
-            Every foundation is shown below. “Passed / detected” means the expected HTML pattern is present; it does not prove that its value or wording is correct. “Missing” means the pattern applies but was not detected. “Not applicable” means this document has no matching content need. This is not a WCAG score, remediation target, or exported-PDF validation result.
-          </p>
-          <p data-testid="pdf-html-foundation-provenance-explanation" className="mt-1 text-xs leading-relaxed">
-            Each row keeps four evidence sources separate: the deterministic HTML detector, AI review, axe-core, and IBM Equal Access. “Not tested” is intentional when an engine’s configured rules do not cover that foundation. Safe fixes reuse meaning already present in the document; ambiguous semantics remain for review. Every applied fix is re-audited by all three verification engines.
-          </p>
+          <h3 id="pdf-html-structure-details-heading" className="text-sm font-black text-sky-950">{__t("pdf_audit.ui.html_foundations_all_18_checks", "HTML foundations: all 18 checks")}</h3>
+          <p data-testid="pdf-html-foundation-explanation" className="mt-1 text-xs leading-relaxed">{__t("pdf_audit.ui.every_foundation_is_shown_below_passed", "Every foundation is shown below. “Passed / detected” means the expected HTML pattern is present; it does not prove that its value or wording is correct. “Missing” means the pattern applies but was not detected. “Not applicable” means this document has no matching content need. This is not a WCAG score, remediation target, or exported-PDF validation result.")}</p>
+          <p data-testid="pdf-html-foundation-provenance-explanation" className="mt-1 text-xs leading-relaxed">{__t("pdf_audit.ui.each_row_keeps_four_evidence_sources", "Each row keeps four evidence sources separate: the deterministic HTML detector, AI review, axe-core, and IBM Equal Access. “Not tested” is intentional when an engine’s configured rules do not cover that foundation. Safe fixes reuse meaning already present in the document; ambiguous semantics remain for review. Every applied fix is re-audited by all three verification engines.")}</p>
           <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-bold" data-testid="pdf-html-foundation-summary">
-            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-emerald-900">{summary.passed} passed</span>
-            <span className="rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-rose-900">{summary.missing} missing</span>
-            <span className="rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-slate-800">{summary.notApplicable} not applicable</span>
+            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-emerald-900">{summary.passed} {__t("pdf_audit.ui.passed", "passed")}</span>
+            <span className="rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-rose-900">{summary.missing} {__t("pdf_audit.ui.missing_2", "missing")}</span>
+            <span className="rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-slate-800">{summary.notApplicable} {__t("pdf_audit.ui.not_applicable_2", "not applicable")}</span>
           </div>
           {fixableItems.length > 0 && typeof onFixAll === 'function' && (
             <div className="mt-2 rounded-lg border border-indigo-200 bg-indigo-50 p-2.5 text-xs text-indigo-950">
@@ -1251,9 +1259,9 @@ function _PdfHtmlFoundationMatrix({ foundations, imageConcern, imageDetail, onCl
                 onClick={() => onFixAll(fixableItems.map((item) => item.id))}
                 className="rounded-md bg-indigo-700 px-3 py-1.5 font-black text-white hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-indigo-500"
               >
-                {allBusy ? 'Fixing and re-verifying…' : ('Fix all safe missing foundations (' + fixableItems.length + ')')}
+                {allBusy ? __t("pdf_audit.ui.fixing_and_re_verifying", "Fixing and re-verifying…") : (__t("pdf_audit.ui.fix_all_safe_missing_foundations", "Fix all safe missing foundations (") + fixableItems.length + ')')}
               </button>
-              <span className="ml-2">One guarded batch, followed by AI + axe-core + Equal Access verification.</span>
+              <span className="ml-2">{__t("pdf_audit.ui.one_guarded_batch_followed_by_ai", "One guarded batch, followed by AI + axe-core + Equal Access verification.")}</span>
             </div>
           )}
         </div>
@@ -1262,15 +1270,13 @@ function _PdfHtmlFoundationMatrix({ foundations, imageConcern, imageDetail, onCl
             type="button"
             onClick={onClose}
             className="shrink-0 rounded-md border border-sky-300 bg-white px-2 py-1 text-[11px] font-bold text-sky-900 hover:bg-sky-100 focus-visible:ring-2 focus-visible:ring-sky-500"
-            aria-label="Close HTML structure details"
-          >
-            Close
-          </button>
+            aria-label={__t("pdf_audit.ui.close_html_structure_details", "Close HTML structure details")}
+          >{__t("pdf_audit.translate.close", "Close")}</button>
         )}
       </div>
       {imageConcern && (
         <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-2.5 text-xs leading-relaxed text-amber-950" role="alert">
-          <strong>Image fidelity needs review.</strong> {imageDetail}
+          <strong>{__t("pdf_audit.ui.image_fidelity_needs_review", "Image fidelity needs review.")}</strong> {imageDetail}
         </div>
       )}
       {items.length > 0 ? (
@@ -1278,11 +1284,11 @@ function _PdfHtmlFoundationMatrix({ foundations, imageConcern, imageDetail, onCl
           <table className="w-full border-collapse text-left text-[11px] leading-relaxed">
             <thead className="bg-sky-100/80 text-sky-950">
               <tr>
-                <th scope="col" className="px-2.5 py-2 font-black">Foundation</th>
-                <th scope="col" className="px-2.5 py-2 font-black">Status</th>
-                <th scope="col" className="px-2.5 py-2 font-black">Evidence by source</th>
-                <th scope="col" className="px-2.5 py-2 font-black">What was found</th>
-                <th scope="col" className="px-2.5 py-2 font-black">Action</th>
+                <th scope="col" className="px-2.5 py-2 font-black">{__t("pdf_audit.ui.foundation", "Foundation")}</th>
+                <th scope="col" className="px-2.5 py-2 font-black">{__t("pdf_audit.ui.status", "Status")}</th>
+                <th scope="col" className="px-2.5 py-2 font-black">{__t("pdf_audit.ui.evidence_by_source", "Evidence by source")}</th>
+                <th scope="col" className="px-2.5 py-2 font-black">{__t("pdf_audit.ui.what_was_found", "What was found")}</th>
+                <th scope="col" className="px-2.5 py-2 font-black">{__t("pdf_audit.ui.action", "Action")}</th>
               </tr>
             </thead>
             <tbody>
@@ -1303,7 +1309,7 @@ function _PdfHtmlFoundationMatrix({ foundations, imageConcern, imageDetail, onCl
                       <span className={'inline-block whitespace-nowrap rounded-full border px-2 py-0.5 font-bold ' + status.className}>{status.label}</span>
                     </td>
                     <td className="min-w-[230px] px-2.5 py-2">
-                      <ul className="space-y-1" aria-label={'Evidence sources for ' + item.label}>
+                      <ul className="space-y-1" aria-label={(__t("pdf_audit.ui.evidence_sources_for", "Evidence sources for") + " ") + item.label}>
                         {sources.map(([key, label]) => {
                           const entry = evidence[key] || { state: 'unavailable', detail: 'No evidence was recorded.' };
                           const meta = evidenceMeta[entry.state] || evidenceMeta.unavailable;
@@ -1319,7 +1325,7 @@ function _PdfHtmlFoundationMatrix({ foundations, imageConcern, imageDetail, onCl
                         })}
                       </ul>
                     </td>
-                    <td className="px-2.5 py-2 text-slate-700">{item.detail || 'No additional detail.'}</td>
+                    <td className="px-2.5 py-2 text-slate-700">{item.detail || __t("pdf_audit.ui.no_additional_detail", "No additional detail.")}</td>
                     <td className="min-w-[118px] px-2.5 py-2">
                       {item.status === 'missing' && item.autoFixable === true && typeof onFix === 'function' ? (
                         <button
@@ -1329,12 +1335,12 @@ function _PdfHtmlFoundationMatrix({ foundations, imageConcern, imageDetail, onCl
                           onClick={() => onFix(item.id)}
                           className="rounded-md border border-indigo-300 bg-white px-2 py-1 font-bold text-indigo-800 hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-indigo-500"
                         >
-                          {isFixing ? 'Fixing…' : 'Fix this'}
+                          {isFixing ? __t("pdf_audit.ui.fixing", "Fixing…") : __t("pdf_audit.ui.fix_this", "Fix this")}
                         </button>
                       ) : item.status === 'missing' ? (
-                        <span className="font-bold text-amber-800">Review needed</span>
+                        <span className="font-bold text-amber-800">{__t("pdf_audit.ui.review_needed", "Review needed")}</span>
                       ) : (
-                        <span className="text-slate-500">No action</span>
+                        <span className="text-slate-500">{__t("pdf_audit.ui.no_action", "No action")}</span>
                       )}
                     </td>
                   </tr>
@@ -1344,7 +1350,7 @@ function _PdfHtmlFoundationMatrix({ foundations, imageConcern, imageDetail, onCl
           </table>
         </div>
       ) : (
-        <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-950">The foundation inventory is unavailable for this result. Re-run verification to populate all 18 checks.</p>
+        <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-950">{__t("pdf_audit.ui.the_foundation_inventory_is_unavailable_for", "The foundation inventory is unavailable for this result. Re-run verification to populate all 18 checks.")}</p>
       )}
     </section>
   );

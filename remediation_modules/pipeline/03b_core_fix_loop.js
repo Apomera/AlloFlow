@@ -658,7 +658,7 @@ Return ONLY the complete fixed HTML.`, true));
               const _detail = _samples.length ? ': ' + _samples.join(', ')
                 : (_fab.lowGrounding ? ' (only ' + Math.round(_fab.tokenRecall * 100) + '% of output words trace to the source, ' + _fab.wordCountRatio + '× size)' : '');
               warnLog('[Hallucination] Remediation may have added content not in the source' + _detail + ' — review before distributing.');
-              if (typeof addToast === 'function') addToast('⚠ AI remediation may have added content not in the source' + _detail + '. Review the Diff panel before distributing.', 'warning');
+              if (typeof addToast === 'function') addToast(_alloW2T("doc_pipeline.ui.ai_remediation_may_have_added_content", "⚠ AI remediation may have added content not in the source") + _detail + _alloW2T("doc_pipeline.ui.review_the_diff_panel_before_distributing", ". Review the Diff panel before distributing."), 'warning');
             }
           } else if (fixedHtml) {
             const _pct = _singlePassDecision.textRatio != null
@@ -667,10 +667,10 @@ Return ONLY the complete fixed HTML.`, true));
             const _fixedTextChars = textCharCount(fixedHtml), _srcTextChars = textCharCount(currentHtml);
             warnLog('[Auto-fix] Single-pass rejected (reason=' + _singlePassDecision.reason + (_pct != null ? ', ' + _pct + '% text loss' : '') + '): output ' + fixedHtml.length + ' chars (textChars=' + _fixedTextChars + ') vs source ' + currentHtml.length + ' chars (textChars=' + _srcTextChars + ')');
             if (_singlePassDecision.reason === 'text-shrink' && typeof addToast === 'function') {
-              addToast(`Remediation rejected: ${_pct}% text loss detected. Falling back to chunked fix.`, 'warning');
+              addToast(_alloW2T("doc_pipeline.ui.remediation_rejected_text_loss_detected_fall", "Remediation rejected: {v1}% text loss detected. Falling back to chunked fix.", { v1: _pct }), 'warning');
             }
             if (_singlePassDecision.reason === 'table-cell-transposition' && typeof addToast === 'function') {
-              addToast('Remediation pass rejected: table cell values would have moved positions (transposition risk). The original table layout was kept.', 'warning');
+              addToast(_alloW2T("doc_pipeline.ui.remediation_pass_rejected_table_cell_values", "Remediation pass rejected: table cell values would have moved positions (transposition risk). The original table layout was kept."), 'warning');
             }
           }
           // Emit single-pass completion so Live UI updates
@@ -1239,7 +1239,7 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
               const fallbackScore = scoreChunkLocally(chunk);
               accepted = { html: chunk, score: fallbackScore, integrityCheck: { passed: false, reason: 'ai-fix-failed-using-deterministic-only' }, aiVerified: false, wasRetried, usedOriginal: true, deterministicFixCount, surgicalFixCount };
               _pipeLog('AutoFix', 'Chunk ' + (chi + 1) + ' needs manual review — AI fix failed, kept deterministic-only version (' + deterministicFixCount + ' det + ' + surgicalFixCount + ' surgical fixes preserved)', { chunkIndex: chi, reason: 'ai-fix-failed', usedOriginal: true });
-              if (addToast) { try { addToast(t('toasts.section') + (chi + 1) + ' needs manual review — AI couldn\'t fix it', 'info'); } catch(e) {} }
+              if (addToast) { try { addToast(t('toasts.section') + (chi + 1) + (" " + _alloW2T("doc_pipeline.ui.needs_manual_review_ai_couldnt_fix", "needs manual review — AI couldn't fix it")), 'info'); } catch(e) {} }
             }
 
             chunkResults.push(accepted);
@@ -1946,7 +1946,7 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
 
     setStep('');
     if (!_refixLease.commit(_refixChunkState)) throw _staleRefixError();
-    if (_refixFallbackNotice && addToast) { try { addToast(t('toasts.section') + (chunkIndex + 1) + ' couldn\'t be re-fixed automatically - may need manual review', 'info'); } catch(e) {} }
+    if (_refixFallbackNotice && addToast) { try { addToast(t('toasts.section') + (chunkIndex + 1) + (" " + _alloW2T("doc_pipeline.ui.couldnt_be_re_fixed_automatically_may", "couldn't be re-fixed automatically - may need manual review")), 'info'); } catch(e) {} }
     warnLog(`[RefixChunk] Chunk ${chunkIndex + 1} re-fixed: score ${accepted.score}, weighted avg now ${newWeightedScore}`);
 
     // ── Emit refix event so live review panel updates ──
@@ -2687,11 +2687,11 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
             consecutiveRegressions++;
             if (consecutiveRegressions >= 2) {
               warnLog(`[Auto-fix] Pass ${fixPass + 1} REGRESSED (${_why}; AI: ${bestAiScore}→${newAiScore}, axe: ${bestAxeViolations}→${newAxeViolations}, EA: ${bestEaFailures}→${newEaFailures}) — ${consecutiveRegressions} consecutive reverts, stopping`);
-              if (addToast) addToast(`⚠️ Fix pass ${fixPass + 1} made things worse — reverted, stopping`, 'info');
+              if (addToast) addToast(_alloW2T("doc_pipeline.ui.fix_pass_made_things_worse_reverted", "⚠️ Fix pass {v1} made things worse — reverted, stopping", { v1: fixPass + 1 }), 'info');
               break;
             }
             warnLog(`[Auto-fix] Pass ${fixPass + 1} REGRESSED (${_why}; AI: ${bestAiScore}→${newAiScore}, axe: ${bestAxeViolations}→${newAxeViolations}, EA: ${bestEaFailures}→${newEaFailures}) — REVERTED, retrying`);
-            if (addToast) addToast(`⚠️ Fix pass ${fixPass + 1} made things worse — reverted, retrying`, 'info');
+            if (addToast) addToast(_alloW2T("doc_pipeline.ui.fix_pass_made_things_worse_reverted_2", "⚠️ Fix pass {v1} made things worse — reverted, retrying", { v1: fixPass + 1 }), 'info');
             continue;
           }
           consecutiveRegressions = 0;
@@ -2783,8 +2783,8 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
             warnLog(`[Auto-fix] Pass ${fixPass + 1}: AI verification ${_reAuditSkipped ? 'skipped this pass (no AI chunk applied)' : 'unavailable this pass (audit failed)'} — ${_reAxeUsable ? 'axe ' + newAxeViolations + ' violation(s)' : 'axe ALSO unavailable this pass'}, ${_reEaUsable ? 'Equal Access ' + newEaFailures + ' failure(s)' : 'Equal Access unavailable'}; not treating as three-engine clean`);
             // (2026-11-09) A skipped re-audit is not an outage: the AI changed nothing this pass, so there was nothing to re-check.
             if (_reAxeUsable && newAxeViolations === 0 && addToast) addToast(_reAuditSkipped
-              ? `Fix pass ${fixPass + 1}: the AI changed nothing to re-check; axe-core reports no problems, continuing`
-              : `⚠️ Fix pass ${fixPass + 1}: AI verification unavailable — axe-only clean, continuing`, 'info');
+              ? _alloW2T("doc_pipeline.ui.fix_pass_the_ai_changed_nothing", "Fix pass {v1}: the AI changed nothing to re-check; axe-core reports no problems, continuing", { v1: fixPass + 1 })
+              : _alloW2T("doc_pipeline.ui.fix_pass_ai_verification_unavailable_axe", "⚠️ Fix pass {v1}: AI verification unavailable — axe-only clean, continuing", { v1: fixPass + 1 }), 'info');
           } else if (!_reAxeUsable || !_reEaUsable) {
             warnLog(`[Auto-fix] Pass ${fixPass + 1}: deterministic verification incomplete — ${_reAxeUsable ? 'axe ran' : 'axe unavailable'}, ${_reEaUsable ? 'Equal Access ran' : 'Equal Access unavailable'}; continuing without a verified-success claim`);
           } else if (_passEvidenceComplete && newAxeViolations === 0 && newEaFailures === 0 && newEaReviewFindings === 0 && (!reVerify.issues || reVerify.issues.length === 0)) {
@@ -3306,7 +3306,7 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
       // regenerate buttons (imgReport panel) still cover detailed recovery.
       if (_imageFailureCount >= 3 && !_silentMode && typeof addToast === 'function') {
         const _displayCount = _imageFailureCount >= 99 ? 'all' : String(_imageFailureCount);
-        addToast(`⚠ ${_displayCount} image${_imageFailureCount === 1 ? '' : 's'} couldn't be extracted or regenerated — the final HTML may have missing images. Check the image review panel to retry individually.`, 'warning');
+        addToast(_alloW2T("doc_pipeline.ui.image_couldnt_be_extracted_or_regenerated", "⚠ {v1} image{v2} couldn't be extracted or regenerated — the final HTML may have missing images. Check the image review panel to retry individually.", { v1: _displayCount, v2: _imageFailureCount === 1 ? '' : 's' }), 'warning');
       }
     return { extractedImages };
   };
@@ -3544,7 +3544,7 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
                           .map(pg => ({ pageNum: pg.pageNum, confidence: pg.ocrConfidence }));
                         if (_lowRescue.length) {
                           window.__lastOcrLowConfidencePages = (window.__lastOcrLowConfidencePages || []).concat(_lowRescue);
-                          if (typeof addToast === 'function') addToast(`⚠ ${_lowRescue.length} rescued page${_lowRescue.length === 1 ? '' : 's'} OCR'd at low confidence — verify the text is correct (review the Diff / fidelity panel).`, 'warning');
+                          if (typeof addToast === 'function') addToast(_alloW2T("doc_pipeline.ui.rescued_page_ocrd_at_low_confidence", "⚠ {v1} rescued page{v2} OCR'd at low confidence — verify the text is correct (review the Diff / fidelity panel).", { v1: _lowRescue.length, v2: _lowRescue.length === 1 ? '' : 's' }), 'warning');
                         }
                       }
                       updateProgress(1, `Recovered text from ${_adoptedRescue} image-only page(s) via OCR`);
@@ -3653,8 +3653,8 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
             // can keep the original on every page (common when the existing text was the cleaner winner and a
             // scale-2.0 re-scan is junkier), in which case nothing actually changed.
             if (typeof addToast === 'function') {
-              if (_adopted > 0) addToast(`🔄 Re-OCR'd ${_adopted} page${_adopted === 1 ? '' : 's'} — review the Diff to confirm the text is correct.`, 'info');
-              else addToast(`Re-OCR ran but the new scan was not cleaner than the existing text — kept the original.`, 'info');
+              if (_adopted > 0) addToast(_alloW2T("doc_pipeline.ui.re_ocrd_page_review_the_diff", "🔄 Re-OCR'd {v1} page{v2} — review the Diff to confirm the text is correct.", { v1: _adopted, v2: _adopted === 1 ? '' : 's' }), 'info');
+              else addToast(_alloW2T("doc_pipeline.ui.re_ocr_ran_but_the_new", "Re-OCR ran but the new scan was not cleaner than the existing text — kept the original."), 'info');
             }
           } else {
             warnLog('[ForceOCR] per-page re-OCR produced no text for the requested pages — keeping original');
@@ -4788,10 +4788,10 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
         warnLog(`[OCR reconcile] Tesseract ${tessResult.fullText.length} chars · Vision ${visionResult.fullText.length} chars · merged ${extractedText.length} chars · ${rec.disagreements.length} page disagreements`);
         window.__lastOcrLowConfidencePages = (rec && rec.lowConfidence) || []; // B5: per-page low OCR confidence (Tesseract mean), for the fidelity panel + the banner below
         if (typeof addToast === 'function' && rec.disagreements.length > 0) {
-          addToast(`OCR reconciled — ${rec.disagreements.length} page${rec.disagreements.length === 1 ? '' : 's'} where Tesseract & Vision disagree. Review in the fidelity panel.`, 'info');
+          addToast(_alloW2T("doc_pipeline.ui.ocr_reconciled_page_where_tesseract_vision", "OCR reconciled — {v1} page{v2} where Tesseract & Vision disagree. Review in the fidelity panel.", { v1: rec.disagreements.length, v2: rec.disagreements.length === 1 ? '' : 's' }), 'info');
         }
         if (typeof addToast === 'function' && rec.lowConfidence && rec.lowConfidence.length > 0) {
-          addToast(`⚠ ${rec.lowConfidence.length} page${rec.lowConfidence.length === 1 ? '' : 's'} OCR'd at low confidence — verify the text is correct (review the Diff / fidelity panel).`, 'warning');
+          addToast(_alloW2T("doc_pipeline.ui.page_ocrd_at_low_confidence_verify", "⚠ {v1} page{v2} OCR'd at low confidence — verify the text is correct (review the Diff / fidelity panel).", { v1: rec.lowConfidence.length, v2: rec.lowConfidence.length === 1 ? '' : 's' }), 'warning');
         }
       } else if (numChunks <= 1 && effectivePageCount <= 2) {
         // Very short PDF (1-2 pages): single extraction pass is safe
@@ -6849,7 +6849,7 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
           }
           if (fixCount > 0) {
             warnLog(`[PDF Fix] Grammar/spelling: fixed ${fixCount}/${allCorrections.size} issues across ${grammarChunks.length} sections`);
-            if (addToast) addToast(`✏️ Fixed ${fixCount} spelling/grammar issue${fixCount > 1 ? 's' : ''}`, 'success');
+            if (addToast) addToast(_alloW2T("doc_pipeline.ui.fixed_spelling_grammar_issue", "✏️ Fixed {v1} spelling/grammar issue{v2}", { v1: fixCount, v2: fixCount > 1 ? 's' : '' }), 'success');
           }
         }
       } catch(gramErr) { warnLog('[PDF Fix] Grammar check failed (non-blocking):', gramErr); }
@@ -7118,7 +7118,7 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
 
         if (aiFixCount > 0) {
           warnLog(`[PDF Fix] Applied ${aiFixCount} deterministic accessibility fixes`);
-          if (addToast) addToast(`🔧 Auto-fixed ${aiFixCount} accessibility issues`, 'success');
+          if (addToast) addToast(_alloW2T("doc_pipeline.ui.auto_fixed_accessibility_issues", "🔧 Auto-fixed {v1} accessibility issues", { v1: aiFixCount }), 'success');
         }
       }
 
@@ -8081,7 +8081,7 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
               warnLog(`[Integrity] In-order coverage ${integrityCoverage}% is below 97%, but the source content is PRESENT (routed to the "Preserved source content" box) — placement, not loss; the placement note below covers it.`);
             }
           } else if (!_silentMode && integrityCoverage >= 98) {
-            addToast(`✅ Content integrity: ${integrityCoverage}% of source characters present`, 'success');
+            addToast(_alloW2T("doc_pipeline.ui.content_integrity_of_source_characters_prese", "✅ Content integrity: {v1}% of source characters present", { v1: integrityCoverage }), 'success');
           }
           // R2 (2026-07-03): flag ONLY passages that genuinely could NOT be placed — the orphans gathered
           // in the "Preserved source content" box. The earlier P2-d counted EVERY data-source-restored,
@@ -8624,7 +8624,7 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
           }));
           if (typeof addToast === 'function') {
             const failCount = _srcMissing.length + _aiDropped.length;
-            addToast('⚠️ ' + failCount + ' image' + (failCount === 1 ? '' : 's') + ' failed to reinsert — review in the fidelity panel.', 'warning');
+            addToast('⚠️ ' + failCount + (" " + _alloW2T("doc_pipeline.ui.image", "image")) + (failCount === 1 ? '' : 's') + (" " + _alloW2T("doc_pipeline.ui.failed_to_reinsert_review_in_the", "failed to reinsert — review in the fidelity panel.")), 'warning');
           }
           // The toast is gone by the time anyone reads a report, which said nothing (keyless ballot, 2026-11-05: the oval that shows voters how to mark).
           if (_srcMissing.length) _structuralFidelityNotes.push({ kind: 'imageNotReproduced', caution: true, msg: _srcMissing.length + (_srcMissing.length === 1 ? ' picture' : ' pictures') + ' could not be taken from the page, so a written description stands in. Check the description against the original, especially if the picture shows how to do something.' });
@@ -9118,13 +9118,13 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
             // manually export the project file.
             warnLog('[MultiSession] Auto-save rejected:', saveErr && saveErr.message, saveErr);
             if (!_silentMode && typeof addToast === 'function') {
-              addToast(t('toasts.couldn_save_progress_pages') + _pageRange[0] + '-' + _pageRange[1] + " to browser storage (" + (saveErr && saveErr.message ? saveErr.message : 'quota or permission error') + "). Please export the project file manually so you don't lose this range.", 'warning');
+              addToast(t('toasts.couldn_save_progress_pages') + _pageRange[0] + '-' + _pageRange[1] + (" " + _alloW2T("doc_pipeline.ui.to_browser_storage", "to browser storage (")) + (saveErr && saveErr.message ? saveErr.message : _alloW2T("doc_pipeline.ui.quota_or_permission_error", "quota or permission error")) + _alloW2T("doc_pipeline.ui.please_export_the_project_file_manually", "). Please export the project file manually so you don't lose this range."), 'warning');
             }
           });
         } catch (e) {
           warnLog('[MultiSession] Auto-save failed:', e && e.message);
           if (!_silentMode && typeof addToast === 'function') {
-            addToast(t('toasts.couldn_save_progress_pages') + _pageRange[0] + '-' + _pageRange[1] + " (" + (e && e.message ? e.message : 'unknown error') + "). Export the project file manually to preserve this range.", 'warning');
+            addToast(t('toasts.couldn_save_progress_pages') + _pageRange[0] + '-' + _pageRange[1] + " (" + (e && e.message ? e.message : _alloW2T("doc_pipeline.ui.unknown_error", "unknown error")) + _alloW2T("doc_pipeline.ui.export_the_project_file_manually_to", "). Export the project file manually to preserve this range."), 'warning');
           }
         }
       }
@@ -9156,7 +9156,7 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
         // "remediated" headline that contradicts the red integrity error + the failure sound
         // (the audio already distinguishes this case; the visible toast must too). This is the
         // literal "doesn't work every time" trap: the teacher acts on the last/loudest message.
-        addToast(`⚠️ Score ${beforeScore} → ${finalAfterScore}${fixNote}, but some source text may be missing — review the Diff before distributing.`, 'warning');
+        addToast(_alloW2T("doc_pipeline.ui.score_but_some_source_text_may", "⚠️ Score {v1} → {v2}{v3}, but some source text may be missing — review the Diff before distributing.", { v1: beforeScore, v2: finalAfterScore, v3: fixNote }), 'warning');
         try { window.remediationAudio && window.remediationAudio.error(); } catch(e) {}
       } else if (_toastBranch === 'ai-incomplete') {
         // The AI semantic audit was throttle-degraded → finalAfterScore is a deterministic structural-only
@@ -9164,27 +9164,27 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
         // (deterministic-only) is not the same methodology, so the +gain is not meaningful. Mirror the
         // neutral headline; no "remediated!" claim and no success chord. (score-blend-degraded-1, 2026-06-21)
         const _estNote = Number.isFinite(_estimatedMinimumScore) ? ` Estimated minimum from the last successful AI audit: ${_estimatedMinimumScore}/100.` : '';
-        addToast(`⚠️ Structural/automated checks: ${finalAfterScore}/100 — but the AI semantic audit was throttled and didn't finish${fixNote}.${_estNote} Use “Complete final audit” in the verification panel to finish the AI check when the service is calm — it re-audits only, and keeps everything already done.`, 'warning');
+        addToast(_alloW2T("doc_pipeline.ui.structural_automated_checks_100_but_the", "⚠️ Structural/automated checks: {v1}/100 — but the AI semantic audit was throttled and didn't finish{v2}.{v3} Use “Complete final audit” in the verification panel to finish the AI check when the service is calm — it re-audits only, and keeps everything already done.", { v1: finalAfterScore, v2: fixNote, v3: _estNote }), 'warning');
         try { window.remediationAudio && window.remediationAudio.refixSuccess(); } catch(e) {}
       } else if (_toastBranch === 'sliced-baseline') {
         // The BEFORE audit was a page-slice approximation (the whole-document audit failed), so
         // beforeScore and the whole-document finalAfterScore are NOT the same methodology — the
         // +gain is not a clean apples-to-apples delta. Report it neutrally; no "remediated!" claim
         // and no success chord. (sliced-baseline-delta, 2026-06-29)
-        addToast(`PDF processed: ${beforeScore} → ${finalAfterScore}${fixNote}. The 'before' score was a page-slice approximation, so this change is approximate — review the Diff before distributing.`, 'info');
+        addToast(_alloW2T("doc_pipeline.ui.pdf_processed_the_before_score_was", "PDF processed: {v1} → {v2}{v3}. The 'before' score was a page-slice approximation, so this change is approximate — review the Diff before distributing.", { v1: beforeScore, v2: finalAfterScore, v3: fixNote }), 'info');
         try { window.remediationAudio && window.remediationAudio.refixSuccess(); } catch(e) {}
       } else if (_toastBranch === 'success') {
-        addToast(`✅ PDF remediated and fully verified! Score: ${beforeDisplay} → ${finalAfterScore}${gainNote}${fixNote}`, 'success');
+        addToast(_alloW2T("doc_pipeline.ui.pdf_remediated_and_fully_verified_score", "✅ PDF remediated and fully verified! Score: {v1} → {v2}{v3}{v4}", { v1: beforeDisplay, v2: finalAfterScore, v3: gainNote, v4: fixNote }), 'success');
         try { window.remediationAudio && window.remediationAudio.sessionComplete(); } catch(e) {}
       } else if (_toastBranch === 'expert-review') {
         // M4 (2026-07-03): score is high but a fidelity concern (garbled OCR, low alt quality, a dropped
         // link/table, a changed number) set needsExpertReview WITHOUT an integrityWarning, so the branches
         // above missed it. Don't play the victory chord or a green "remediated!" the teacher acts on as
         // done — route to the neutral/actionable toast + non-triumphant sound, like the integrity branch.
-        addToast(`Score ${beforeScore} → ${finalAfterScore}${fixNote} — but this document needs an expert review before distributing (see the fidelity notes).`, 'warning');
+        addToast(_alloW2T("doc_pipeline.ui.score_but_this_document_needs_an", "Score {v1} → {v2}{v3} — but this document needs an expert review before distributing (see the fidelity notes).", { v1: beforeScore, v2: finalAfterScore, v3: fixNote }), 'warning');
         try { window.remediationAudio && window.remediationAudio.refixSuccess(); } catch(e) {}
       } else if (_toastBranch === 'improved') {
-        addToast(`⚠️ PDF improved: ${beforeScore} → ${finalAfterScore}${fixNote}. Some issues may need manual review.`, 'info');
+        addToast(_alloW2T("doc_pipeline.ui.pdf_improved_some_issues_may_need", "⚠️ PDF improved: {v1} → {v2}{v3}. Some issues may need manual review.", { v1: beforeScore, v2: finalAfterScore, v3: fixNote }), 'info');
         // Audio: partial-success plays the complete chord (the integrityWarning case is handled
         // by the first branch above, so this path is always the clean one).
         try { window.remediationAudio && window.remediationAudio.refixSuccess(); } catch(e) {}
@@ -9361,7 +9361,7 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
       }
       setPdfFixLoading(false);
       setPdfFixStep('');
-      addToast(t('toasts.pdf_remediation_failed') + (err.message || 'Unknown error'), 'error');
+      addToast(t('toasts.pdf_remediation_failed') + (err.message || _alloW2T("doc_pipeline.ui.unknown_error_2", "Unknown error")), 'error');
       // Audio: descending minor tone signals pipeline failure
       try { window.remediationAudio && window.remediationAudio.error(); } catch(e) {}
       // Failure contract (ChatGPT review 2026-07-10, finding 2): RETHROW after the UI handling.

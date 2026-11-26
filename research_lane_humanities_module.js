@@ -1,3 +1,22 @@
+var _alloE2PropT = null;
+function _alloE2T(key, fallback, params) {
+  var fn = (typeof _alloE2PropT === "function" ? _alloE2PropT : null) || (typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try {
+      val = params !== void 0 ? fn(key, params) : fn(key);
+    } catch (_) {
+      val = null;
+    }
+  }
+  var out = typeof val === "string" && val.trim() && val !== key ? val : fallback;
+  if (params && typeof params === "object" && typeof out === "string") {
+    Object.keys(params).forEach(function(name) {
+      out = out.split("{" + name + "}").join(String(params[name]));
+    });
+  }
+  return out;
+}
 (function initResearchLaneHumanities(retriesLeft) {
   "use strict";
   if (typeof window === "undefined") return;
@@ -68,15 +87,15 @@
   var STAGES = [
     {
       key: "frame_question",
-      label: "Frame the Question",
+      label: _alloE2T("humanities.ui.frame_the_question", "Frame the Question"),
       icon: "\u2753",
-      shortLabel: "Frame",
+      shortLabel: _alloE2T("humanities.ui.frame", "Frame"),
       color: "#be185d",
       loopBackTargets: []
     },
     {
       key: "sift_triage",
-      label: "SIFT Triage",
+      label: _alloE2T("humanities.ui.sift_triage", "SIFT Triage"),
       icon: "\u{1F50D}",
       shortLabel: "SIFT",
       color: "#be123c",
@@ -84,33 +103,33 @@
     },
     {
       key: "counter_framings",
-      label: "Counter-Framings",
+      label: _alloE2T("humanities.ui.counter_framings", "Counter-Framings"),
       icon: "\u{1F94B}",
-      shortLabel: "Framings",
+      shortLabel: _alloE2T("humanities.ui.framings", "Framings"),
       color: "#9f1239",
       loopBackTargets: ["frame_question", "sift_triage"]
     },
     {
       key: "warrant_lab",
-      label: "Warrant Lab",
+      label: _alloE2T("humanities.ui.warrant_lab", "Warrant Lab"),
       icon: "\u2696\uFE0F",
-      shortLabel: "Warrant",
+      shortLabel: _alloE2T("humanities.ui.warrant", "Warrant"),
       color: "#a21caf",
       loopBackTargets: ["frame_question", "sift_triage", "counter_framings"]
     },
     {
       key: "positionality_reckoning",
-      label: "Positionality Reckoning",
+      label: _alloE2T("humanities.ui.positionality_reckoning", "Positionality Reckoning"),
       icon: "\u{1F9ED}",
-      shortLabel: "Position",
+      shortLabel: _alloE2T("humanities.ui.position", "Position"),
       color: "#7c3aed",
       loopBackTargets: ["frame_question", "sift_triage", "counter_framings", "warrant_lab"]
     },
     {
       key: "genre_composition",
-      label: "Compose the Artifact",
+      label: _alloE2T("humanities.ui.compose_the_artifact", "Compose the Artifact"),
       icon: "\u{1F4E2}",
-      shortLabel: "Compose",
+      shortLabel: _alloE2T("humanities.ui.compose", "Compose"),
       color: "#6d28d9",
       loopBackTargets: ["frame_question", "sift_triage", "counter_framings", "warrant_lab", "positionality_reckoning"]
     }
@@ -123,79 +142,79 @@
     STAGE_BY_KEY[s.key] = s;
   });
   var LOOPBACK_CHIPS = [
-    { id: "source_failed_SIFT", label: "A source did not pass SIFT", icon: "\u{1F6AB}" },
-    { id: "source_corroboration_collapsed", label: "Independent coverage did not confirm", icon: "\u{1F50E}" },
-    { id: "original_context_changed_meaning", label: "Tracing to original changed the meaning", icon: "\u{1F9F5}" },
-    { id: "framing_destabilized_argument", label: "A framing destabilized my warrant", icon: "\u{1F94B}" },
-    { id: "positionality_shift", label: "My standpoint shifted", icon: "\u{1F9ED}" },
-    { id: "absent_voice_surfaced", label: "An absent voice changed the question", icon: "\u{1F4AC}" },
-    { id: "warrant_could_not_bridge", label: "My warrant could not bridge evidence to claim", icon: "\u2696\uFE0F" },
-    { id: "qualifier_too_broad", label: "My qualifier was too broad", icon: "\u{1F4CF}" },
-    { id: "rebuttal_did_not_answer_framing", label: "My rebuttal did not answer the framing", icon: "\u{1F501}" },
-    { id: "genre_audience_mismatch", label: "Genre and audience mismatched", icon: "\u{1F4D6}" },
-    { id: "foreclosure_widened", label: "I noticed more I cannot speak to", icon: "\u{1F576}\uFE0F" },
-    { id: "standpoint_obscuring_revealed", label: "My standpoint obscured something", icon: "\u{1F575}\uFE0F" },
-    { id: "foregrounding_reconsidered", label: "I reconsidered what I foreground", icon: "\u{1F441}\uFE0F" },
-    { id: "other", label: "Other (I will explain)", icon: "\u{1F4AC}" }
+    { id: "source_failed_SIFT", label: _alloE2T("humanities.ui.a_source_did_not_pass_sift", "A source did not pass SIFT"), icon: "\u{1F6AB}" },
+    { id: "source_corroboration_collapsed", label: _alloE2T("humanities.ui.independent_coverage_did_not_confirm", "Independent coverage did not confirm"), icon: "\u{1F50E}" },
+    { id: "original_context_changed_meaning", label: _alloE2T("humanities.ui.tracing_to_original_changed_the_meaning", "Tracing to original changed the meaning"), icon: "\u{1F9F5}" },
+    { id: "framing_destabilized_argument", label: _alloE2T("humanities.ui.a_framing_destabilized_my_warrant", "A framing destabilized my warrant"), icon: "\u{1F94B}" },
+    { id: "positionality_shift", label: _alloE2T("humanities.ui.my_standpoint_shifted", "My standpoint shifted"), icon: "\u{1F9ED}" },
+    { id: "absent_voice_surfaced", label: _alloE2T("humanities.ui.an_absent_voice_changed_the_question", "An absent voice changed the question"), icon: "\u{1F4AC}" },
+    { id: "warrant_could_not_bridge", label: _alloE2T("humanities.ui.my_warrant_could_not_bridge_evidence", "My warrant could not bridge evidence to claim"), icon: "\u2696\uFE0F" },
+    { id: "qualifier_too_broad", label: _alloE2T("humanities.ui.my_qualifier_was_too_broad", "My qualifier was too broad"), icon: "\u{1F4CF}" },
+    { id: "rebuttal_did_not_answer_framing", label: _alloE2T("humanities.ui.my_rebuttal_did_not_answer_the", "My rebuttal did not answer the framing"), icon: "\u{1F501}" },
+    { id: "genre_audience_mismatch", label: _alloE2T("humanities.ui.genre_and_audience_mismatched", "Genre and audience mismatched"), icon: "\u{1F4D6}" },
+    { id: "foreclosure_widened", label: _alloE2T("humanities.ui.i_noticed_more_i_cannot_speak", "I noticed more I cannot speak to"), icon: "\u{1F576}\uFE0F" },
+    { id: "standpoint_obscuring_revealed", label: _alloE2T("humanities.ui.my_standpoint_obscured_something", "My standpoint obscured something"), icon: "\u{1F575}\uFE0F" },
+    { id: "foregrounding_reconsidered", label: _alloE2T("humanities.ui.i_reconsidered_what_i_foreground", "I reconsidered what I foreground"), icon: "\u{1F441}\uFE0F" },
+    { id: "other", label: _alloE2T("humanities.ui.other_i_will_explain", "Other (I will explain)"), icon: "\u{1F4AC}" }
   ];
   var FRAMING_TAXONOMY = [
     {
       id: "structural_economic",
-      label: "Structural / economic",
+      label: _alloE2T("humanities.ui.structural_economic", "Structural / economic"),
       oneLineCue: "How does the distribution of wealth, labor, or markets shape this?",
       semanticAnchorWhitelist: ["class", "labor", "capital", "wage", "market", "distribution", "wealth", "inequality", "employer", "worker", "income", "rent", "price"]
     },
     {
       id: "cultural_memory",
-      label: "Cultural memory",
+      label: _alloE2T("humanities.ui.cultural_memory", "Cultural memory"),
       oneLineCue: "What story is being told here, and who decides which version persists?",
       semanticAnchorWhitelist: ["remembered", "commemorate", "memorial", "forget", "narrative", "story", "identity", "tradition", "heritage", "myth", "legacy", "monument"]
     },
     {
       id: "legal_institutional",
-      label: "Legal / institutional",
+      label: _alloE2T("humanities.ui.legal_institutional", "Legal / institutional"),
       oneLineCue: "What rule, statute, or institutional procedure organizes this?",
       semanticAnchorWhitelist: ["statute", "ruling", "court", "precedent", "regulation", "jurisdiction", "charter", "law", "policy", "procedure", "institution", "code"]
     },
     {
       id: "religious_traditional",
-      label: "Religious / traditional",
+      label: _alloE2T("humanities.ui.religious_traditional", "Religious / traditional"),
       oneLineCue: "What faith tradition, ritual, or sacred practice shapes how this is understood?",
       semanticAnchorWhitelist: ["ritual", "doctrine", "scripture", "sacred", "congregation", "faith", "observance", "tradition", "belief", "community", "elder", "ceremony"]
     },
     {
       id: "lived_experience",
-      label: "Lived experience",
+      label: _alloE2T("humanities.ui.lived_experience", "Lived experience"),
       oneLineCue: "What does this look like from the inside, day to day?",
       semanticAnchorWhitelist: ["daily", "lived", "felt", "experienced", "embodied", "navigated", "encountered", "everyday", "routine", "habit", "bodily", "direct"]
     },
     {
       id: "comparative_international",
-      label: "Comparative / transnational",
+      label: _alloE2T("humanities.ui.comparative_transnational", "Comparative / transnational"),
       oneLineCue: "How does this look in a different place or across borders?",
       semanticAnchorWhitelist: ["across", "compared", "parallel", "transnational", "diaspora", "abroad", "treaty", "international", "border", "migrant", "elsewhere", "global"]
     },
     {
       id: "ecological",
-      label: "Ecological",
+      label: _alloE2T("humanities.ui.ecological", "Ecological"),
       oneLineCue: "What land, water, climate, or species relations shape this?",
       semanticAnchorWhitelist: ["ecosystem", "watershed", "species", "climate", "sustainable", "biodiverse", "habitat", "land", "water", "soil", "river", "forest", "wildlife"]
     },
     {
       id: "gender_kinship",
-      label: "Gender / kinship",
+      label: _alloE2T("humanities.ui.gender_kinship", "Gender / kinship"),
       oneLineCue: "What gendered or family / care relations organize this?",
       semanticAnchorWhitelist: ["family", "household", "gender", "care", "kin", "motherhood", "fatherhood", "queer", "women", "men", "children", "elder", "caregiver"]
     },
     {
       id: "racial_formation",
-      label: "Racial formation",
+      label: _alloE2T("humanities.ui.racial_formation", "Racial formation"),
       oneLineCue: "How is race or racialization shaping who counts in this story?",
       semanticAnchorWhitelist: ["race", "racial", "color", "racialized", "formed", "designation", "classification", "identity", "ancestry", "ethnic", "category", "difference"]
     },
     {
       id: "technological_infrastructural",
-      label: "Technological / infrastructural",
+      label: _alloE2T("humanities.ui.technological_infrastructural", "Technological / infrastructural"),
       oneLineCue: "What infrastructure, platform, or protocol mediates this?",
       semanticAnchorWhitelist: ["infrastructure", "network", "platform", "protocol", "system", "pipeline", "grid", "technology", "digital", "data", "code", "algorithm"]
     }
@@ -294,21 +313,21 @@
     "i thought about it"
   ];
   var STAKES_AUDIENCE_OPTIONS = [
-    { id: "school_community", label: "My school community" },
-    { id: "city", label: "My city or neighborhood" },
-    { id: "named_public", label: "A specific named public (e.g. local educators)" },
-    { id: "historical_record", label: "The historical record" },
-    { id: "policymakers", label: "Policymakers" }
+    { id: "school_community", label: _alloE2T("humanities.ui.my_school_community", "My school community") },
+    { id: "city", label: _alloE2T("humanities.ui.my_city_or_neighborhood", "My city or neighborhood") },
+    { id: "named_public", label: _alloE2T("humanities.ui.a_specific_named_public_e_g", "A specific named public (e.g. local educators)") },
+    { id: "historical_record", label: _alloE2T("humanities.ui.the_historical_record", "The historical record") },
+    { id: "policymakers", label: _alloE2T("humanities.ui.policymakers", "Policymakers") }
   ];
   var GENRE_OPTIONS = [
-    { id: "op_ed", label: "Op-ed", words: [400, 900] },
-    { id: "policy_memo", label: "Policy memo", words: [500, 1200] },
-    { id: "civic_action_statement", label: "Civic-action statement", words: [200, 500] },
-    { id: "exhibit_text", label: "Exhibit / display text", words: [60, 150] }
+    { id: "op_ed", label: _alloE2T("humanities.ui.op_ed", "Op-ed"), words: [400, 900] },
+    { id: "policy_memo", label: _alloE2T("humanities.ui.policy_memo", "Policy memo"), words: [500, 1200] },
+    { id: "civic_action_statement", label: _alloE2T("humanities.ui.civic_action_statement", "Civic-action statement"), words: [200, 500] },
+    { id: "exhibit_text", label: _alloE2T("humanities.ui.exhibit_display_text", "Exhibit / display text"), words: [60, 150] }
   ];
   var HUMANITIES_METHOD_GUIDANCE = {
     humanistic_interpretation: {
-      label: "Humanistic Interpretation",
+      label: _alloE2T("humanities.ui.humanistic_interpretation", "Humanistic Interpretation"),
       purpose: "Interpret texts, images, events, or cultural artifacts without collapsing meaning into a single final answer.",
       questionStems: [
         "How does this artifact or account construct meaning for different audiences?",
@@ -318,7 +337,7 @@
       ethics: "Represent sources in context, distinguish your interpretation from a creator\u2019s intent, and state what your position cannot speak for."
     },
     community_qualitative: {
-      label: "Community & Qualitative Inquiry",
+      label: _alloE2T("humanities.ui.community_qualitative_inquiry", "Community & Qualitative Inquiry"),
       purpose: "Investigate lived experience and community perspectives while treating accounts as situated evidence, not universal proof.",
       questionStems: [
         "How do differently situated people describe or experience this issue?",
@@ -328,7 +347,7 @@
       ethics: "Current workflow: use public or teacher-approved accounts. Do not collect or upload identifiable interviews, images, or recordings without informed consent and an approved safeguarding plan."
     },
     civic_policy: {
-      label: "Civic & Policy Inquiry",
+      label: _alloE2T("humanities.ui.civic_policy_inquiry", "Civic & Policy Inquiry"),
       purpose: "Examine a public choice through evidence, institutions, stakeholder interests, power, consequences, and feasible alternatives.",
       questionStems: [
         "Who benefits, who bears costs, and who has decision-making power under the current policy?",
@@ -338,7 +357,7 @@
       ethics: "Name who is affected but missing from the record, avoid presenting advocacy as neutral description, and make uncertainty and value judgments explicit."
     },
     creative_cultural: {
-      label: "Creative & Cultural Inquiry",
+      label: _alloE2T("humanities.ui.creative_cultural_inquiry", "Creative & Cultural Inquiry"),
       purpose: "Study how form, medium, audience, context, and cultural position shape what an artifact does and what readings it permits.",
       questionStems: [
         "How do formal choices in this artifact shape attention, feeling, or interpretation?",
@@ -377,11 +396,11 @@
     "other_freetext"
   ];
   var EPISTEMIC_STATUS_OPTIONS = [
-    { id: "distant", label: "Distant \u2014 no direct relationship" },
-    { id: "kin", label: "Kin \u2014 family / close relationship" },
-    { id: "community_member", label: "Community member" },
-    { id: "invited", label: "Invited \u2014 asked to speak on this" },
-    { id: "self_appointed", label: "Self-appointed \u2014 I chose this without invitation" }
+    { id: "distant", label: _alloE2T("humanities.ui.distant_no_direct_relationship", "Distant \u2014 no direct relationship") },
+    { id: "kin", label: _alloE2T("humanities.ui.kin_family_close_relationship", "Kin \u2014 family / close relationship") },
+    { id: "community_member", label: _alloE2T("humanities.ui.community_member", "Community member") },
+    { id: "invited", label: _alloE2T("humanities.ui.invited_asked_to_speak_on_this", "Invited \u2014 asked to speak on this") },
+    { id: "self_appointed", label: _alloE2T("humanities.ui.self_appointed_i_chose_this_without", "Self-appointed \u2014 I chose this without invitation") }
   ];
   var EXEMPLAR_PAIRS = {
     frame_question: {
@@ -1287,7 +1306,7 @@
     contestability_probe: {
       id: "contestability_probe",
       stage: "frame_question",
-      label: "Probe my question for contestability",
+      label: _alloE2T("humanities.ui.probe_my_question_for_contestability", "Probe my question for contestability"),
       gateCheck: contestabilityProbeGate,
       buildPrompt: contestabilityProbePrompt,
       validate: contestabilityProbeValidate
@@ -1295,7 +1314,7 @@
     source_lateral_probe: {
       id: "source_lateral_probe",
       stage: "sift_triage",
-      label: "Probe a source laterally",
+      label: _alloE2T("humanities.ui.probe_a_source_laterally", "Probe a source laterally"),
       gateCheck: sourceLateralProbeGate,
       buildPrompt: sourceLateralProbePrompt,
       validate: sourceLateralProbeValidate
@@ -1303,7 +1322,7 @@
     counter_framing_voicer: {
       id: "counter_framing_voicer",
       stage: "counter_framings",
-      label: "Surface a framing I have not used",
+      label: _alloE2T("humanities.ui.surface_a_framing_i_have_not", "Surface a framing I have not used"),
       gateCheck: counterFramingVoicerGate,
       buildPrompt: counterFramingVoicerPrompt,
       validate: counterFramingVoicerValidate
@@ -1311,7 +1330,7 @@
     warrant_questioner: {
       id: "warrant_questioner",
       stage: "warrant_lab",
-      label: "Pressure-test my warrant",
+      label: _alloE2T("humanities.ui.pressure_test_my_warrant", "Pressure-test my warrant"),
       gateCheck: warrantQuestionerGate,
       buildPrompt: warrantQuestionerPrompt,
       validate: warrantQuestionerValidate
@@ -1319,7 +1338,7 @@
     no_ai_stage_sentinel: {
       id: "no_ai_stage_sentinel",
       stage: "positionality_reckoning",
-      label: "NO AI here by design",
+      label: _alloE2T("humanities.ui.no_ai_here_by_design", "NO AI here by design"),
       gateCheck: noAiStageSentinelGate,
       buildPrompt: function() {
         return "";
@@ -1331,7 +1350,7 @@
     standpoint_mirror: {
       id: "standpoint_mirror",
       stage: "genre_composition",
-      label: "Mirror my standpoint against my draft",
+      label: _alloE2T("humanities.ui.mirror_my_standpoint_against_my_draft", "Mirror my standpoint against my draft"),
       gateCheck: standpointMirrorGate,
       buildPrompt: standpointMirrorPrompt,
       validate: standpointMirrorValidate
@@ -1381,7 +1400,7 @@
             onClick: function() {
               if (typeof onJump === "function") onJump(s.key);
             },
-            "aria-label": s.label + (isActive ? " (current)" : "") + (hasWork ? " (has work)" : ""),
+            "aria-label": s.label + (isActive ? " " + _alloE2T("humanities.ui.current", "(current)") : "") + (hasWork ? " " + _alloE2T("humanities.ui.has_work", "(has work)") : ""),
             "aria-current": isActive ? "step" : void 0,
             style: {
               position: "absolute",
@@ -1487,7 +1506,7 @@
           /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, idx + 1 + ". "),
           /* @__PURE__ */ React.createElement("span", null, s.shortLabel),
           hasWork && /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2713"),
-          hasWork && /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " (has work)")
+          hasWork && /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " ", _alloE2T("humanities.ui.has_work", "(has work)"))
         );
       })
     ), /* @__PURE__ */ React.createElement(
@@ -1499,7 +1518,7 @@
         "aria-valuemin": 0,
         "aria-valuemax": STAGES.length,
         "aria-valuenow": startedCount,
-        "aria-valuetext": startedCount + " of " + STAGES.length + " stages started, currently on " + (activeObj ? activeObj.label : activeStage),
+        "aria-valuetext": startedCount + (" " + _alloE2T("humanities.ui.of", "of") + " ") + STAGES.length + (" " + _alloE2T("humanities.ui.stages_started_currently_on", "stages started, currently on") + " ") + (activeObj ? activeObj.label : activeStage),
         style: { height: "6px", width: "100%", borderRadius: "999px", background: "#e2e8f0", overflow: "hidden" }
       },
       /* @__PURE__ */ React.createElement("div", { style: {
@@ -1808,7 +1827,7 @@
             });
           }
         }
-      ), reasonHint && /* @__PURE__ */ React.createElement("p", { "data-exemplar-feedback": "true", role: "status", "aria-live": "polite", style: { margin: "6px 0 0", fontSize: "11px", fontWeight: 700, color: "#b91c1c" } }, reasonHint), /* @__PURE__ */ React.createElement("p", { style: { margin: "6px 0 0", fontSize: "11px", color: "#78350f", fontStyle: "italic" } }, "Reasoning must be \u2265", floors.exemplarReason, " chars AND mention something from the criterion AND the strong example."), /* @__PURE__ */ React.createElement(
+      ), reasonHint && /* @__PURE__ */ React.createElement("p", { "data-exemplar-feedback": "true", role: "status", "aria-live": "polite", style: { margin: "6px 0 0", fontSize: "11px", fontWeight: 700, color: "#b91c1c" } }, reasonHint), /* @__PURE__ */ React.createElement("p", { style: { margin: "6px 0 0", fontSize: "11px", color: "#78350f", fontStyle: "italic" } }, _alloE2T("humanities.ui.reasoning_must_be", "Reasoning must be \u2265"), floors.exemplarReason, " ", _alloE2T("humanities.ui.chars_and_mention_something_from_the", "chars AND mention something from the criterion AND the strong example.")), /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -2004,7 +2023,7 @@
         alignItems: "center",
         gap: "10px",
         flexWrap: "wrap"
-      } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { fontSize: "20px" } }, "\u{1F9ED}"), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: "200px" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", fontWeight: 800, color: "#9d174d" } }, t("humanities.positionality_card_title") || "Standpoint", " v" + (ps.length || 1), pos.staleLabel && /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "6px", color: "#b45309", fontWeight: 800, fontSize: "10px" } }, t("humanities.positionality_stale") || "(stale \u2014 re-version)")), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", color: "#831843", marginTop: "2px", lineHeight: 1.5 } }, displayText && displayText.length > 140 ? displayText.slice(0, 140) + "\u2026" : displayText), (visibility || obscuring) && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", fontSize: "10px", color: "#9d174d" } }, visibility && /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("strong", null, "see:"), " ", visibility.length > 50 ? visibility.slice(0, 50) + "\u2026" : visibility, " "), obscuring && /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "6px" } }, /* @__PURE__ */ React.createElement("strong", null, "miss:"), " ", obscuring.length > 50 ? obscuring.slice(0, 50) + "\u2026" : obscuring)), epi && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "2px", fontSize: "10px", color: "#9d174d" } }, /* @__PURE__ */ React.createElement("strong", null, "epistemic:"), " ", epi)), editable && /* @__PURE__ */ React.createElement(
+      } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { fontSize: "20px" } }, "\u{1F9ED}"), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: "200px" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", fontWeight: 800, color: "#9d174d" } }, t("humanities.positionality_card_title") || "Standpoint", " v" + (ps.length || 1), pos.staleLabel && /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "6px", color: "#b45309", fontWeight: 800, fontSize: "10px" } }, t("humanities.positionality_stale") || "(stale \u2014 re-version)")), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", color: "#831843", marginTop: "2px", lineHeight: 1.5 } }, displayText && displayText.length > 140 ? displayText.slice(0, 140) + "\u2026" : displayText), (visibility || obscuring) && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", fontSize: "10px", color: "#9d174d" } }, visibility && /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("humanities.ui.see", "see:")), " ", visibility.length > 50 ? visibility.slice(0, 50) + "\u2026" : visibility, " "), obscuring && /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "6px" } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("humanities.ui.miss", "miss:")), " ", obscuring.length > 50 ? obscuring.slice(0, 50) + "\u2026" : obscuring)), epi && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "2px", fontSize: "10px", color: "#9d174d" } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("humanities.ui.epistemic", "epistemic:")), " ", epi)), editable && /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -2144,21 +2163,21 @@
     };
     var inputStyle = { width: "100%", boxSizing: "border-box", marginTop: "3px", padding: "6px 8px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "11px", fontFamily: "inherit" };
     var labelStyle = { display: "block", fontSize: "10px", fontWeight: 800, color: "#475569" };
-    return /* @__PURE__ */ React.createElement("details", { "data-humanities-source-context": "true", style: { borderBottom: "1px solid #f3e8ff", background: "#faf5ff" } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", padding: "9px 10px", fontSize: "11px", fontWeight: 800, color: "#6b21a8" } }, "Source context, transmission, and cultural authority"), /* @__PURE__ */ React.createElement("div", { style: { padding: "0 10px 11px", display: "grid", gap: "9px" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: "8px" } }, /* @__PURE__ */ React.createElement("label", { style: labelStyle }, "What kind of relationship does this source have to the subject?", /* @__PURE__ */ React.createElement("select", { value: context.relationshipType || "", onChange: function(e) {
+    return /* @__PURE__ */ React.createElement("details", { "data-humanities-source-context": "true", style: { borderBottom: "1px solid #f3e8ff", background: "#faf5ff" } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", padding: "9px 10px", fontSize: "11px", fontWeight: 800, color: "#6b21a8" } }, _alloE2T("humanities.ui.source_context_transmission_and_cultural_aut", "Source context, transmission, and cultural authority")), /* @__PURE__ */ React.createElement("div", { style: { padding: "0 10px 11px", display: "grid", gap: "9px" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: "8px" } }, /* @__PURE__ */ React.createElement("label", { style: labelStyle }, _alloE2T("humanities.ui.what_kind_of_relationship_does_this", "What kind of relationship does this source have to the subject?"), /* @__PURE__ */ React.createElement("select", { value: context.relationshipType || "", onChange: function(e) {
       updateContext("relationshipType", e.target.value);
-    }, style: inputStyle }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Choose one"), /* @__PURE__ */ React.createElement("option", { value: "primary_record" }, "Primary record / contemporaneous artifact"), /* @__PURE__ */ React.createElement("option", { value: "scholarship" }, "Scholarship / later analysis"), /* @__PURE__ */ React.createElement("option", { value: "testimony" }, "Testimony / lived account"), /* @__PURE__ */ React.createElement("option", { value: "creative_artifact" }, "Creative or cultural artifact"), /* @__PURE__ */ React.createElement("option", { value: "journalism" }, "Journalism / public reporting"), /* @__PURE__ */ React.createElement("option", { value: "other" }, "Other relationship"))), /* @__PURE__ */ React.createElement("label", { style: labelStyle }, "How does it relate to your current position?", /* @__PURE__ */ React.createElement("select", { value: context.inquiryRelationship || "", onChange: function(e) {
+    }, style: inputStyle }, /* @__PURE__ */ React.createElement("option", { value: "" }, _alloE2T("humanities.ui.choose_one", "Choose one")), /* @__PURE__ */ React.createElement("option", { value: "primary_record" }, _alloE2T("humanities.ui.primary_record_contemporaneous_artifact", "Primary record / contemporaneous artifact")), /* @__PURE__ */ React.createElement("option", { value: "scholarship" }, _alloE2T("humanities.ui.scholarship_later_analysis", "Scholarship / later analysis")), /* @__PURE__ */ React.createElement("option", { value: "testimony" }, _alloE2T("humanities.ui.testimony_lived_account", "Testimony / lived account")), /* @__PURE__ */ React.createElement("option", { value: "creative_artifact" }, _alloE2T("humanities.ui.creative_or_cultural_artifact", "Creative or cultural artifact")), /* @__PURE__ */ React.createElement("option", { value: "journalism" }, _alloE2T("humanities.ui.journalism_public_reporting", "Journalism / public reporting")), /* @__PURE__ */ React.createElement("option", { value: "other" }, _alloE2T("humanities.ui.other_relationship", "Other relationship")))), /* @__PURE__ */ React.createElement("label", { style: labelStyle }, _alloE2T("humanities.ui.how_does_it_relate_to_your", "How does it relate to your current position?"), /* @__PURE__ */ React.createElement("select", { value: context.inquiryRelationship || "", onChange: function(e) {
       updateContext("inquiryRelationship", e.target.value);
-    }, style: inputStyle }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Choose one"), /* @__PURE__ */ React.createElement("option", { value: "supports" }, "Supports"), /* @__PURE__ */ React.createElement("option", { value: "complicates" }, "Complicates"), /* @__PURE__ */ React.createElement("option", { value: "challenges" }, "Challenges"), /* @__PURE__ */ React.createElement("option", { value: "background" }, "Provides background")))), /* @__PURE__ */ React.createElement("label", { style: labelStyle }, "Edition, translation, transcription, or chain of transmission", /* @__PURE__ */ React.createElement("textarea", { value: context.editionTranslation || "", rows: 2, maxLength: 900, onChange: function(e) {
+    }, style: inputStyle }, /* @__PURE__ */ React.createElement("option", { value: "" }, _alloE2T("humanities.ui.choose_one", "Choose one")), /* @__PURE__ */ React.createElement("option", { value: "supports" }, _alloE2T("humanities.ui.supports", "Supports")), /* @__PURE__ */ React.createElement("option", { value: "complicates" }, _alloE2T("humanities.ui.complicates", "Complicates")), /* @__PURE__ */ React.createElement("option", { value: "challenges" }, _alloE2T("humanities.ui.challenges", "Challenges")), /* @__PURE__ */ React.createElement("option", { value: "background" }, _alloE2T("humanities.ui.provides_background", "Provides background"))))), /* @__PURE__ */ React.createElement("label", { style: labelStyle }, _alloE2T("humanities.ui.edition_translation_transcription_or_chain_o", "Edition, translation, transcription, or chain of transmission"), /* @__PURE__ */ React.createElement("textarea", { value: context.editionTranslation || "", rows: 2, maxLength: 900, onChange: function(e) {
       updateContext("editionTranslation", e.target.value);
-    }, placeholder: "Which edition or translation? Who transcribed, edited, selected, digitized, or translated it? What changed along the way?", style: inputStyle })), /* @__PURE__ */ React.createElement("label", { style: labelStyle }, "Historical and material context", /* @__PURE__ */ React.createElement("textarea", { value: context.historicalContext || "", rows: 2, maxLength: 900, onChange: function(e) {
+    }, placeholder: _alloE2T("humanities.ui.which_edition_or_translation_who_transcribed", "Which edition or translation? Who transcribed, edited, selected, digitized, or translated it? What changed along the way?"), style: inputStyle })), /* @__PURE__ */ React.createElement("label", { style: labelStyle }, _alloE2T("humanities.ui.historical_and_material_context", "Historical and material context"), /* @__PURE__ */ React.createElement("textarea", { value: context.historicalContext || "", rows: 2, maxLength: 900, onChange: function(e) {
       updateContext("historicalContext", e.target.value);
-    }, placeholder: "When, where, for whom, and under what institutions or material conditions was this made?", style: inputStyle })), /* @__PURE__ */ React.createElement("label", { style: labelStyle }, "Creator, community authority, and permission to interpret", /* @__PURE__ */ React.createElement("textarea", { value: context.culturalAuthority || "", rows: 2, maxLength: 900, onChange: function(e) {
+    }, placeholder: _alloE2T("humanities.ui.when_where_for_whom_and_under", "When, where, for whom, and under what institutions or material conditions was this made?"), style: inputStyle })), /* @__PURE__ */ React.createElement("label", { style: labelStyle }, _alloE2T("humanities.ui.creator_community_authority_and_permission_t", "Creator, community authority, and permission to interpret"), /* @__PURE__ */ React.createElement("textarea", { value: context.culturalAuthority || "", rows: 2, maxLength: 900, onChange: function(e) {
       updateContext("culturalAuthority", e.target.value);
-    }, placeholder: "Who has cultural or community authority here? Are there protocols, restrictions, sacred knowledge, or permissions that shape responsible use?", style: inputStyle })), /* @__PURE__ */ React.createElement("label", { style: labelStyle }, "Contested, translated, or historically shifting terms", /* @__PURE__ */ React.createElement("textarea", { value: context.contestedTerms || "", rows: 2, maxLength: 700, onChange: function(e) {
+    }, placeholder: _alloE2T("humanities.ui.who_has_cultural_or_community_authority", "Who has cultural or community authority here? Are there protocols, restrictions, sacred knowledge, or permissions that shape responsible use?"), style: inputStyle })), /* @__PURE__ */ React.createElement("label", { style: labelStyle }, _alloE2T("humanities.ui.contested_translated_or_historically_shiftin", "Contested, translated, or historically shifting terms"), /* @__PURE__ */ React.createElement("textarea", { value: context.contestedTerms || "", rows: 2, maxLength: 700, onChange: function(e) {
       updateContext("contestedTerms", e.target.value);
-    }, placeholder: "Which terms changed meaning, resist translation, or carry contested labels? State whose terminology you are using.", style: inputStyle })), /* @__PURE__ */ React.createElement("label", { style: labelStyle }, "Archival silences, missing records, and preservation bias", /* @__PURE__ */ React.createElement("textarea", { value: context.archivalSilences || "", rows: 2, maxLength: 900, onChange: function(e) {
+    }, placeholder: _alloE2T("humanities.ui.which_terms_changed_meaning_resist_translati", "Which terms changed meaning, resist translation, or carry contested labels? State whose terminology you are using."), style: inputStyle })), /* @__PURE__ */ React.createElement("label", { style: labelStyle }, _alloE2T("humanities.ui.archival_silences_missing_records_and_preser", "Archival silences, missing records, and preservation bias"), /* @__PURE__ */ React.createElement("textarea", { value: context.archivalSilences || "", rows: 2, maxLength: 900, onChange: function(e) {
       updateContext("archivalSilences", e.target.value);
-    }, placeholder: "What was not recorded, not preserved, inaccessible, destroyed, paywalled, untranslated, or made unsafe to disclose?", style: inputStyle })), /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: "10px", color: "#6b7280", lineHeight: 1.45 } }, "These fields contextualize interpretation; they do not turn testimony, scholarship, or cultural artifacts into interchangeable forms of evidence.")));
+    }, placeholder: _alloE2T("humanities.ui.what_was_not_recorded_not_preserved", "What was not recorded, not preserved, inaccessible, destroyed, paywalled, untranslated, or made unsafe to disclose?"), style: inputStyle })), /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: "10px", color: "#6b7280", lineHeight: 1.45 } }, _alloE2T("humanities.ui.these_fields_contextualize_interpretation_th", "These fields contextualize interpretation; they do not turn testimony, scholarship, or cultural artifacts into interchangeable forms of evidence."))));
   }
   function SIFTGateRow(props) {
     var t = props.t || function(k) {
@@ -2268,7 +2287,7 @@
       justifyContent: "space-between",
       gap: "8px",
       flexWrap: "wrap"
-    } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "12px", color: "#9d174d" } }, source.citation || "(no citation)"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#831843", marginTop: "2px" } }, "tier: ", /* @__PURE__ */ React.createElement("strong", null, sift.tier || "unvetted"), prov.publishingOrg && /* @__PURE__ */ React.createElement("span", null, " \xB7 publisher: ", prov.publishingOrg), srcHost && /* @__PURE__ */ React.createElement("span", null, " \xB7 host: ", srcHost))), allGatesOk && /* @__PURE__ */ React.createElement(
+    } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "12px", color: "#9d174d" } }, source.citation || _alloE2T("humanities.ui.no_citation", "(no citation)")), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#831843", marginTop: "2px" } }, _alloE2T("humanities.ui.tier", "tier:"), " ", /* @__PURE__ */ React.createElement("strong", null, sift.tier || "unvetted"), prov.publishingOrg && /* @__PURE__ */ React.createElement("span", null, " ", _alloE2T("humanities.ui.publisher", "\xB7 publisher:"), " ", prov.publishingOrg), srcHost && /* @__PURE__ */ React.createElement("span", null, " ", _alloE2T("humanities.ui.host", "\xB7 host:"), " ", srcHost))), allGatesOk && /* @__PURE__ */ React.createElement(
       "select",
       {
         "aria-label": (t("humanities.sift_tier_aria") || "Source verification tier") + ": " + (source.citation || source.id),
@@ -2303,7 +2322,7 @@
         }
       },
       "\u2715"
-    )), /* @__PURE__ */ React.createElement(HumanitiesSourceContextPanel, { source, onUpdate }), gateRow("stop", t("humanities.sift_stop_title") || "Stop \u2014 first reaction", stopOk, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 4px", fontSize: "10px", color: "#64748b" } }, "What is your first reaction to this source, before reading further? (\u226540 chars)"), /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement(HumanitiesSourceContextPanel, { source, onUpdate }), gateRow("stop", t("humanities.sift_stop_title") || "Stop \u2014 first reaction", stopOk, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 4px", fontSize: "10px", color: "#64748b" } }, _alloE2T("humanities.ui.what_is_your_first_reaction_to", "What is your first reaction to this source, before reading further? (\u226540 chars)")), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         "aria-label": (t("humanities.sift_stop_aria") || "First reaction to this source") + ": " + (source.citation || source.id),
@@ -2323,7 +2342,7 @@
           fontFamily: "inherit"
         }
       }
-    ))), gateRow("investigate", t("humanities.sift_investigate_title") || "Investigate \u2014 leave the source", invOk, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 4px", fontSize: "10px", color: "#64748b" } }, "Open a separate tab. Search for this source / publisher / claim. Provide:"), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569", display: "block" } }, "Independent reference URL or publication (different host) *", /* @__PURE__ */ React.createElement(
+    ))), gateRow("investigate", t("humanities.sift_investigate_title") || "Investigate \u2014 leave the source", invOk, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 4px", fontSize: "10px", color: "#64748b" } }, _alloE2T("humanities.ui.open_a_separate_tab_search_for", "Open a separate tab. Search for this source / publisher / claim. Provide:")), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569", display: "block" } }, _alloE2T("humanities.ui.independent_reference_url_or_publication_dif", "Independent reference URL or publication (different host) *"), /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "text",
@@ -2343,7 +2362,7 @@
           fontSize: "11px"
         }
       }
-    ), indSameHost && /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#dc2626" } }, "Same host as target source \u2014 lateral reading means LEAVING this site.")), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569", display: "block", marginTop: "6px" } }, "What independent coverage actually said about this source (\u226540 chars) *", /* @__PURE__ */ React.createElement(
+    ), indSameHost && /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#dc2626" } }, _alloE2T("humanities.ui.same_host_as_target_source_lateral", "Same host as target source \u2014 lateral reading means LEAVING this site."))), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569", display: "block", marginTop: "6px" } }, _alloE2T("humanities.ui.what_independent_coverage_actually_said_abou", "What independent coverage actually said about this source (\u226540 chars) *"), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: inv.lateralEvidence || "",
@@ -2363,7 +2382,7 @@
           fontFamily: "inherit"
         }
       }
-    )), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px" } }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569", display: "block" } }, "Who made this source? \u2014 facts (\u22652 entries, each needs a proper noun AND a year) *"), (Array.isArray(inv.whoMadeItFacts) ? inv.whoMadeItFacts : []).map(function(f, i) {
+    )), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px" } }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569", display: "block" } }, _alloE2T("humanities.ui.who_made_this_source_facts_2", "Who made this source? \u2014 facts (\u22652 entries, each needs a proper noun AND a year) *")), (Array.isArray(inv.whoMadeItFacts) ? inv.whoMadeItFacts : []).map(function(f, i) {
       return /* @__PURE__ */ React.createElement("div", { key: i, style: { marginTop: "4px", display: "flex", gap: "4px" } }, /* @__PURE__ */ React.createElement(
         "input",
         {
@@ -2390,7 +2409,7 @@
           return j !== i;
         });
         updateSift("investigate.whoMadeItFacts", arr);
-      }, "aria-label": "Remove who-made-it fact", style: { minWidth: "44px", minHeight: "44px", background: "transparent", border: "none", color: "#64748b", cursor: "pointer" } }, "\u2715"));
+      }, "aria-label": _alloE2T("humanities.ui.remove_who_made_it_fact", "Remove who-made-it fact"), style: { minWidth: "44px", minHeight: "44px", background: "transparent", border: "none", color: "#64748b", cursor: "pointer" } }, "\u2715"));
     }), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: function() {
       var arr = (inv.whoMadeItFacts || []).concat([{ text: "", ts: Date.now() }]);
       updateSift("investigate.whoMadeItFacts", arr);
@@ -2405,7 +2424,7 @@
       fontSize: "10px",
       fontWeight: 700,
       cursor: "pointer"
-    } }, "+ add who-made-it fact")), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569", display: "block", marginTop: "6px" } }, "Why was it made? (hypothesis)", /* @__PURE__ */ React.createElement(
+    } }, _alloE2T("humanities.ui.add_who_made_it_fact", "+ add who-made-it fact"))), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569", display: "block", marginTop: "6px" } }, _alloE2T("humanities.ui.why_was_it_made_hypothesis", "Why was it made? (hypothesis)"), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: inv.whyTheyMadeItHypothesis || "",
@@ -2425,7 +2444,7 @@
           fontFamily: "inherit"
         }
       }
-    )), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569", display: "block", marginTop: "6px" } }, "Who made this \u2014 type", /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569", display: "block", marginTop: "6px" } }, _alloE2T("humanities.ui.who_made_this_type", "Who made this \u2014 type"), /* @__PURE__ */ React.createElement(
       "select",
       {
         value: prov.whoMadeItEnum || "",
@@ -2442,14 +2461,14 @@
         }
       },
       /* @__PURE__ */ React.createElement("option", { value: "" }, "\u2014"),
-      /* @__PURE__ */ React.createElement("option", { value: "researcher_academic" }, "researcher / academic"),
-      /* @__PURE__ */ React.createElement("option", { value: "journalist_news" }, "journalist / news"),
-      /* @__PURE__ */ React.createElement("option", { value: "government_agency" }, "government agency"),
-      /* @__PURE__ */ React.createElement("option", { value: "activist_org" }, "activist organization"),
-      /* @__PURE__ */ React.createElement("option", { value: "eyewitness_participant" }, "eyewitness / participant"),
-      /* @__PURE__ */ React.createElement("option", { value: "anonymous" }, "anonymous"),
-      /* @__PURE__ */ React.createElement("option", { value: "AI_generated" }, "AI-generated")
-    )), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569", display: "block", marginTop: "6px" } }, "Publishing organization", /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("option", { value: "researcher_academic" }, _alloE2T("humanities.ui.researcher_academic", "researcher / academic")),
+      /* @__PURE__ */ React.createElement("option", { value: "journalist_news" }, _alloE2T("humanities.ui.journalist_news", "journalist / news")),
+      /* @__PURE__ */ React.createElement("option", { value: "government_agency" }, _alloE2T("humanities.ui.government_agency", "government agency")),
+      /* @__PURE__ */ React.createElement("option", { value: "activist_org" }, _alloE2T("humanities.ui.activist_organization", "activist organization")),
+      /* @__PURE__ */ React.createElement("option", { value: "eyewitness_participant" }, _alloE2T("humanities.ui.eyewitness_participant", "eyewitness / participant")),
+      /* @__PURE__ */ React.createElement("option", { value: "anonymous" }, _alloE2T("humanities.ui.anonymous", "anonymous")),
+      /* @__PURE__ */ React.createElement("option", { value: "AI_generated" }, _alloE2T("humanities.ui.ai_generated", "AI-generated"))
+    )), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569", display: "block", marginTop: "6px" } }, _alloE2T("humanities.ui.publishing_organization", "Publishing organization"), /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "text",
@@ -2468,7 +2487,7 @@
           fontSize: "11px"
         }
       }
-    )))), gateRow("find", t("humanities.sift_find_title") || "Find \u2014 independent coverage", findOk, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 4px", fontSize: "10px", color: "#64748b" } }, "Link to other sources in your list that cover the same topic from a different host (\u22651 required)."), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: "4px" } }, allSources.filter(function(s) {
+    )))), gateRow("find", t("humanities.sift_find_title") || "Find \u2014 independent coverage", findOk, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 4px", fontSize: "10px", color: "#64748b" } }, _alloE2T("humanities.ui.link_to_other_sources_in_your", "Link to other sources in your list that cover the same topic from a different host (\u22651 required).")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: "4px" } }, allSources.filter(function(s) {
       return s.id !== source.id;
     }).map(function(s) {
       var on = (find.independentCoverageSourceIds || []).indexOf(s.id) !== -1;
@@ -2488,7 +2507,7 @@
             updateSift("find.independentCoverageSourceIds", arr);
           },
           "aria-pressed": on,
-          title: hostOk ? "" : "Same host as target \u2014 cannot be independent coverage",
+          title: hostOk ? "" : _alloE2T("humanities.ui.same_host_as_target_cannot_be", "Same host as target \u2014 cannot be independent coverage"),
           style: {
             padding: "6px 12px",
             minHeight: "44px",
@@ -2503,7 +2522,7 @@
         },
         (s.citation || s.id).slice(0, 30)
       );
-    })), allSources.length <= 1 && /* @__PURE__ */ React.createElement("p", { style: { margin: "6px 0 0", fontSize: "10px", color: "#a16207", fontStyle: "italic" } }, "Add at least one more source (with a different host) to enable independent-coverage linking."))), gateRow("trace", t("humanities.sift_trace_title") || "Trace \u2014 to the original", traceOk, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569", display: "flex", gap: "6px", alignItems: "center" } }, /* @__PURE__ */ React.createElement(
+    })), allSources.length <= 1 && /* @__PURE__ */ React.createElement("p", { style: { margin: "6px 0 0", fontSize: "10px", color: "#a16207", fontStyle: "italic" } }, _alloE2T("humanities.ui.add_at_least_one_more_source", "Add at least one more source (with a different host) to enable independent-coverage linking.")))), gateRow("trace", t("humanities.sift_trace_title") || "Trace \u2014 to the original", traceOk, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569", display: "flex", gap: "6px", alignItems: "center" } }, /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "checkbox",
@@ -2512,7 +2531,7 @@
           updateSift("trace.isOriginal", e.target.checked);
         }
       }
-    ), "This source IS the original (primary document)"), !trace.isOriginal && /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569", display: "block", marginTop: "6px" } }, "Original-context citation (where does this trace back to?)", /* @__PURE__ */ React.createElement(
+    ), _alloE2T("humanities.ui.this_source_is_the_original_primary", "This source IS the original (primary document)")), !trace.isOriginal && /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569", display: "block", marginTop: "6px" } }, _alloE2T("humanities.ui.original_context_citation_where_does_this", "Original-context citation (where does this trace back to?)"), /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "text",
@@ -2532,7 +2551,7 @@
           fontSize: "11px"
         }
       }
-    )), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569", display: "block", marginTop: "6px" } }, "Contextualization note \u2014 what did you learn by tracing? (\u226530 chars, with a year)", /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569", display: "block", marginTop: "6px" } }, _alloE2T("humanities.ui.contextualization_note_what_did_you_learn", "Contextualization note \u2014 what did you learn by tracing? (\u226530 chars, with a year)"), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: trace.contextualizationNote || "",
@@ -2552,7 +2571,7 @@
           fontFamily: "inherit"
         }
       }
-    )))), isHistoricalScholarly && gateRow("historiographical", t("humanities.sift_historiographical_title") || "Historiographical \u2014 scholar contestation (AP/9-12 only)", histOk, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 6px", fontSize: "10px", color: "#475569", lineHeight: 1.5 } }, "Scholarly articles are not inherently more reliable \u2014 they sit within ongoing scholarly debates. At AP / 9-12, citing a scholarly source requires showing you know where the scholar sits in that debate. (This unlocks richer scholar citation while preserving the V1 rule that AI never names scholars.)"), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569", display: "block" } }, "Where does this scholar sit? *", /* @__PURE__ */ React.createElement(
+    )))), isHistoricalScholarly && gateRow("historiographical", t("humanities.sift_historiographical_title") || "Historiographical \u2014 scholar contestation (AP/9-12 only)", histOk, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 6px", fontSize: "10px", color: "#475569", lineHeight: 1.5 } }, _alloE2T("humanities.ui.scholarly_articles_are_not_inherently_more", "Scholarly articles are not inherently more reliable \u2014 they sit within ongoing scholarly debates. At AP / 9-12, citing a scholarly source requires showing you know where the scholar sits in that debate. (This unlocks richer scholar citation while preserving the V1 rule that AI never names scholars.)")), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569", display: "block" } }, _alloE2T("humanities.ui.where_does_this_scholar_sit", "Where does this scholar sit? *"), /* @__PURE__ */ React.createElement(
       "select",
       {
         value: scholar.scholarEpistemicStatus || "",
@@ -2569,12 +2588,12 @@
         }
       },
       /* @__PURE__ */ React.createElement("option", { value: "" }, "\u2014"),
-      /* @__PURE__ */ React.createElement("option", { value: "established_consensus" }, "established consensus (most of the field agrees)"),
-      /* @__PURE__ */ React.createElement("option", { value: "contested" }, "contested (the field is openly debating this)"),
-      /* @__PURE__ */ React.createElement("option", { value: "contesting_consensus" }, "contesting consensus (this scholar challenges the mainstream)"),
-      /* @__PURE__ */ React.createElement("option", { value: "fringe" }, "fringe (most of the field rejects this)"),
-      /* @__PURE__ */ React.createElement("option", { value: "contemporary_debate" }, "contemporary debate (no settled position yet)")
-    )), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569", display: "block", marginTop: "6px" } }, "Counter-citation: another source in your list that contests or complicates this scholar *", /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("option", { value: "established_consensus" }, _alloE2T("humanities.ui.established_consensus_most_of_the_field", "established consensus (most of the field agrees)")),
+      /* @__PURE__ */ React.createElement("option", { value: "contested" }, _alloE2T("humanities.ui.contested_the_field_is_openly_debating", "contested (the field is openly debating this)")),
+      /* @__PURE__ */ React.createElement("option", { value: "contesting_consensus" }, _alloE2T("humanities.ui.contesting_consensus_this_scholar_challenges", "contesting consensus (this scholar challenges the mainstream)")),
+      /* @__PURE__ */ React.createElement("option", { value: "fringe" }, _alloE2T("humanities.ui.fringe_most_of_the_field_rejects", "fringe (most of the field rejects this)")),
+      /* @__PURE__ */ React.createElement("option", { value: "contemporary_debate" }, _alloE2T("humanities.ui.contemporary_debate_no_settled_position_yet", "contemporary debate (no settled position yet)"))
+    )), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569", display: "block", marginTop: "6px" } }, _alloE2T("humanities.ui.counter_citation_another_source_in_your", "Counter-citation: another source in your list that contests or complicates this scholar *"), /* @__PURE__ */ React.createElement(
       "select",
       {
         value: scholar.counterCitationSourceId || "",
@@ -2596,7 +2615,7 @@
       }).map(function(s) {
         return /* @__PURE__ */ React.createElement("option", { key: s.id, value: s.id }, (s.citation || s.id).slice(0, 60));
       })
-    ), scholar.counterCitationSourceId && !counterIdValid && /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#dc2626" } }, "Counter-citation source not found \u2014 re-pick from the dropdown.")), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569", display: "block", marginTop: "6px" } }, "How is this scholar contested? (\u226560 chars; name what the counter-citation argues) *", /* @__PURE__ */ React.createElement(
+    ), scholar.counterCitationSourceId && !counterIdValid && /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#dc2626" } }, _alloE2T("humanities.ui.counter_citation_source_not_found_re", "Counter-citation source not found \u2014 re-pick from the dropdown."))), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569", display: "block", marginTop: "6px" } }, _alloE2T("humanities.ui.how_is_this_scholar_contested_60", "How is this scholar contested? (\u226560 chars; name what the counter-citation argues) *"), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: scholar.scholarContestationNote || "",
@@ -2624,7 +2643,7 @@
       display: "grid",
       gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
       gap: "6px"
-    } }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569" } }, "Who made this and why (\u226560c)", /* @__PURE__ */ React.createElement(
+    } }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569" } }, _alloE2T("humanities.ui.who_made_this_and_why_60c", "Who made this and why (\u226560c)"), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: source.who_made_this_and_why || "",
@@ -2644,7 +2663,7 @@
           fontFamily: "inherit"
         }
       }
-    )), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569" } }, "What world produced this (\u226540c)", /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569" } }, _alloE2T("humanities.ui.what_world_produced_this_40c", "What world produced this (\u226540c)"), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: source.what_world_produced_this || "",
@@ -2701,7 +2720,7 @@
         display: "flex",
         alignItems: "flex-start",
         gap: "8px"
-      } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4AC}"), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, fontSize: "11px", color: "#1e293b", lineHeight: 1.5 } }, /* @__PURE__ */ React.createElement("strong", null, v.whoseVoiceText), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#9d174d", marginTop: "2px" } }, "why absent: ", /* @__PURE__ */ React.createElement("em", null, v.whyAbsentChip)), v.whatTheyMightSeeText && /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#475569", marginTop: "2px" } }, v.whatTheyMightSeeText)), onRemove && /* @__PURE__ */ React.createElement(
+      } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4AC}"), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, fontSize: "11px", color: "#1e293b", lineHeight: 1.5 } }, /* @__PURE__ */ React.createElement("strong", null, v.whoseVoiceText), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#9d174d", marginTop: "2px" } }, _alloE2T("humanities.ui.why_absent", "why absent:"), " ", /* @__PURE__ */ React.createElement("em", null, v.whyAbsentChip)), v.whatTheyMightSeeText && /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#475569", marginTop: "2px" } }, v.whatTheyMightSeeText)), onRemove && /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -2721,7 +2740,7 @@
       display: "flex",
       flexDirection: "column",
       gap: "6px"
-    } }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#9d174d" } }, "Whose voice is structurally absent? (\u226525 chars, \u22654 distinct content words)", /* @__PURE__ */ React.createElement(
+    } }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#9d174d" } }, _alloE2T("humanities.ui.whose_voice_is_structurally_absent_25", "Whose voice is structurally absent? (\u226525 chars, \u22654 distinct content words)"), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: draft.whoseVoiceText,
@@ -2742,7 +2761,7 @@
           fontFamily: "inherit"
         }
       }
-    )), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#9d174d" } }, "Why are they absent? (closed enum)", /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#9d174d" } }, _alloE2T("humanities.ui.why_are_they_absent_closed_enum", "Why are they absent? (closed enum)"), /* @__PURE__ */ React.createElement(
       "select",
       {
         value: draft.whyAbsentChip,
@@ -2762,7 +2781,7 @@
       ABSENT_VOICE_CHIPS.map(function(c) {
         return /* @__PURE__ */ React.createElement("option", { key: c, value: c }, c.replace(/_/g, " "));
       })
-    )), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#9d174d" } }, "What might they see that your sources do not? (optional)", /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#9d174d" } }, _alloE2T("humanities.ui.what_might_they_see_that_your", "What might they see that your sources do not? (optional)"), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: draft.whatTheyMightSeeText || "",
@@ -2801,7 +2820,7 @@
           cursor: "pointer"
         }
       },
-      "Cancel"
+      _alloE2T("humanities.ui.cancel", "Cancel")
     ), /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -2828,7 +2847,7 @@
           cursor: canAdd ? "pointer" : "not-allowed"
         }
       },
-      "Add"
+      _alloE2T("humanities.ui.add", "Add")
     ))) : /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -2871,27 +2890,27 @@
       });
     };
     if (packId === "community_qualitative") {
-      return /* @__PURE__ */ React.createElement("section", { "data-qualitative-method-readiness": "true", "aria-labelledby": "qualitative-method-title", style: { padding: "13px", borderRadius: "13px", border: "1px solid #f9a8d4", background: "#fdf2f8" } }, /* @__PURE__ */ React.createElement("h4", { id: "qualitative-method-title", style: { margin: 0, fontSize: "13px", color: "#9d174d" } }, "Qualitative method readiness"), /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0 9px", fontSize: "10px", lineHeight: 1.5, color: "#475569" } }, "Plan how accounts are selected, protected, interpreted, coded, and challenged by meaningful exceptions. This workspace does not collect interviews."), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))", gap: "9px" } }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 800 } }, "Approved evidence boundary", /* @__PURE__ */ React.createElement("select", { value: method.evidenceBoundary || "", onChange: function(e) {
+      return /* @__PURE__ */ React.createElement("section", { "data-qualitative-method-readiness": "true", "aria-labelledby": "qualitative-method-title", style: { padding: "13px", borderRadius: "13px", border: "1px solid #f9a8d4", background: "#fdf2f8" } }, /* @__PURE__ */ React.createElement("h4", { id: "qualitative-method-title", style: { margin: 0, fontSize: "13px", color: "#9d174d" } }, _alloE2T("humanities.ui.qualitative_method_readiness", "Qualitative method readiness")), /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0 9px", fontSize: "10px", lineHeight: 1.5, color: "#475569" } }, _alloE2T("humanities.ui.plan_how_accounts_are_selected_protected", "Plan how accounts are selected, protected, interpreted, coded, and challenged by meaningful exceptions. This workspace does not collect interviews.")), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))", gap: "9px" } }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 800 } }, _alloE2T("humanities.ui.approved_evidence_boundary", "Approved evidence boundary"), /* @__PURE__ */ React.createElement("select", { value: method.evidenceBoundary || "", onChange: function(e) {
         update({ evidenceBoundary: e.target.value });
-      }, style: { display: "block", width: "100%", marginTop: "4px", padding: "7px", borderRadius: "8px", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Choose one"), /* @__PURE__ */ React.createElement("option", { value: "public_accounts" }, "Public accounts"), /* @__PURE__ */ React.createElement("option", { value: "teacher_approved" }, "Teacher-approved collection"), /* @__PURE__ */ React.createElement("option", { value: "consented_project" }, "Separately consented project"))), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 800 } }, "Why these accounts, and what can they not represent?", /* @__PURE__ */ React.createElement("textarea", { value: method.selectionRationale || "", onChange: function(e) {
+      }, style: { display: "block", width: "100%", marginTop: "4px", padding: "7px", borderRadius: "8px", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("option", { value: "" }, _alloE2T("humanities.ui.choose_one", "Choose one")), /* @__PURE__ */ React.createElement("option", { value: "public_accounts" }, _alloE2T("humanities.ui.public_accounts", "Public accounts")), /* @__PURE__ */ React.createElement("option", { value: "teacher_approved" }, _alloE2T("humanities.ui.teacher_approved_collection", "Teacher-approved collection")), /* @__PURE__ */ React.createElement("option", { value: "consented_project" }, _alloE2T("humanities.ui.separately_consented_project", "Separately consented project")))), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 800 } }, _alloE2T("humanities.ui.why_these_accounts_and_what_can", "Why these accounts, and what can they not represent?"), /* @__PURE__ */ React.createElement("textarea", { value: method.selectionRationale || "", onChange: function(e) {
         update({ selectionRationale: e.target.value.slice(0, 1600) });
-      }, rows: 3, maxLength: 1600, style: { display: "block", width: "100%", marginTop: "4px", padding: "7px", borderRadius: "8px", border: "1px solid #94a3b8" } })), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 800 } }, "Coding and memo plan", /* @__PURE__ */ React.createElement("textarea", { value: method.codingPlan || "", onChange: function(e) {
+      }, rows: 3, maxLength: 1600, style: { display: "block", width: "100%", marginTop: "4px", padding: "7px", borderRadius: "8px", border: "1px solid #94a3b8" } })), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 800 } }, _alloE2T("humanities.ui.coding_and_memo_plan", "Coding and memo plan"), /* @__PURE__ */ React.createElement("textarea", { value: method.codingPlan || "", onChange: function(e) {
         update({ codingPlan: e.target.value.slice(0, 1600) });
-      }, rows: 3, maxLength: 1600, placeholder: "How will you label patterns while preserving context?", style: { display: "block", width: "100%", marginTop: "4px", padding: "7px", borderRadius: "8px", border: "1px solid #94a3b8" } })), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 800 } }, "Negative or discrepant case plan", /* @__PURE__ */ React.createElement("textarea", { value: method.discrepantCasePlan || "", onChange: function(e) {
+      }, rows: 3, maxLength: 1600, placeholder: _alloE2T("humanities.ui.how_will_you_label_patterns_while", "How will you label patterns while preserving context?"), style: { display: "block", width: "100%", marginTop: "4px", padding: "7px", borderRadius: "8px", border: "1px solid #94a3b8" } })), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 800 } }, _alloE2T("humanities.ui.negative_or_discrepant_case_plan", "Negative or discrepant case plan"), /* @__PURE__ */ React.createElement("textarea", { value: method.discrepantCasePlan || "", onChange: function(e) {
         update({ discrepantCasePlan: e.target.value.slice(0, 1600) });
-      }, rows: 3, maxLength: 1600, placeholder: "What would challenge the pattern you expect to see?", style: { display: "block", width: "100%", marginTop: "4px", padding: "7px", borderRadius: "8px", border: "1px solid #94a3b8" } }))), /* @__PURE__ */ React.createElement("label", { style: { display: "flex", gap: "8px", alignItems: "flex-start", marginTop: "9px", fontSize: "10px", color: "#831843" } }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: method.safeguardingAcknowledged === true, onChange: function(e) {
+      }, rows: 3, maxLength: 1600, placeholder: _alloE2T("humanities.ui.what_would_challenge_the_pattern_you", "What would challenge the pattern you expect to see?"), style: { display: "block", width: "100%", marginTop: "4px", padding: "7px", borderRadius: "8px", border: "1px solid #94a3b8" } }))), /* @__PURE__ */ React.createElement("label", { style: { display: "flex", gap: "8px", alignItems: "flex-start", marginTop: "9px", fontSize: "10px", color: "#831843" } }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: method.safeguardingAcknowledged === true, onChange: function(e) {
         update({ safeguardingAcknowledged: e.target.checked });
-      } }), "I will use only the approved evidence boundary above and will not upload identifiable interviews, recordings, or images without a separate consent and safeguarding plan."));
+      } }), _alloE2T("humanities.ui.i_will_use_only_the_approved", "I will use only the approved evidence boundary above and will not upload identifiable interviews, recordings, or images without a separate consent and safeguarding plan.")));
     }
-    return /* @__PURE__ */ React.createElement("section", { "data-creative-method-readiness": "true", "aria-labelledby": "creative-method-title", style: { padding: "13px", borderRadius: "13px", border: "1px solid #fdba74", background: "#fff7ed" } }, /* @__PURE__ */ React.createElement("h4", { id: "creative-method-title", style: { margin: 0, fontSize: "13px", color: "#9a3412" } }, "Creative and cultural process plan"), /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0 9px", fontSize: "10px", lineHeight: 1.5, color: "#475569" } }, "Choose whether you are analyzing an artifact or documenting a creative-practice inquiry. Either path requires evidence, attribution, critique, and revision."), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))", gap: "9px" } }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 800 } }, "Inquiry mode", /* @__PURE__ */ React.createElement("select", { value: method.inquiryMode || "", onChange: function(e) {
+    return /* @__PURE__ */ React.createElement("section", { "data-creative-method-readiness": "true", "aria-labelledby": "creative-method-title", style: { padding: "13px", borderRadius: "13px", border: "1px solid #fdba74", background: "#fff7ed" } }, /* @__PURE__ */ React.createElement("h4", { id: "creative-method-title", style: { margin: 0, fontSize: "13px", color: "#9a3412" } }, _alloE2T("humanities.ui.creative_and_cultural_process_plan", "Creative and cultural process plan")), /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0 9px", fontSize: "10px", lineHeight: 1.5, color: "#475569" } }, _alloE2T("humanities.ui.choose_whether_you_are_analyzing_an", "Choose whether you are analyzing an artifact or documenting a creative-practice inquiry. Either path requires evidence, attribution, critique, and revision.")), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))", gap: "9px" } }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 800 } }, _alloE2T("humanities.ui.inquiry_mode", "Inquiry mode"), /* @__PURE__ */ React.createElement("select", { value: method.inquiryMode || "", onChange: function(e) {
       update({ inquiryMode: e.target.value });
-    }, style: { display: "block", width: "100%", marginTop: "4px", padding: "7px", borderRadius: "8px", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Choose one"), /* @__PURE__ */ React.createElement("option", { value: "artifact_analysis" }, "Cultural artifact analysis"), /* @__PURE__ */ React.createElement("option", { value: "creative_practice" }, "Creative-practice inquiry"))), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 800 } }, "Medium, context, and process question", /* @__PURE__ */ React.createElement("textarea", { value: method.processQuestion || "", onChange: function(e) {
+    }, style: { display: "block", width: "100%", marginTop: "4px", padding: "7px", borderRadius: "8px", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("option", { value: "" }, _alloE2T("humanities.ui.choose_one", "Choose one")), /* @__PURE__ */ React.createElement("option", { value: "artifact_analysis" }, _alloE2T("humanities.ui.cultural_artifact_analysis", "Cultural artifact analysis")), /* @__PURE__ */ React.createElement("option", { value: "creative_practice" }, _alloE2T("humanities.ui.creative_practice_inquiry", "Creative-practice inquiry")))), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 800 } }, _alloE2T("humanities.ui.medium_context_and_process_question", "Medium, context, and process question"), /* @__PURE__ */ React.createElement("textarea", { value: method.processQuestion || "", onChange: function(e) {
       update({ processQuestion: e.target.value.slice(0, 1600) });
-    }, rows: 3, maxLength: 1600, style: { display: "block", width: "100%", marginTop: "4px", padding: "7px", borderRadius: "8px", border: "1px solid #94a3b8" } })), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 800 } }, "Attribution and cultural-position plan", /* @__PURE__ */ React.createElement("textarea", { value: method.attributionPlan || "", onChange: function(e) {
+    }, rows: 3, maxLength: 1600, style: { display: "block", width: "100%", marginTop: "4px", padding: "7px", borderRadius: "8px", border: "1px solid #94a3b8" } })), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 800 } }, _alloE2T("humanities.ui.attribution_and_cultural_position_plan", "Attribution and cultural-position plan"), /* @__PURE__ */ React.createElement("textarea", { value: method.attributionPlan || "", onChange: function(e) {
       update({ attributionPlan: e.target.value.slice(0, 1600) });
-    }, rows: 3, maxLength: 1600, placeholder: "Whose work, tradition, or community must be credited and contextualized?", style: { display: "block", width: "100%", marginTop: "4px", padding: "7px", borderRadius: "8px", border: "1px solid #94a3b8" } })), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 800 } }, "Critique and revision plan", /* @__PURE__ */ React.createElement("textarea", { value: method.critiquePlan || "", onChange: function(e) {
+    }, rows: 3, maxLength: 1600, placeholder: _alloE2T("humanities.ui.whose_work_tradition_or_community_must", "Whose work, tradition, or community must be credited and contextualized?"), style: { display: "block", width: "100%", marginTop: "4px", padding: "7px", borderRadius: "8px", border: "1px solid #94a3b8" } })), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 800 } }, _alloE2T("humanities.ui.critique_and_revision_plan", "Critique and revision plan"), /* @__PURE__ */ React.createElement("textarea", { value: method.critiquePlan || "", onChange: function(e) {
       update({ critiquePlan: e.target.value.slice(0, 1600) });
-    }, rows: 3, maxLength: 1600, placeholder: "Who will respond, what will be documented, and how might the work change?", style: { display: "block", width: "100%", marginTop: "4px", padding: "7px", borderRadius: "8px", border: "1px solid #94a3b8" } }))));
+    }, rows: 3, maxLength: 1600, placeholder: _alloE2T("humanities.ui.who_will_respond_what_will_be", "Who will respond, what will be documented, and how might the work change?"), style: { display: "block", width: "100%", marginTop: "4px", padding: "7px", borderRadius: "8px", border: "1px solid #94a3b8" } }))));
   }
   function FrameQuestionStage(props) {
     var t = props.t, ctx = props.ctx;
@@ -3030,14 +3049,14 @@
           background: "linear-gradient(135deg,#fff1f2,#ffffff 55%,#f5f3ff)"
         }
       },
-      /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "10px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "9px", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.6px", color: "#be185d" } }, "Current inquiry approach"), /* @__PURE__ */ React.createElement("h3", { id: "humanities-method-guide-title", style: { margin: "2px 0 0", fontSize: "15px", fontWeight: 900, color: "#881337" } }, methodGuide.label)), /* @__PURE__ */ React.createElement("span", { style: { borderRadius: "999px", padding: "4px 9px", background: "#fff", border: "1px solid #fbcfe8", color: "#9d174d", fontSize: "9px", fontWeight: 900 } }, "Shared humanities rigor cycle")),
+      /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "10px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "9px", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.6px", color: "#be185d" } }, _alloE2T("humanities.ui.current_inquiry_approach", "Current inquiry approach")), /* @__PURE__ */ React.createElement("h3", { id: "humanities-method-guide-title", style: { margin: "2px 0 0", fontSize: "15px", fontWeight: 900, color: "#881337" } }, methodGuide.label)), /* @__PURE__ */ React.createElement("span", { style: { borderRadius: "999px", padding: "4px 9px", background: "#fff", border: "1px solid #fbcfe8", color: "#9d174d", fontSize: "9px", fontWeight: 900 } }, _alloE2T("humanities.ui.shared_humanities_rigor_cycle", "Shared humanities rigor cycle"))),
       /* @__PURE__ */ React.createElement("p", { style: { margin: "7px 0 0", fontSize: "11px", lineHeight: 1.55, color: "#475569" } }, methodGuide.purpose),
-      /* @__PURE__ */ React.createElement("div", { style: { marginTop: "10px", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))", gap: "10px" } }, /* @__PURE__ */ React.createElement("div", { style: { borderRadius: "11px", padding: "10px", background: "rgba(255,255,255,0.84)", border: "1px solid #ffe4e6" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", fontWeight: 900, color: "#9f1239" } }, "Question starters"), /* @__PURE__ */ React.createElement("ul", { style: { margin: "6px 0 0", paddingLeft: "18px", fontSize: "10px", lineHeight: 1.5, color: "#475569" } }, methodGuide.questionStems.map(function(stem) {
+      /* @__PURE__ */ React.createElement("div", { style: { marginTop: "10px", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))", gap: "10px" } }, /* @__PURE__ */ React.createElement("div", { style: { borderRadius: "11px", padding: "10px", background: "rgba(255,255,255,0.84)", border: "1px solid #ffe4e6" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", fontWeight: 900, color: "#9f1239" } }, _alloE2T("humanities.ui.question_starters", "Question starters")), /* @__PURE__ */ React.createElement("ul", { style: { margin: "6px 0 0", paddingLeft: "18px", fontSize: "10px", lineHeight: 1.5, color: "#475569" } }, methodGuide.questionStems.map(function(stem) {
         return /* @__PURE__ */ React.createElement("li", { key: stem }, stem);
-      }))), /* @__PURE__ */ React.createElement("div", { style: { borderRadius: "11px", padding: "10px", background: "rgba(255,255,255,0.84)", border: "1px solid #ede9fe" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", fontWeight: 900, color: "#6d28d9" } }, "Rigor commitments"), /* @__PURE__ */ React.createElement("ul", { style: { margin: "6px 0 0", paddingLeft: "18px", fontSize: "10px", lineHeight: 1.5, color: "#475569" } }, methodGuide.rigorChecks.map(function(check) {
+      }))), /* @__PURE__ */ React.createElement("div", { style: { borderRadius: "11px", padding: "10px", background: "rgba(255,255,255,0.84)", border: "1px solid #ede9fe" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", fontWeight: 900, color: "#6d28d9" } }, _alloE2T("humanities.ui.rigor_commitments", "Rigor commitments")), /* @__PURE__ */ React.createElement("ul", { style: { margin: "6px 0 0", paddingLeft: "18px", fontSize: "10px", lineHeight: 1.5, color: "#475569" } }, methodGuide.rigorChecks.map(function(check) {
         return /* @__PURE__ */ React.createElement("li", { key: check }, check);
       })))),
-      /* @__PURE__ */ React.createElement("div", { style: { marginTop: "9px", padding: "8px 10px", borderRadius: "10px", background: "#fffbeb", border: "1px solid #fde68a", fontSize: "10px", lineHeight: 1.5, color: "#78350f" } }, /* @__PURE__ */ React.createElement("strong", null, "Ethics and limits:"), " ", methodGuide.ethics)
+      /* @__PURE__ */ React.createElement("div", { style: { marginTop: "9px", padding: "8px 10px", borderRadius: "10px", background: "#fffbeb", border: "1px solid #fde68a", fontSize: "10px", lineHeight: 1.5, color: "#78350f" } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("humanities.ui.ethics_and_limits", "Ethics and limits:")), " ", methodGuide.ethics)
     ), /* @__PURE__ */ React.createElement(MethodReadinessPanel, { journal, setJournal }), /* @__PURE__ */ React.createElement(
       ExemplarGate,
       {
@@ -3080,7 +3099,7 @@
         rows: 4,
         max: 1500
       }
-    ), /* @__PURE__ */ React.createElement("div", { style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #e2e8f0" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 6px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, t("humanities.stakeholders_title") || "Question stakeholders", " (", stakeholders.length, "/2+)"), /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 8px", fontSize: "11px", color: "#64748b", lineHeight: 1.5 } }, "Whose interests does this question foreground? At least 2 distinct stakeholders."), /* @__PURE__ */ React.createElement("ul", { style: { margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "4px" } }, stakeholders.map(function(s) {
+    ), /* @__PURE__ */ React.createElement("div", { style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #e2e8f0" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 6px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, t("humanities.stakeholders_title") || "Question stakeholders", " (", stakeholders.length, "/2+)"), /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 8px", fontSize: "11px", color: "#64748b", lineHeight: 1.5 } }, _alloE2T("humanities.ui.whose_interests_does_this_question_foregroun", "Whose interests does this question foreground? At least 2 distinct stakeholders.")), /* @__PURE__ */ React.createElement("ul", { style: { margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "4px" } }, stakeholders.map(function(s) {
       return /* @__PURE__ */ React.createElement("li", { key: s.id, style: {
         padding: "6px 10px",
         borderRadius: "8px",
@@ -3089,7 +3108,7 @@
         color: "#1e293b",
         display: "flex",
         gap: "8px"
-      } }, /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement("strong", null, s.whoseQuestionIsThis), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#64748b" } }, "cares because: ", s.whyTheyCareText), (s.whatThisFramingForegrounds || s.whatThisFramingObscures) && /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#9d174d", marginTop: "2px" } }, s.whatThisFramingForegrounds && /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("em", null, "foregrounds:"), " ", s.whatThisFramingForegrounds, " "), s.whatThisFramingObscures && /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("em", null, "obscures:"), " ", s.whatThisFramingObscures))), /* @__PURE__ */ React.createElement(
+      } }, /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement("strong", null, s.whoseQuestionIsThis), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#64748b" } }, _alloE2T("humanities.ui.cares_because", "cares because:"), " ", s.whyTheyCareText), (s.whatThisFramingForegrounds || s.whatThisFramingObscures) && /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#9d174d", marginTop: "2px" } }, s.whatThisFramingForegrounds && /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("em", null, _alloE2T("humanities.ui.foregrounds", "foregrounds:")), " ", s.whatThisFramingForegrounds, " "), s.whatThisFramingObscures && /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("em", null, _alloE2T("humanities.ui.obscures", "obscures:")), " ", s.whatThisFramingObscures))), /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -3125,7 +3144,7 @@
       },
       "+ ",
       t("humanities.add_stakeholder") || "Add stakeholder"
-    )), /* @__PURE__ */ React.createElement("div", { style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #e2e8f0" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 6px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, t("humanities.plausibles_title") || "Plausible answers", " (", plausibles.length, "/", floors.plausibleAnswers, "+)"), /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 8px", fontSize: "11px", color: "#64748b", lineHeight: 1.5 } }, "Competing positions a reasonable person could hold. Mark one as your working position (provisional)."), /* @__PURE__ */ React.createElement("ul", { style: { margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "4px" } }, plausibles.map(function(p) {
+    )), /* @__PURE__ */ React.createElement("div", { style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #e2e8f0" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 6px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, t("humanities.plausibles_title") || "Plausible answers", " (", plausibles.length, "/", floors.plausibleAnswers, "+)"), /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 8px", fontSize: "11px", color: "#64748b", lineHeight: 1.5 } }, _alloE2T("humanities.ui.competing_positions_a_reasonable_person_coul", "Competing positions a reasonable person could hold. Mark one as your working position (provisional).")), /* @__PURE__ */ React.createElement("ul", { style: { margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "4px" } }, plausibles.map(function(p) {
       return /* @__PURE__ */ React.createElement("li", { key: p.id, style: {
         padding: "6px 10px",
         borderRadius: "8px",
@@ -3567,7 +3586,7 @@
       justifyContent: "space-between",
       gap: "8px",
       flexWrap: "wrap"
-    } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#9d174d" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F50D} "), "Vetted sources: ", vettedCount, "/", floors.sources, "+"), /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#831843", fontStyle: "italic" } }, "Sources cannot underwrite claims until externally vetted. Vertical reading is not enough.")), /* @__PURE__ */ React.createElement("ul", { style: { margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "8px" } }, sources.map(function(s) {
+    } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#9d174d" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F50D} "), _alloE2T("humanities.ui.vetted_sources", "Vetted sources:"), " ", vettedCount, "/", floors.sources, "+"), /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#831843", fontStyle: "italic" } }, _alloE2T("humanities.ui.sources_cannot_underwrite_claims_until_exter", "Sources cannot underwrite claims until externally vetted. Vertical reading is not enough."))), /* @__PURE__ */ React.createElement("ul", { style: { margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "8px" } }, sources.map(function(s) {
       return /* @__PURE__ */ React.createElement("li", { key: s.id, style: { display: "flex", flexDirection: "column", gap: "4px" } }, /* @__PURE__ */ React.createElement(
         SIFTGateRow,
         {
@@ -3637,28 +3656,28 @@
         },
         style: { minHeight: "44px", padding: "8px 10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "12px" }
       },
-      /* @__PURE__ */ React.createElement("option", { value: "web_article" }, "web article"),
-      /* @__PURE__ */ React.createElement("option", { value: "news_print" }, "news / print"),
-      /* @__PURE__ */ React.createElement("option", { value: "scholarly_article" }, "scholarly article"),
-      /* @__PURE__ */ React.createElement("option", { value: "primary_document" }, "primary document"),
-      /* @__PURE__ */ React.createElement("option", { value: "interview" }, "interview"),
-      /* @__PURE__ */ React.createElement("option", { value: "archival" }, "archival"),
-      /* @__PURE__ */ React.createElement("option", { value: "other" }, "other")
-    ), /* @__PURE__ */ React.createElement("details", { style: { border: "1px solid #e2e8f0", borderRadius: "8px", background: "#f8fafc" } }, /* @__PURE__ */ React.createElement("summary", { style: { minHeight: "44px", boxSizing: "border-box", padding: "11px", cursor: "pointer", fontSize: "12px", fontWeight: 800, color: "#475569" } }, "Structured citation details (recommended)"), /* @__PURE__ */ React.createElement("div", { style: { padding: "0 10px 10px", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: "8px" } }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "12px", color: "#334155" } }, "Title", /* @__PURE__ */ React.createElement("input", { type: "text", value: newSrc.title, maxLength: 300, onChange: function(e) {
+      /* @__PURE__ */ React.createElement("option", { value: "web_article" }, _alloE2T("humanities.ui.web_article", "web article")),
+      /* @__PURE__ */ React.createElement("option", { value: "news_print" }, _alloE2T("humanities.ui.news_print", "news / print")),
+      /* @__PURE__ */ React.createElement("option", { value: "scholarly_article" }, _alloE2T("humanities.ui.scholarly_article", "scholarly article")),
+      /* @__PURE__ */ React.createElement("option", { value: "primary_document" }, _alloE2T("humanities.ui.primary_document", "primary document")),
+      /* @__PURE__ */ React.createElement("option", { value: "interview" }, _alloE2T("humanities.ui.interview", "interview")),
+      /* @__PURE__ */ React.createElement("option", { value: "archival" }, _alloE2T("humanities.ui.archival", "archival")),
+      /* @__PURE__ */ React.createElement("option", { value: "other" }, _alloE2T("humanities.ui.other", "other"))
+    ), /* @__PURE__ */ React.createElement("details", { style: { border: "1px solid #e2e8f0", borderRadius: "8px", background: "#f8fafc" } }, /* @__PURE__ */ React.createElement("summary", { style: { minHeight: "44px", boxSizing: "border-box", padding: "11px", cursor: "pointer", fontSize: "12px", fontWeight: 800, color: "#475569" } }, _alloE2T("humanities.ui.structured_citation_details_recommended", "Structured citation details (recommended)")), /* @__PURE__ */ React.createElement("div", { style: { padding: "0 10px 10px", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: "8px" } }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "12px", color: "#334155" } }, _alloE2T("humanities.ui.title", "Title"), /* @__PURE__ */ React.createElement("input", { type: "text", value: newSrc.title, maxLength: 300, onChange: function(e) {
       setNewSrc(Object.assign({}, newSrc, { title: e.target.value }));
-    }, style: { display: "block", width: "100%", boxSizing: "border-box", minHeight: "44px", marginTop: "3px", padding: "7px", borderRadius: "6px", border: "1px solid #94a3b8", fontSize: "13px" } })), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "12px", color: "#334155" } }, "Author or creator", /* @__PURE__ */ React.createElement("input", { type: "text", value: newSrc.author, maxLength: 300, onChange: function(e) {
+    }, style: { display: "block", width: "100%", boxSizing: "border-box", minHeight: "44px", marginTop: "3px", padding: "7px", borderRadius: "6px", border: "1px solid #94a3b8", fontSize: "13px" } })), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "12px", color: "#334155" } }, _alloE2T("humanities.ui.author_or_creator", "Author or creator"), /* @__PURE__ */ React.createElement("input", { type: "text", value: newSrc.author, maxLength: 300, onChange: function(e) {
       setNewSrc(Object.assign({}, newSrc, { author: e.target.value }));
-    }, style: { display: "block", width: "100%", boxSizing: "border-box", minHeight: "44px", marginTop: "3px", padding: "7px", borderRadius: "6px", border: "1px solid #94a3b8", fontSize: "13px" } })), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "12px", color: "#334155" } }, "Publication date", /* @__PURE__ */ React.createElement("input", { type: "text", value: newSrc.publicationDate, maxLength: 40, placeholder: tr(t, "rl.hum.publicationDatePlaceholder", "YYYY or YYYY-MM-DD"), onChange: function(e) {
+    }, style: { display: "block", width: "100%", boxSizing: "border-box", minHeight: "44px", marginTop: "3px", padding: "7px", borderRadius: "6px", border: "1px solid #94a3b8", fontSize: "13px" } })), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "12px", color: "#334155" } }, _alloE2T("humanities.ui.publication_date", "Publication date"), /* @__PURE__ */ React.createElement("input", { type: "text", value: newSrc.publicationDate, maxLength: 40, placeholder: tr(t, "rl.hum.publicationDatePlaceholder", "YYYY or YYYY-MM-DD"), onChange: function(e) {
       setNewSrc(Object.assign({}, newSrc, { publicationDate: e.target.value }));
-    }, style: { display: "block", width: "100%", boxSizing: "border-box", minHeight: "44px", marginTop: "3px", padding: "7px", borderRadius: "6px", border: "1px solid #94a3b8", fontSize: "13px" } })), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "12px", color: "#334155" } }, "Journal, archive, or collection", /* @__PURE__ */ React.createElement("input", { type: "text", value: newSrc.containerTitle, maxLength: 240, onChange: function(e) {
+    }, style: { display: "block", width: "100%", boxSizing: "border-box", minHeight: "44px", marginTop: "3px", padding: "7px", borderRadius: "6px", border: "1px solid #94a3b8", fontSize: "13px" } })), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "12px", color: "#334155" } }, _alloE2T("humanities.ui.journal_archive_or_collection", "Journal, archive, or collection"), /* @__PURE__ */ React.createElement("input", { type: "text", value: newSrc.containerTitle, maxLength: 240, onChange: function(e) {
       setNewSrc(Object.assign({}, newSrc, { containerTitle: e.target.value }));
-    }, style: { display: "block", width: "100%", boxSizing: "border-box", minHeight: "44px", marginTop: "3px", padding: "7px", borderRadius: "6px", border: "1px solid #94a3b8", fontSize: "13px" } })), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "12px", color: "#334155" } }, "Publisher", /* @__PURE__ */ React.createElement("input", { type: "text", value: newSrc.publisher, maxLength: 240, onChange: function(e) {
+    }, style: { display: "block", width: "100%", boxSizing: "border-box", minHeight: "44px", marginTop: "3px", padding: "7px", borderRadius: "6px", border: "1px solid #94a3b8", fontSize: "13px" } })), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "12px", color: "#334155" } }, _alloE2T("humanities.ui.publisher_2", "Publisher"), /* @__PURE__ */ React.createElement("input", { type: "text", value: newSrc.publisher, maxLength: 240, onChange: function(e) {
       setNewSrc(Object.assign({}, newSrc, { publisher: e.target.value }));
     }, style: { display: "block", width: "100%", boxSizing: "border-box", minHeight: "44px", marginTop: "3px", padding: "7px", borderRadius: "6px", border: "1px solid #94a3b8", fontSize: "13px" } })), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "12px", color: "#334155" } }, "DOI", /* @__PURE__ */ React.createElement("input", { type: "text", value: newSrc.doi, maxLength: 200, onChange: function(e) {
       setNewSrc(Object.assign({}, newSrc, { doi: e.target.value }));
     }, style: { display: "block", width: "100%", boxSizing: "border-box", minHeight: "44px", marginTop: "3px", padding: "7px", borderRadius: "6px", border: "1px solid #94a3b8", fontSize: "13px" } })), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "12px", color: "#334155" } }, "ISBN", /* @__PURE__ */ React.createElement("input", { type: "text", value: newSrc.isbn, maxLength: 80, onChange: function(e) {
       setNewSrc(Object.assign({}, newSrc, { isbn: e.target.value }));
-    }, style: { display: "block", width: "100%", boxSizing: "border-box", minHeight: "44px", marginTop: "3px", padding: "7px", borderRadius: "6px", border: "1px solid #94a3b8", fontSize: "13px" } })), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "12px", color: "#334155" } }, "Page, chapter, or locator", /* @__PURE__ */ React.createElement("input", { type: "text", value: newSrc.locator, maxLength: 80, onChange: function(e) {
+    }, style: { display: "block", width: "100%", boxSizing: "border-box", minHeight: "44px", marginTop: "3px", padding: "7px", borderRadius: "6px", border: "1px solid #94a3b8", fontSize: "13px" } })), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "12px", color: "#334155" } }, _alloE2T("humanities.ui.page_chapter_or_locator", "Page, chapter, or locator"), /* @__PURE__ */ React.createElement("input", { type: "text", value: newSrc.locator, maxLength: 80, onChange: function(e) {
       setNewSrc(Object.assign({}, newSrc, { locator: e.target.value }));
     }, style: { display: "block", width: "100%", boxSizing: "border-box", minHeight: "44px", marginTop: "3px", padding: "7px", borderRadius: "6px", border: "1px solid #94a3b8", fontSize: "13px" } })))), /* @__PURE__ */ React.createElement(
       "textarea",
@@ -3711,7 +3730,7 @@
           cursor: newSrc.citation.trim() ? "pointer" : "not-allowed"
         }
       },
-      "Add source"
+      _alloE2T("humanities.ui.add_source", "Add source")
     ))) : /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -3843,7 +3862,7 @@
         onReturnToReckoning: props.onReturnToReckoning,
         primitives
       }
-    ), vettedSources.length === 0 && /* @__PURE__ */ React.createElement(BlockedNote, { t, reason: t("humanities.no_vetted_sources") || "Loop back to SIFT Triage and promote at least one source to a vetted tier before framing." }), /* @__PURE__ */ React.createElement("div", { style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #e2e8f0" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 6px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, t("humanities.framings_title") || "Framings", " (", framings.length, "/", floors.framings, "+, max 4)"), /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 8px", fontSize: "11px", color: "#64748b", lineHeight: 1.5 } }, "Lenses that would read the same vetted sources differently. NOT a both-sides ritual; NOT a scholar list."), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "10px" } }, framings.map(function(f) {
+    ), vettedSources.length === 0 && /* @__PURE__ */ React.createElement(BlockedNote, { t, reason: t("humanities.no_vetted_sources") || "Loop back to SIFT Triage and promote at least one source to a vetted tier before framing." }), /* @__PURE__ */ React.createElement("div", { style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #e2e8f0" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 6px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, t("humanities.framings_title") || "Framings", " (", framings.length, "/", floors.framings, _alloE2T("humanities.ui.max_4", "+, max 4)")), /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 8px", fontSize: "11px", color: "#64748b", lineHeight: 1.5 } }, _alloE2T("humanities.ui.lenses_that_would_read_the_same", "Lenses that would read the same vetted sources differently. NOT a both-sides ritual; NOT a scholar list.")), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "10px" } }, framings.map(function(f) {
       var c = chipById(f.frameKindChip);
       return /* @__PURE__ */ React.createElement("div", { key: f.id, style: {
         padding: "10px",
@@ -3861,7 +3880,7 @@
           style: { minWidth: "44px", minHeight: "44px", background: "transparent", border: "none", color: "#64748b", cursor: "pointer" }
         },
         "\u2715"
-      )), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#9d174d", marginTop: "2px" } }, "chip: ", c ? c.label : f.frameKindChip), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", fontSize: "11px", color: "#1e293b", lineHeight: 1.45 } }, f.framingPrompt), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", fontSize: "10px", color: "#475569" } }, /* @__PURE__ */ React.createElement("em", null, "foregrounds:"), " ", f.whatItForegrounds), f.whatItOccludes && /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#475569" } }, /* @__PURE__ */ React.createElement("em", null, "occludes:"), " ", f.whatItOccludes));
+      )), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#9d174d", marginTop: "2px" } }, _alloE2T("humanities.ui.chip", "chip:"), " ", c ? c.label : f.frameKindChip), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", fontSize: "11px", color: "#1e293b", lineHeight: 1.45 } }, f.framingPrompt), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", fontSize: "10px", color: "#475569" } }, /* @__PURE__ */ React.createElement("em", null, _alloE2T("humanities.ui.foregrounds", "foregrounds:")), " ", f.whatItForegrounds), f.whatItOccludes && /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#475569" } }, /* @__PURE__ */ React.createElement("em", null, _alloE2T("humanities.ui.occludes", "occludes:")), " ", f.whatItOccludes));
     })), framings.length < 4 && !adding && /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -3893,7 +3912,7 @@
       display: "flex",
       flexDirection: "column",
       gap: "8px"
-    } }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "11px", fontWeight: 700, color: "#9d174d" } }, "Pick a chip (taxonomy is curated \u2014 you cannot invent one)", /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", flexWrap: "wrap", gap: "4px" } }, FRAMING_TAXONOMY.map(function(c) {
+    } }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "11px", fontWeight: 700, color: "#9d174d" } }, _alloE2T("humanities.ui.pick_a_chip_taxonomy_is_curated", "Pick a chip (taxonomy is curated \u2014 you cannot invent one)"), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", flexWrap: "wrap", gap: "4px" } }, FRAMING_TAXONOMY.map(function(c) {
       var used = usedChips.has(c.id);
       var selected = draft.frameKindChip === c.id;
       return /* @__PURE__ */ React.createElement(
@@ -3922,9 +3941,9 @@
           }
         },
         c.label,
-        used ? " (used)" : ""
+        used ? " " + _alloE2T("humanities.ui.used", "(used)") : ""
       );
-    }))), chip && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: "10px", color: "#9d174d", fontStyle: "italic" } }, "Cue: ", chip.oneLineCue, " ", /* @__PURE__ */ React.createElement("br", null), "Anchor whitelist (at least one must appear in foregrounding): ", chip.semanticAnchorWhitelist.join(", ")), /* @__PURE__ */ React.createElement(
+    }))), chip && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: "10px", color: "#9d174d", fontStyle: "italic" } }, _alloE2T("humanities.ui.cue", "Cue:"), " ", chip.oneLineCue, " ", /* @__PURE__ */ React.createElement("br", null), _alloE2T("humanities.ui.anchor_whitelist_at_least_one_must", "Anchor whitelist (at least one must appear in foregrounding):"), " ", chip.semanticAnchorWhitelist.join(", ")), /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "text",
@@ -3969,7 +3988,7 @@
           fontFamily: "inherit"
         }
       }
-    ), draft.whatItForegrounds && !anchorOk && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: "10px", color: "#dc2626" } }, "No anchor word from this chip found. Include one of: ", (chip && chip.semanticAnchorWhitelist || []).slice(0, 5).join(", "), "\u2026"), draft.whatItForegrounds && !pairwiseDistinct && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: "10px", color: "#dc2626" } }, "Too similar to an existing framing. Make this one substantively different."), /* @__PURE__ */ React.createElement(
+    ), draft.whatItForegrounds && !anchorOk && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: "10px", color: "#dc2626" } }, _alloE2T("humanities.ui.no_anchor_word_from_this_chip", "No anchor word from this chip found. Include one of:"), " ", (chip && chip.semanticAnchorWhitelist || []).slice(0, 5).join(", "), "\u2026"), draft.whatItForegrounds && !pairwiseDistinct && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: "10px", color: "#dc2626" } }, _alloE2T("humanities.ui.too_similar_to_an_existing_framing", "Too similar to an existing framing. Make this one substantively different.")), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         "aria-label": t("humanities.framing_occlude_aria") || "What this framing occludes",
@@ -3982,7 +4001,7 @@
         placeholder: t("humanities.framing_occlude_ph") || "What does it OCCLUDE? (optional)",
         style: { padding: "6px 8px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "11px", fontFamily: "inherit" }
       }
-    ), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": t("humanities.framing_sources_aria") || "Which vetted sources fit this framing? (at least 1)", style: { fontSize: "11px", fontWeight: 700, color: "#9d174d" } }, /* @__PURE__ */ React.createElement("div", null, "Which vetted sources fit this framing? (\u22651)"), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", flexWrap: "wrap", gap: "4px" } }, vettedSources.map(function(s) {
+    ), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": t("humanities.framing_sources_aria") || "Which vetted sources fit this framing? (at least 1)", style: { fontSize: "11px", fontWeight: 700, color: "#9d174d" } }, /* @__PURE__ */ React.createElement("div", null, _alloE2T("humanities.ui.which_vetted_sources_fit_this_framing", "Which vetted sources fit this framing? (\u22651)")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", flexWrap: "wrap", gap: "4px" } }, vettedSources.map(function(s) {
       var on = draft.whichVettedSourcesFitIt.indexOf(s.id) !== -1;
       return /* @__PURE__ */ React.createElement(
         "button",
@@ -4049,7 +4068,7 @@
           cursor: canSave ? "pointer" : "not-allowed"
         }
       },
-      "Save framing"
+      _alloE2T("humanities.ui.save_framing", "Save framing")
     )))), /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -4246,7 +4265,7 @@
         onReturnToReckoning: props.onReturnToReckoning,
         primitives
       }
-    ), /* @__PURE__ */ React.createElement("div", { style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #e2e8f0" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 6px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, t("humanities.position_title") || "Your position"), /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 8px", fontSize: "11px", color: "#475569", lineHeight: 1.5 } }, "\u226560 chars. Must include a multi-word phrase (\u22653 content words, \u226512 chars) verbatim from your positionality OR an absent-voice entry. Refuses thesis platitudes."), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("div", { style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #e2e8f0" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 6px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, t("humanities.position_title") || "Your position"), /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 8px", fontSize: "11px", color: "#475569", lineHeight: 1.5 } }, _alloE2T("humanities.ui.60_chars_must_include_a_multi", "\u226560 chars. Must include a multi-word phrase (\u22653 content words, \u226512 chars) verbatim from your positionality OR an absent-voice entry. Refuses thesis platitudes.")), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         "aria-label": t("humanities.position_title") || "Your position",
@@ -4310,7 +4329,7 @@
           fontFamily: "inherit"
         }
       }
-    ), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: "11px", color: "#475569", fontWeight: 700 } }, "Label:"), ["defensible_given_evidence", "partial_standing", "contested_open"].map(function(lab) {
+    ), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: "11px", color: "#475569", fontWeight: 700 } }, _alloE2T("humanities.ui.label", "Label:")), ["defensible_given_evidence", "partial_standing", "contested_open"].map(function(lab) {
       var selected = hpDraft.label === lab;
       return /* @__PURE__ */ React.createElement(
         "button",
@@ -4353,7 +4372,7 @@
           cursor: "pointer"
         }
       },
-      "Save position"
+      _alloE2T("humanities.ui.save_position", "Save position")
     ))), /* @__PURE__ */ React.createElement("div", { style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #e2e8f0" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: 0, fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, t("humanities.links_title") || "Claim-evidence-warrant links"), /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -4371,8 +4390,8 @@
           cursor: "pointer"
         }
       },
-      "+ Add link"
-    )), links.length === 0 && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: "11px", color: "#64748b", fontStyle: "italic" } }, "Add a Toulmin link: pick evidence from vetted sources, author a warrant with an inferential bridge, add a qualifier and a rebuttal."), /* @__PURE__ */ React.createElement("ul", { style: { margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "10px" } }, links.map(function(l) {
+      _alloE2T("humanities.ui.add_link", "+ Add link")
+    )), links.length === 0 && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: "11px", color: "#64748b", fontStyle: "italic" } }, _alloE2T("humanities.ui.add_a_toulmin_link_pick_evidence", "Add a Toulmin link: pick evidence from vetted sources, author a warrant with an inferential bridge, add a qualifier and a rebuttal.")), /* @__PURE__ */ React.createElement("ul", { style: { margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "10px" } }, links.map(function(l) {
       var warrantJaccard = hp && hp.text ? tokenJaccard(hp.text, l.warrant || "") : 0;
       var jaccardOk = warrantJaccard < 0.5;
       var markerOk = WARRANT_MARKERS_RE.test(l.warrant || "");
@@ -4386,7 +4405,7 @@
         borderRadius: "10px",
         background: "#fdf2f8",
         border: "1px solid #fbcfe8"
-      } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", marginBottom: "6px" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#9d174d" } }, "Toulmin link"), /* @__PURE__ */ React.createElement(
+      } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", marginBottom: "6px" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#9d174d" } }, _alloE2T("humanities.ui.toulmin_link", "Toulmin link")), /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -4397,7 +4416,7 @@
           style: { minWidth: "44px", minHeight: "44px", background: "transparent", border: "none", color: "#64748b", cursor: "pointer" }
         },
         "\u2715"
-      )), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569" } }, "Evidence (pick from vetted sources, \u22652 different publishers preferred)", /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", flexWrap: "wrap", gap: "4px" } }, vettedSources.map(function(s) {
+      )), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", fontWeight: 700, color: "#475569" } }, _alloE2T("humanities.ui.evidence_pick_from_vetted_sources_2", "Evidence (pick from vetted sources, \u22652 different publishers preferred)"), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", flexWrap: "wrap", gap: "4px" } }, vettedSources.map(function(s) {
         var on = (l.evidenceIds || []).indexOf(s.id) !== -1;
         return /* @__PURE__ */ React.createElement(
           "button",
@@ -4427,7 +4446,7 @@
           },
           (s.citation || s.id).slice(0, 30)
         );
-      }))), /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: "6px", fontSize: "10px", fontWeight: 700, color: "#475569" } }, "Warrant \u2014 the inferential bridge (\u2265", floors.warrant, " chars; must contain a bridge token or link to a framing prompt)", /* @__PURE__ */ React.createElement(
+      }))), /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: "6px", fontSize: "10px", fontWeight: 700, color: "#475569" } }, _alloE2T("humanities.ui.warrant_the_inferential_bridge", "Warrant \u2014 the inferential bridge (\u2265"), floors.warrant, " ", _alloE2T("humanities.ui.chars_must_contain_a_bridge_token", "chars; must contain a bridge token or link to a framing prompt)"), /* @__PURE__ */ React.createElement(
         "textarea",
         {
           value: l.warrant || "",
@@ -4447,7 +4466,7 @@
             fontFamily: "inherit"
           }
         }
-      ), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "9px", color: jaccardOk ? "#15803d" : "#dc2626", marginTop: "2px" } }, "claim\u2194warrant tokenJaccard: ", warrantJaccard.toFixed(2), " (must be <0.50)", " \xB7 ", "marker: ", markerOk ? "\u2713" : "\u2717")), /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: "6px", fontSize: "10px", fontWeight: 700, color: "#475569" } }, 'Qualifier \u2014 scope (\u226520 chars; must contain a scope token like "only when", "provided that")', /* @__PURE__ */ React.createElement(
+      ), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "9px", color: jaccardOk ? "#15803d" : "#dc2626", marginTop: "2px" } }, _alloE2T("humanities.ui.claim_warrant_tokenjaccard", "claim\u2194warrant tokenJaccard:"), " ", warrantJaccard.toFixed(2), " ", _alloE2T("humanities.ui.must_be_0_50", "(must be <0.50)"), " \xB7 ", _alloE2T("humanities.ui.marker", "marker:"), " ", markerOk ? "\u2713" : "\u2717")), /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: "6px", fontSize: "10px", fontWeight: 700, color: "#475569" } }, _alloE2T("humanities.ui.qualifier_scope_20_chars_must_contain", 'Qualifier \u2014 scope (\u226520 chars; must contain a scope token like "only when", "provided that")'), /* @__PURE__ */ React.createElement(
         "textarea",
         {
           value: l.qualifier || "",
@@ -4467,7 +4486,7 @@
             fontFamily: "inherit"
           }
         }
-      ), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "9px", color: qualifierOk ? "#15803d" : "#64748b", marginTop: "2px" } }, "scope marker: ", QUALIFIER_MARKERS_RE.test(l.qualifier || "") ? "\u2713" : "\u2717")), /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: "6px", fontSize: "10px", fontWeight: 700, color: "#475569" } }, "Rebuttal \u2014 anticipated objection + answer (\u2265", floors.rebuttal, ' chars; must contain "one might object that" / "a critic could say"-style shape)', /* @__PURE__ */ React.createElement(
+      ), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "9px", color: qualifierOk ? "#15803d" : "#64748b", marginTop: "2px" } }, _alloE2T("humanities.ui.scope_marker", "scope marker:"), " ", QUALIFIER_MARKERS_RE.test(l.qualifier || "") ? "\u2713" : "\u2717")), /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: "6px", fontSize: "10px", fontWeight: 700, color: "#475569" } }, _alloE2T("humanities.ui.rebuttal_anticipated_objection_answer", "Rebuttal \u2014 anticipated objection + answer (\u2265"), floors.rebuttal, " ", _alloE2T("humanities.ui.chars_must_contain_one_might_object", 'chars; must contain "one might object that" / "a critic could say"-style shape)'), /* @__PURE__ */ React.createElement(
         "textarea",
         {
           value: l.rebuttal || "",
@@ -4487,7 +4506,7 @@
             fontFamily: "inherit"
           }
         }
-      ), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "9px", color: rebuttalOk ? "#15803d" : "#64748b", marginTop: "2px" } }, "object-and-answer shape: ", REBUTTAL_SHAPE_RE.test(l.rebuttal || "") ? "\u2713" : "\u2717")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px", display: "flex", alignItems: "center", gap: "6px" } }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", color: "#475569", fontWeight: 700 } }, "Answers framing:", /* @__PURE__ */ React.createElement(
+      ), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "9px", color: rebuttalOk ? "#15803d" : "#64748b", marginTop: "2px" } }, _alloE2T("humanities.ui.object_and_answer_shape", "object-and-answer shape:"), " ", REBUTTAL_SHAPE_RE.test(l.rebuttal || "") ? "\u2713" : "\u2717")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px", display: "flex", alignItems: "center", gap: "6px" } }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "10px", color: "#475569", fontWeight: 700 } }, _alloE2T("humanities.ui.answers_framing", "Answers framing:"), /* @__PURE__ */ React.createElement(
         "select",
         {
           value: l.answersFramingId || "",
@@ -4516,7 +4535,7 @@
             updateLink(l.id, { stuckSignal: e.target.checked });
           }
         }
-      ), "I am stuck \u2014 give me an analog domain"), /* @__PURE__ */ React.createElement(
+      ), _alloE2T("humanities.ui.i_am_stuck_give_me_an", "I am stuck \u2014 give me an analog domain")), /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -4541,8 +4560,8 @@
           }
         },
         /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F916} "),
-        "Pressure-test this warrant"
-      )), framings.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "8px" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "10px", color: "#9d174d" } }, "Framing probes:"), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", flexDirection: "column", gap: "4px" } }, framings.map(function(f) {
+        _alloE2T("humanities.ui.pressure_test_this_warrant", "Pressure-test this warrant")
+      )), framings.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "8px" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "10px", color: "#9d174d" } }, _alloE2T("humanities.ui.framing_probes", "Framing probes:")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", flexDirection: "column", gap: "4px" } }, framings.map(function(f) {
         var existing = linkProbes.filter(function(p) {
           return p.framingId === f.id;
         });
@@ -4697,7 +4716,7 @@
           }
         },
         /* @__PURE__ */ React.createElement("h3", { style: { margin: 0, fontSize: "15px", fontWeight: 800, color: "#1e293b" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { color, marginRight: "6px" } }, "\u25CF"), t("humanities.framing_probe_modal_title") || "Record framing probe verdict"),
-        /* @__PURE__ */ React.createElement("p", { style: { margin: "6px 0", fontSize: "11px", color: "#475569", lineHeight: 1.5 } }, "Framing: ", /* @__PURE__ */ React.createElement("strong", null, framing.label || "(unnamed)"), " \xB7 ", "Verdict: ", /* @__PURE__ */ React.createElement("strong", { style: { color } }, verdict.replace("warrant_", "").replace(/_/g, " "))),
+        /* @__PURE__ */ React.createElement("p", { style: { margin: "6px 0", fontSize: "11px", color: "#475569", lineHeight: 1.5 } }, _alloE2T("humanities.ui.framing", "Framing:"), " ", /* @__PURE__ */ React.createElement("strong", null, framing.label || _alloE2T("humanities.ui.unnamed", "(unnamed)")), " \xB7 ", _alloE2T("humanities.ui.verdict", "Verdict:"), " ", /* @__PURE__ */ React.createElement("strong", { style: { color } }, verdict.replace("warrant_", "").replace(/_/g, " "))),
         /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: "8px", fontSize: "11px", fontWeight: 700, color: "#1e293b" } }, t("humanities.probe_rationale_label") || "Rationale (\u226560 chars, not a platitude, must mention a content word from a linked source or this framing)", /* @__PURE__ */ React.createElement(
           "textarea",
           {
@@ -4707,7 +4726,7 @@
             onChange: function(e) {
               setRationale(e.target.value);
             },
-            placeholder: verdict === "warrant_survives" ? "How does this framing read your evidence and your warrant still hold?" : verdict === "warrant_contracts" ? "What scope does this framing force you to give up?" : "How does this framing make your warrant fail?",
+            placeholder: verdict === "warrant_survives" ? _alloE2T("humanities.ui.how_does_this_framing_read_your", "How does this framing read your evidence and your warrant still hold?") : verdict === "warrant_contracts" ? _alloE2T("humanities.ui.what_scope_does_this_framing_force", "What scope does this framing force you to give up?") : _alloE2T("humanities.ui.how_does_this_framing_make_your", "How does this framing make your warrant fail?"),
             style: {
               marginTop: "4px",
               width: "100%",
@@ -4722,16 +4741,16 @@
             }
           }
         )),
-        rationale && !rationaleLengthOk && /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", fontSize: "10px", color: "#dc2626" } }, "\u226560 chars required (", rationale.trim().length, " so far)."),
-        rationale && !rationaleDenylistOk && /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", fontSize: "10px", color: "#dc2626" } }, "Rationale reads as a platitude (FRAMING_PROBE_RATIONALE_TEMPLATE_DENYLIST). Engage substantively."),
-        rationale && rationaleLengthOk && !rationaleContentOk && validContentTokens.size > 0 && /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", fontSize: "10px", color: "#dc2626" } }, "Mention a content word from the linked source(s) or this framing's foregrounding text. Examples: ", Array.from(validContentTokens).slice(0, 6).join(", "), validContentTokens.size > 6 ? "\u2026" : ""),
+        rationale && !rationaleLengthOk && /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", fontSize: "10px", color: "#dc2626" } }, _alloE2T("humanities.ui.60_chars_required", "\u226560 chars required ("), rationale.trim().length, " ", _alloE2T("humanities.ui.so_far", "so far).")),
+        rationale && !rationaleDenylistOk && /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", fontSize: "10px", color: "#dc2626" } }, _alloE2T("humanities.ui.rationale_reads_as_a_platitude_framing", "Rationale reads as a platitude (FRAMING_PROBE_RATIONALE_TEMPLATE_DENYLIST). Engage substantively.")),
+        rationale && rationaleLengthOk && !rationaleContentOk && validContentTokens.size > 0 && /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", fontSize: "10px", color: "#dc2626" } }, _alloE2T("humanities.ui.mention_a_content_word_from_the", "Mention a content word from the linked source(s) or this framing's foregrounding text. Examples:"), " ", Array.from(validContentTokens).slice(0, 6).join(", "), validContentTokens.size > 6 ? "\u2026" : ""),
         wouldBeAllSurvives && /* @__PURE__ */ React.createElement("div", { style: {
           marginTop: "10px",
           padding: "10px",
           background: "#fef3c7",
           border: "1px solid #fbbf24",
           borderRadius: "8px"
-        } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#92400e" } }, t("humanities.all_survives_warning") || "All-survives distribution detected."), /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0 0", fontSize: "11px", color: "#92400e", lineHeight: 1.5 } }, 'Every framing probe so far returned "warrant survives." That is unusual \u2014 frameworks usually contract under at least one alternative reading. Author a \u2265120-char justification explaining why your warrant genuinely survives every framing.'), /* @__PURE__ */ React.createElement(
+        } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#92400e" } }, t("humanities.all_survives_warning") || "All-survives distribution detected."), /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0 0", fontSize: "11px", color: "#92400e", lineHeight: 1.5 } }, _alloE2T("humanities.ui.every_framing_probe_so_far_returned", 'Every framing probe so far returned "warrant survives." That is unusual \u2014 frameworks usually contract under at least one alternative reading. Author a \u2265120-char justification explaining why your warrant genuinely survives every framing.')), /* @__PURE__ */ React.createElement(
           "textarea",
           {
             "aria-label": t("humanities.all_survives_just_label") || "Justification for why warrant survives every framing",
@@ -4753,7 +4772,7 @@
               fontFamily: "inherit"
             }
           }
-        ), asJust && asJust.length < 120 && /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0 0", fontSize: "10px", color: "#dc2626" } }, "\u2265120 chars required (", asJust.length, " so far).")),
+        ), asJust && asJust.length < 120 && /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0 0", fontSize: "10px", color: "#dc2626" } }, _alloE2T("humanities.ui.120_chars_required", "\u2265120 chars required ("), asJust.length, " ", _alloE2T("humanities.ui.so_far", "so far)."))),
         /* @__PURE__ */ React.createElement("div", { style: { marginTop: "14px", display: "flex", justifyContent: "flex-end", gap: "8px" } }, /* @__PURE__ */ React.createElement(
           "button",
           {
@@ -4878,7 +4897,7 @@
       display: "flex",
       flexDirection: "column",
       gap: "8px"
-    } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: 0, fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, t("humanities.reckoning_title") || "Re-version your standpoint (snapshot v" + (ps.length + 1) + ")"), /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: "11px", color: "#64748b", lineHeight: 1.5 } }, devLevel === "k2" || devLevel === "3_5" ? "Draw or record your standpoint as it has changed across the inquiry." : "Each text field \u2265100 chars. Visibility and Obscuring must be substantively distinct. New snapshot must add \u22652 new substrate-linked tokens vs the prior."), /* @__PURE__ */ React.createElement(
+    } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: 0, fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, t("humanities.reckoning_title") || "Re-version your standpoint (snapshot v" + (ps.length + 1) + ")"), /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: "11px", color: "#64748b", lineHeight: 1.5 } }, devLevel === "k2" || devLevel === "3_5" ? _alloE2T("humanities.ui.draw_or_record_your_standpoint_as", "Draw or record your standpoint as it has changed across the inquiry.") : _alloE2T("humanities.ui.each_text_field_100_chars_visibility", "Each text field \u2265100 chars. Visibility and Obscuring must be substantively distinct. New snapshot must add \u22652 new substrate-linked tokens vs the prior.")), /* @__PURE__ */ React.createElement(
       TextareaCard,
       {
         t,
@@ -4916,7 +4935,7 @@
         rows: 3,
         max: 1500
       }
-    ), !obscuringPolarityOk && draft.obscuringField && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: "10px", color: "#dc2626" } }, "Obscuring field reads as denial of blind spots. Name what you actually cannot see from where you stand."), !visObsDistinct && draft.visibilityField && draft.obscuringField && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: "10px", color: "#dc2626" } }, "Visibility and obscuring fields are too similar. They should name different things."), /* @__PURE__ */ React.createElement(
+    ), !obscuringPolarityOk && draft.obscuringField && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: "10px", color: "#dc2626" } }, _alloE2T("humanities.ui.obscuring_field_reads_as_denial_of", "Obscuring field reads as denial of blind spots. Name what you actually cannot see from where you stand.")), !visObsDistinct && draft.visibilityField && draft.obscuringField && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: "10px", color: "#dc2626" } }, _alloE2T("humanities.ui.visibility_and_obscuring_fields_are_too", "Visibility and obscuring fields are too similar. They should name different things.")), /* @__PURE__ */ React.createElement(
       TextareaCard,
       {
         t,
@@ -4940,7 +4959,7 @@
         rows: 2,
         max: 1e3
       }
-    ), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "11px", fontWeight: 700, color: "#1e293b" } }, "Epistemic status \u2014 your relationship to the people in this question", /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("label", { style: { fontSize: "11px", fontWeight: 700, color: "#1e293b" } }, _alloE2T("humanities.ui.epistemic_status_your_relationship_to_the", "Epistemic status \u2014 your relationship to the people in this question"), /* @__PURE__ */ React.createElement(
       "select",
       {
         value: draft.epistemicStatus,
@@ -5221,7 +5240,7 @@
         onReturnToReckoning: props.onReturnToReckoning,
         primitives
       }
-    ), /* @__PURE__ */ React.createElement("div", { style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #e2e8f0" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 6px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, t("humanities.genre_title") || "Pick a genre (must be compatible with your stakes audience)"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#475569", marginBottom: "6px" } }, "Stakes audience: ", /* @__PURE__ */ React.createElement("strong", null, sa.label || sa.chip || "\u2014 not set \u2014")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: "6px" } }, GENRE_OPTIONS.map(function(g) {
+    ), /* @__PURE__ */ React.createElement("div", { style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #e2e8f0" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 6px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, t("humanities.genre_title") || "Pick a genre (must be compatible with your stakes audience)"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#475569", marginBottom: "6px" } }, _alloE2T("humanities.ui.stakes_audience", "Stakes audience:"), " ", /* @__PURE__ */ React.createElement("strong", null, sa.label || sa.chip || _alloE2T("humanities.ui.not_set", "\u2014 not set \u2014"))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: "6px" } }, GENRE_OPTIONS.map(function(g) {
       var selected = gc && gc.genre === g.id;
       var compatible = sa.chip && CONTESTATION_RANGE[sa.chip] && CONTESTATION_RANGE[sa.chip][g.id];
       var bounds = (floors.composition || {})[g.id] || g.words;
@@ -5234,7 +5253,7 @@
           onClick: function() {
             pickGenre(g.id);
           },
-          title: compatible ? "" : "Audience-genre pair blocked by CONTESTATION_RANGE_CHECK",
+          title: compatible ? "" : _alloE2T("humanities.ui.audience_genre_pair_blocked_by_contestation", "Audience-genre pair blocked by CONTESTATION_RANGE_CHECK"),
           style: {
             minHeight: "44px",
             padding: "8px 12px",
@@ -5249,7 +5268,7 @@
           }
         },
         /* @__PURE__ */ React.createElement("strong", null, g.label),
-        /* @__PURE__ */ React.createElement("div", { style: { fontSize: "9px", fontWeight: 400, marginTop: "2px" } }, bounds[0], "-", bounds[1], " words", compatible ? "" : " (incompatible)")
+        /* @__PURE__ */ React.createElement("div", { style: { fontSize: "9px", fontWeight: 400, marginTop: "2px" } }, bounds[0], "-", bounds[1], " ", _alloE2T("humanities.ui.words", "words"), compatible ? "" : " " + _alloE2T("humanities.ui.incompatible", "(incompatible)"))
       );
     }))), gc && gc.genre && /* @__PURE__ */ React.createElement(
       TextareaCard,
@@ -5275,7 +5294,7 @@
       color: "#1e293b",
       lineHeight: 1.5,
       margin: 0
-    } }, foreclosureCoda || "(Coda will assemble when you have positionality + absent voices + claim-foreclosure entries.)")), gc && gc.genre && /* @__PURE__ */ React.createElement(
+    } }, foreclosureCoda || _alloE2T("humanities.ui.coda_will_assemble_when_you_have", "(Coda will assemble when you have positionality + absent voices + claim-foreclosure entries.)"))), gc && gc.genre && /* @__PURE__ */ React.createElement(
       TextareaCard,
       {
         t,
@@ -5599,7 +5618,7 @@
     ));
   }
   window.ResearchHub.registerLane("humanities", {
-    label: "Humanities & Social Research",
+    label: _alloE2T("humanities.ui.humanities_social_research", "Humanities & Social Research"),
     tagline: "Inquiry Studio",
     icon: "\u{1F4DA}",
     gradFrom: "from-rose-50",

@@ -15,6 +15,19 @@
  */
 (function () {
   'use strict';
+var _alloE2PropT = null;
+function _alloE2T(key, fallback, params) {
+  var fn = (typeof _alloE2PropT === 'function' ? _alloE2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
   if (typeof window === 'undefined') return;
   if (window.AlloModules && window.AlloModules.MathCreate) {
     console.log('[CDN] MathCreateModule already loaded, skipping');
@@ -55,7 +68,7 @@
   var GripVertical = _lazyIcon('GripVertical');
   var ArrowLeft = _lazyIcon('ArrowLeft');
 
-  function MathCreateModal(props) {
+  function MathCreateModal(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
     var t = props.t || function (k, f) { return typeof f === 'string' ? f : k; };
     var onCloseProp = props.onClose || function () {};
     var addToast = props.addToast || function () {};
@@ -161,9 +174,9 @@
         if (!current()) return null;
         if (!input || typeof input.promptEquation !== 'function') throw new Error('Math keyboard did not initialize');
         return input.promptEquation({
-          title: blockId == null ? 'Add math to your prompt' : 'Add math to this block directive',
+          title: blockId == null ? _alloE2T("math_create.ui.add_math_to_your_prompt", "Add math to your prompt") : _alloE2T("math_create.ui.add_math_to_this_block_directive", "Add math to this block directive"),
           insertLabel: 'Insert math',
-          hint: 'Enter fractions, powers, or roots. Preview the equation here, then insert it as inline math into your text.'
+          hint: _alloE2T("math_create.ui.enter_fractions_powers_or_roots_preview", "Enter fractions, powers, or roots. Preview the equation here, then insert it as inline math into your text.")
         });
       }).then(function (result) {
         if (!result || !String(result.latex || '').trim() || !current()) return;
@@ -183,7 +196,7 @@
           });
         }
       }).catch(function () {
-        if (current()) addToast('Math keyboard is unavailable. You can still type LaTeX into the field.', 'error');
+        if (current()) addToast(_alloE2T("math_create.ui.math_keyboard_is_unavailable_you_can", "Math keyboard is unavailable. You can still type LaTeX into the field."), 'error');
       }).finally(function () {
         if (assessmentMountedRef.current && keyboardRequestRef.current === requestId) {
           setKeyboardBusy(false);
@@ -205,7 +218,7 @@
         type: 'button', 'aria-label': label, disabled: keyboardBusy,
         className: 'mt-2 min-h-[44px] rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-2 text-sm font-bold text-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50',
         onClick: function () { openAuthoringMath(blockId); }
-      }, 'Math keyboard');
+      }, _alloE2T("math_create.ui.math_keyboard", "Math keyboard"));
     }
 
     // Dialog semantics: focus the close button on open, trap Tab, close on
@@ -283,16 +296,16 @@
           type: "button",
           onClick: () => setShowAssessmentBuilder(false),
           className: "min-w-11 min-h-11 inline-flex items-center justify-center p-2 hover:bg-slate-100 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
-          'aria-label': 'Back'
+          'aria-label': _alloE2T("math_create.ui.back", "Back")
         }, /*#__PURE__*/React.createElement(ArrowLeft, {
           size: 18,
           className: "text-slate-700",
           "aria-hidden": "true"
         })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
           className: "text-lg font-bold text-slate-800"
-        }, "\uD83D\uDCCB Assessment Builder"), /*#__PURE__*/React.createElement("p", {
+        }, _alloE2T("math_create.ui.assessment_builder", "📋 Assessment Builder")), /*#__PURE__*/React.createElement("p", {
           className: "text-xs text-slate-600"
-        }, "Compose blocks of different problem types into a custom assessment")))), /*#__PURE__*/React.createElement("div", {
+        }, _alloE2T("math_create.ui.compose_blocks_of_different_problem_types", "Compose blocks of different problem types into a custom assessment"))))), /*#__PURE__*/React.createElement("div", {
           className: "space-y-2"
         }, assessmentBlocks.map((block, idx) => /*#__PURE__*/React.createElement("div", {
           key: block.id,
@@ -338,12 +351,12 @@
             // report on its own, so the move would be invisible to the user who
             // most needs confirming. stem_tool_coding.js announces its reorders
             // for exactly this reason.
-            announceToSR('Block moved up to position ' + idx + ' of ' + assessmentBlocks.length + '.');
+            announceToSR((_alloE2T("math_create.ui.block_moved_up_to_position", "Block moved up to position") + " ") + idx + (" " + _alloE2T("math_create.ui.of", "of") + " ") + assessmentBlocks.length + '.');
           },
           disabled: idx === 0,
           className: "px-1 leading-none text-xs rounded outline-none hover:text-indigo-700 focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-30 disabled:hover:text-slate-600",
           style: { minWidth: "44px", minHeight: "44px" },
-          "aria-label": "Move block " + (idx + 1) + " up"
+          "aria-label": (_alloE2T("math_create.ui.move_block", "Move block") + " ") + (idx + 1) + (" " + _alloE2T("math_create.ui.up", "up"))
         }, "▲"), /*#__PURE__*/React.createElement(GripVertical, {
           size: 16,
           className: "cursor-grab active:cursor-grabbing",
@@ -356,19 +369,19 @@
             const [moved] = nb.splice(idx, 1);
             nb.splice(idx + 1, 0, moved);
             setAssessmentBlocks(nb);
-            announceToSR('Block moved down to position ' + (idx + 2) + ' of ' + assessmentBlocks.length + '.');
+            announceToSR((_alloE2T("math_create.ui.block_moved_down_to_position", "Block moved down to position") + " ") + (idx + 2) + (" " + _alloE2T("math_create.ui.of", "of") + " ") + assessmentBlocks.length + '.');
           },
           disabled: idx >= assessmentBlocks.length - 1,
           className: "px-1 leading-none text-xs rounded outline-none hover:text-indigo-700 focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-30 disabled:hover:text-slate-600",
           style: { minWidth: "44px", minHeight: "44px" },
-          "aria-label": "Move block " + (idx + 1) + " down"
+          "aria-label": (_alloE2T("math_create.ui.move_block", "Move block") + " ") + (idx + 1) + (" " + _alloE2T("math_create.ui.down", "down"))
         }, "▼")), /*#__PURE__*/React.createElement("div", {
           className: "flex-1 space-y-2", style: { minWidth: 0 }
         }, /*#__PURE__*/React.createElement("div", {
           className: "flex flex-wrap items-center gap-2"
         }, /*#__PURE__*/React.createElement("span", {
           className: "text-xs font-bold text-slate-700", "aria-hidden": "true"
-        }, "Part " + (idx + 1)), /*#__PURE__*/React.createElement("select", {
+        }, (_alloE2T("math_create.ui.part", "Part") + " ") + (idx + 1)), /*#__PURE__*/React.createElement("select", {
           // 'aria-label': 'Question type' also sat here. This object already ends
           // with "aria-label": "Block type", and the last duplicate key wins, so
           // the first was dead — the control has always announced "Block type".
@@ -380,28 +393,28 @@
           },
           className: "px-3 py-1.5 min-h-[44px] text-sm font-bold border border-slate-400 rounded-lg focus:ring-2 focus:ring-indigo-400 outline-none",
           style: { minWidth: 0, maxWidth: "100%" },
-          "aria-label": "Block type"
+          "aria-label": _alloE2T("math_create.ui.block_type", "Block type")
         }, /*#__PURE__*/React.createElement("option", {
           value: "computation"
-        }, "\uD83D\uDD22 Computation"), /*#__PURE__*/React.createElement("option", {
+        }, _alloE2T("math_create.ui.computation", "🔢 Computation")), /*#__PURE__*/React.createElement("option", {
           value: "word_problems"
-        }, "\uD83D\uDCDD Word Problems"), /*#__PURE__*/React.createElement("option", {
+        }, _alloE2T("math_create.ui.word_problems", "📝 Word Problems")), /*#__PURE__*/React.createElement("option", {
           value: "fluency"
-        }, "\u23F1\uFE0F Fluency Drill"), /*#__PURE__*/React.createElement("option", {
+        }, _alloE2T("math_create.ui.fluency_drill", "⏱️ Fluency Drill")), /*#__PURE__*/React.createElement("option", {
           value: "volume"
-        }, "\uD83D\uDCE6 Volume"), /*#__PURE__*/React.createElement("option", {
+        }, _alloE2T("math_create.ui.volume", "📦 Volume")), /*#__PURE__*/React.createElement("option", {
           value: "fractions"
-        }, "\uD83C\uDF55 Fractions"), /*#__PURE__*/React.createElement("option", {
+        }, _alloE2T("math_create.ui.fractions", "🍕 Fractions")), /*#__PURE__*/React.createElement("option", {
           value: "geometry"
-        }, "\uD83D\uDCD0 Geometry"), /*#__PURE__*/React.createElement("option", {
+        }, _alloE2T("math_create.ui.geometry", "📐 Geometry")), /*#__PURE__*/React.createElement("option", {
           value: "step_by_step"
-        }, "\uD83D\uDCCA Step-by-Step"), /*#__PURE__*/React.createElement("option", {
+        }, _alloE2T("math_create.ui.step_by_step", "📊 Step-by-Step")), /*#__PURE__*/React.createElement("option", {
           value: "custom"
-        }, "\u2728 Custom"), /*#__PURE__*/React.createElement("option", {
+        }, _alloE2T("math_create.ui.custom", "✨ Custom")), /*#__PURE__*/React.createElement("option", {
           value: "manipulative"
-        }, "\uD83E\uDDF1 Manipulative Response")), /*#__PURE__*/React.createElement("span", {
+        }, _alloE2T("math_create.ui.manipulative_response", "🧱 Manipulative Response"))), /*#__PURE__*/React.createElement("span", {
           className: "text-xs font-bold text-slate-700", "aria-hidden": "true"
-        }, "How many"), /*#__PURE__*/React.createElement("input", {
+        }, _alloE2T("math_create.ui.how_many", "How many")), /*#__PURE__*/React.createElement("input", {
           type: "number",
           min: "1",
           max: "30",
@@ -412,17 +425,17 @@
             setAssessmentBlocks(nb);
           },
           className: "w-16 px-2 py-1.5 min-h-[44px] text-sm font-mono border border-slate-400 rounded-lg text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
-          "aria-label": "Quantity"
+          "aria-label": _alloE2T("math_create.ui.quantity", "Quantity")
         }), block.type === 'fluency' && /*#__PURE__*/React.createElement("span", {
           className: "px-2 py-0.5 text-xs font-bold bg-amber-100 text-amber-800 rounded-full"
-        }, "\u23F1 Timed"), block.type === 'manipulative' && /*#__PURE__*/React.createElement("span", {
+        }, _alloE2T("math_create.ui.timed", "⏱ Timed")), block.type === 'manipulative' && /*#__PURE__*/React.createElement("span", {
           className: "px-2 py-0.5 text-xs font-bold bg-indigo-100 text-indigo-800 rounded-full"
-        }, "\uD83E\uDDF1 Hands-on")), block.type === 'manipulative' && React.createElement('select', {
+        }, _alloE2T("math_create.ui.hands_on", "🧱 Hands-on"))), block.type === 'manipulative' && React.createElement('select', {
           value: block.manipulativeTool || '',
-          'aria-label': 'Block ' + (idx + 1) + ' manipulative',
+          'aria-label': (_alloE2T("math_create.ui.block", "Block") + " ") + (idx + 1) + (" " + _alloE2T("math_create.ui.manipulative", "manipulative")),
           className: 'w-full min-h-[44px] px-3 py-2 text-sm border border-slate-400 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600',
           onChange: e => setAssessmentBlocks(assessmentBlocks.map((item, i) => i === idx ? { ...item, manipulativeTool: e.target.value } : item))
-        }, React.createElement('option', {value:''}, 'Choose the best manipulative'),
+        }, React.createElement('option', {value:''}, _alloE2T("math_create.ui.choose_the_best_manipulative", "Choose the best manipulative")),
           (window.AlloModules?.MathManipulativeGrader?.activityOptions || []).map(option => React.createElement('option', {key:option.id,value:option.id}, option.label))), /*#__PURE__*/React.createElement("input", {
           value: block.directive,
           onChange: e => {
@@ -430,23 +443,23 @@
             nb[idx] = { ...nb[idx], directive: e.target.value };
             setAssessmentBlocks(nb);
           },
-          placeholder: "What should these problems cover? (e.g. single-digit multiplication)",
+          placeholder: _alloE2T("math_create.ui.what_should_these_problems_cover_e", "What should these problems cover? (e.g. single-digit multiplication)"),
           // The placeholder was the only name this field had, and a placeholder
           // is gone the moment the user types — so anyone returning to a filled
           // form got an unlabelled text box (WCAG 3.3.2).
-          "aria-label": "Block " + (idx + 1) + " directive",
+          "aria-label": (_alloE2T("math_create.ui.block", "Block") + " ") + (idx + 1) + (" " + _alloE2T("math_create.ui.directive", "directive")),
           className: "w-full px-3 py-2 min-h-[44px] text-sm border border-slate-400 rounded-lg focus:ring-2 focus:ring-indigo-400 outline-none placeholder-slate-500"
         }), authoringMathButton(block.id, "Open math keyboard for block " + (idx + 1) + " directive")), /*#__PURE__*/React.createElement("button", {
           type: "button",
           onClick: () => setAssessmentBlocks(assessmentBlocks.filter((_, i) => i !== idx)),
           className: "p-1 text-slate-600 hover:text-red-700 transition-colors flex items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600",
           style: { minWidth: "44px", minHeight: "44px", flex: "0 0 auto" },
-          title: "Remove this part",
-          "aria-label": "Remove block " + (idx + 1)
+          title: _alloE2T("math_create.ui.remove_this_part", "Remove this part"),
+          "aria-label": (_alloE2T("math_create.ui.remove_block", "Remove block") + " ") + (idx + 1)
         }, /*#__PURE__*/React.createElement(X, {
           size: 14,
           "aria-hidden": "true"
-        }))))), /*#__PURE__*/React.createElement("button", { type: "button", "aria-label": "+ Add Block",
+        }))))), /*#__PURE__*/React.createElement("button", { type: "button", "aria-label": _alloE2T("math_create.ui.add_block", "+ Add Block"),
           onClick: () => setAssessmentBlocks([...assessmentBlocks, {
             id: 'b-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7),
             type: 'computation',
@@ -454,14 +467,14 @@
             directive: ''
           }]),
           className: "w-full py-2.5 min-h-[44px] border-2 border-dashed border-slate-400 text-indigo-700 font-bold text-sm rounded-xl hover:border-indigo-400 hover:text-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 transition-all"
-        }, "+ Add Block"), assessmentBlocks.length === 0 && /*#__PURE__*/React.createElement("p", {
+        }, _alloE2T("math_create.ui.add_block", "+ Add Block")), assessmentBlocks.length === 0 && /*#__PURE__*/React.createElement("p", {
           className: "text-sm text-slate-700", "data-math-studio-builder-empty": "true"
-        }, "An assessment is made of parts. Add one for each kind of problem you want, such as 5 computation problems and 3 word problems."), assessmentResult && React.createElement("div", { role: "status", className: "rounded-lg border border-amber-300 p-3 text-sm" }, (assessmentResult.sections || []).map((section, index) => React.createElement("p", { key: section.id || index }, 'Section ' + (index + 1) + ': ' + (section.preparation?.prepared ?? section.preparation?.accepted ?? 0) + '/' + section.requested + ' prepared; ' + (section.preparation?.verified || 0) + ' answer calculations verified; ' + (section.preparation?.reviewRequired || 0) + ' need teacher review' + (section.error ? ' — ' + section.error : section.status === 'partial' ? (isPreparedForReview(section) ? ' - teacher review needed' : ' - review or retry needed') : ''))), (assessmentResult.content?.problems?.length || 0) > 0 && React.createElement("button", { type: "button", disabled: assessmentBusy, className: "mt-2 min-h-[44px] rounded bg-indigo-700 px-3 py-2 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600", onClick: () => {
+        }, _alloE2T("math_create.ui.an_assessment_is_made_of_parts", "An assessment is made of parts. Add one for each kind of problem you want, such as 5 computation problems and 3 word problems.")), assessmentResult && React.createElement("div", { role: "status", className: "rounded-lg border border-amber-300 p-3 text-sm" }, (assessmentResult.sections || []).map((section, index) => React.createElement("p", { key: section.id || index }, (_alloE2T("math_create.ui.section", "Section") + " ") + (index + 1) + ': ' + (section.preparation?.prepared ?? section.preparation?.accepted ?? 0) + '/' + section.requested + (" " + _alloE2T("math_create.ui.prepared", "prepared;") + " ") + (section.preparation?.verified || 0) + (" " + _alloE2T("math_create.ui.answer_calculations_verified", "answer calculations verified;") + " ") + (section.preparation?.reviewRequired || 0) + (" " + _alloE2T("math_create.ui.need_teacher_review", "need teacher review")) + (section.error ? ' — ' + section.error : section.status === 'partial' ? (isPreparedForReview(section) ? (" " + _alloE2T("math_create.ui.teacher_review_needed", "- teacher review needed")) : (" " + _alloE2T("math_create.ui.review_or_retry_needed", "- review or retry needed"))) : ''))), (assessmentResult.content?.problems?.length || 0) > 0 && React.createElement("button", { type: "button", disabled: assessmentBusy, className: "mt-2 min-h-[44px] rounded bg-indigo-700 px-3 py-2 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600", onClick: () => {
           if (typeof props.setGeneratedContent === 'function') props.setGeneratedContent({ id: assessmentResult.id, type: 'math', title: assessmentResult.content.title, data: assessmentResult.content });
           setActiveView('math'); onClose();
-        } }, "Open prepared assessment")), assessmentBlocks.length > 0 && /*#__PURE__*/React.createElement("div", {
+        } }, _alloE2T("math_create.ui.open_prepared_assessment", "Open prepared assessment"))), assessmentBlocks.length > 0 && /*#__PURE__*/React.createElement("div", {
           className: "flex flex-wrap gap-3 pt-2"
-        }, /*#__PURE__*/React.createElement("button", { type: "button", "aria-label": "Generate assessment problems", disabled: assessmentBusy || assessmentReviewOnly, "aria-busy": assessmentBusy,
+        }, /*#__PURE__*/React.createElement("button", { type: "button", "aria-label": _alloE2T("math_create.ui.generate_assessment_problems", "Generate assessment problems"), disabled: assessmentBusy || assessmentReviewOnly, "aria-busy": assessmentBusy,
           onClick: () => {
             if (assessmentReviewOnly) return;
             const fluencyBlocks = assessmentBlocks.filter(b => b.type === 'fluency');
@@ -509,10 +522,10 @@
               addToast(t('stem.fluency.mixed_blocks_note') || ('Note: ' + fluencyBlocks.length + ' fluency block(s) are not part of the generated document. Run them from the Math panel’s Fluency Probes mode.'), 'warning');
             }
             if (assessmentRunRef.current) return;
-            if (_isAiTextBlocked(callGemini)) { addToast('AI text generation is disabled or locked right now.', 'warning'); return; }
-            if (nonFluencyBlocks.reduce((sum, block) => sum + _safeBlockQty(block), 0) > 200) { addToast('An assessment can contain up to 200 problems. Reduce the section quantities and try again.', 'warning'); return; }
+            if (_isAiTextBlocked(callGemini)) { addToast(_alloE2T("math_create.ui.ai_text_generation_is_disabled_or", "AI text generation is disabled or locked right now."), 'warning'); return; }
+            if (nonFluencyBlocks.reduce((sum, block) => sum + _safeBlockQty(block), 0) > 200) { addToast(_alloE2T("math_create.ui.an_assessment_can_contain_up_to", "An assessment can contain up to 200 problems. Reduce the section quantities and try again."), 'warning'); return; }
             const helpers = window.AlloModules && window.AlloModules.GenerationHelpers;
-            if (!helpers || typeof helpers.generateMathAssessment !== 'function') { addToast('Math preparation is still loading. Please try again.', 'warning'); return; }
+            if (!helpers || typeof helpers.generateMathAssessment !== 'function') { addToast(_alloE2T("math_create.ui.math_preparation_is_still_loading_please", "Math preparation is still loading. Please try again."), 'warning'); return; }
             assessmentRunRef.current = true;
             setAssessmentBusy(true);
             const signature = assessmentSignature;
@@ -521,11 +534,11 @@
               callGemini, grade: gradeLevel, subject: mathSubject, language: props.leveledTextLanguage,
               translationMode: props.translationMode, uiLanguage: props.currentUiLanguage, resolveTranslationPolicy: props.resolveTranslationPolicy,
               resourceId: cached?.result.id, previousSections: cached?.result.sections,
-              onProgress: ({ index, total }) => { if (assessmentMountedRef.current) announceToSR('Preparing section ' + (index + 1) + ' of ' + total); }
+              onProgress: ({ index, total }) => { if (assessmentMountedRef.current) announceToSR((_alloE2T("math_create.ui.preparing_section", "Preparing section") + " ") + (index + 1) + (" " + _alloE2T("math_create.ui.of", "of") + " ") + total); }
             }).then(result => {
               if (!assessmentMountedRef.current) return;
               if (!result || !result.content || !result.content.preparation || !Array.isArray(result.sections)) {
-                addToast('Assessment preparation returned an incomplete result. Please try again.', 'error');
+                addToast(_alloE2T("math_create.ui.assessment_preparation_returned_an_incomplet", "Assessment preparation returned an incomplete result. Please try again."), 'error');
                 return;
               }
               assessmentCacheRef.current = { signature, result };
@@ -539,8 +552,8 @@
               }
               const p = result.content.preparation;
               const missingCount = Math.max(0, (Number(p.requested) || 0) - (Number(p.accepted) || 0));
-              addToast(p.requested + ' requested, ' + (p.prepared ?? p.accepted) + ' prepared, ' + (p.verified || 0) + ' answer calculations verified, ' + p.reviewRequired + ' need teacher review; ' + missingCount + ' missing.', p.verificationStatus === 'verified' ? 'success' : 'warning');
-            }).catch(error => { if (assessmentMountedRef.current) addToast('Assessment preparation failed. Please try again.', 'error'); })
+              addToast(p.requested + (" " + _alloE2T("math_create.ui.requested", "requested,") + " ") + (p.prepared ?? p.accepted) + (" " + _alloE2T("math_create.ui.prepared_2", "prepared,") + " ") + (p.verified || 0) + (" " + _alloE2T("math_create.ui.answer_calculations_verified_2", "answer calculations verified,") + " ") + p.reviewRequired + (" " + _alloE2T("math_create.ui.need_teacher_review_2", "need teacher review;") + " ") + missingCount + (" " + _alloE2T("math_create.ui.missing", "missing.")), p.verificationStatus === 'verified' ? 'success' : 'warning');
+            }).catch(error => { if (assessmentMountedRef.current) addToast(_alloE2T("math_create.ui.assessment_preparation_failed_please_try_aga", "Assessment preparation failed. Please try again."), 'error'); })
               .finally(() => { assessmentRunRef.current = false; if (assessmentMountedRef.current) setAssessmentBusy(false); });
           },
           style: { minWidth: "220px" },
@@ -548,12 +561,12 @@
         }, /*#__PURE__*/React.createElement(Sparkles, {
           size: 16,
           "aria-hidden": "true"
-        }), assessmentGenerateLabel), /*#__PURE__*/React.createElement("button", { type: "button", "aria-label": "Save plan to Resources",
+        }), assessmentGenerateLabel), /*#__PURE__*/React.createElement("button", { type: "button", "aria-label": _alloE2T("math_create.ui.save_plan_to_resources", "Save plan to Resources"),
           onClick: () => {
             const stemAssessment = {
               id: 'stem-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
               type: 'stem-assessment',
-              title: 'Assessment plan - ' + (mathSubject || 'General Math'),
+              title: (_alloE2T("math_create.ui.assessment_plan", "Assessment plan -") + " ") + (mathSubject || _alloE2T("math_create.ui.general_math", "General Math")),
               timestamp: Date.now(),
               config: { grade: gradeLevel, language: props.leveledTextLanguage || 'English' },
               data: {
@@ -567,24 +580,24 @@
               }
             };
             setHistory(prev => [...(Array.isArray(prev) ? prev : []), stemAssessment]);
-            addToast('Assessment plan saved to Resources (' + assessmentBlocks.length + ' blocks). Generated questions are saved separately.', 'success');
+            addToast(_alloE2T("math_create.ui.assessment_plan_saved_to_resources", "Assessment plan saved to Resources (") + assessmentBlocks.length + (" " + _alloE2T("math_create.ui.blocks_generated_questions_are_saved_separat", "blocks). Generated questions are saved separately.")), 'success');
           },
           className: "min-h-[44px] py-3 px-5 bg-gradient-to-r from-emerald-700 to-teal-700 text-white font-bold rounded-xl text-sm hover:from-emerald-800 hover:to-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 transition-all shadow-lg shadow-emerald-200 flex items-center justify-center gap-2"
-        }, "\uD83D\uDCBE Save plan to Resources")), React.createElement("p", { className: "text-sm text-slate-700", role: "note" }, "Save plan stores the block settings. Generated questions, answer keys, and steps save automatically as a separate math resource. Student answers are saved when submitted; unsubmitted answers are not saved."))
+        }, _alloE2T("math_create.ui.save_plan_to_resources_2", "💾 Save plan to Resources"))), React.createElement("p", { className: "text-sm text-slate-700", role: "note" }, _alloE2T("math_create.ui.save_plan_stores_the_block_settings", "Save plan stores the block settings. Generated questions, answer keys, and steps save automatically as a separate math resource. Student answers are saved when submitted; unsubmitted answers are not saved.")))
       : React.createElement("div", {
           className: "space-y-5 max-w-3xl mx-auto animate-in fade-in duration-200"
         }, /*#__PURE__*/React.createElement("div", {
           className: "flex flex-wrap items-center gap-2"
         }, [{
           id: 'topic',
-          label: '📋 From Topic'
+          label: _alloE2T("math_create.ui.from_topic", "📋 From Topic")
         }, {
           id: 'content',
           label: '📖 From My Content'
         }, {
           id: 'solve',
-          label: '✏️ Solve One'
-        }].map(m => /*#__PURE__*/React.createElement("button", { type: "button", "aria-label": m.label.replace(/[^\w\s]/g, '').trim() + ' mode',
+          label: _alloE2T("math_create.ui.solve_one", "✏️ Solve One")
+        }].map(m => /*#__PURE__*/React.createElement("button", { type: "button", "aria-label": m.label.replace(/[^\w\s]/g, '').trim() + (" " + _alloE2T("math_create.ui.mode", "mode")),
           // The chosen mode was shown by colour alone (WCAG 1.4.1, 4.1.2).
           "aria-pressed": stemLabCreateMode === m.id,
           key: m.id,
@@ -607,14 +620,14 @@
             addToast(t('stem.fluency.panel_opened') || 'Fluency Probes is open in the Math panel. Set the operation and press Start.', 'info');
           },
           className: "min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold bg-white text-indigo-700 border-2 border-indigo-200 hover:border-indigo-400 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 transition-all flex items-center gap-2"
-        }, "\u23F1\uFE0F " + (t('stem.fluency.probe_button') || 'Fluency Probe')), /*#__PURE__*/React.createElement("button", { type: "button", "aria-label": "Open assessment builder",
+        }, "\u23F1\uFE0F " + (t('stem.fluency.probe_button') || 'Fluency Probe')), /*#__PURE__*/React.createElement("button", { type: "button", "aria-label": _alloE2T("math_create.ui.open_assessment_builder", "Open assessment builder"),
           onClick: () => setShowAssessmentBuilder(true),
           className: "min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-violet-700 to-purple-700 text-white shadow-lg shadow-purple-200 hover:from-violet-800 hover:to-purple-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 transition-all flex items-center gap-2"
-        }, "\uD83D\uDCCB Build Assessment")), stemLabCreateMode === 'topic' && /*#__PURE__*/React.createElement("div", {
+        }, _alloE2T("math_create.ui.build_assessment", "📋 Build Assessment"))), stemLabCreateMode === 'topic' && /*#__PURE__*/React.createElement("div", {
           className: "flex flex-wrap items-center gap-2"
         }, /*#__PURE__*/React.createElement("span", {
           className: "text-xs font-bold text-slate-600 uppercase"
-        }, "Style:"), [{
+        }, _alloE2T("math_create.ui.style", "Style:")), [{
           // Values are the fixed mode ids the sidebar select and the math prompt use;
           // a translated label as the value broke both outside English.
           val: 'Step-by-Step',
@@ -625,7 +638,7 @@
         }, {
           val: 'Real-World Application',
           label: t('stem.solver.realworld') || 'Real-World'
-        }].map(s => /*#__PURE__*/React.createElement("button", { type: "button", "aria-label": s.label + ' style',
+        }].map(s => /*#__PURE__*/React.createElement("button", { type: "button", "aria-label": s.label + (" " + _alloE2T("math_create.ui.style_2", "style")),
           "aria-pressed": mathMode === s.val,
           key: s.val,
           // Choosing the active style again clears it. There was no way back to a
@@ -634,14 +647,14 @@
           className: `px-3 py-1.5 min-h-[44px] rounded-lg text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 transition-all ${mathMode === s.val ? 'bg-blue-100 text-blue-800 border border-blue-600' : 'bg-white border border-slate-400 text-slate-700 hover:border-blue-400'}`
         }, s.label)), /*#__PURE__*/React.createElement("span", {
           className: "text-xs text-slate-600", "data-math-studio-style-note": "true"
-        }, ['Step-by-Step', 'Conceptual', 'Real-World Application'].indexOf(mathMode) === -1 ? "Optional. With none chosen you get a standard problem set." : "Choose it again to clear.")), /*#__PURE__*/React.createElement("div", {
+        }, ['Step-by-Step', 'Conceptual', 'Real-World Application'].indexOf(mathMode) === -1 ? _alloE2T("math_create.ui.optional_with_none_chosen_you_get", "Optional. With none chosen you get a standard problem set.") : _alloE2T("math_create.ui.choose_it_again_to_clear", "Choose it again to clear."))), /*#__PURE__*/React.createElement("div", {
           className: "bg-slate-50 rounded-xl p-4 border border-slate-400"
         }, /*#__PURE__*/React.createElement("textarea", {
           value: mathInput,
           onChange: e => setMathInput(e.target.value),
-          placeholder: stemLabCreateMode === 'solve' ? 'Enter a math problem to solve step-by-step...' : stemLabCreateMode === 'content' ? 'Paste or describe content to generate math problems from...' : 'Enter topic, standard, or description (e.g. "3rd grade multiplication word problems")...',
+          placeholder: stemLabCreateMode === 'solve' ? _alloE2T("math_create.ui.enter_a_math_problem_to_solve", "Enter a math problem to solve step-by-step...") : stemLabCreateMode === 'content' ? _alloE2T("math_create.ui.paste_or_describe_content_to_generate", "Paste or describe content to generate math problems from...") : _alloE2T("math_create.ui.enter_topic_standard_or_description_e", "Enter topic, standard, or description (e.g. \"3rd grade multiplication word problems\")..."),
           className: "w-full h-28 px-4 py-3 text-sm border border-slate-500 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none resize-none bg-white text-slate-900",
-          "aria-label": "Math problem input"
+          "aria-label": _alloE2T("math_create.ui.math_problem_input", "Math problem input")
         }), authoringMathButton(null, "Open math keyboard for math prompt"), stemLabCreateMode === 'content' && /*#__PURE__*/React.createElement("p", {
           // "From My Content" never needed the teacher to re-paste the lesson:
           // handleGenerateMath attaches the current source itself, gated on the
@@ -659,7 +672,7 @@
           className: "flex items-center gap-4 mt-3"
         }, /*#__PURE__*/React.createElement("span", {
           className: "text-xs font-bold text-slate-700"
-        }, "Quantity:"), /*#__PURE__*/React.createElement("input", {
+        }, _alloE2T("math_create.ui.quantity_2", "Quantity:")), /*#__PURE__*/React.createElement("input", {
           type: "range",
           min: "1",
           max: "20",
@@ -667,13 +680,13 @@
           onChange: e => setMathQuantity(parseInt(e.target.value, 10) || 1),
           // The visible "Quantity:" caption beside this slider is a <span>, which
           // names nothing. An unnamed range input announces only a bare number.
-          "aria-label": "Quantity",
+          "aria-label": _alloE2T("math_create.ui.quantity", "Quantity"),
           className: "flex-1 min-h-[44px] h-1.5 bg-indigo-200 rounded-lg appearance-none cursor-pointer accent-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
         }), /*#__PURE__*/React.createElement("span", {
           className: "text-sm font-bold text-indigo-700 w-8 text-center"
         }, mathQuantity))), /*#__PURE__*/React.createElement("button", { type: "button", "aria-label": tr("math.generate_problems_aria", "Generate math problems"),
           onClick: () => {
-            if (_isAiTextBlocked(callGemini)) { addToast('AI text generation is disabled or locked right now.', 'warning'); return; }
+            if (_isAiTextBlocked(callGemini)) { addToast(_alloE2T("math_create.ui.ai_text_generation_is_disabled_or", "AI text generation is disabled or locked right now."), 'warning'); return; }
             // Resolve the mode ONCE and hand it to handleGenerateMath as
             // modeOverride. This button used to stage the mode and navigate to
             // the math view without ever generating — the teacher had to find
@@ -710,13 +723,13 @@
         }, /*#__PURE__*/React.createElement(Sparkles, {
           size: 16,
           "aria-hidden": "true"
-        }), " ", stemLabCreateMode === 'solve' ? 'Solve Problem' : 'Generate Problems'), !mathInput.trim() && /*#__PURE__*/React.createElement("p", {
+        }), " ", stemLabCreateMode === 'solve' ? _alloE2T("math_create.ui.solve_problem", "Solve Problem") : _alloE2T("math_create.ui.generate_problems", "Generate Problems")), !mathInput.trim() && /*#__PURE__*/React.createElement("p", {
           id: "math-studio-generate-hint", className: "text-xs text-slate-700 text-center", style: { marginTop: "6px" }
-        }, stemLabCreateMode === 'solve' ? "Type a problem above to turn this on." : stemLabCreateMode === 'content' ? "Paste or describe your content above to turn this on." : "Type a topic above to turn this on."), /*#__PURE__*/React.createElement("div", {
+        }, stemLabCreateMode === 'solve' ? _alloE2T("math_create.ui.type_a_problem_above_to_turn", "Type a problem above to turn this on.") : stemLabCreateMode === 'content' ? _alloE2T("math_create.ui.paste_or_describe_your_content_above", "Paste or describe your content above to turn this on.") : _alloE2T("math_create.ui.type_a_topic_above_to_turn", "Type a topic above to turn this on.")), /*#__PURE__*/React.createElement("div", {
           className: "flex flex-wrap items-center gap-2 pt-1"
         }, /*#__PURE__*/React.createElement("span", {
           className: "text-xs text-slate-600 font-bold uppercase"
-        }, "Tools:"), [{
+        }, _alloE2T("math_create.ui.tools", "Tools:")), [{
           // @tool volume
           id: 'volume',
           icon: '📦',
@@ -734,7 +747,7 @@
           id: 'fractionViz',
           icon: '🍕',
           label: t('stem.assessment.fraction_lab') || 'Fraction Lab'
-        }].map(tool => /*#__PURE__*/React.createElement("button", { type: "button", "aria-label": "Open " + tool.label,
+        }].map(tool => /*#__PURE__*/React.createElement("button", { type: "button", "aria-label": (_alloE2T("math_create.ui.open", "Open") + " ") + tool.label,
           key: tool.id,
           onClick: () => {
             onClose();

@@ -2336,7 +2336,10 @@ function PersonaChatView(props) {
       "aria-valuemin": 0,
       "aria-valuemax": 300,
       "aria-valuenow": xp,
-      "aria-valuetext": `${xp} of 300 XP`,
+      "aria-valuetext": (t('persona.xp_of_max', {
+        xp,
+        max: 300
+      }) || '{xp} of {max} XP').replace('{xp}', String(xp)).replace('{max}', '300'),
       className: "h-2 overflow-hidden rounded-full border border-slate-300 bg-white"
     }, /*#__PURE__*/React.createElement("div", {
       className: "h-full bg-amber-500",
@@ -3012,7 +3015,10 @@ function PersonaChatView(props) {
     "aria-valuemin": 0,
     "aria-valuemax": 300,
     "aria-valuenow": singleXp,
-    "aria-valuetext": `${singleXp} of 300 XP`,
+    "aria-valuetext": (t('persona.xp_of_max', {
+      xp: singleXp,
+      max: 300
+    }) || '{xp} of {max} XP').replace('{xp}', String(singleXp)).replace('{max}', '300'),
     className: "w-16 h-1.5 bg-slate-200 rounded-full overflow-hidden"
   }, /*#__PURE__*/React.createElement("div", {
     className: "h-full bg-gradient-to-r from-yellow-400 to-amber-500 transition-all motion-reduce:transition-none duration-500",

@@ -6,10 +6,30 @@ var React = window.React;
 if (!React) { console.error('[ShareSessionSurfaces] React not found on window'); return; }
 window.AlloModules = window.AlloModules || {};
 if (window.AlloModules.ShareSessionSurfaces) return;
+var _alloS2PropT = null;
+function _alloS2T(key, fallback, params) {
+  var fn = (typeof _alloS2PropT === 'function' ? _alloS2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try {
+      val = params !== undefined ? fn(key, params) : fn(key);
+    } catch (_) {
+      val = null;
+    }
+  }
+  var out = typeof val === 'string' && val.trim() && val !== key ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) {
+      out = out.split('{' + name + '}').join(String(params[name]));
+    });
+  }
+  return out;
+}
 // Auto-extracted cold-path view source. Edit this file, then rebuild its CDN module.
 
 // Extracted from AlloFlowANTI.txt (homework-qr).
 function HomeworkQrDialogView(props) {
+  if (props && typeof props.t === 'function') _alloS2PropT = props.t;
   const {
     BookOpen,
     ClipboardList,
@@ -322,9 +342,9 @@ function HomeworkQrDialogView(props) {
     className: "mb-3 rounded-xl border border-sky-200 bg-sky-50 p-3 text-left"
   }, /*#__PURE__*/React.createElement("summary", {
     className: "cursor-pointer text-xs font-black text-sky-900"
-  }, t('share_collect.manage_shared') || 'Manage shared', " ", qrShareModal.sharedActivity.type === 'rating' ? 'class rating' : qrShareModal.sharedActivity.type === 'survey' ? 'survey' : qrShareModal.sharedActivity.type === 'poll' ? 'class poll' : qrShareModal.sharedActivity.type === 'discussion' ? 'class discussion' : qrShareModal.sharedActivity.type === 'exit-ticket' ? 'exit ticket' : qrShareModal.sharedActivity.type === 'question_board' ? 'question board' : qrShareModal.sharedActivity.type === 'availability' ? 'availability poll' : qrShareModal.sharedActivity.type === 'signup' ? 'sign-up sheet' : 'class Word Cloud'), /*#__PURE__*/React.createElement("p", {
+  }, t('share_collect.manage_shared') || 'Manage shared', " ", qrShareModal.sharedActivity.type === 'rating' ? _alloS2T("share_surfaces.ui.class_rating", "class rating") : qrShareModal.sharedActivity.type === 'survey' ? 'survey' : qrShareModal.sharedActivity.type === 'poll' ? _alloS2T("share_surfaces.ui.class_poll", "class poll") : qrShareModal.sharedActivity.type === 'discussion' ? _alloS2T("share_surfaces.ui.class_discussion", "class discussion") : qrShareModal.sharedActivity.type === 'exit-ticket' ? _alloS2T("share_surfaces.ui.exit_ticket", "exit ticket") : qrShareModal.sharedActivity.type === 'question_board' ? _alloS2T("share_surfaces.ui.question_board", "question board") : qrShareModal.sharedActivity.type === 'availability' ? _alloS2T("share_surfaces.ui.availability_poll", "availability poll") : qrShareModal.sharedActivity.type === 'signup' ? 'sign-up sheet' : 'class Word Cloud'), /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-xs leading-relaxed text-sky-800"
-  }, qrShareModal.sharedActivity.type === 'rating' ? 'Students rate on their own time. Only the anonymous distribution appears after the participation threshold.' : qrShareModal.sharedActivity.type === 'poll' ? 'Students vote on their own time. Results update as learners submit responses.' : qrShareModal.sharedActivity.type === 'exit-ticket' ? 'Students complete the exit ticket on their own time. Open this section later from Recent homework links to review responses.' : qrShareModal.sharedActivity.type === 'availability' || qrShareModal.sharedActivity.type === 'signup' ? 'Participants choose options on their own time. Open this section later from Recent homework links to review selections.' : 'Students contribute on their own time. Open this section later from Recent homework links to approve or hide entries.'), /*#__PURE__*/React.createElement("div", {
+  }, qrShareModal.sharedActivity.type === 'rating' ? _alloS2T("share_surfaces.ui.students_rate_on_their_own_time", "Students rate on their own time. Only the anonymous distribution appears after the participation threshold.") : qrShareModal.sharedActivity.type === 'poll' ? _alloS2T("share_surfaces.ui.students_vote_on_their_own_time", "Students vote on their own time. Results update as learners submit responses.") : qrShareModal.sharedActivity.type === 'exit-ticket' ? _alloS2T("share_surfaces.ui.students_complete_the_exit_ticket_on", "Students complete the exit ticket on their own time. Open this section later from Recent homework links to review responses.") : qrShareModal.sharedActivity.type === 'availability' || qrShareModal.sharedActivity.type === 'signup' ? _alloS2T("share_surfaces.ui.participants_choose_options_on_their_own", "Participants choose options on their own time. Open this section later from Recent homework links to review selections.") : _alloS2T("share_surfaces.ui.students_contribute_on_their_own_time", "Students contribute on their own time. Open this section later from Recent homework links to approve or hide entries.")), /*#__PURE__*/React.createElement("div", {
     className: "mt-3"
   }, qrShareMailbox ? /*#__PURE__*/React.createElement(SharedAssignmentActivityPanel, {
     mode: "teacher",
@@ -440,6 +460,7 @@ function HomeworkQrDialogView(props) {
 }
 // Extracted from AlloFlowANTI.txt (class-mailbox-setup).
 function ClassMailboxSetupView(props) {
+  if (props && typeof props.t === 'function') _alloS2PropT = props.t;
   const {
     pendingMailboxShare,
     cancelPendingMailboxShare,
@@ -650,7 +671,7 @@ function ClassMailboxSetupView(props) {
     disabled: mailboxScriptState.status !== 'ready',
     "aria-busy": mailboxScriptState.status === 'loading',
     className: "font-bold text-indigo-700 underline underline-offset-2 disabled:cursor-wait disabled:text-slate-500"
-  }, mailboxScriptState.status === 'loading' ? 'preparing script code…' : mailboxScriptState.status === 'error' ? 'script unavailable' : 'copy script code'), mailboxScriptState.status === 'error' && /*#__PURE__*/React.createElement(React.Fragment, null, " (", /*#__PURE__*/React.createElement("button", {
+  }, mailboxScriptState.status === 'loading' ? _alloS2T("share_surfaces.ui.preparing_script_code", "preparing script code…") : mailboxScriptState.status === 'error' ? _alloS2T("share_surfaces.ui.script_unavailable", "script unavailable") : _alloS2T("share_surfaces.ui.copy_script_code", "copy script code")), mailboxScriptState.status === 'error' && /*#__PURE__*/React.createElement(React.Fragment, null, " (", /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: retryMailboxScriptSource,
     className: "font-bold text-indigo-700 underline underline-offset-2"
@@ -717,7 +738,7 @@ function ClassMailboxSetupView(props) {
     disabled: mailboxScriptState.status !== 'ready',
     "aria-busy": mailboxScriptState.status === 'loading',
     className: "font-bold underline underline-offset-2 disabled:cursor-wait disabled:text-amber-700"
-  }, mailboxScriptState.status === 'loading' ? 'Preparing the updated script…' : mailboxScriptState.status === 'error' ? 'Updated script unavailable' : 'Copy the updated script'), mailboxScriptState.status === 'error' && /*#__PURE__*/React.createElement(React.Fragment, null, " (", /*#__PURE__*/React.createElement("button", {
+  }, mailboxScriptState.status === 'loading' ? _alloS2T("share_surfaces.ui.preparing_the_updated_script", "Preparing the updated script…") : mailboxScriptState.status === 'error' ? _alloS2T("share_surfaces.ui.updated_script_unavailable", "Updated script unavailable") : _alloS2T("share_surfaces.ui.copy_the_updated_script", "Copy the updated script")), mailboxScriptState.status === 'error' && /*#__PURE__*/React.createElement(React.Fragment, null, " (", /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: retryMailboxScriptSource,
     className: "font-bold underline underline-offset-2"
@@ -739,7 +760,7 @@ function ClassMailboxSetupView(props) {
     className: "mb-3 bg-emerald-50 border-2 border-emerald-200 rounded-xl p-3"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-xs font-bold text-emerald-800 mb-2"
-  }, mbResumable.length === 1 ? 'A live session is still running:' : mbResumable.length + ' live sessions are still running:'), mbResumable.map(s => /*#__PURE__*/React.createElement("button", {
+  }, mbResumable.length === 1 ? _alloS2T("share_surfaces.ui.a_live_session_is_still_running", "A live session is still running:") : mbResumable.length + (" " + _alloS2T("share_surfaces.ui.live_sessions_are_still_running", "live sessions are still running:"))), mbResumable.map(s => /*#__PURE__*/React.createElement("button", {
     type: "button",
     key: s.c,
     onClick: () => resumeMailboxLiveSession(s),
@@ -766,14 +787,14 @@ function ClassMailboxSetupView(props) {
     className: "flex items-center gap-1"
   }, /*#__PURE__*/React.createElement("span", {
     className: "text-xs font-mono text-slate-700 truncate flex-1",
-    title: mbShowAdmin ? mbConfig.admin : 'Hidden'
+    title: mbShowAdmin ? mbConfig.admin : _alloS2T("share_surfaces.ui.hidden", "Hidden")
   }, mbShowAdmin ? mbConfig.admin : '••••••••••••••••••••••••'), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "aria-pressed": mbShowAdmin,
     onClick: () => setMbShowAdmin(v => !v),
     className: `min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg text-slate-600 hover:bg-slate-200 hover:text-slate-900 ${mbFocusBtn}`,
-    title: mbShowAdmin ? 'Hide admin token' : 'Reveal admin token',
-    "aria-label": mbShowAdmin ? 'Hide admin token' : 'Reveal admin token'
+    title: mbShowAdmin ? _alloS2T("share_surfaces.ui.hide_admin_token", "Hide admin token") : _alloS2T("share_surfaces.ui.reveal_admin_token", "Reveal admin token"),
+    "aria-label": mbShowAdmin ? _alloS2T("share_surfaces.ui.hide_admin_token", "Hide admin token") : _alloS2T("share_surfaces.ui.reveal_admin_token", "Reveal admin token")
   }, mbShowAdmin ? /*#__PURE__*/React.createElement(EyeOff, {
     size: 15,
     "aria-hidden": "true"
@@ -813,7 +834,7 @@ function ClassMailboxSetupView(props) {
     },
     disabled: mbBusy || mbResumable.length > 0,
     className: `flex-1 min-h-11 text-xs font-bold border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 rounded-md px-2 py-1.5 disabled:opacity-50 ${mbFocusBtn}`,
-    title: mbResumable.length ? 'Close active sessions before rotating' : 'Invalidate the old admin token'
+    title: mbResumable.length ? _alloS2T("share_surfaces.ui.close_active_sessions_before_rotating", "Close active sessions before rotating") : _alloS2T("share_surfaces.ui.invalidate_the_old_admin_token", "Invalidate the old admin token")
   }, t('mailbox.rotate_token') || 'Rotate token'), mbResumable.length > 0 && /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: closeAllMailboxSessions,
@@ -826,7 +847,7 @@ function ClassMailboxSetupView(props) {
     onClick: startMailboxLiveSession,
     disabled: mbBusy,
     className: `w-full min-h-11 flex items-center justify-center gap-2 text-sm font-black text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl p-3 disabled:opacity-60 ${mbFocusBtn}`
-  }, mbBusy ? 'Starting…' : 'Teach live'), /*#__PURE__*/React.createElement("div", {
+  }, mbBusy ? _alloS2T("share_surfaces.ui.starting", "Starting…") : _alloS2T("share_surfaces.ui.teach_live", "Teach live")), /*#__PURE__*/React.createElement("div", {
     className: "mt-2 flex flex-wrap gap-2"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -906,7 +927,9 @@ function ClassMailboxSetupView(props) {
     "aria-live": "polite",
     "aria-atomic": "true",
     className: "mb-2 text-center text-xs text-indigo-800"
-  }, mbQrSvg ? `Ready to scan · ${mbLive.aiPolicy === 'student-byok' ? 'Personal AI optional' : 'AI tools off'} · Active until you end the session` : mbQrError ? 'Students can still join with the class code or link below.' : 'The class code remains available while the QR loads.'), /*#__PURE__*/React.createElement("div", {
+  }, mbQrSvg ? _alloS2T("share_surfaces.ui.ready_to_scan_active_until_you", "Ready to scan · {v1} · Active until you end the session", {
+    v1: mbLive.aiPolicy === 'student-byok' ? 'Personal AI optional' : 'AI tools off'
+  }) : mbQrError ? _alloS2T("share_surfaces.ui.students_can_still_join_with_the", "Students can still join with the class code or link below.") : _alloS2T("share_surfaces.ui.the_class_code_remains_available_while", "The class code remains available while the QR loads.")), /*#__PURE__*/React.createElement("div", {
     "data-mailbox-link-actions": true,
     className: "mb-3 grid grid-cols-1 gap-2 sm:grid-cols-2"
   }, /*#__PURE__*/React.createElement("button", {
@@ -970,7 +993,7 @@ function ClassMailboxSetupView(props) {
       className: `flex items-start justify-between text-xs py-0.5 ${stale ? 'text-slate-600' : 'text-slate-700'}`
     }, /*#__PURE__*/React.createElement("span", {
       className: "min-w-0 break-words text-left font-bold"
-    }, s.name, stale ? ' · away?' : ''), /*#__PURE__*/React.createElement("span", {
+    }, s.name, stale ? " " + _alloS2T("share_surfaces.ui.away", "· away?") : ''), /*#__PURE__*/React.createElement("span", {
       className: "flex items-center gap-1 shrink-0"
     }, s.rtc && !stale && /*#__PURE__*/React.createElement("span", {
       role: "img",
@@ -987,9 +1010,9 @@ function ClassMailboxSetupView(props) {
     "aria-checked": mbMode === 'sync',
     onClick: () => setMbMode(m => m === 'sync' ? 'async' : 'sync'),
     className: `w-full min-h-11 flex items-center justify-between gap-2 text-xs font-bold rounded-lg px-3 py-2 mb-2 border text-left ${mbFocusBtn} ${mbMode === 'sync' ? 'text-emerald-900 bg-emerald-50 border-emerald-300' : 'text-sky-900 bg-sky-50 border-sky-300'}`
-  }, /*#__PURE__*/React.createElement("span", null, mbMode === 'sync' ? 'Teacher-led: students follow your screen (tap to switch)' : 'Student-paced: students explore independently (tap to switch)'), /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement("span", null, mbMode === 'sync' ? _alloS2T("share_surfaces.ui.teacher_led_students_follow_your_screen", "Teacher-led: students follow your screen (tap to switch)") : _alloS2T("share_surfaces.ui.student_paced_students_explore_independently", "Student-paced: students explore independently (tap to switch)")), /*#__PURE__*/React.createElement("span", {
     className: `shrink-0 rounded-full px-2 py-0.5 text-[11px] font-black uppercase ${mbMode === 'sync' ? 'bg-emerald-700 text-white' : 'bg-sky-700 text-white'}`
-  }, mbMode === 'sync' ? 'Sync' : 'Self-paced')), /*#__PURE__*/React.createElement("button", {
+  }, mbMode === 'sync' ? _alloS2T("share_surfaces.ui.sync", "Sync") : _alloS2T("share_surfaces.ui.self_paced", "Self-paced"))), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: shareFullPackToMailbox,
     disabled: mbBusy,
@@ -1080,7 +1103,7 @@ function ClassMailboxSetupView(props) {
     className: `w-full min-h-11 text-xs font-bold text-amber-900 bg-amber-50 border border-amber-300 hover:border-amber-500 rounded-lg p-2 ${mbFocusBtn}`
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, "\uD83C\uDFAF"), " ", mbDirectionsDraft?.choiceBoard?.enabled ? 'Edit goals and activity choices (full composer)' : mbDirectionsDraft?.objectives?.length ? t('directions.edit_goals_n', {
+  }, "\uD83C\uDFAF"), " ", mbDirectionsDraft?.choiceBoard?.enabled ? _alloS2T("share_surfaces.ui.edit_goals_and_activity_choices_full", "Edit goals and activity choices (full composer)") : mbDirectionsDraft?.objectives?.length ? t('directions.edit_goals_n', {
     count: mbDirectionsDraft.objectives.length
   }) || mbDirectionsDraft.objectives.length + ' goal(s) — edit in full composer' : t('directions.add_goals') || 'Add goals or activity choices (full composer)'), /*#__PURE__*/React.createElement("div", {
     className: "flex gap-2"

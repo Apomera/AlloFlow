@@ -1,3 +1,17 @@
+var _alloF2TFn = null;
+function _alloF2T(key, english, params) {
+  var fn = typeof _alloF2TFn === 'function'
+    ? _alloF2TFn
+    : (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var value = '';
+  try { value = fn ? fn(key, params) : ''; } catch (_) { value = ''; }
+  var out = (typeof value === 'string' && value && value !== key) ? value : english;
+  if (params && typeof params === 'object') {
+    return String(out).replace(/\{([^{}]+)\}/g, function (m, k) { return params[k] !== undefined && params[k] !== null ? String(params[k]) : m; });
+  }
+  return out;
+}
+
 // memory_aid_source.jsx
 // AlloFlow Memory Aid Studio: lesson-aware mnemonic and retrieval-cue resources.
 //
@@ -1542,9 +1556,9 @@ function normalizeMemoryAidHookFact(value) {
 }
 
 const MEMORY_AID_FACT_CHECK_VERDICTS = Object.freeze({
-  confirmed: { label: 'Confirmed' },
-  disputed: { label: 'Disputed' },
-  unverified: { label: 'Could not verify' },
+  confirmed: { get label() { return _alloF2T("memory_aid.fact_check_verdict_confirmed_label", "Confirmed"); } },
+  disputed: { get label() { return _alloF2T("memory_aid.fact_check_verdict_disputed_label", "Disputed"); } },
+  unverified: { get label() { return _alloF2T("memory_aid.fact_check_verdict_unverified_label", "Could not verify"); } },
 });
 
 function memoryAidHasUnresolvedFactDisputes(card) {

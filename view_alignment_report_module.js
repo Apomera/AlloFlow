@@ -18,7 +18,26 @@
   if (!React) { console.error('[ViewAlignmentReportModule] React not found on window'); return; }
   var Fragment = React.Fragment;
 
-  var _lazyIcon = function (name) {
+  var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try {
+      val = params !== undefined ? fn(key, params) : fn(key);
+    } catch (_) {
+      val = null;
+    }
+  }
+  var out = typeof val === 'string' && val.trim() && val !== key ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) {
+      out = out.split('{' + name + '}').join(String(params[name]));
+    });
+  }
+  return out;
+}
+var _lazyIcon = function (name) {
   return function (props) {
     var I = typeof window !== 'undefined' && window.AlloIcons && window.AlloIcons[name];
     return I ? /*#__PURE__*/React.createElement(I, props) : null;
@@ -399,7 +418,7 @@ function alignmentMapEntries(standards, graph, auditScope) {
       var artifactId = String(item.id || '').trim();
       if (artifactId && !_arIsBlockedKey(artifactId)) artifactById[artifactId] = {
         artifactId: artifactId,
-        label: item.title || 'Audited artifact ' + artifactId,
+        label: item.title || _alloW2T("alignment_report.ui.audited_artifact", "Audited artifact") + " " + artifactId,
         artifactType: item.type || 'unknown'
       };
     });
@@ -506,13 +525,13 @@ function alignmentMapEntries(standards, graph, auditScope) {
     };
     if (!evidence.length) [{
       key: 'textAlignment',
-      label: 'Text alignment'
+      label: _alloW2T("alignment_report.ui.text_alignment", "Text alignment")
     }, {
       key: 'activityAlignment',
-      label: 'Activity alignment'
+      label: _alloW2T("alignment_report.ui.activity_alignment", "Activity alignment")
     }, {
       key: 'assessmentAlignment',
-      label: 'Assessment alignment'
+      label: _alloW2T("alignment_report.ui.assessment_alignment", "Assessment alignment")
     }].forEach(function (dimension) {
       var section = analysis[dimension.key] && typeof analysis[dimension.key] === 'object' ? analysis[dimension.key] : {};
       var fallbackEvidenceIds = Array.isArray(section.artifactIds) ? section.artifactIds : [];
@@ -582,20 +601,20 @@ function AlignmentEvidenceSources(item, onConfirmAttribution) {
     className: "mt-1 rounded border border-emerald-100 bg-emerald-50/50 p-2"
   }, /*#__PURE__*/React.createElement("summary", {
     className: "cursor-pointer min-h-11 flex items-center font-semibold text-emerald-900 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
-  }, 'Explicit artifact attribution (' + artifacts.length + ')'), /*#__PURE__*/React.createElement("p", {
+  }, _alloW2T("alignment_report.ui.explicit_artifact_attribution", "Explicit artifact attribution (") + artifacts.length + ')'), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-emerald-900"
-  }, "These artifacts were explicitly named as evidence sources. This is a declared source link, not an independent verification."), /*#__PURE__*/React.createElement("p", {
+  }, _alloW2T("alignment_report.ui.these_artifacts_were_explicitly_named_as", "These artifacts were explicitly named as evidence sources. This is a declared source link, not an independent verification.")), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-emerald-900"
-  }, "Attribution source: ", attributionSourceLabel(itemAttributionSource(item)) || 'Unspecified producer'), /*#__PURE__*/React.createElement("ul", {
+  }, _alloW2T("alignment_report.ui.attribution_source", "Attribution source:"), " ", attributionSourceLabel(itemAttributionSource(item)) || _alloW2T("alignment_report.ui.unspecified_producer", "Unspecified producer")), /*#__PURE__*/React.createElement("ul", {
     className: "mt-1 list-disc ml-5 text-emerald-950",
-    "aria-label": "Evidence source artifacts"
+    "aria-label": _alloW2T("alignment_report.ui.evidence_source_artifacts", "Evidence source artifacts")
   }, artifacts.map(function (artifact, index) {
     var link = links.filter(function (candidate) {
       return candidate && candidate.artifactId === artifact.artifactId;
     })[0];
     return /*#__PURE__*/React.createElement("li", {
       key: String(artifact.artifactId || index)
-    }, /*#__PURE__*/React.createElement("strong", null, "Evidence source: "), artifact.label || artifact.artifactId, artifact.artifactType ? ' · ' + artifact.artifactType : '', attributionReviewButton(link, artifact, onConfirmAttribution));
+    }, /*#__PURE__*/React.createElement("strong", null, _alloW2T("alignment_report.ui.evidence_source", "Evidence source:"), " "), artifact.label || artifact.artifactId, artifact.artifactType ? ' · ' + artifact.artifactType : '', attributionReviewButton(link, artifact, onConfirmAttribution));
   })));
 }
 function AlignmentFindingSources(item, onConfirmAttribution) {
@@ -606,20 +625,20 @@ function AlignmentFindingSources(item, onConfirmAttribution) {
     className: "mt-1 rounded border border-amber-100 bg-amber-50/50 p-2"
   }, /*#__PURE__*/React.createElement("summary", {
     className: "cursor-pointer min-h-11 flex items-center font-semibold text-amber-900 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
-  }, 'Explicit finding attribution (' + artifacts.length + ')'), /*#__PURE__*/React.createElement("p", {
+  }, _alloW2T("alignment_report.ui.explicit_finding_attribution", "Explicit finding attribution (") + artifacts.length + ')'), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-amber-900"
-  }, "These artifacts were explicitly named as sources of this finding. This is a declared source link, not an independent verification."), /*#__PURE__*/React.createElement("p", {
+  }, _alloW2T("alignment_report.ui.these_artifacts_were_explicitly_named_as_2", "These artifacts were explicitly named as sources of this finding. This is a declared source link, not an independent verification.")), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-amber-900"
-  }, "Attribution source: ", attributionSourceLabel(itemAttributionSource(item)) || 'Unspecified producer'), /*#__PURE__*/React.createElement("ul", {
+  }, _alloW2T("alignment_report.ui.attribution_source", "Attribution source:"), " ", attributionSourceLabel(itemAttributionSource(item)) || _alloW2T("alignment_report.ui.unspecified_producer", "Unspecified producer")), /*#__PURE__*/React.createElement("ul", {
     className: "mt-1 list-disc ml-5 text-amber-950",
-    "aria-label": "Finding source artifacts"
+    "aria-label": _alloW2T("alignment_report.ui.finding_source_artifacts", "Finding source artifacts")
   }, artifacts.map(function (artifact, index) {
     var link = links.filter(function (candidate) {
       return candidate && candidate.artifactId === artifact.artifactId;
     })[0];
     return /*#__PURE__*/React.createElement("li", {
       key: String(artifact.artifactId || index)
-    }, /*#__PURE__*/React.createElement("strong", null, "Finding source: "), artifact.label || artifact.artifactId, artifact.artifactType ? ' · ' + artifact.artifactType : '', attributionReviewButton(link, artifact, onConfirmAttribution));
+    }, /*#__PURE__*/React.createElement("strong", null, _alloW2T("alignment_report.ui.finding_source", "Finding source:"), " "), artifact.label || artifact.artifactId, artifact.artifactType ? ' · ' + artifact.artifactType : '', attributionReviewButton(link, artifact, onConfirmAttribution));
   })));
 }
 function AlignmentMapScopeDetails({
@@ -637,7 +656,7 @@ function AlignmentMapScopeDetails({
     items = scope.includedArtifactIds.slice(0, 100).map(function (id) {
       return {
         id: id,
-        title: 'Artifact ' + id,
+        title: _alloW2T("alignment_report.ui.artifact", "Artifact") + " " + id,
         type: 'unknown'
       };
     });
@@ -648,13 +667,13 @@ function AlignmentMapScopeDetails({
     className: "mt-2 rounded border border-indigo-200 bg-white/70 p-2 text-xs"
   }, /*#__PURE__*/React.createElement("summary", {
     className: "cursor-pointer min-h-11 flex items-center font-semibold text-indigo-900 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700"
-  }, 'Audited artifact scope (' + items.length + (truncated ? '+' : '') + ')'), /*#__PURE__*/React.createElement("p", {
+  }, _alloW2T("alignment_report.ui.audited_artifact_scope", "Audited artifact scope (") + items.length + (truncated ? '+' : '') + ')'), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-indigo-900"
-  }, "These artifacts were included in the audit scope. This is scope provenance, not a claim that every artifact supports every standard."), /*#__PURE__*/React.createElement("p", {
+  }, _alloW2T("alignment_report.ui.these_artifacts_were_included_in_the", "These artifacts were included in the audit scope. This is scope provenance, not a claim that every artifact supports every standard.")), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-indigo-900"
-  }, "Scope relationship source: Deterministic check of the selected artifact IDs."), /*#__PURE__*/React.createElement("ul", {
+  }, _alloW2T("alignment_report.ui.scope_relationship_source_deterministic_chec", "Scope relationship source: Deterministic check of the selected artifact IDs.")), /*#__PURE__*/React.createElement("ul", {
     className: "mt-1 space-y-1 text-indigo-950",
-    "aria-label": "Audited artifacts"
+    "aria-label": _alloW2T("alignment_report.ui.audited_artifacts", "Audited artifacts")
   }, items.map(function (item, index) {
     var artifact = item && typeof item === 'object' ? item : {
       id: item
@@ -713,20 +732,20 @@ function AlignmentEvidenceMap(p) {
     className: "mt-1 text-xs text-indigo-900"
   }, atr('alignment_map_intro', 'A readable graph view: each standard connects to text, activity, and assessment evidence, then to open findings and recommendations.')), meta && /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-xs text-indigo-900"
-  }, "Grounding: ", meta.provider || 'AlloFlow curriculum audit', meta.datasetVersion ? ' · Dataset ' + meta.datasetVersion : ''), meta && meta.attributionConfirmations && meta.attributionConfirmations.count > 0 && /*#__PURE__*/React.createElement("p", {
+  }, _alloW2T("alignment_report.ui.grounding", "Grounding:"), " ", meta.provider || _alloW2T("alignment_report.ui.alloflow_curriculum_audit", "AlloFlow curriculum audit"), meta.datasetVersion ? " " + _alloW2T("alignment_report.ui.dataset", "· Dataset") + " " + meta.datasetVersion : ''), meta && meta.attributionConfirmations && meta.attributionConfirmations.count > 0 && /*#__PURE__*/React.createElement("p", {
     role: "status",
     className: "mt-1 text-xs text-emerald-800"
-  }, "Teacher-confirmed relationships are saved in a derived graph snapshot; the original audit declaration remains available."), meta && meta.standardsGraph && meta.standardsGraph.enabled && /*#__PURE__*/React.createElement("p", {
+  }, _alloW2T("alignment_report.ui.teacher_confirmed_relationships_are_saved_in", "Teacher-confirmed relationships are saved in a derived graph snapshot; the original audit declaration remains available.")), meta && meta.standardsGraph && meta.standardsGraph.enabled && /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-xs text-indigo-900"
-  }, 'Standards graph: ' + meta.standardsGraph.matchedTargets + '/' + entries.length + ' exact target' + (entries.length === 1 ? '' : 's') + ' connected · ' + meta.standardsGraph.contextNodes + ' context node' + (meta.standardsGraph.contextNodes === 1 ? '' : 's') + ' · ' + meta.standardsGraph.contextRelationships + ' relationship' + (meta.standardsGraph.contextRelationships === 1 ? '' : 's') + (meta.standardsGraph.truncatedTargets ? ' · bounded results truncated' : '')), prereqGaps && prereqGaps.missing.length > 0 && /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.standards_graph", "Standards graph:") + " " + meta.standardsGraph.matchedTargets + '/' + entries.length + (" " + _alloW2T("alignment_report.ui.exact_target", "exact target")) + (entries.length === 1 ? '' : 's') + (" " + _alloW2T("alignment_report.ui.connected", "connected ·") + " ") + meta.standardsGraph.contextNodes + (" " + _alloW2T("alignment_report.ui.context_node", "context node")) + (meta.standardsGraph.contextNodes === 1 ? '' : 's') + ' · ' + meta.standardsGraph.contextRelationships + ' relationship' + (meta.standardsGraph.contextRelationships === 1 ? '' : 's') + (meta.standardsGraph.truncatedTargets ? " " + _alloW2T("alignment_report.ui.bounded_results_truncated", "· bounded results truncated") : '')), prereqGaps && prereqGaps.missing.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "mt-2 rounded border border-amber-300 bg-amber-50 p-2 text-xs",
     role: "note",
-    "aria-label": "Prerequisite gaps from the knowledge graph"
+    "aria-label": _alloW2T("alignment_report.ui.prerequisite_gaps_from_the_knowledge_graph", "Prerequisite gaps from the knowledge graph")
   }, /*#__PURE__*/React.createElement("div", {
     className: "font-bold text-amber-900"
-  }, "Prerequisite gaps (knowledge graph)"), /*#__PURE__*/React.createElement("p", {
+  }, _alloW2T("alignment_report.ui.prerequisite_gaps_knowledge_graph", "Prerequisite gaps (knowledge graph)")), /*#__PURE__*/React.createElement("p", {
     className: "mt-0.5 text-amber-900"
-  }, "Earlier standards that build toward the audited ones but are not in the audited set. Each line is a source-provided buildsTowards edge", prereqGaps.dataset && prereqGaps.dataset.provider ? ' from ' + prereqGaps.dataset.provider : '', " — planning context for educator judgment, not certification."), /*#__PURE__*/React.createElement("ul", {
+  }, _alloW2T("alignment_report.ui.earlier_standards_that_build_toward_the", "Earlier standards that build toward the audited ones but are not in the audited set. Each line is a source-provided buildsTowards edge"), prereqGaps.dataset && prereqGaps.dataset.provider ? ' from ' + prereqGaps.dataset.provider : '', " ", _alloW2T("alignment_report.ui.planning_context_for_educator_judgment_not", "— planning context for educator judgment, not certification.")), /*#__PURE__*/React.createElement("ul", {
     className: "mt-1 space-y-0.5"
   }, prereqGaps.missing.slice(0, 12).map(function (gap) {
     return /*#__PURE__*/React.createElement("li", {
@@ -735,39 +754,39 @@ function AlignmentEvidenceMap(p) {
       className: "font-mono font-bold"
     }, gap.code), " ", gap.label || gap.text, /*#__PURE__*/React.createElement("span", {
       className: "text-amber-800"
-    }, ' — builds toward ' + gap.buildsToward.join(', ')));
+    }, " " + _alloW2T("alignment_report.ui.builds_toward", "— builds toward") + " " + gap.buildsToward.join(', ')));
   })), prereqGaps.unresolved.length > 0 && /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-xs text-amber-800"
-  }, prereqGaps.unresolved.length + ' audited standard(s) not in the local snapshots were not checked.')), prereqGaps && !prereqGaps.missing.length && prereqGaps.evaluated.length > 0 && function () {
+  }, prereqGaps.unresolved.length + (" " + _alloW2T("alignment_report.ui.audited_standard_s_not_in_the", "audited standard(s) not in the local snapshots were not checked.")))), prereqGaps && !prereqGaps.missing.length && prereqGaps.evaluated.length > 0 && function () {
     var edgesChecked = typeof prereqGaps.prerequisiteEdgesExamined === 'number' ? prereqGaps.prerequisiteEdgesExamined : prereqGaps.evaluated.reduce(function (n, entry) {
       return n + (entry && entry.prerequisiteCount || 0);
     }, 0);
     var unresolvedNote = prereqGaps.unresolved.length ? ' (' + prereqGaps.unresolved.length + ' not in the local snapshots)' : '';
     return edgesChecked > 0 ? /*#__PURE__*/React.createElement("p", {
       className: "mt-2 text-xs text-emerald-900"
-    }, "Knowledge graph: no missing prerequisites among source buildsTowards edges for the audited standards", unresolvedNote, ".") : /*#__PURE__*/React.createElement("p", {
+    }, _alloW2T("alignment_report.ui.knowledge_graph_no_missing_prerequisites_amo", "Knowledge graph: no missing prerequisites among source buildsTowards edges for the audited standards"), unresolvedNote, ".") : /*#__PURE__*/React.createElement("p", {
       className: "mt-2 text-xs text-slate-700"
-    }, "Knowledge graph: prerequisite check not available. The reviewed dataset carries no buildsTowards edges for these standards, so sequencing was not checked either way", unresolvedNote, ".");
+    }, _alloW2T("alignment_report.ui.knowledge_graph_prerequisite_check_not_avail", "Knowledge graph: prerequisite check not available. The reviewed dataset carries no buildsTowards edges for these standards, so sequencing was not checked either way"), unresolvedNote, ".");
   }(), componentCoverage && /*#__PURE__*/React.createElement("div", {
     className: "mt-2 rounded border border-sky-300 bg-sky-50 p-2 text-xs",
     role: "note",
-    "aria-label": "Component coverage from the knowledge graph"
+    "aria-label": _alloW2T("alignment_report.ui.component_coverage_from_the_knowledge_graph", "Component coverage from the knowledge graph")
   }, /*#__PURE__*/React.createElement("div", {
     className: "font-bold text-sky-950"
-  }, "Component coverage (knowledge graph)"), /*#__PURE__*/React.createElement("p", {
+  }, _alloW2T("alignment_report.ui.component_coverage_knowledge_graph", "Component coverage (knowledge graph)")), /*#__PURE__*/React.createElement("p", {
     className: "mt-0.5 text-sky-950"
-  }, "For audited standards that contain source-provided components, which components are themselves in the audited set. Structural containment", componentCoverage.dataset && componentCoverage.dataset.provider ? ' from ' + componentCoverage.dataset.provider : '', " — planning context for educator judgment, not a claim about lesson content."), /*#__PURE__*/React.createElement("ul", {
+  }, _alloW2T("alignment_report.ui.for_audited_standards_that_contain_source", "For audited standards that contain source-provided components, which components are themselves in the audited set. Structural containment"), componentCoverage.dataset && componentCoverage.dataset.provider ? ' from ' + componentCoverage.dataset.provider : '', " ", _alloW2T("alignment_report.ui.planning_context_for_educator_judgment_not_2", "— planning context for educator judgment, not a claim about lesson content.")), /*#__PURE__*/React.createElement("ul", {
     className: "mt-1 space-y-1"
   }, componentCoverage.evaluated.slice(0, 8).map(function (entry) {
     return /*#__PURE__*/React.createElement("li", {
       key: entry.standard.id
     }, /*#__PURE__*/React.createElement("span", {
       className: "font-mono font-bold"
-    }, entry.standard.code), ' — ' + entry.coveredCount + ' of ' + entry.components.length + ' components audited: ', entry.components.map(function (component, index) {
+    }, entry.standard.code), ' — ' + entry.coveredCount + ' of ' + entry.components.length + (" " + _alloW2T("alignment_report.ui.components_audited", "components audited:") + " "), entry.components.map(function (component, index) {
       return /*#__PURE__*/React.createElement("span", {
         key: component.id,
         className: component.covered ? 'text-emerald-800' : 'text-amber-800'
-      }, (index ? ', ' : '') + (component.code || component.label) + (component.covered ? ' ✓' : ' (not audited)'));
+      }, (index ? ', ' : '') + (component.code || component.label) + (component.covered ? ' ✓' : " " + _alloW2T("alignment_report.ui.not_audited", "(not audited)")));
     }));
   }))), /*#__PURE__*/React.createElement(AlignmentMapScopeDetails, {
     meta: meta,
@@ -775,7 +794,7 @@ function AlignmentEvidenceMap(p) {
     onOpenArtifact: p && p.onOpenArtifact
   }), /*#__PURE__*/React.createElement("ol", {
     className: "mt-3 space-y-3",
-    "aria-label": "Standards alignment map"
+    "aria-label": _alloW2T("alignment_report.ui.standards_alignment_map", "Standards alignment map")
   }, entries.map(function (entry, index) {
     var headingId = 'audit-alignment-standard-' + index;
     var ctxRecord = entry.context && entry.context.record && typeof entry.context.record === 'object' ? entry.context.record : {};
@@ -792,14 +811,14 @@ function AlignmentEvidenceMap(p) {
     }, entry.label), /*#__PURE__*/React.createElement("span", {
       role: "group",
       className: 'flex-shrink-0 text-xs uppercase font-bold px-2 py-1 rounded ' + alignmentMapBadgeClass(entry.status),
-      "aria-label": 'Overall status: ' + alignmentMapStatus(entry.status)
+      "aria-label": _alloW2T("alignment_report.ui.overall_status", "Overall status:") + " " + alignmentMapStatus(entry.status)
     }, alignmentMapStatus(entry.status))), entry.context && /*#__PURE__*/React.createElement("div", {
       role: "group",
       className: "mt-2 rounded border border-indigo-100 bg-indigo-50 p-2 text-xs",
-      "aria-label": 'Standards context for ' + entry.label
+      "aria-label": _alloW2T("alignment_report.ui.standards_context_for", "Standards context for") + " " + entry.label
     }, /*#__PURE__*/React.createElement("div", {
       className: "font-bold text-indigo-900"
-    }, "Standards context: ", ctxRecord.code || ctxRecord.label || entry.label, ctxRecord.framework ? ' · ' + ctxRecord.framework : '', ctxRecord.sourceUrl ? ' · Source verified' : ''), entry.context.related.length > 0 ? /*#__PURE__*/React.createElement("ul", {
+    }, _alloW2T("alignment_report.ui.standards_context", "Standards context:"), " ", ctxRecord.code || ctxRecord.label || entry.label, ctxRecord.framework ? ' · ' + ctxRecord.framework : '', ctxRecord.sourceUrl ? " " + _alloW2T("alignment_report.ui.source_verified", "· Source verified") : ''), entry.context.related.length > 0 ? /*#__PURE__*/React.createElement("ul", {
       className: "mt-1 list-disc ml-5 text-indigo-950"
     }, entry.context.related.slice(0, 12).map(function (item) {
       var safeUrl = _arSafeSourceUrl(item && item.sourceUrl);
@@ -807,19 +826,19 @@ function AlignmentEvidenceMap(p) {
         key: item.id
       }, /*#__PURE__*/React.createElement("details", null, /*#__PURE__*/React.createElement("summary", {
         className: "cursor-pointer min-h-11 flex items-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700"
-      }, item.direction === 'incoming' ? 'Parent/group: ' : 'Child/related: ', item.code ? item.code + ' · ' : '', auditText(item.label), item.kind && item.kind !== 'standard' ? ' (' + auditText(item.kind) + ')' : ''), auditText(item.text) ? /*#__PURE__*/React.createElement("p", {
+      }, item.direction === 'incoming' ? _alloW2T("alignment_report.ui.parent_group", "Parent/group:") + " " : _alloW2T("alignment_report.ui.child_related", "Child/related:") + " ", item.code ? item.code + ' · ' : '', auditText(item.label), item.kind && item.kind !== 'standard' ? ' (' + auditText(item.kind) + ')' : ''), auditText(item.text) ? /*#__PURE__*/React.createElement("p", {
         className: "mt-1 text-indigo-900"
       }, auditText(item.text)) : null, safeUrl ? /*#__PURE__*/React.createElement("a", {
         className: "mt-1 inline-flex min-h-11 items-center text-indigo-700 underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700",
         href: safeUrl,
         target: "_blank",
         rel: "noopener noreferrer"
-      }, "Open source record") : null));
+      }, _alloW2T("alignment_report.ui.open_source_record", "Open source record")) : null));
     })) : /*#__PURE__*/React.createElement("p", {
       className: "mt-1 text-indigo-900"
-    }, "No bounded graph neighbors returned.")), /*#__PURE__*/React.createElement("ul", {
+    }, _alloW2T("alignment_report.ui.no_bounded_graph_neighbors_returned", "No bounded graph neighbors returned."))), /*#__PURE__*/React.createElement("ul", {
       className: "mt-2 space-y-2 text-xs",
-      "aria-label": 'Evidence for ' + entry.label
+      "aria-label": _alloW2T("alignment_report.ui.evidence_for", "Evidence for") + " " + entry.label
     }, entry.evidence.map(function (item, evidenceIndex) {
       return /*#__PURE__*/React.createElement("li", {
         key: item.label + '-' + evidenceIndex,
@@ -830,9 +849,9 @@ function AlignmentEvidenceMap(p) {
         className: 'text-xs uppercase font-bold px-1.5 py-0.5 rounded ' + alignmentMapBadgeClass(item.status)
       }, alignmentMapStatus(item.status))), /*#__PURE__*/React.createElement("p", {
         className: "mt-1 text-slate-700"
-      }, item.evidence || 'No evidence recorded.'), item.notes ? /*#__PURE__*/React.createElement("p", {
+      }, item.evidence || _alloW2T("alignment_report.ui.no_evidence_recorded", "No evidence recorded.")), item.notes ? /*#__PURE__*/React.createElement("p", {
         className: "mt-1 text-slate-600 italic"
-      }, "Note: ", item.notes) : null, AlignmentEvidenceSources(item, confirmAttribution));
+      }, _alloW2T("alignment_report.ui.note", "Note:"), " ", item.notes) : null, AlignmentEvidenceSources(item, confirmAttribution));
     })), entry.findings.length > 0 && /*#__PURE__*/React.createElement("div", {
       className: "mt-3 border-t border-rose-100 pt-2"
     }, /*#__PURE__*/React.createElement("h5", {
@@ -847,7 +866,7 @@ function AlignmentEvidenceMap(p) {
       className: "mt-3 border-t border-indigo-100 pt-2 text-xs"
     }, /*#__PURE__*/React.createElement("strong", {
       className: "text-indigo-800"
-    }, "Recommendation: "), entry.recommendations.join(' '))));
+    }, _alloW2T("alignment_report.ui.recommendation", "Recommendation:"), " "), entry.recommendations.join(' '))));
   })));
 }
 function StandardsSection(p) {
@@ -867,25 +886,25 @@ function StandardsSection(p) {
     className: "text-2xl font-bold text-slate-800"
   }, s.totalStandards || perStandard.length), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-slate-600"
-  }, 'Standard' + ((s.totalStandards || perStandard.length) === 1 ? '' : 's') + ' audited')), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.standard", "Standard") + ((s.totalStandards || perStandard.length) === 1 ? '' : 's') + ' audited')), /*#__PURE__*/React.createElement("div", {
     className: "p-3 bg-emerald-50 rounded text-center border border-emerald-200"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-2xl font-bold text-emerald-800"
   }, s.passCount || 0), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-emerald-700"
-  }, "Pass")), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.pass", "Pass"))), /*#__PURE__*/React.createElement("div", {
     className: 'p-3 rounded text-center ' + ((s.reviseCount || 0) > 0 ? 'bg-rose-50 border border-rose-200' : 'bg-slate-50 border border-slate-200')
   }, /*#__PURE__*/React.createElement("div", {
     className: 'text-2xl font-bold ' + ((s.reviseCount || 0) > 0 ? 'text-rose-800' : 'text-slate-800')
   }, s.reviseCount || 0), /*#__PURE__*/React.createElement("div", {
     className: 'text-xs ' + ((s.reviseCount || 0) > 0 ? 'text-rose-700' : 'text-slate-600')
-  }, "Revise")), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.revise", "Revise"))), /*#__PURE__*/React.createElement("div", {
     className: "p-3 bg-slate-50 rounded text-center"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-bold text-slate-800 leading-tight pt-2"
-  }, "Holistic Lesson Plan Audit"), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.holistic_lesson_plan_audit", "Holistic Lesson Plan Audit")), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-slate-600 mt-1"
-  }, "text + activities + assessment"))),
+  }, _alloW2T("alignment_report.ui.text_activities_assessment", "text + activities + assessment")))),
   // Per-standard collapsible cards
   perStandard.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "space-y-3"
@@ -900,19 +919,19 @@ function StandardsSection(p) {
       className: 'min-h-11 px-3 py-2 cursor-pointer font-semibold text-sm select-none flex items-center justify-between gap-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 ' + (passColor ? 'text-emerald-800 hover:bg-emerald-100' : pendingColor ? 'text-slate-800 hover:bg-slate-100' : 'text-rose-800 hover:bg-rose-100')
     }, /*#__PURE__*/React.createElement("span", {
       className: "flex-1 min-w-0 break-words"
-    }, auditText(report && report.standard) || 'Standard ' + (idx + 1)), /*#__PURE__*/React.createElement("span", {
+    }, auditText(report && report.standard) || _alloW2T("alignment_report.ui.standard", "Standard") + " " + (idx + 1)), /*#__PURE__*/React.createElement("span", {
       className: 'text-xs uppercase font-bold px-2 py-0.5 rounded ' + (passColor ? 'bg-emerald-200 text-emerald-900' : pendingColor ? 'bg-slate-200 text-slate-900' : 'bg-rose-200 text-rose-900')
-    }, auditText(report && report.overallDetermination) || 'Not evaluated')), /*#__PURE__*/React.createElement("div", {
+    }, auditText(report && report.overallDetermination) || _alloW2T("alignment_report.ui.not_evaluated", "Not evaluated"))), /*#__PURE__*/React.createElement("div", {
       className: "px-3 pb-3 pt-2 bg-white rounded-b-lg space-y-2 text-xs"
     }, report && report.standardBreakdown && (auditText(report.standardBreakdown.cognitiveDemand) || auditText(report.standardBreakdown.contentFocus)) && /*#__PURE__*/React.createElement("div", {
       className: "grid grid-cols-1 md:grid-cols-2 gap-2 mb-2 pb-2 border-b border-slate-200"
     }, auditText(report.standardBreakdown.cognitiveDemand) && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
       className: "font-bold uppercase text-slate-600"
-    }, "Cognitive demand: "), /*#__PURE__*/React.createElement("span", {
+    }, _alloW2T("alignment_report.ui.cognitive_demand", "Cognitive demand:"), " "), /*#__PURE__*/React.createElement("span", {
       className: "text-slate-800"
     }, auditText(report.standardBreakdown.cognitiveDemand))), auditText(report.standardBreakdown.contentFocus) && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
       className: "font-bold uppercase text-slate-600"
-    }, "Content focus: "), /*#__PURE__*/React.createElement("span", {
+    }, _alloW2T("alignment_report.ui.content_focus", "Content focus:"), " "), /*#__PURE__*/React.createElement("span", {
       className: "text-slate-800"
     }, auditText(report.standardBreakdown.contentFocus)))), ['textAlignment', 'activityAlignment', 'assessmentAlignment'].map(function (key) {
       var sec = report && report.analysis && report.analysis[key];
@@ -936,7 +955,7 @@ function StandardsSection(p) {
       className: "mt-2 pt-2 border-t border-slate-200"
     }, /*#__PURE__*/React.createElement("span", {
       className: "text-xs uppercase font-bold text-indigo-700"
-    }, "Recommendation: "), /*#__PURE__*/React.createElement("span", {
+    }, _alloW2T("alignment_report.ui.recommendation", "Recommendation:"), " "), /*#__PURE__*/React.createElement("span", {
       className: "text-slate-800"
     }, auditText(report.adminRecommendation)))));
   })), auditText(s.notes) && /*#__PURE__*/React.createElement("div", {
@@ -971,44 +990,44 @@ function VocabularySection(p) {
     className: "grid grid-cols-2 md:grid-cols-4 gap-3 mb-4"
   }, /*#__PURE__*/React.createElement("div", {
     className: "p-3 bg-slate-50 rounded text-center",
-    title: sourceWords !== null ? 'Source words: words in the primary lesson source (matches your "lesson length" intuition).\nAudited: words across the full bundle (every artifact), used for tier classification.' : ''
+    title: sourceWords !== null ? _alloW2T("alignment_report.ui.source_words_words_in_the_primary", "Source words: words in the primary lesson source (matches your \"lesson length\" intuition).\nAudited: words across the full bundle (every artifact), used for tier classification.") : ''
   }, sourceWords !== null ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "text-2xl font-bold text-slate-800"
   }, sourceWords), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-slate-600"
-  }, "Source words"), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.source_words", "Source words")), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-slate-600 mt-1"
-  }, auditedTextWords + ' across bundle')) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+  }, auditedTextWords + (" " + _alloW2T("alignment_report.ui.across_bundle", "across bundle")))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "text-2xl font-bold text-slate-800"
   }, auditedTextWords), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-slate-600"
-  }, "Total words"))), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.total_words", "Total words")))), /*#__PURE__*/React.createElement("div", {
     className: "p-3 bg-blue-50 rounded text-center"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-2xl font-bold text-blue-800"
   }, tier2Count), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-blue-700"
-  }, "Tier 2 (academic)"), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.tier_2_academic", "Tier 2 (academic)")), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-slate-600 mt-1"
-  }, 'expected ~' + expectedTier2 + (scaleNote ? ' ' + scaleNote : ''))), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.expected", "expected ~") + expectedTier2 + (scaleNote ? ' ' + scaleNote : ''))), /*#__PURE__*/React.createElement("div", {
     className: "p-3 bg-purple-50 rounded text-center"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-2xl font-bold text-purple-800"
   }, tier3Count), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-purple-700"
-  }, "Tier 3 (domain)"), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.tier_3_domain", "Tier 3 (domain)")), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-slate-600 mt-1"
-  }, 'expected ~' + expectedTier3 + (scaleNote ? ' ' + scaleNote : ''))), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.expected", "expected ~") + expectedTier3 + (scaleNote ? ' ' + scaleNote : ''))), /*#__PURE__*/React.createElement("div", {
     className: "p-3 bg-slate-50 rounded text-center"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-2xl font-bold text-slate-800"
   }, glossaryTermsCount), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-slate-600"
-  }, "Glossary terms"))), v.tier2Examples && v.tier2Examples.length > 0 && /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.glossary_terms", "Glossary terms")))), v.tier2Examples && v.tier2Examples.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "mb-3"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-blue-800 mb-1"
-  }, "Tier 2 examples found:"), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.tier_2_examples_found", "Tier 2 examples found:")), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap gap-1"
   }, v.tier2Examples.map(function (w, i) {
     return /*#__PURE__*/React.createElement("span", {
@@ -1019,7 +1038,7 @@ function VocabularySection(p) {
     className: "mb-3"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-purple-800 mb-1"
-  }, "Tier 3 examples found:"), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.tier_3_examples_found", "Tier 3 examples found:")), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap gap-1"
   }, v.tier3Examples.map(function (w, i) {
     return /*#__PURE__*/React.createElement("span", {
@@ -1034,7 +1053,7 @@ function VocabularySection(p) {
     className: "text-xs font-semibold text-slate-700 mb-2 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, "📖"), " Reading levels (from analyzed source texts)"), /*#__PURE__*/React.createElement("ul", {
+  }, "📖"), " ", _alloW2T("alignment_report.ui.reading_levels_from_analyzed_source_texts", "Reading levels (from analyzed source texts)")), /*#__PURE__*/React.createElement("ul", {
     className: "space-y-1 text-sm text-slate-800"
   }, v.readingLevels.map(function (r, i) {
     var explanationText = auditText(r && r.explanation);
@@ -1070,7 +1089,7 @@ function VocabularySection(p) {
     className: "mb-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-indigo-800 mb-1"
-  }, "Likely misclassified (heuristic flagged Tier 2 but really Tier 1):"), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.likely_misclassified_heuristic_flagged_tier", "Likely misclassified (heuristic flagged Tier 2 but really Tier 1):")), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap gap-1"
   }, v.llmReview.corrections.map(function (w, i) {
     return /*#__PURE__*/React.createElement("span", {
@@ -1081,7 +1100,7 @@ function VocabularySection(p) {
     className: "mb-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-indigo-800 mb-1"
-  }, "Tier 2 words present but missed by the heuristic:"), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.tier_2_words_present_but_missed", "Tier 2 words present but missed by the heuristic:")), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap gap-1"
   }, v.llmReview.missedTier2.map(function (w, i) {
     return /*#__PURE__*/React.createElement("span", {
@@ -1090,7 +1109,7 @@ function VocabularySection(p) {
     }, auditText(w));
   }))), v.llmReview.recommendations && v.llmReview.recommendations.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-indigo-800 mb-1"
-  }, "Suggested Tier 2 words to add for this topic + grade:"), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.suggested_tier_2_words_to_add", "Suggested Tier 2 words to add for this topic + grade:")), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap gap-1"
   }, v.llmReview.recommendations.map(function (w, i) {
     return /*#__PURE__*/React.createElement("span", {
@@ -1120,31 +1139,31 @@ function EngagementSection(p) {
     className: "text-2xl font-bold text-slate-800"
   }, e.distinctTypeCount), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-slate-600"
-  }, "Distinct artifact types")), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.distinct_artifact_types", "Distinct artifact types"))), /*#__PURE__*/React.createElement("div", {
     className: "p-3 bg-slate-50 rounded text-center"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-2xl font-bold text-slate-800"
   }, e.totalArtifacts), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-slate-600"
-  }, "Total artifacts")), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.total_artifacts", "Total artifacts"))), /*#__PURE__*/React.createElement("div", {
     className: "p-3 bg-slate-50 rounded text-center"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-2xl font-bold text-slate-800"
   }, Math.round((e.diversityScore || 0) * 100) + '%'), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-slate-600"
-  }, "Diversity score")), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.diversity_score", "Diversity score"))), /*#__PURE__*/React.createElement("div", {
     className: "p-3 bg-slate-50 rounded text-center"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-2xl font-bold text-slate-800"
   }, modPresent.length + '/4'), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-slate-600"
-  }, "Modalities present"))),
+  }, _alloW2T("alignment_report.ui.modalities_present", "Modalities present")))),
   // Distinct types chips
   e.distinctTypes && e.distinctTypes.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "mb-3"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-slate-700 mb-1"
-  }, "Artifact types in this curriculum:"), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.artifact_types_in_this_curriculum", "Artifact types in this curriculum:")), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap gap-1"
   }, e.distinctTypes.map(function (t, i) {
     return /*#__PURE__*/React.createElement("span", {
@@ -1155,7 +1174,7 @@ function EngagementSection(p) {
     className: "mb-3 grid grid-cols-1 md:grid-cols-2 gap-2"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-emerald-800 mb-1"
-  }, "Modalities present:"), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.modalities_present_2", "Modalities present:")), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap gap-1"
   }, modPresent.length > 0 ? modPresent.map(function (m, i) {
     return /*#__PURE__*/React.createElement("span", {
@@ -1164,9 +1183,9 @@ function EngagementSection(p) {
     }, auditText(m));
   }) : /*#__PURE__*/React.createElement("span", {
     className: "text-xs text-slate-600 italic"
-  }, "(none)"))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.none", "(none)")))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-rose-800 mb-1"
-  }, "Modalities missing:"), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.modalities_missing", "Modalities missing:")), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap gap-1"
   }, modMissing.length > 0 ? modMissing.map(function (m, i) {
     return /*#__PURE__*/React.createElement("span", {
@@ -1175,7 +1194,7 @@ function EngagementSection(p) {
     }, auditText(m));
   }) : /*#__PURE__*/React.createElement("span", {
     className: "text-xs text-emerald-700"
-  }, "all four covered")))),
+  }, _alloW2T("alignment_report.ui.all_four_covered", "all four covered"))))),
   // DOK bar
   e.dokTotal > 0 && /*#__PURE__*/React.createElement("div", {
     className: "mb-3",
@@ -1186,7 +1205,7 @@ function EngagementSection(p) {
     className: "text-xs text-slate-600 mb-1"
   }, atr('dok_estimate_note', 'The quiz items carry no DOK tags, so the AI estimated these levels from the question wording. Treat the chart as a rough guide.')), /*#__PURE__*/React.createElement("div", {
     role: "img",
-    "aria-label": 'Quiz DOK distribution: Level 1 recall ' + (dok.L1 || 0) + ' percent; Level 2 skill and concept ' + (dok.L2 || 0) + ' percent; Level 3 strategic thinking ' + (dok.L3 || 0) + ' percent; Level 4 extended thinking ' + (dok.L4 || 0) + ' percent; unknown ' + (dok.unknown || 0) + ' percent.',
+    "aria-label": _alloW2T("alignment_report.ui.quiz_dok_distribution_level_1_recall", "Quiz DOK distribution: Level 1 recall") + " " + (dok.L1 || 0) + (" " + _alloW2T("alignment_report.ui.percent_level_2_skill_and_concept", "percent; Level 2 skill and concept") + " ") + (dok.L2 || 0) + (" " + _alloW2T("alignment_report.ui.percent_level_3_strategic_thinking", "percent; Level 3 strategic thinking") + " ") + (dok.L3 || 0) + (" " + _alloW2T("alignment_report.ui.percent_level_4_extended_thinking", "percent; Level 4 extended thinking") + " ") + (dok.L4 || 0) + (" " + _alloW2T("alignment_report.ui.percent_unknown", "percent; unknown") + " ") + (dok.unknown || 0) + (" " + _alloW2T("alignment_report.ui.percent", "percent.")),
     className: "flex h-6 w-full rounded overflow-hidden border border-slate-200"
   }, (dok.L1 || 0) > 0 && /*#__PURE__*/React.createElement("div", {
     style: {
@@ -1194,35 +1213,35 @@ function EngagementSection(p) {
       backgroundColor: '#fde68a'
     },
     className: "flex items-center justify-center text-xs font-bold text-amber-900",
-    title: 'L1 Recall: ' + dok.L1 + '%'
+    title: _alloW2T("alignment_report.ui.l1_recall", "L1 Recall:") + " " + dok.L1 + '%'
   }, dok.L1 > 8 ? 'L1 ' + dok.L1 + '%' : ''), (dok.L2 || 0) > 0 && /*#__PURE__*/React.createElement("div", {
     style: {
       width: dok.L2 + '%',
       backgroundColor: '#86efac'
     },
     className: "flex items-center justify-center text-xs font-bold text-green-900",
-    title: 'L2 Skill/Concept: ' + dok.L2 + '%'
+    title: _alloW2T("alignment_report.ui.l2_skill_concept", "L2 Skill/Concept:") + " " + dok.L2 + '%'
   }, dok.L2 > 8 ? 'L2 ' + dok.L2 + '%' : ''), (dok.L3 || 0) > 0 && /*#__PURE__*/React.createElement("div", {
     style: {
       width: dok.L3 + '%',
       backgroundColor: '#93c5fd'
     },
     className: "flex items-center justify-center text-xs font-bold text-blue-900",
-    title: 'L3 Strategic Thinking: ' + dok.L3 + '%'
+    title: _alloW2T("alignment_report.ui.l3_strategic_thinking", "L3 Strategic Thinking:") + " " + dok.L3 + '%'
   }, dok.L3 > 8 ? 'L3 ' + dok.L3 + '%' : ''), (dok.L4 || 0) > 0 && /*#__PURE__*/React.createElement("div", {
     style: {
       width: dok.L4 + '%',
       backgroundColor: '#c4b5fd'
     },
     className: "flex items-center justify-center text-xs font-bold text-purple-900",
-    title: 'L4 Extended Thinking: ' + dok.L4 + '%'
+    title: _alloW2T("alignment_report.ui.l4_extended_thinking", "L4 Extended Thinking:") + " " + dok.L4 + '%'
   }, dok.L4 > 8 ? 'L4 ' + dok.L4 + '%' : ''), (dok.unknown || 0) > 0 && /*#__PURE__*/React.createElement("div", {
     style: {
       width: dok.unknown + '%',
       backgroundColor: '#cbd5e1'
     },
     className: "flex items-center justify-center text-xs text-slate-700",
-    title: 'Unknown: ' + dok.unknown + '%'
+    title: _alloW2T("alignment_report.ui.unknown", "Unknown:") + " " + dok.unknown + '%'
   }, dok.unknown > 8 ? '?' : ''))), /*#__PURE__*/React.createElement("div", {
     className: "mb-3 grid grid-cols-3 gap-2 text-center text-xs"
   }, /*#__PURE__*/React.createElement("div", {
@@ -1231,19 +1250,19 @@ function EngagementSection(p) {
     className: "font-bold text-slate-800"
   }, e.scaffoldCounts && e.scaffoldCounts.sentenceFrames || 0), /*#__PURE__*/React.createElement("div", {
     className: "text-slate-600"
-  }, "sentence frames")), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.sentence_frames", "sentence frames"))), /*#__PURE__*/React.createElement("div", {
     className: "p-2 bg-slate-50 rounded"
   }, /*#__PURE__*/React.createElement("div", {
     className: "font-bold text-slate-800"
   }, e.scaffoldCounts && e.scaffoldCounts.simplifiedTexts || 0), /*#__PURE__*/React.createElement("div", {
     className: "text-slate-600"
-  }, "simplified texts")), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.simplified_texts", "simplified texts"))), /*#__PURE__*/React.createElement("div", {
     className: "p-2 bg-slate-50 rounded"
   }, /*#__PURE__*/React.createElement("div", {
     className: "font-bold text-slate-800"
   }, e.scaffoldCounts && e.scaffoldCounts.leveledGlossary || 0), /*#__PURE__*/React.createElement("div", {
     className: "text-slate-600"
-  }, "leveled glossaries"))),
+  }, _alloW2T("alignment_report.ui.leveled_glossaries", "leveled glossaries")))),
   // Heuristic recommendations
   e.recommendations && e.recommendations.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "p-3 bg-amber-50 border border-amber-200 rounded mb-3"
@@ -1269,7 +1288,7 @@ function EngagementSection(p) {
     className: "text-sm text-indigo-900 mb-2 italic"
   }, '"' + auditText(e.llmReview.dokAssessment) + '"'), e.llmReview.formatGaps && e.llmReview.formatGaps.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-indigo-800 mb-1"
-  }, "Suggested format additions:"), /*#__PURE__*/React.createElement("ul", {
+  }, _alloW2T("alignment_report.ui.suggested_format_additions", "Suggested format additions:")), /*#__PURE__*/React.createElement("ul", {
     className: "list-disc ml-5 text-sm text-indigo-900 space-y-1"
   }, e.llmReview.formatGaps.map(function (g, i) {
     return /*#__PURE__*/React.createElement("li", {
@@ -1319,31 +1338,31 @@ function AccessibilitySection(p) {
     className: "text-2xl font-bold text-slate-800"
   }, boundedReportCount(a.totalImages, 0)), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-slate-600"
-  }, "Images")), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.images", "Images"))), /*#__PURE__*/React.createElement("div", {
     className: 'p-3 rounded text-center ' + altPctStyle.box
   }, /*#__PURE__*/React.createElement("div", {
     className: 'text-2xl font-bold ' + altPctStyle.val
   }, altPct === null ? 'n/a' : altPct + '%'), /*#__PURE__*/React.createElement("div", {
     className: 'text-xs ' + altPctStyle.lbl
-  }, "Alt-text coverage")), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.alt_text_coverage", "Alt-text coverage"))), /*#__PURE__*/React.createElement("div", {
     className: 'p-3 rounded text-center ' + ((a.colorOnlyCount || 0) > 0 ? 'bg-rose-50 border border-rose-200' : 'bg-emerald-50 border border-emerald-200')
   }, /*#__PURE__*/React.createElement("div", {
     className: 'text-2xl font-bold ' + ((a.colorOnlyCount || 0) > 0 ? 'text-rose-800' : 'text-emerald-800')
   }, boundedReportCount(a.colorOnlyCount, 0)), /*#__PURE__*/React.createElement("div", {
     className: 'text-xs ' + ((a.colorOnlyCount || 0) > 0 ? 'text-rose-700' : 'text-emerald-700')
-  }, "Color-only refs")), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.color_only_refs", "Color-only refs"))), /*#__PURE__*/React.createElement("div", {
     className: "p-3 bg-slate-50 rounded text-center"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-2xl font-bold text-slate-800"
   }, boundedReportCount(a.longestUnbrokenPassage, 0)), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-slate-600"
-  }, "Longest passage (words)"))),
+  }, _alloW2T("alignment_report.ui.longest_passage_words", "Longest passage (words)")))),
   // Color-only examples
   a.colorOnlyExamples && a.colorOnlyExamples.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "mb-3"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-rose-800 mb-1"
-  }, "Color-only language found (students with color blindness cannot follow these):"), /*#__PURE__*/React.createElement("ul", {
+  }, _alloW2T("alignment_report.ui.color_only_language_found_students_with", "Color-only language found (students with color blindness cannot follow these):")), /*#__PURE__*/React.createElement("ul", {
     className: "list-disc ml-5 text-xs text-rose-900 space-y-0.5"
   }, a.colorOnlyExamples.slice(0, 6).map(function (ex, i) {
     return /*#__PURE__*/React.createElement("li", {
@@ -1356,7 +1375,7 @@ function AccessibilitySection(p) {
     className: "mb-3"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-amber-800 mb-1"
-  }, "References to images (verify each has descriptive alt text):"), /*#__PURE__*/React.createElement("ul", {
+  }, _alloW2T("alignment_report.ui.references_to_images_verify_each_has", "References to images (verify each has descriptive alt text):")), /*#__PURE__*/React.createElement("ul", {
     className: "list-disc ml-5 text-xs text-amber-900 space-y-0.5"
   }, a.implicitImageExamples.slice(0, 6).map(function (ex, i) {
     return /*#__PURE__*/React.createElement("li", {
@@ -1389,7 +1408,7 @@ function AccessibilitySection(p) {
     className: "mb-3"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-indigo-800 mb-1"
-  }, "Student-impact callouts:"), /*#__PURE__*/React.createElement("ul", {
+  }, _alloW2T("alignment_report.ui.student_impact_callouts", "Student-impact callouts:")), /*#__PURE__*/React.createElement("ul", {
     className: "list-disc ml-5 text-sm text-indigo-900 space-y-1"
   }, a.llmReview.studentImpacts.map(function (s, i) {
     return /*#__PURE__*/React.createElement("li", {
@@ -1397,7 +1416,7 @@ function AccessibilitySection(p) {
     }, auditText(s));
   }))), a.llmReview.fixes && a.llmReview.fixes.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-indigo-800 mb-1"
-  }, "Suggested fixes:"), /*#__PURE__*/React.createElement("ul", {
+  }, _alloW2T("alignment_report.ui.suggested_fixes", "Suggested fixes:")), /*#__PURE__*/React.createElement("ul", {
     className: "list-disc ml-5 text-sm text-indigo-900 space-y-1"
   }, a.llmReview.fixes.map(function (f, i) {
     return /*#__PURE__*/React.createElement("li", {
@@ -1428,17 +1447,17 @@ function UdlPillar(p) {
     className: "mb-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-emerald-800 uppercase tracking-wider"
-  }, "Evidence"), /*#__PURE__*/React.createElement("p", {
+  }, _alloW2T("alignment_report.ui.evidence", "Evidence")), /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-slate-700"
   }, evidenceText)), gapsText && /*#__PURE__*/React.createElement("div", {
     className: "mb-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-rose-800 uppercase tracking-wider"
-  }, "Gaps"), /*#__PURE__*/React.createElement("p", {
+  }, _alloW2T("alignment_report.ui.gaps", "Gaps")), /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-slate-700"
   }, gapsText)), recText && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-indigo-800 uppercase tracking-wider"
-  }, "Recommendation"), /*#__PURE__*/React.createElement("p", {
+  }, _alloW2T("alignment_report.ui.recommendation_2", "Recommendation")), /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-slate-700"
   }, recText)));
 }
@@ -1456,17 +1475,17 @@ function UdlSection(p) {
     className: "mb-3 p-2 bg-slate-50 border border-slate-200 rounded text-xs text-slate-700"
   }, /*#__PURE__*/React.createElement("span", {
     className: "font-semibold"
-  }, "Priors used: "), (priors.modalitiesPresent || []).length, " modalities (", (priors.modalitiesPresent || []).join(', ') || 'none', "), ", (priors.distinctTypes || []).length, " distinct artifact types, ", (priors.scaffoldCounts && priors.scaffoldCounts.sentenceFrames || 0) + (priors.scaffoldCounts && priors.scaffoldCounts.simplifiedTexts || 0) + (priors.scaffoldCounts && priors.scaffoldCounts.leveledGlossary || 0), " scaffolds."), /*#__PURE__*/React.createElement(UdlPillar, {
+  }, _alloW2T("alignment_report.ui.priors_used", "Priors used:"), " "), (priors.modalitiesPresent || []).length, " ", _alloW2T("alignment_report.ui.modalities", "modalities ("), (priors.modalitiesPresent || []).join(', ') || 'none', "), ", (priors.distinctTypes || []).length, " ", _alloW2T("alignment_report.ui.distinct_artifact_types_2", "distinct artifact types,"), " ", (priors.scaffoldCounts && priors.scaffoldCounts.sentenceFrames || 0) + (priors.scaffoldCounts && priors.scaffoldCounts.simplifiedTexts || 0) + (priors.scaffoldCounts && priors.scaffoldCounts.leveledGlossary || 0), " ", _alloW2T("alignment_report.ui.scaffolds", "scaffolds.")), /*#__PURE__*/React.createElement(UdlPillar, {
     pillar: u.representation,
-    title: "Representation",
+    title: _alloW2T("alignment_report.ui.representation", "Representation"),
     icon: "👁️"
   }), /*#__PURE__*/React.createElement(UdlPillar, {
     pillar: u.engagement,
-    title: "Engagement",
+    title: _alloW2T("alignment_report.ui.engagement", "Engagement"),
     icon: "✨"
   }), /*#__PURE__*/React.createElement(UdlPillar, {
     pillar: u.actionExpression,
-    title: "Action & Expression",
+    title: _alloW2T("alignment_report.ui.action_expression", "Action & Expression"),
     icon: "✍️"
   }),
   // Overall narrative
@@ -1508,31 +1527,31 @@ function AccuracySection(p) {
     className: "text-2xl font-bold text-slate-800"
   }, boundedReportCount(a.totalAnalyses, 0)), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-slate-600"
-  }, "Analyses run")), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.analyses_run", "Analyses run"))), /*#__PURE__*/React.createElement("div", {
     className: "p-3 bg-emerald-50 rounded text-center border border-emerald-200"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-2xl font-bold text-emerald-800"
   }, boundedReportCount(a.totalVerifiedFacts, 0)), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-emerald-700"
-  }, "Verified facts")), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.verified_facts", "Verified facts"))), /*#__PURE__*/React.createElement("div", {
     className: 'p-3 rounded text-center ' + ((a.totalDiscrepancies || 0) > 0 ? 'bg-rose-50 border border-rose-200' : 'bg-slate-50 border border-slate-200')
   }, /*#__PURE__*/React.createElement("div", {
     className: 'text-2xl font-bold ' + ((a.totalDiscrepancies || 0) > 0 ? 'text-rose-800' : 'text-slate-800')
   }, boundedReportCount(a.totalDiscrepancies, 0)), /*#__PURE__*/React.createElement("div", {
     className: 'text-xs ' + ((a.totalDiscrepancies || 0) > 0 ? 'text-rose-700' : 'text-slate-600')
-  }, "Discrepancies")), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.discrepancies", "Discrepancies"))), /*#__PURE__*/React.createElement("div", {
     className: "p-3 bg-slate-50 rounded text-center"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-2xl font-bold text-slate-800"
   }, boundedReportCount(counts.high, 0) + 'H/' + boundedReportCount(counts.medium, 0) + 'M/' + boundedReportCount(counts.low, 0) + 'L'), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-slate-600"
-  }, "Rating mix"))),
+  }, _alloW2T("alignment_report.ui.rating_mix", "Rating mix")))),
   // Sample verifications
   a.sampleVerifications && a.sampleVerifications.length > 0 && /*#__PURE__*/React.createElement("details", {
     className: "mb-3 bg-slate-50 border border-slate-200 rounded p-3"
   }, /*#__PURE__*/React.createElement("summary", {
     className: "cursor-pointer min-h-11 flex items-center text-sm font-semibold text-slate-800 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700"
-  }, 'Per-analysis details (' + a.sampleVerifications.length + ')'), /*#__PURE__*/React.createElement("ul", {
+  }, _alloW2T("alignment_report.ui.per_analysis_details", "Per-analysis details (") + a.sampleVerifications.length + ')'), /*#__PURE__*/React.createElement("ul", {
     className: "mt-2 space-y-2"
   }, a.sampleVerifications.map(function (s, i) {
     var ratingStr = auditText(s && s.rating);
@@ -1547,9 +1566,9 @@ function AccuracySection(p) {
       className: "flex items-center gap-2 mb-1"
     }, /*#__PURE__*/React.createElement("span", {
       className: 'text-xs font-bold uppercase px-2 py-0.5 rounded ' + RATING_BADGE_CLASSES[ratingColor]
-    }, ratingStr || 'Unknown'), /*#__PURE__*/React.createElement("span", {
+    }, ratingStr || _alloW2T("alignment_report.ui.unknown_2", "Unknown")), /*#__PURE__*/React.createElement("span", {
       className: "text-xs text-slate-600"
-    }, vCount + ' verified, ' + dCount + ' discrepanc' + (dCount === 1 ? 'y' : 'ies'))), reasonStr && /*#__PURE__*/React.createElement("p", {
+    }, vCount + (" " + _alloW2T("alignment_report.ui.verified", "verified,") + " ") + dCount + ' discrepanc' + (dCount === 1 ? 'y' : 'ies'))), reasonStr && /*#__PURE__*/React.createElement("p", {
       className: "text-xs text-slate-700"
     }, reasonStr));
   }))),
@@ -1578,7 +1597,7 @@ function AccuracySection(p) {
     className: "mb-3"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-indigo-800 mb-1"
-  }, "Specific claims to double-check:"), /*#__PURE__*/React.createElement("ul", {
+  }, _alloW2T("alignment_report.ui.specific_claims_to_double_check", "Specific claims to double-check:")), /*#__PURE__*/React.createElement("ul", {
     className: "list-disc ml-5 text-sm text-indigo-900 space-y-1"
   }, a.llmReview.claimsToVerify.map(function (c, i) {
     return /*#__PURE__*/React.createElement("li", {
@@ -1587,7 +1606,7 @@ function AccuracySection(p) {
     }, '\"' + auditText(c) + '\"');
   }))), a.llmReview.fixes && a.llmReview.fixes.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-indigo-800 mb-1"
-  }, "Suggested improvements:"), /*#__PURE__*/React.createElement("ul", {
+  }, _alloW2T("alignment_report.ui.suggested_improvements", "Suggested improvements:")), /*#__PURE__*/React.createElement("ul", {
     className: "list-disc ml-5 text-sm text-indigo-900 space-y-1"
   }, a.llmReview.fixes.map(function (f, i) {
     return /*#__PURE__*/React.createElement("li", {
@@ -1634,25 +1653,25 @@ function DifferentiationSection(p) {
     className: "text-2xl font-bold text-slate-800"
   }, diffCoverage === null ? 'n/a' : diffCoverage + '%'), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-slate-600"
-  }, "Access-path coverage")), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.access_path_coverage", "Access-path coverage"))), /*#__PURE__*/React.createElement("div", {
     className: "p-3 bg-slate-50 rounded text-center"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-2xl font-bold text-slate-800"
   }, diffPresent + '/' + diffTotal), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-slate-600"
-  }, "Scored access paths")), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.scored_access_paths", "Scored access paths"))), /*#__PURE__*/React.createElement("div", {
     className: "p-3 bg-emerald-50 rounded text-center border border-emerald-200"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-2xl font-bold text-emerald-800"
   }, diffPresent), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-emerald-700"
-  }, "Present")), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.present", "Present"))), /*#__PURE__*/React.createElement("div", {
     className: 'p-3 rounded text-center ' + (d.missing && d.missing.length > 0 ? 'bg-rose-50 border border-rose-200' : 'bg-slate-50 border border-slate-200')
   }, /*#__PURE__*/React.createElement("div", {
     className: 'text-2xl font-bold ' + (d.missing && d.missing.length > 0 ? 'text-rose-800' : 'text-slate-800')
   }, d.missing && d.missing.length || 0), /*#__PURE__*/React.createElement("div", {
     className: 'text-xs ' + (d.missing && d.missing.length > 0 ? 'text-rose-700' : 'text-slate-600')
-  }, "Missing"))), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.missing", "Missing")))), /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-2 md:grid-cols-3 gap-1.5 mb-3"
   }, Object.keys(flags).map(function (k) {
     var on = flags[k];
@@ -1670,11 +1689,11 @@ function DifferentiationSection(p) {
     className: "p-3 bg-blue-50 border border-blue-200 rounded mb-3"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-blue-950 mb-1"
-  }, "Primary-text access evidence"), /*#__PURE__*/React.createElement("p", {
+  }, _alloW2T("alignment_report.ui.primary_text_access_evidence", "Primary-text access evidence")), /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-blue-950"
-  }, d.textAccess.hasPrimary ? 'A designated primary text is present.' : d.textAccess.hasLegacySource ? 'An analyzed source is available, but its instructional role has not been confirmed.' : 'No primary text is identified in this audit scope.'), /*#__PURE__*/React.createElement("p", {
+  }, d.textAccess.hasPrimary ? _alloW2T("alignment_report.ui.a_designated_primary_text_is_present", "A designated primary text is present.") : d.textAccess.hasLegacySource ? _alloW2T("alignment_report.ui.an_analyzed_source_is_available_but", "An analyzed source is available, but its instructional role has not been confirmed.") : _alloW2T("alignment_report.ui.no_primary_text_is_identified_in", "No primary text is identified in this audit scope.")), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-xs text-blue-900"
-  }, 'Supplemental adapted: ' + (d.textAccess.supplementalArtifactIds || []).length + ' · Same-text supported primary: ' + (d.textAccess.supportedPrimaryArtifactIds || []).length + ' · Explicit educator-authorized replacement: ' + (d.textAccess.authorizedModifiedArtifactIds || []).length + ' · Current level evidence: ' + (d.textAccess.primaryWithCurrentComplexityEvidenceIds || []).length + ' · Stale level evidence: ' + (d.textAccess.stalePrimaryComplexityEvidenceIds || []).length)), d.recommendations && d.recommendations.length > 0 && /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.supplemental_adapted", "Supplemental adapted:") + " " + (d.textAccess.supplementalArtifactIds || []).length + (" " + _alloW2T("alignment_report.ui.same_text_supported_primary", "· Same-text supported primary:") + " ") + (d.textAccess.supportedPrimaryArtifactIds || []).length + (" " + _alloW2T("alignment_report.ui.explicit_educator_authorized_replacement", "· Explicit educator-authorized replacement:") + " ") + (d.textAccess.authorizedModifiedArtifactIds || []).length + (" " + _alloW2T("alignment_report.ui.current_level_evidence", "· Current level evidence:") + " ") + (d.textAccess.primaryWithCurrentComplexityEvidenceIds || []).length + (" " + _alloW2T("alignment_report.ui.stale_level_evidence", "· Stale level evidence:") + " ") + (d.textAccess.stalePrimaryComplexityEvidenceIds || []).length)), d.recommendations && d.recommendations.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "p-3 bg-amber-50 border border-amber-200 rounded mb-3"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-amber-900 mb-1"
@@ -1696,7 +1715,7 @@ function DifferentiationSection(p) {
     className: "mb-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-indigo-800 mb-1"
-  }, "Priority additions:"), /*#__PURE__*/React.createElement("ul", {
+  }, _alloW2T("alignment_report.ui.priority_additions", "Priority additions:")), /*#__PURE__*/React.createElement("ul", {
     className: "list-disc ml-5 text-sm text-indigo-900 space-y-1"
   }, d.llmReview.priorityAdditions.map(function (r, i) {
     return /*#__PURE__*/React.createElement("li", {
@@ -1704,7 +1723,7 @@ function DifferentiationSection(p) {
     }, auditText(r));
   }))), d.llmReview.qualityFlags && d.llmReview.qualityFlags.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-indigo-800 mb-1"
-  }, "Quality flags:"), /*#__PURE__*/React.createElement("ul", {
+  }, _alloW2T("alignment_report.ui.quality_flags", "Quality flags:")), /*#__PURE__*/React.createElement("ul", {
     className: "list-disc ml-5 text-sm text-indigo-900 space-y-1"
   }, d.llmReview.qualityFlags.map(function (r, i) {
     return /*#__PURE__*/React.createElement("li", {
@@ -1759,31 +1778,31 @@ function CognitiveLoadSection(p) {
     className: "text-2xl font-bold text-slate-800"
   }, claimedMin === null ? 'n/a' : claimedMin + 'm'), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-slate-600"
-  }, "Claimed")), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.claimed", "Claimed"))), /*#__PURE__*/React.createElement("div", {
     className: "p-3 bg-slate-50 rounded text-center"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-2xl font-bold text-slate-800"
   }, estimatedMin === null ? 'n/a' : estimatedMin + 'm'), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-slate-600"
-  }, "Estimated")), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.estimated", "Estimated"))), /*#__PURE__*/React.createElement("div", {
     className: 'p-3 rounded text-center ' + ratioToneStyles.card
   }, /*#__PURE__*/React.createElement("div", {
     className: 'text-2xl font-bold ' + ratioToneStyles.value
   }, ratioNum === null ? 'n/a' : ratioNum + 'x'), /*#__PURE__*/React.createElement("div", {
     className: 'text-xs ' + ratioToneStyles.label
-  }, "Estimated / Claimed")), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("alignment_report.ui.estimated_claimed", "Estimated / Claimed"))), /*#__PURE__*/React.createElement("div", {
     className: "p-3 bg-slate-50 rounded text-center"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-bold text-slate-800 leading-tight pt-1"
   }, 'R: ' + boundedReportCount(b.reading, 0) + 'm · Q: ' + boundedReportCount(b.quiz, 0) + 'm · A: ' + boundedReportCount(b.activities, 0) + 'm'), /*#__PURE__*/React.createElement("div", {
     className: "text-xs text-slate-600 mt-1"
-  }, 'Reading at ' + boundedReportCount(b.wpmAssumption, 0) + ' wpm'))),
+  }, _alloW2T("alignment_report.ui.reading_at", "Reading at") + " " + boundedReportCount(b.wpmAssumption, 0) + ' wpm'))),
   // Per-segment breakdown
   Array.isArray(c.perSegment) && c.perSegment.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "mb-3"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-slate-700 mb-1"
-  }, "Lesson plan segments:"), /*#__PURE__*/React.createElement("ul", {
+  }, _alloW2T("alignment_report.ui.lesson_plan_segments", "Lesson plan segments:")), /*#__PURE__*/React.createElement("ul", {
     className: "space-y-0.5 text-sm text-slate-700"
   }, c.perSegment.map(function (s, i) {
     var segMin = finiteReportNumber(s && s.claimedMinutes);
@@ -1792,7 +1811,7 @@ function CognitiveLoadSection(p) {
       className: "flex items-center justify-between gap-2"
     }, /*#__PURE__*/React.createElement("span", null, auditText(s && s.label)), /*#__PURE__*/React.createElement("span", {
       className: 'font-mono text-xs ' + (segMin !== null ? 'text-slate-800' : 'text-slate-600 italic')
-    }, segMin !== null ? segMin + ' min' : '(no time given)'));
+    }, segMin !== null ? segMin + ' min' : _alloW2T("alignment_report.ui.no_time_given", "(no time given)")));
   }))), c.recommendations && c.recommendations.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "p-3 bg-amber-50 border border-amber-200 rounded mb-3"
   }, /*#__PURE__*/React.createElement("div", {
@@ -1813,7 +1832,7 @@ function CognitiveLoadSection(p) {
     className: "text-sm text-indigo-900 mb-2"
   }, auditText(c.llmReview.narrative)), c.llmReview.specificAdjustments && c.llmReview.specificAdjustments.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-indigo-800 mb-1"
-  }, "Specific adjustments:"), /*#__PURE__*/React.createElement("ul", {
+  }, _alloW2T("alignment_report.ui.specific_adjustments", "Specific adjustments:")), /*#__PURE__*/React.createElement("ul", {
     className: "list-disc ml-5 text-sm text-indigo-900 space-y-1"
   }, c.llmReview.specificAdjustments.map(function (r, i) {
     return /*#__PURE__*/React.createElement("li", {
@@ -1842,7 +1861,7 @@ function CulturalResponsivenessSection(p) {
     className: "p-3 bg-emerald-50 border border-emerald-200 rounded mb-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-emerald-900 mb-1"
-  }, "Strengths:"), /*#__PURE__*/React.createElement("ul", {
+  }, _alloW2T("alignment_report.ui.strengths", "Strengths:")), /*#__PURE__*/React.createElement("ul", {
     className: "list-disc ml-5 text-sm text-emerald-900 space-y-1"
   }, c.strengths.map(function (r, i) {
     return /*#__PURE__*/React.createElement("li", {
@@ -1854,7 +1873,7 @@ function CulturalResponsivenessSection(p) {
     className: "p-3 bg-amber-50 border border-amber-200 rounded mb-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-amber-900 mb-1"
-  }, "Gaps:"), /*#__PURE__*/React.createElement("ul", {
+  }, _alloW2T("alignment_report.ui.gaps_2", "Gaps:")), /*#__PURE__*/React.createElement("ul", {
     className: "list-disc ml-5 text-sm text-amber-900 space-y-1"
   }, c.gaps.map(function (r, i) {
     return /*#__PURE__*/React.createElement("li", {
@@ -1866,7 +1885,7 @@ function CulturalResponsivenessSection(p) {
     className: "p-3 bg-indigo-50 border border-indigo-200 rounded mb-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-semibold text-indigo-900 mb-1"
-  }, "Suggested additions:"), /*#__PURE__*/React.createElement("ul", {
+  }, _alloW2T("alignment_report.ui.suggested_additions", "Suggested additions:")), /*#__PURE__*/React.createElement("ul", {
     className: "list-disc ml-5 text-sm text-indigo-900 space-y-1"
   }, c.additions.map(function (r, i) {
     return /*#__PURE__*/React.createElement("li", {
@@ -2344,7 +2363,7 @@ function ExecutiveSummary(p) {
     }
   }, /*#__PURE__*/React.createElement("span", {
     className: "sr-only"
-  }, (scoreIsProvisional ? 'Provisional curriculum readiness score: ' : 'Curriculum readiness score: ') + score + ' out of 100.'), /*#__PURE__*/React.createElement("svg", {
+  }, (scoreIsProvisional ? _alloW2T("alignment_report.ui.provisional_curriculum_readiness_score", "Provisional curriculum readiness score:") + " " : _alloW2T("alignment_report.ui.curriculum_readiness_score", "Curriculum readiness score:") + " ") + score + (" " + _alloW2T("alignment_report.ui.out_of_100", "out of 100."))), /*#__PURE__*/React.createElement("svg", {
     viewBox: "0 0 88 88",
     style: {
       width: '88px',
@@ -2394,7 +2413,7 @@ function ExecutiveSummary(p) {
     style: {
       color: statusClr.text
     }
-  }, standardsReportCount > 0 ? standardsReportCount + ' standard' + (standardsReportCount === 1 ? '' : 's') + ' audited · ' : '', dimEvaluated + ' of ' + dimApplicable + ' applicable comprehensive dimension' + (dimApplicable === 1 ? '' : 's') + ' evaluated · ' + dimTotal + ' total', failedDims.length > 0 ? ' · ' + failedDims.length + ' failed to compute' : '', generatedDateLabel ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", null, " · Generated "), /*#__PURE__*/React.createElement("time", {
+  }, standardsReportCount > 0 ? standardsReportCount + ' standard' + (standardsReportCount === 1 ? '' : 's') + (" " + _alloW2T("alignment_report.ui.audited", "audited ·") + " ") : '', dimEvaluated + ' of ' + dimApplicable + (" " + _alloW2T("alignment_report.ui.applicable_comprehensive_dimension", "applicable comprehensive dimension")) + (dimApplicable === 1 ? '' : 's') + (" " + _alloW2T("alignment_report.ui.evaluated", "evaluated ·") + " ") + dimTotal + ' total', failedDims.length > 0 ? ' · ' + failedDims.length + (" " + _alloW2T("alignment_report.ui.failed_to_compute", "failed to compute")) : '', generatedDateLabel ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", null, " ", _alloW2T("alignment_report.ui.generated", "· Generated"), " "), /*#__PURE__*/React.createElement("time", {
     dateTime: generatedAt
   }, generatedDateLabel)) : null)),
   // Apply fixes button
@@ -2443,9 +2462,9 @@ function ExecutiveSummary(p) {
   // Failed dimensions warning
   failedDims.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "mt-2 p-2 bg-amber-50 border border-amber-300 rounded text-xs text-amber-900"
-  }, /*#__PURE__*/React.createElement("strong", null, '⚠ ' + failedDims.length + ' dimension' + (failedDims.length === 1 ? '' : 's') + ' failed to compute: '), failedDims.map(function (d) {
+  }, /*#__PURE__*/React.createElement("strong", null, '⚠ ' + failedDims.length + ' dimension' + (failedDims.length === 1 ? '' : 's') + (" " + _alloW2T("alignment_report.ui.failed_to_compute_2", "failed to compute:") + " ")), failedDims.map(function (d) {
     return dimLabel(d);
-  }).join(', '), ". The audit ran but is incomplete; try regenerating."),
+  }).join(', '), _alloW2T("alignment_report.ui.the_audit_ran_but_is_incomplete", ". The audit ran but is incomplete; try regenerating.")),
   // Top recommendations
   topRecs.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "mt-3"
@@ -2478,7 +2497,7 @@ function ExecutiveSummary(p) {
         minWidth: '90px',
         textAlign: 'center'
       },
-      title: 'Jump to ' + r.dimension + ' card',
+      title: _alloW2T("alignment_report.ui.jump_to", "Jump to") + " " + r.dimension + (" " + _alloW2T("alignment_report.ui.card", "card")),
       onClick: function (ev) {
         var el = document.getElementById('audit-' + r.dimensionKey);
         if (el) {
@@ -2556,29 +2575,29 @@ function AudioCoverageSummary(p) {
     className: "font-bold text-base"
   }, atr('audio_coverage', 'Audio access coverage')), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-sm text-indigo-950"
-  }, "Capability, dedicated controls, embedded files, and synchronized audio are different evidence levels. Counts below use readable resources or readable sentences as their denominator."), /*#__PURE__*/React.createElement("dl", {
+  }, _alloW2T("alignment_report.ui.capability_dedicated_controls_embedded_files", "Capability, dedicated controls, embedded files, and synchronized audio are different evidence levels. Counts below use readable resources or readable sentences as their denominator.")), /*#__PURE__*/React.createElement("dl", {
     className: "mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3"
   }, /*#__PURE__*/React.createElement(AudioMetric, {
-    label: "App-wide read aloud",
+    label: _alloW2T("alignment_report.ui.app_wide_read_aloud", "App-wide read aloud"),
     value: formatCoverageMetric(a.readAloudCapableArtifacts, a.readableArtifacts, a.readAloudCapabilityPct, 'readable resources'),
     detail: "Counts resources that can use the global Read This Page text-to-speech pathway."
   }), /*#__PURE__*/React.createElement(AudioMetric, {
-    label: "Dedicated read-aloud controls",
+    label: _alloW2T("alignment_report.ui.dedicated_read_aloud_controls", "Dedicated read-aloud controls"),
     value: formatCoverageMetric(a.dedicatedReadAloudArtifacts, a.readableArtifacts, a.dedicatedReadAloudPct, 'readable resources'),
     detail: "Counts resources with their own Listen or read-aloud controls."
   }), /*#__PURE__*/React.createElement(AudioMetric, {
-    label: "Embedded audio files",
+    label: _alloW2T("alignment_report.ui.embedded_audio_files", "Embedded audio files"),
     value: formatCoverageMetric(a.embeddedAudioArtifacts, a.readableArtifacts, a.embeddedAudioPct, 'readable resources'),
     detail: "Counts audio already attached to a readable resource; on-demand TTS is not counted here."
   }), /*#__PURE__*/React.createElement(AudioMetric, {
-    label: "Prepared synchronized audio",
+    label: _alloW2T("alignment_report.ui.prepared_synchronized_audio", "Prepared synchronized audio"),
     value: formatCoverageMetric(a.preparedSentences, a.expectedSentences, a.preparedSentenceCoveragePct, 'readable sentences'),
     detail: "Counts saved sentence clips that match readable sentences in the audited resources."
   })), a.runtimeFallbackAvailable && /*#__PURE__*/React.createElement("p", {
     className: "mt-3 text-xs text-indigo-950"
-  }, /*#__PURE__*/React.createElement("strong", null, "Runtime fallback:"), runtimeFallbackCount !== null ? ' ' + runtimeFallbackCount + ' readable resource' + (runtimeFallbackCount === 1 ? ' relies' : 's rely') + ' on on-demand speech for one or more sentences because prepared synchronized audio is incomplete.' : ' At least one readable resource can be spoken on demand but does not have complete prepared synchronized audio.'), unscopedCount > 0 && /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement("strong", null, _alloW2T("alignment_report.ui.runtime_fallback", "Runtime fallback:")), runtimeFallbackCount !== null ? ' ' + runtimeFallbackCount + (" " + _alloW2T("alignment_report.ui.readable_resource", "readable resource")) + (runtimeFallbackCount === 1 ? ' relies' : _alloW2T("alignment_report.ui.s_rely", "s rely")) + (" " + _alloW2T("alignment_report.ui.on_on_demand_speech_for_one", "on on-demand speech for one or more sentences because prepared synchronized audio is incomplete.")) : " " + _alloW2T("alignment_report.ui.at_least_one_readable_resource_can", "At least one readable resource can be spoken on demand but does not have complete prepared synchronized audio.")), unscopedCount > 0 && /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-xs text-amber-950 bg-amber-50 border border-amber-300 rounded p-2"
-  }, /*#__PURE__*/React.createElement("strong", null, "Unscoped audio:"), (hasExactUnscopedCount ? ' ' : ' At least ') + unscopedCount + ' audio-bearing artifact' + (unscopedCount === 1 ? ' was' : 's were') + ' excluded from coverage percentages because no readable source text could be matched to the audio.'), a.notes && /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement("strong", null, _alloW2T("alignment_report.ui.unscoped_audio", "Unscoped audio:")), (hasExactUnscopedCount ? ' ' : " " + _alloW2T("alignment_report.ui.at_least", "At least") + " ") + unscopedCount + (" " + _alloW2T("alignment_report.ui.audio_bearing_artifact", "audio-bearing artifact")) + (unscopedCount === 1 ? ' was' : _alloW2T("alignment_report.ui.s_were", "s were")) + (" " + _alloW2T("alignment_report.ui.excluded_from_coverage_percentages_because_n", "excluded from coverage percentages because no readable source text could be matched to the audio."))), a.notes && /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-xs text-slate-700 italic"
   }, a.notes));
 }
@@ -2699,6 +2718,7 @@ function _dimensionBoundaryKey(comp, id) {
   return id + ':' + (meta && meta.generatedAt || '');
 }
 function DimensionBoundary(props) {
+  if (props && typeof props.t === 'function') _alloW2PropT = props.t;
   if (!(this instanceof DimensionBoundary)) return props && props.children !== undefined ? props.children : null;
   _ReactBase.call(this, props);
   this.state = {
@@ -2840,7 +2860,7 @@ function ComprehensiveBlock(p) {
     className: "text-xs font-semibold text-slate-700 m-0"
   }, atr('filter_empty', 'No dimensions match this filter.'))), c.auditScope && /*#__PURE__*/React.createElement("div", {
     className: "mb-4 p-3 rounded border border-slate-300 bg-slate-50 text-sm text-slate-800"
-  }, /*#__PURE__*/React.createElement("strong", null, atr('audit_scope_label', 'Audit scope:') + ' '), (c.auditScope.includedArtifactIds || []).length + ' artifact' + ((c.auditScope.includedArtifactIds || []).length === 1 ? '' : 's'), (c.auditScope.includedTypes || []).length > 0 ? /*#__PURE__*/React.createElement("span", null, ' · ' + c.auditScope.includedTypes.join(', ')) : null, c.auditScope.selectionMode ? /*#__PURE__*/React.createElement("span", null, ' · Selection: ' + c.auditScope.selectionMode) : null, (c.auditScope.excludedArtifactCount || 0) > 0 ? /*#__PURE__*/React.createElement("span", null, ' · ' + c.auditScope.excludedArtifactCount + ' eligible artifact' + (c.auditScope.excludedArtifactCount === 1 ? '' : 's') + ' outside scope') : null, c.auditScope.contextTruncated ? /*#__PURE__*/React.createElement("span", null, " · AI context was truncated") : null, c.auditScope.warnings && c.auditScope.warnings.length > 0 ? /*#__PURE__*/React.createElement("ul", {
+  }, /*#__PURE__*/React.createElement("strong", null, atr('audit_scope_label', 'Audit scope:') + ' '), (c.auditScope.includedArtifactIds || []).length + ' artifact' + ((c.auditScope.includedArtifactIds || []).length === 1 ? '' : 's'), (c.auditScope.includedTypes || []).length > 0 ? /*#__PURE__*/React.createElement("span", null, ' · ' + c.auditScope.includedTypes.join(', ')) : null, c.auditScope.selectionMode ? /*#__PURE__*/React.createElement("span", null, " " + _alloW2T("alignment_report.ui.selection", "· Selection:") + " " + c.auditScope.selectionMode) : null, (c.auditScope.excludedArtifactCount || 0) > 0 ? /*#__PURE__*/React.createElement("span", null, ' · ' + c.auditScope.excludedArtifactCount + (" " + _alloW2T("alignment_report.ui.eligible_artifact", "eligible artifact")) + (c.auditScope.excludedArtifactCount === 1 ? '' : 's') + (" " + _alloW2T("alignment_report.ui.outside_scope", "outside scope"))) : null, c.auditScope.contextTruncated ? /*#__PURE__*/React.createElement("span", null, " ", _alloW2T("alignment_report.ui.ai_context_was_truncated", "· AI context was truncated")) : null, c.auditScope.warnings && c.auditScope.warnings.length > 0 ? /*#__PURE__*/React.createElement("ul", {
     className: "list-disc ml-5 mt-1"
   }, c.auditScope.warnings.map(function (w, i) {
     return /*#__PURE__*/React.createElement("li", {
@@ -3191,6 +3211,7 @@ function AuditFreshnessNotice(p) {
   }, scopeNote)));
 }
 function AlignmentReportView(props) {
+  if (props && typeof props.t === 'function') _alloW2PropT = props.t;
   props = props && typeof props === 'object' ? props : {};
   var _aiPolicyTick = typeof React !== 'undefined' && typeof React.useState === 'function' ? React.useState(0) : [0, function () {}];
   var setAiPolicyTick = _aiPolicyTick[1];

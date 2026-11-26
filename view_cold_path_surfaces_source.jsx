@@ -1,3 +1,16 @@
+var _alloS2PropT = null;
+function _alloS2T(key, fallback, params) {
+  var fn = (typeof _alloS2PropT === 'function' ? _alloS2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 // Auto-extracted cold-path view source. Edit this file, then rebuild its CDN module.
 
 function _coldSafeJsonParse(raw) {
@@ -129,7 +142,7 @@ function _validateSafeLmsUrl(rawUrl) {
 }
 
 // Extracted from AlloFlowANTI.txt (ai-backend-settings).
-function AiBackendSettingsView(props) {
+function AiBackendSettingsView(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   const { GEMINI_MODELS, Settings, X, _isCanvasEnv, aiBackendModalRef, openCanvasRecoveryManager, setShowAIBackendModal, t } = props;
   const localModalRef = React.useRef(null);
   const resolvedModalRef = aiBackendModalRef || localModalRef;
@@ -239,7 +252,7 @@ function AiBackendSettingsView(props) {
 }
 
 // Extracted from AlloFlowANTI.txt (lms-audit-banner).
-function LmsAuditBannerView(props) {
+function LmsAuditBannerView(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   const { addToast, isPdfDocumentIntakeCurrent, lmsAuditFetchControllerRef, lmsAuditUrls, setGenerationStep, setIsExtracting, setLmsAuditUrls, setPdfAuditResult, setPendingPdfBase64, setPendingPdfFile, startNewPdfAudit, t } = props;
   const safeLmsUrls = Array.isArray(lmsAuditUrls) ? lmsAuditUrls : [];
   const [fetchingUrl, setFetchingUrl] = React.useState('');
@@ -412,7 +425,7 @@ function LmsAuditBannerView(props) {
 }
 
 // Extracted from AlloFlowANTI.txt (read-this-page-panel).
-function ReadThisPagePanelView(props) {
+function ReadThisPagePanelView(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   const { Ear, _readThisPageItemAt, closeReadThisPage, focusNarrationEnabled, getReadableContent, readAllReadThisPage, rtpCurrentIndex, rtpPanelRef, rtpPlaybackState, setFocusNarrationEnabled, stopReadThisPage, t, theme } = props;
           const [selectionNote, setSelectionNote] = React.useState('');
           const [readingSelection, setReadingSelection] = React.useState(false);
@@ -541,7 +554,7 @@ function ReadThisPagePanelView(props) {
                                   aria-valuemin={1}
                                   aria-valuemax={items.length}
                                   aria-valuenow={rtpCurrentIndex + 1}
-                                  aria-valuetext={`Item ${rtpCurrentIndex + 1} of ${items.length} (${pct}%)`}
+                                  aria-valuetext={_alloS2T("cold_path_surfaces.ui.item_of", "Item {v1} of {v2} ({v3}%)", { v1: rtpCurrentIndex + 1, v2: items.length, v3: pct })}
                                   className="w-full h-1.5 rounded-full overflow-hidden"
                                   style={{ background: theme === 'contrast' ? '#333' : '#1e293b' }}
                               >

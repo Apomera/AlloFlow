@@ -29,6 +29,23 @@
   var React = window.React;
   if (!React) { console.error('[MeetingDocs] React not found on window'); return; }
 
+var _alloF2TFn = null;
+function _alloF2T(key, english, params) {
+  var fn = typeof _alloF2TFn === "function" ? _alloF2TFn : typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT : null;
+  var value = "";
+  try {
+    value = fn ? fn(key, params) : "";
+  } catch (_) {
+    value = "";
+  }
+  var out = typeof value === "string" && value && value !== key ? value : english;
+  if (params && typeof params === "object") {
+    return String(out).replace(/\{([^{}]+)\}/g, function(m, k) {
+      return params[k] !== void 0 && params[k] !== null ? String(params[k]) : m;
+    });
+  }
+  return out;
+}
 const MEETDOCS_TEMPLATES_KEY = "allo_meetdocs_templates_v1";
 const MEETDOCS_MEETINGS_KEY = "allo_meetdocs_meetings_v1";
 const MEETDOCS_DRAFT_KEY = "allo_meetdocs_draft_v1";
@@ -41,51 +58,181 @@ function _ensureMeetingDocsA11yCss() {
   document.head.appendChild(st);
 }
 const MEETDOCS_BUILTIN_TEMPLATES = [
-  { id: "sst", builtin: true, name: "Student Support Team (SST)", sections: [
-    { id: "attendees", title: "Attendees and roles", hint: "Who was present, in what role" },
-    { id: "strengths", title: "Student strengths", hint: "Assets and what is working" },
-    { id: "concerns", title: "Concerns raised", hint: "Specific, observable concerns" },
-    { id: "data", title: "Data reviewed", hint: "Screening, work samples, attendance, behavior data" },
-    { id: "interventions", title: "Interventions tried so far", hint: "What, how long, with what result" },
-    { id: "plan", title: "Plan going forward", hint: "New or continued supports, who delivers them" },
-    { id: "followup", title: "Follow-up", hint: "When the team reconvenes and what data comes back" }
+  { id: "sst", builtin: true, get name() {
+    return _alloF2T("meetdocs.ui.student_support_team_sst", "Student Support Team (SST)");
+  }, sections: [
+    { id: "attendees", get title() {
+      return _alloF2T("meetdocs.ui.attendees_and_roles", "Attendees and roles");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.who_was_present_in_what_role", "Who was present, in what role");
+    } },
+    { id: "strengths", get title() {
+      return _alloF2T("meetdocs.ui.student_strengths", "Student strengths");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.assets_and_what_is_working", "Assets and what is working");
+    } },
+    { id: "concerns", get title() {
+      return _alloF2T("meetdocs.ui.concerns_raised", "Concerns raised");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.specific_observable_concerns", "Specific, observable concerns");
+    } },
+    { id: "data", get title() {
+      return _alloF2T("meetdocs.ui.data_reviewed", "Data reviewed");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.screening_work_samples_attendance_behavior_d", "Screening, work samples, attendance, behavior data");
+    } },
+    { id: "interventions", get title() {
+      return _alloF2T("meetdocs.ui.interventions_tried_so_far", "Interventions tried so far");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.what_how_long_with_what_result", "What, how long, with what result");
+    } },
+    { id: "plan", get title() {
+      return _alloF2T("meetdocs.ui.plan_going_forward", "Plan going forward");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.new_or_continued_supports_who_delivers", "New or continued supports, who delivers them");
+    } },
+    { id: "followup", get title() {
+      return _alloF2T("meetdocs.ui.follow_up", "Follow-up");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.when_the_team_reconvenes_and_what", "When the team reconvenes and what data comes back");
+    } }
   ] },
-  { id: "iep", builtin: true, name: "IEP Team Meeting", sections: [
-    { id: "attendees", title: "Attendees and roles", hint: "Required members present/excused" },
-    { id: "purpose", title: "Purpose of the meeting", hint: "Annual review, amendment, eligibility..." },
-    { id: "present_levels", title: "Present levels discussed", hint: "Academic and functional performance" },
-    { id: "proposals", title: "Proposals considered", hint: "Options the team discussed, including those NOT adopted and why — feeds prior written notice" },
-    { id: "decisions_notes", title: "Team decisions", hint: "What the team agreed to change or keep" },
-    { id: "parent_input", title: "Family input", hint: "Concerns and priorities the family raised" },
-    { id: "next_steps", title: "Next steps", hint: "Who does what before implementation" }
+  { id: "iep", builtin: true, get name() {
+    return _alloF2T("meetdocs.ui.iep_team_meeting", "IEP Team Meeting");
+  }, sections: [
+    { id: "attendees", get title() {
+      return _alloF2T("meetdocs.ui.attendees_and_roles", "Attendees and roles");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.required_members_present_excused", "Required members present/excused");
+    } },
+    { id: "purpose", get title() {
+      return _alloF2T("meetdocs.ui.purpose_of_the_meeting", "Purpose of the meeting");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.annual_review_amendment_eligibility", "Annual review, amendment, eligibility...");
+    } },
+    { id: "present_levels", get title() {
+      return _alloF2T("meetdocs.ui.present_levels_discussed", "Present levels discussed");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.academic_and_functional_performance", "Academic and functional performance");
+    } },
+    { id: "proposals", get title() {
+      return _alloF2T("meetdocs.ui.proposals_considered", "Proposals considered");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.options_the_team_discussed_including_those", "Options the team discussed, including those NOT adopted and why — feeds prior written notice");
+    } },
+    { id: "decisions_notes", get title() {
+      return _alloF2T("meetdocs.ui.team_decisions", "Team decisions");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.what_the_team_agreed_to_change", "What the team agreed to change or keep");
+    } },
+    { id: "parent_input", get title() {
+      return _alloF2T("meetdocs.ui.family_input", "Family input");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.concerns_and_priorities_the_family_raised", "Concerns and priorities the family raised");
+    } },
+    { id: "next_steps", get title() {
+      return _alloF2T("meetdocs.ui.next_steps", "Next steps");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.who_does_what_before_implementation", "Who does what before implementation");
+    } }
   ] },
-  { id: "plan504", builtin: true, name: "504 Plan Meeting", sections: [
-    { id: "attendees", title: "Attendees and roles", hint: "" },
-    { id: "basis", title: "Basis for the plan", hint: "Impairment and the major life activity affected" },
-    { id: "accommodations", title: "Accommodations discussed", hint: "Current and proposed" },
-    { id: "decisions_notes", title: "Decisions", hint: "Adopted changes" },
-    { id: "review", title: "Review date", hint: "" }
+  { id: "plan504", builtin: true, get name() {
+    return _alloF2T("meetdocs.ui.504_plan_meeting", "504 Plan Meeting");
+  }, sections: [
+    { id: "attendees", get title() {
+      return _alloF2T("meetdocs.ui.attendees_and_roles", "Attendees and roles");
+    }, hint: "" },
+    { id: "basis", get title() {
+      return _alloF2T("meetdocs.ui.basis_for_the_plan", "Basis for the plan");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.impairment_and_the_major_life_activity", "Impairment and the major life activity affected");
+    } },
+    { id: "accommodations", get title() {
+      return _alloF2T("meetdocs.ui.accommodations_discussed", "Accommodations discussed");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.current_and_proposed", "Current and proposed");
+    } },
+    { id: "decisions_notes", get title() {
+      return _alloF2T("meetdocs.decisions", "Decisions");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.adopted_changes", "Adopted changes");
+    } },
+    { id: "review", get title() {
+      return _alloF2T("meetdocs.ui.review_date", "Review date");
+    }, hint: "" }
   ] },
-  { id: "parent_conf", builtin: true, name: "Parent/Family Conference", sections: [
-    { id: "attendees", title: "Attendees", hint: "" },
-    { id: "topics", title: "Topics discussed", hint: "" },
-    { id: "family_input", title: "Family input", hint: "What the family shared and asked for" },
-    { id: "school_input", title: "School input", hint: "What staff shared" },
-    { id: "agreements", title: "Agreements", hint: "What both sides agreed to try" }
+  { id: "parent_conf", builtin: true, get name() {
+    return _alloF2T("meetdocs.ui.parent_family_conference", "Parent/Family Conference");
+  }, sections: [
+    { id: "attendees", get title() {
+      return _alloF2T("meetdocs.ui.attendees", "Attendees");
+    }, hint: "" },
+    { id: "topics", get title() {
+      return _alloF2T("meetdocs.ui.topics_discussed", "Topics discussed");
+    }, hint: "" },
+    { id: "family_input", get title() {
+      return _alloF2T("meetdocs.ui.family_input", "Family input");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.what_the_family_shared_and_asked", "What the family shared and asked for");
+    } },
+    { id: "school_input", get title() {
+      return _alloF2T("meetdocs.ui.school_input", "School input");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.what_staff_shared", "What staff shared");
+    } },
+    { id: "agreements", get title() {
+      return _alloF2T("meetdocs.ui.agreements", "Agreements");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.what_both_sides_agreed_to_try", "What both sides agreed to try");
+    } }
   ] },
-  { id: "staff", builtin: true, name: "Staff / PLC Meeting", sections: [
-    { id: "attendees", title: "Attendees", hint: "" },
-    { id: "agenda", title: "Agenda topics", hint: "" },
-    { id: "discussion", title: "Discussion summary", hint: "" },
-    { id: "parking", title: "Parking lot", hint: "Raised but deferred" }
+  { id: "staff", builtin: true, get name() {
+    return _alloF2T("meetdocs.ui.staff_plc_meeting", "Staff / PLC Meeting");
+  }, sections: [
+    { id: "attendees", get title() {
+      return _alloF2T("meetdocs.ui.attendees", "Attendees");
+    }, hint: "" },
+    { id: "agenda", get title() {
+      return _alloF2T("meetdocs.ui.agenda_topics", "Agenda topics");
+    }, hint: "" },
+    { id: "discussion", get title() {
+      return _alloF2T("meetdocs.ui.discussion_summary", "Discussion summary");
+    }, hint: "" },
+    { id: "parking", get title() {
+      return _alloF2T("meetdocs.ui.parking_lot", "Parking lot");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.raised_but_deferred", "Raised but deferred");
+    } }
   ] },
-  { id: "mdt", builtin: true, name: "Evaluation Planning (MDT)", sections: [
-    { id: "attendees", title: "Attendees and roles", hint: "" },
-    { id: "referral", title: "Referral concerns", hint: "" },
-    { id: "existing", title: "Existing data reviewed", hint: "What we already know" },
-    { id: "assessments", title: "Assessments planned", hint: "Which areas, which tools, who administers" },
-    { id: "consent", title: "Consent status", hint: "Sent / received / pending" },
-    { id: "timeline", title: "Timeline", hint: "Evaluation clock and key dates" }
+  { id: "mdt", builtin: true, get name() {
+    return _alloF2T("meetdocs.ui.evaluation_planning_mdt", "Evaluation Planning (MDT)");
+  }, sections: [
+    { id: "attendees", get title() {
+      return _alloF2T("meetdocs.ui.attendees_and_roles", "Attendees and roles");
+    }, hint: "" },
+    { id: "referral", get title() {
+      return _alloF2T("meetdocs.ui.referral_concerns", "Referral concerns");
+    }, hint: "" },
+    { id: "existing", get title() {
+      return _alloF2T("meetdocs.ui.existing_data_reviewed", "Existing data reviewed");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.what_we_already_know", "What we already know");
+    } },
+    { id: "assessments", get title() {
+      return _alloF2T("meetdocs.ui.assessments_planned", "Assessments planned");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.which_areas_which_tools_who_administers", "Which areas, which tools, who administers");
+    } },
+    { id: "consent", get title() {
+      return _alloF2T("meetdocs.ui.consent_status", "Consent status");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.sent_received_pending", "Sent / received / pending");
+    } },
+    { id: "timeline", get title() {
+      return _alloF2T("meetdocs.ui.timeline", "Timeline");
+    }, get hint() {
+      return _alloF2T("meetdocs.ui.evaluation_clock_and_key_dates", "Evaluation clock and key dates");
+    } }
   ] }
 ];
 function meetdocsLoad(key, fallback) {
@@ -604,7 +751,7 @@ function MeetingDocsPanel(props) {
     const template = templateById(draft.templateId);
     const record = {
       id: meetdocsNextId("mt"),
-      title: draft.title.trim() || (template ? template.name : "Meeting") + " — " + draft.date,
+      title: draft.title.trim() || (template ? template.name : _alloF2T("meetdocs.ui.meeting", "Meeting")) + " — " + draft.date,
       date: draft.date,
       templateId: draft.templateId,
       templateName: template ? template.name : "",
@@ -829,7 +976,7 @@ function MeetingDocsPanel(props) {
         rows: 7,
         value: tplDraft.sectionsText,
         onChange: (e) => setTplDraft((v) => ({ ...v, sectionsText: e.target.value })),
-        placeholder: "Attendees\nConcerns raised: specific and observable\nDecisions\nAction items",
+        placeholder: _alloF2T("meetdocs.ui.attendees_concerns_raised_specific_and_obser", "Attendees\nConcerns raised: specific and observable\nDecisions\nAction items"),
         className: "w-full text-sm border border-slate-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
       }
     ), /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {

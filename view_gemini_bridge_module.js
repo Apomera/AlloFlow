@@ -13,13 +13,44 @@ var Fragment = React.Fragment;
 var warnLog = (typeof window !== 'undefined' && window.warnLog) || console.warn.bind(console);
 var debugLog = (typeof window !== 'undefined' && (window.__alloDebugLog || window.debugLog)) || function(){};
 // Bridge UI uses inline styles + Unicode glyphs (no Lucide icon components).
+var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === "function" ? _alloW2PropT : null) || (typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try {
+      val = params !== void 0 ? fn(key, params) : fn(key);
+    } catch (_) {
+      val = null;
+    }
+  }
+  var out = typeof val === "string" && val.trim() && val !== key ? val : fallback;
+  if (params && typeof params === "object" && typeof out === "string") {
+    Object.keys(params).forEach(function(name) {
+      out = out.split("{" + name + "}").join(String(params[name]));
+    });
+  }
+  return out;
+}
 var BRIDGE_PHRASES = [
-  { id: "welcome", icon: "\u{1F44B}", label: "Welcome", phrases: ["Hello, thank you for coming.", "It is good to meet you.", "Please have a seat.", "I am glad we can talk today."] },
-  { id: "reassure", icon: "\u{1F49A}", label: "Reassure", phrases: ["Your child is doing well.", "There is nothing to worry about.", "We are a team, and we are here to help.", "Your child is safe and cared for here."] },
-  { id: "update", icon: "\u{1F4C8}", label: "Share an update", phrases: ["I would like to share an update.", "Your child is making good progress.", "Here is something your child did well today.", "Let us work on this together."] },
-  { id: "ask", icon: "\u2753", label: "Ask", phrases: ["Do you have any questions?", "Is there anything you would like to share?", "What works best for your family?", "How can we support you?"] },
-  { id: "plan", icon: "\u{1F5D3}\uFE0F", label: "Plan together", phrases: ["Can we set up a time to meet?", "What time works for you?", "Please bring this form back when you can.", "I will send this home with your child."] },
-  { id: "close", icon: "\u{1F64F}", label: "Close", phrases: ["Thank you for your time.", "Please reach out anytime.", "We appreciate you.", "Goodbye, and take care."] }
+  { id: "welcome", icon: "\u{1F44B}", get label() {
+    return _alloW2T("bridge.ui.welcome", "Welcome");
+  }, phrases: ["Hello, thank you for coming.", "It is good to meet you.", "Please have a seat.", "I am glad we can talk today."] },
+  { id: "reassure", icon: "\u{1F49A}", get label() {
+    return _alloW2T("bridge.ui.reassure", "Reassure");
+  }, phrases: ["Your child is doing well.", "There is nothing to worry about.", "We are a team, and we are here to help.", "Your child is safe and cared for here."] },
+  { id: "update", icon: "\u{1F4C8}", get label() {
+    return _alloW2T("bridge.ui.share_an_update", "Share an update");
+  }, phrases: ["I would like to share an update.", "Your child is making good progress.", "Here is something your child did well today.", "Let us work on this together."] },
+  { id: "ask", icon: "\u2753", get label() {
+    return _alloW2T("bridge.ui.ask", "Ask");
+  }, phrases: ["Do you have any questions?", "Is there anything you would like to share?", "What works best for your family?", "How can we support you?"] },
+  { id: "plan", icon: "\u{1F5D3}\uFE0F", get label() {
+    return _alloW2T("bridge.ui.plan_together", "Plan together");
+  }, phrases: ["Can we set up a time to meet?", "What time works for you?", "Please bring this form back when you can.", "I will send this home with your child."] },
+  { id: "close", icon: "\u{1F64F}", get label() {
+    return _alloW2T("bridge.ui.close", "Close");
+  }, phrases: ["Thank you for your time.", "Please reach out anytime.", "We appreciate you.", "Goodbye, and take care."] }
 ];
 var BRIDGE_LANG_CODES = {
   "English": "en-US",
@@ -562,6 +593,7 @@ try {
 } catch (e) {
 }
 function BridgeSendModal(props) {
+  if (props && typeof props.t === "function") _alloW2PropT = props.t;
   const {
     activeSessionAppId,
     activeSessionCode,
@@ -770,12 +802,12 @@ function BridgeSendModal(props) {
         /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2715")
       ))),
       /* @__PURE__ */ React.createElement("div", { style: { padding: "24px 28px" } }, /* @__PURE__ */ React.createElement("div", { "data-help-key": "bridge_send_quick_templates", style: { marginBottom: "14px" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", fontWeight: 700, color: _bt.textSecondary, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "8px" } }, _bridgeCopy(t, "resource_builder.quick_templates", "Quick templates")), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": _bridgeCopy(t, "resource_builder.quick_templates", "Quick templates"), style: { display: "flex", gap: "8px", flexWrap: "wrap" } }, [
-        { icon: "\u{1F4D6}", label: "Vocabulary", prompt: "Introduce and explain the following vocabulary word to students: " },
-        { icon: "\u{1F3AF}", label: "Objective", prompt: "Today's learning objective is: " },
-        { icon: "\u{1F4CB}", label: "Instructions", prompt: "Instructions for this activity: " },
-        { icon: "\u{1F4AC}", label: "Discussion", prompt: "Think about and discuss with a partner: " },
-        { icon: "\u{1F50D}", label: "Review", prompt: "Let's review what we learned about: " },
-        { icon: "\u2757", label: "Reminder", prompt: "Important reminder for class: " }
+        { icon: "\u{1F4D6}", label: _alloW2T("bridge.ui.vocabulary", "Vocabulary"), prompt: "Introduce and explain the following vocabulary word to students: " },
+        { icon: "\u{1F3AF}", label: _alloW2T("bridge.ui.objective", "Objective"), prompt: "Today's learning objective is: " },
+        { icon: "\u{1F4CB}", label: _alloW2T("bridge.ui.instructions", "Instructions"), prompt: "Instructions for this activity: " },
+        { icon: "\u{1F4AC}", label: _alloW2T("bridge.ui.discussion", "Discussion"), prompt: "Think about and discuss with a partner: " },
+        { icon: "\u{1F50D}", label: _alloW2T("bridge.ui.review", "Review"), prompt: "Let's review what we learned about: " },
+        { icon: "\u2757", label: _alloW2T("bridge.ui.reminder", "Reminder"), prompt: "Important reminder for class: " }
       ].map((tmpl, ti) => /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -792,7 +824,7 @@ function BridgeSendModal(props) {
             if (counter) counter.textContent = tmpl.prompt.length + " chars";
           },
           style: { background: _bt.cardBg, border: _bt.cardBorder, borderRadius: "10px", minHeight: "44px", padding: "8px 12px", color: _bt.textSecondary, fontSize: "12px", fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: "5px", transition: "all 0.2s", whiteSpace: "nowrap" },
-          "aria-label": tmpl.label + " template",
+          "aria-label": tmpl.label + (" " + _alloW2T("bridge.ui.template", "template")),
           onMouseEnter: (e) => {
             e.currentTarget.style.background = _bt.cardActiveBg;
             e.currentTarget.style.borderColor = _bt.cardActiveBorder;
@@ -845,7 +877,7 @@ function BridgeSendModal(props) {
             e.target.style.boxShadow = "none";
           }
         }
-      ), /* @__PURE__ */ React.createElement("span", { id: "bridge-char-count", style: { position: "absolute", bottom: "10px", right: "16px", fontSize: "11px", color: _bt.textMuted, pointerEvents: "none" } }, "0 chars")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "8px", marginBottom: "20px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement(
+      ), /* @__PURE__ */ React.createElement("span", { id: "bridge-char-count", style: { position: "absolute", bottom: "10px", right: "16px", fontSize: "11px", color: _bt.textMuted, pointerEvents: "none" } }, _alloW2T("bridge.ui.0_chars", "0 chars"))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "8px", marginBottom: "20px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -968,11 +1000,11 @@ function BridgeSendModal(props) {
         " ",
         t("bridge.use_generated_button") || "Use Generated"
       )), /* @__PURE__ */ React.createElement("div", { style: { marginBottom: "20px" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", fontWeight: 700, color: _bt.textSecondary, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "10px" } }, _bridgeCopy(t, "resource_builder.generation_mode", "Generation mode")), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": _bridgeCopy(t, "resource_builder.generation_mode", "Generation mode"), "data-help-key": "bridge_send_mode_selector", id: "bridge-mode-selector", "data-card-bg": _bt.cardBg, "data-card-border": _bt.cardBorder, "data-card-active-bg": _bt.cardActiveBg, "data-card-active-border": _bt.cardActiveBorder, "data-text-secondary": _bt.textSecondary, "data-text-accent": _bt.textAccent, "data-dot-active": _bt.dotActive, "data-dot-inactive": _bt.dotInactive, style: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: "8px" } }, [
-        { id: "explain", icon: "\u{1F4DD}", title: "Explain", desc: "AI explains the concept bilingually" },
-        { id: "translate", icon: "\u{1F310}", title: "Translate", desc: "Direct translation to target language" },
-        { id: "visual", icon: "\u{1F5BC}\uFE0F", title: "Visual + Explain", desc: "Explanation with AI-generated visual" },
-        { id: "simplify", icon: "\u2728", title: "Simplify", desc: "Rewrite at selected grade reading level" },
-        { id: "livechat", icon: "\u{1F4AC}", title: "Live Chat", desc: "Face-to-face translation with TTS" }
+        { id: "explain", icon: "\u{1F4DD}", title: _alloW2T("bridge.ui.explain", "Explain"), desc: _alloW2T("bridge.ui.ai_explains_the_concept_bilingually", "AI explains the concept bilingually") },
+        { id: "translate", icon: "\u{1F310}", title: _alloW2T("bridge.ui.translate", "Translate"), desc: _alloW2T("bridge.ui.direct_translation_to_target_language", "Direct translation to target language") },
+        { id: "visual", icon: "\u{1F5BC}\uFE0F", title: _alloW2T("bridge.ui.visual_explain", "Visual + Explain"), desc: _alloW2T("bridge.ui.explanation_with_ai_generated_visual", "Explanation with AI-generated visual") },
+        { id: "simplify", icon: "\u2728", title: _alloW2T("bridge.ui.simplify", "Simplify"), desc: _alloW2T("bridge.ui.rewrite_at_selected_grade_reading_level", "Rewrite at selected grade reading level") },
+        { id: "livechat", icon: "\u{1F4AC}", title: _alloW2T("bridge.ui.live_chat", "Live Chat"), desc: _alloW2T("bridge.ui.face_to_face_translation_with_tts", "Face-to-face translation with TTS") }
       ].map((m, mi) => /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -1033,7 +1065,7 @@ function BridgeSendModal(props) {
           onChange: (e) => setBridgeOverrideGroups(e.target.checked),
           style: { width: "16px", height: "16px", accentColor: "#f59e0b", cursor: "pointer" }
         }
-      ), /* @__PURE__ */ React.createElement("span", { style: { fontSize: "13px", fontWeight: 700, color: bridgeOverrideGroups ? _bt.warningText : _bt.textSecondary } }, bridgeOverrideGroups ? "\u{1F512} Override group settings" : "\u{1F513} Use group settings (default)")), /* @__PURE__ */ React.createElement("span", { style: { fontSize: "11px", color: _bt.textMuted, maxWidth: "280px" } }, bridgeOverrideGroups ? "All students will receive this exact language & reading level" : "Each group auto-translates to its own language & level")), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "12px", marginBottom: "20px" } }, /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", fontWeight: 700, color: _bt.textSecondary, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "8px" } }, _bridgeCopy(t, "resource_builder.target_group", "Target Group")), /* @__PURE__ */ React.createElement(
+      ), /* @__PURE__ */ React.createElement("span", { style: { fontSize: "13px", fontWeight: 700, color: bridgeOverrideGroups ? _bt.warningText : _bt.textSecondary } }, bridgeOverrideGroups ? _alloW2T("bridge.ui.override_group_settings", "\u{1F512} Override group settings") : _alloW2T("bridge.ui.use_group_settings_default", "\u{1F513} Use group settings (default)"))), /* @__PURE__ */ React.createElement("span", { style: { fontSize: "11px", color: _bt.textMuted, maxWidth: "280px" } }, bridgeOverrideGroups ? _alloW2T("bridge.ui.all_students_will_receive_this_exact", "All students will receive this exact language & reading level") : _alloW2T("bridge.ui.each_group_auto_translates_to_its", "Each group auto-translates to its own language & level"))), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "12px", marginBottom: "20px" } }, /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", fontWeight: 700, color: _bt.textSecondary, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "8px" } }, _bridgeCopy(t, "resource_builder.target_group", "Target Group")), /* @__PURE__ */ React.createElement(
         "select",
         {
           "data-help-key": "bridge_send_target_select",
@@ -1045,9 +1077,9 @@ function BridgeSendModal(props) {
           },
           style: { width: "100%", minWidth: 0, maxWidth: "100%", minHeight: "44px", background: _bt.inputBg, border: _bt.inputBorder, borderRadius: "12px", padding: "12px 14px", color: _bt.inputText, fontSize: "13px", fontWeight: 600, cursor: "pointer", appearance: "auto" }
         },
-        /* @__PURE__ */ React.createElement("option", { value: "all", style: { background: _bt.selectBg, color: _bt.selectText } }, "\u{1F3AF} All Groups"),
+        /* @__PURE__ */ React.createElement("option", { value: "all", style: { background: _bt.selectBg, color: _bt.selectText } }, _alloW2T("bridge.ui.all_groups", "\u{1F3AF} All Groups")),
         rosterKey?.groups && Object.entries(rosterKey.groups).map(([gId, g]) => /* @__PURE__ */ React.createElement("option", { key: gId, value: gId, style: { background: _bt.selectBg, color: _bt.selectText } }, g.name))
-      )), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", fontWeight: 700, color: _bt.textSecondary, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "8px" } }, t("bridge.target_language_label") || "Target Language", " ", /* @__PURE__ */ React.createElement("span", { style: { fontSize: "9px", fontWeight: 400, color: bridgeOverrideGroups ? _bt.warningText : _bt.textMuted, textTransform: "none" } }, bridgeOverrideGroups ? "(all students)" : "(your preview)")), /* @__PURE__ */ React.createElement(
+      )), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", fontWeight: 700, color: _bt.textSecondary, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "8px" } }, t("bridge.target_language_label") || "Target Language", " ", /* @__PURE__ */ React.createElement("span", { style: { fontSize: "9px", fontWeight: 400, color: bridgeOverrideGroups ? _bt.warningText : _bt.textMuted, textTransform: "none" } }, bridgeOverrideGroups ? _alloW2T("bridge.ui.all_students", "(all students)") : _alloW2T("bridge.ui.your_preview", "(your preview)"))), /* @__PURE__ */ React.createElement(
         "select",
         {
           "data-help-key": "bridge_send_language_select",
@@ -1085,7 +1117,7 @@ function BridgeSendModal(props) {
           { v: "Russian", f: "\u{1F1F7}\u{1F1FA}" },
           { v: "Japanese", f: "\u{1F1EF}\u{1F1F5}" }
         ].map((l) => /* @__PURE__ */ React.createElement("option", { key: l.v, value: l.v, style: { background: _bt.selectBg, color: _bt.selectText } }, l.f, " ", l.v)),
-        /* @__PURE__ */ React.createElement("option", { value: "__custom__", style: { background: _bt.selectBg, color: _bt.selectText } }, "\u270F\uFE0F Custom language...")
+        /* @__PURE__ */ React.createElement("option", { value: "__custom__", style: { background: _bt.selectBg, color: _bt.selectText } }, _alloW2T("bridge.ui.custom_language", "\u270F\uFE0F Custom language..."))
       ), /* @__PURE__ */ React.createElement(
         "input",
         {
@@ -1100,7 +1132,7 @@ function BridgeSendModal(props) {
           },
           style: { display: "none", width: "100%", minHeight: "44px", boxSizing: "border-box", marginTop: "8px", background: _bt.inputBg, border: _bt.inputBorder, borderRadius: "10px", padding: "10px 14px", color: _bt.inputText, fontSize: "13px", fontWeight: 600 }
         }
-      )), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", fontWeight: 700, color: _bt.textSecondary, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "8px" } }, t("bridge.reading_level_label") || "Reading Level", " ", /* @__PURE__ */ React.createElement("span", { style: { fontSize: "9px", fontWeight: 400, color: bridgeOverrideGroups ? _bt.warningText : _bt.textMuted, textTransform: "none" } }, bridgeOverrideGroups ? "(all students)" : "(your preview)")), /* @__PURE__ */ React.createElement(
+      )), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", fontWeight: 700, color: _bt.textSecondary, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "8px" } }, t("bridge.reading_level_label") || "Reading Level", " ", /* @__PURE__ */ React.createElement("span", { style: { fontSize: "9px", fontWeight: 400, color: bridgeOverrideGroups ? _bt.warningText : _bt.textMuted, textTransform: "none" } }, bridgeOverrideGroups ? _alloW2T("bridge.ui.all_students", "(all students)") : _alloW2T("bridge.ui.your_preview", "(your preview)"))), /* @__PURE__ */ React.createElement(
         "select",
         {
           "data-help-key": "bridge_send_grade_select",
@@ -1115,7 +1147,7 @@ function BridgeSendModal(props) {
           style: { width: "100%", minWidth: 0, maxWidth: "100%", minHeight: "44px", background: _bt.inputBg, border: _bt.inputBorder, borderRadius: "12px", padding: "12px 14px", color: _bt.inputText, fontSize: "13px", fontWeight: 600, cursor: "pointer", appearance: "auto" }
         },
         ["PreK", "Kindergarten", "1st Grade", "2nd Grade", "3rd Grade", "4th Grade", "5th Grade", "6th Grade", "7th Grade", "8th Grade", "9th Grade", "10th Grade", "11th Grade", "12th Grade"].map((g) => /* @__PURE__ */ React.createElement("option", { key: g, value: g, style: { background: _bt.selectBg, color: _bt.selectText } }, g))
-      ))), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "12px 16px", marginBottom: "20px", background: _bt.cardBg, border: _bt.cardBorder, borderRadius: "14px", padding: "14px 18px" } }, /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0, display: "flex", alignItems: "center", gap: "8px", fontSize: "13px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: "16px" } }, "\u{1F5E3}\uFE0F"), /* @__PURE__ */ React.createElement("span", { style: { color: _bt.textMuted } }, "Language:"), /* @__PURE__ */ React.createElement("span", { id: "bridge-settings-preview-lang", style: { color: _bt.textAccent, fontWeight: 700 } }, leveledTextLanguage || "English")), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0, display: "flex", alignItems: "center", gap: "8px", fontSize: "13px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: "16px" } }, "\u{1F4DA}"), /* @__PURE__ */ React.createElement("span", { style: { color: _bt.textMuted } }, "Grade:"), /* @__PURE__ */ React.createElement("span", { id: "bridge-settings-preview-grade", style: { color: _bt.textAccent, fontWeight: 700 } }, gradeLevel || "5th Grade")), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0, display: "flex", alignItems: "center", gap: "8px", fontSize: "13px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: "16px" } }, "\u{1F4E1}"), /* @__PURE__ */ React.createElement("span", { style: { color: _bt.textMuted } }, "Session:"), /* @__PURE__ */ React.createElement("span", { style: { color: activeSessionCode ? _bt.successText : _bt.warningText, fontWeight: 700 } }, activeSessionCode ? "Live" : "Preview only"))), rosterKey?.groups && Object.keys(rosterKey.groups).length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginBottom: "20px", background: _bt.cardBg, border: _bt.cardBorder, borderRadius: "14px", padding: "14px 16px" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", fontWeight: 700, color: _bt.textAccent, textTransform: "uppercase", letterSpacing: "0.08em", display: "flex", alignItems: "center", gap: "6px" } }, /* @__PURE__ */ React.createElement("span", null, "\u{1F310}"), " Language Blast Preview"), /* @__PURE__ */ React.createElement("span", { style: { fontSize: "11px", color: _bt.textMuted } }, t("bridge.autotranslate_hint") || "Each student device auto-translates to its group's language & reading level"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: _bt.textAccent, background: "rgba(20,184,166,0.08)", border: "1px solid rgba(20,184,166,0.15)", borderRadius: "8px", padding: "6px 10px", marginTop: "8px", lineHeight: 1.5 } }, "\u{1F4A1} ", /* @__PURE__ */ React.createElement("strong", null, t("bridge.how_it_works_label") || "How it works:"), " ", t("bridge.how_it_works_desc") || "In a live session, each student device automatically generates the translation using its group's configured language and reading level. The language/grade selectors above only affect your teacher preview unless you enable 'Override group settings'.")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } }, Object.entries(rosterKey.groups).map(([gId, g]) => {
+      ))), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "12px 16px", marginBottom: "20px", background: _bt.cardBg, border: _bt.cardBorder, borderRadius: "14px", padding: "14px 18px" } }, /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0, display: "flex", alignItems: "center", gap: "8px", fontSize: "13px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: "16px" } }, "\u{1F5E3}\uFE0F"), /* @__PURE__ */ React.createElement("span", { style: { color: _bt.textMuted } }, _alloW2T("bridge.ui.language", "Language:")), /* @__PURE__ */ React.createElement("span", { id: "bridge-settings-preview-lang", style: { color: _bt.textAccent, fontWeight: 700 } }, leveledTextLanguage || _alloW2T("bridge.ui.english", "English"))), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0, display: "flex", alignItems: "center", gap: "8px", fontSize: "13px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: "16px" } }, "\u{1F4DA}"), /* @__PURE__ */ React.createElement("span", { style: { color: _bt.textMuted } }, _alloW2T("bridge.ui.grade", "Grade:")), /* @__PURE__ */ React.createElement("span", { id: "bridge-settings-preview-grade", style: { color: _bt.textAccent, fontWeight: 700 } }, gradeLevel || _alloW2T("bridge.ui.5th_grade", "5th Grade"))), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0, display: "flex", alignItems: "center", gap: "8px", fontSize: "13px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: "16px" } }, "\u{1F4E1}"), /* @__PURE__ */ React.createElement("span", { style: { color: _bt.textMuted } }, _alloW2T("bridge.ui.session", "Session:")), /* @__PURE__ */ React.createElement("span", { style: { color: activeSessionCode ? _bt.successText : _bt.warningText, fontWeight: 700 } }, activeSessionCode ? _alloW2T("bridge.ui.live", "Live") : _alloW2T("bridge.ui.preview_only", "Preview only")))), rosterKey?.groups && Object.keys(rosterKey.groups).length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginBottom: "20px", background: _bt.cardBg, border: _bt.cardBorder, borderRadius: "14px", padding: "14px 16px" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", fontWeight: 700, color: _bt.textAccent, textTransform: "uppercase", letterSpacing: "0.08em", display: "flex", alignItems: "center", gap: "6px" } }, /* @__PURE__ */ React.createElement("span", null, "\u{1F310}"), " ", _alloW2T("bridge.ui.language_blast_preview", "Language Blast Preview")), /* @__PURE__ */ React.createElement("span", { style: { fontSize: "11px", color: _bt.textMuted } }, t("bridge.autotranslate_hint") || "Each student device auto-translates to its group's language & reading level"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: _bt.textAccent, background: "rgba(20,184,166,0.08)", border: "1px solid rgba(20,184,166,0.15)", borderRadius: "8px", padding: "6px 10px", marginTop: "8px", lineHeight: 1.5 } }, "\u{1F4A1} ", /* @__PURE__ */ React.createElement("strong", null, t("bridge.how_it_works_label") || "How it works:"), " ", t("bridge.how_it_works_desc") || "In a live session, each student device automatically generates the translation using its group's configured language and reading level. The language/grade selectors above only affect your teacher preview unless you enable 'Override group settings'.")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } }, Object.entries(rosterKey.groups).map(([gId, g]) => {
         const langMap = {
           "English": "\u{1F1FA}\u{1F1F8}",
           "Spanish": "\u{1F1EA}\u{1F1F8}",
@@ -1156,7 +1188,7 @@ function BridgeSendModal(props) {
           },
           style: { accentColor: "#14b8a6", width: "16px", height: "16px", cursor: "pointer" }
         }
-      ), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "13px", fontWeight: 700, color: _bt.textPrimary } }, "\u{1F50A} Audio-First Delivery"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", color: _bt.textMuted } }, t("bridge.autoplay_toggle_desc") || "Auto-play TTS when students receive")))), safeBridgeHistory.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginBottom: "20px" } }, /* @__PURE__ */ React.createElement(
+      ), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "13px", fontWeight: 700, color: _bt.textPrimary } }, _alloW2T("bridge.ui.audio_first_delivery", "\u{1F50A} Audio-First Delivery")), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", color: _bt.textMuted } }, t("bridge.autoplay_toggle_desc") || "Auto-play TTS when students receive")))), safeBridgeHistory.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginBottom: "20px" } }, /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -1179,7 +1211,7 @@ function BridgeSendModal(props) {
             transition: "all 0.2s"
           }
         },
-        /* @__PURE__ */ React.createElement("span", { style: { display: "flex", alignItems: "center", gap: "8px" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: "16px" } }, "\u{1F4CB}"), " Message History (", safeBridgeHistory.length, ")"),
+        /* @__PURE__ */ React.createElement("span", { style: { display: "flex", alignItems: "center", gap: "8px" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: "16px" } }, "\u{1F4CB}"), " ", _alloW2T("bridge.ui.message_history", "Message History ("), safeBridgeHistory.length, ")"),
         /* @__PURE__ */ React.createElement("span", { style: { transform: bridgeHistoryOpen ? "rotate(180deg)" : "none", transition: "transform 0.2s", fontSize: "12px" } }, "\u25BC")
       ), bridgeHistoryOpen && /* @__PURE__ */ React.createElement("div", { style: {
         marginTop: "8px",
@@ -1201,7 +1233,7 @@ function BridgeSendModal(props) {
           onMouseEnter: (e) => e.currentTarget.style.background = "rgba(255,255,255,0.03)",
           onMouseLeave: (e) => e.currentTarget.style.background = "transparent"
         },
-        /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px" } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "13px", fontWeight: 600, color: _bt.textPrimary, marginBottom: "4px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, msg.originalPrompt || msg.english?.substring(0, 60) || "Message"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: "11px", color: _bt.textMuted } }, new Date(msg.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })), /* @__PURE__ */ React.createElement("span", { style: { fontSize: "11px", padding: "2px 8px", borderRadius: "6px", background: "rgba(20,184,166,0.12)", color: _bt.textAccent, fontWeight: 600 } }, msg.languageName || msg.language), /* @__PURE__ */ React.createElement("span", { style: { fontSize: "11px", padding: "2px 8px", borderRadius: "6px", background: "rgba(99,102,241,0.12)", color: _bt.secondaryAccent, fontWeight: 600 } }, msg.mode === "explain" ? "\u{1F4A1} Explain" : msg.mode === "translate" ? "\u{1F310} Translate" : "\u{1F3A8} Visual"), msg.terms && msg.terms.length > 0 && /* @__PURE__ */ React.createElement("span", { style: { fontSize: "11px", color: _bt.textMuted } }, msg.terms.length, " terms"))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "6px", flexShrink: 0 } }, /* @__PURE__ */ React.createElement(
+        /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px" } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "13px", fontWeight: 600, color: _bt.textPrimary, marginBottom: "4px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, msg.originalPrompt || msg.english?.substring(0, 60) || _alloW2T("bridge.ui.message", "Message")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: "11px", color: _bt.textMuted } }, new Date(msg.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })), /* @__PURE__ */ React.createElement("span", { style: { fontSize: "11px", padding: "2px 8px", borderRadius: "6px", background: "rgba(20,184,166,0.12)", color: _bt.textAccent, fontWeight: 600 } }, msg.languageName || msg.language), /* @__PURE__ */ React.createElement("span", { style: { fontSize: "11px", padding: "2px 8px", borderRadius: "6px", background: "rgba(99,102,241,0.12)", color: _bt.secondaryAccent, fontWeight: 600 } }, msg.mode === "explain" ? _alloW2T("bridge.ui.explain_2", "\u{1F4A1} Explain") : msg.mode === "translate" ? _alloW2T("bridge.ui.translate_2", "\u{1F310} Translate") : _alloW2T("bridge.ui.visual", "\u{1F3A8} Visual")), msg.terms && msg.terms.length > 0 && /* @__PURE__ */ React.createElement("span", { style: { fontSize: "11px", color: _bt.textMuted } }, msg.terms.length, " ", _alloW2T("bridge.ui.terms", "terms")))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "6px", flexShrink: 0 } }, /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",
@@ -1222,7 +1254,7 @@ function BridgeSendModal(props) {
             title: t("common.view_this_message"),
             style: { background: "rgba(99,102,241,0.15)", border: "1px solid rgba(99,102,241,0.25)", color: _bt.secondaryAccent, padding: "6px 10px", borderRadius: "8px", fontSize: "11px", fontWeight: 700, cursor: "pointer", transition: "all 0.2s", whiteSpace: "nowrap" }
           },
-          "\u{1F441}\uFE0F View"
+          _alloW2T("bridge.ui.view", "\u{1F441}\uFE0F View")
         ), /* @__PURE__ */ React.createElement(
           "button",
           {
@@ -1237,7 +1269,7 @@ function BridgeSendModal(props) {
             title: t("common.re_use_this_prompt"),
             style: { background: "rgba(20,184,166,0.15)", border: "1px solid rgba(20,184,166,0.25)", color: _bt.textAccent, padding: "6px 10px", borderRadius: "8px", fontSize: "11px", fontWeight: 700, cursor: "pointer", transition: "all 0.2s", whiteSpace: "nowrap" }
           },
-          "\u267B\uFE0F Reuse"
+          _alloW2T("bridge.ui.reuse", "\u267B\uFE0F Reuse")
         )))
       )), bridgeHistory.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { padding: "10px 16px", borderTop: "1px solid rgba(255,255,255,0.04)", textAlign: "center" } }, /* @__PURE__ */ React.createElement(
         "button",
@@ -1252,7 +1284,7 @@ function BridgeSendModal(props) {
           onMouseEnter: (e) => e.target.style.color = "#ef4444",
           onMouseLeave: (e) => e.target.style.color = "#475569"
         },
-        "\u{1F5D1}\uFE0F Clear History"
+        _alloW2T("bridge.ui.clear_history", "\u{1F5D1}\uFE0F Clear History")
       )))), bridgeSending && /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", "aria-atomic": "true", style: {
         display: "flex",
         alignItems: "center",
@@ -1465,7 +1497,7 @@ ${fencedTermPrompt}`);
               } catch (err) {
                 console.error("[BRIDGE] Send failed:", err && err.message ? err.message : "send-failed");
                 warnLog("Bridge send failed:", err && err.message ? err.message : "send-failed");
-                addToast(_bridgeCopy(t, "bridge.send_failed", "Bridge send failed:") + " " + (err && err.message ? err.message : "Unknown error"), "error");
+                addToast(_bridgeCopy(t, "bridge.send_failed", "Bridge send failed:") + " " + (err && err.message ? err.message : _alloW2T("bridge.ui.unknown_error", "Unknown error")), "error");
               } finally {
                 setBridgeSending(false);
               }
@@ -1553,7 +1585,7 @@ ${fencedTermPrompt}`);
             }
           } catch (err) {
             setBridgeChatMessages((prev) => (Array.isArray(prev) ? prev : []).map((m) => m.id === msgId ? { ...m, translated: "[" + (t("roster.bridge_f2f_translate_failed") || "Translation failed") + "]", translating: false } : m));
-            addToast((t("roster.bridge_f2f_translate_failed") || "Translation failed") + ": " + (err && err.message ? err.message : "Unknown error"), "error");
+            addToast((t("roster.bridge_f2f_translate_failed") || "Translation failed") + ": " + (err && err.message ? err.message : _alloW2T("bridge.ui.unknown_error", "Unknown error")), "error");
           }
           setBridgeF2FTranslating(false);
         };
@@ -1649,7 +1681,7 @@ ${fencedTermPrompt}`);
             }
           } catch (err) {
             setBridgeChatMessages((prev) => (Array.isArray(prev) ? prev : []).map((m) => m.id === msgId ? { ...m, answer: "[" + (t("roster.bridge_ai_unavailable") || "AI unavailable right now") + "]", translating: false } : m));
-            addToast((t("roster.bridge_ai_unavailable") || "AI unavailable right now") + ": " + (err && err.message ? err.message : "Unknown error"), "error");
+            addToast((t("roster.bridge_ai_unavailable") || "AI unavailable right now") + ": " + (err && err.message ? err.message : _alloW2T("bridge.ui.unknown_error", "Unknown error")), "error");
           }
           setBridgeF2FTranslating(false);
         };
@@ -1718,7 +1750,7 @@ ${fencedTermPrompt}`);
             setBridgeGenPhrases(arr);
             if (!arr.length) addToast(t("roster.bridge_gen_none") || "No phrases generated. Try rephrasing.", "info");
           } catch (err) {
-            addToast((t("roster.bridge_gen_failed") || "Could not generate phrases") + ": " + (err && err.message ? err.message : "Unknown error"), "error");
+            addToast((t("roster.bridge_gen_failed") || "Could not generate phrases") + ": " + (err && err.message ? err.message : _alloW2T("bridge.ui.unknown_error", "Unknown error")), "error");
           }
           setBridgeGenLoading(false);
         };
@@ -1750,79 +1782,79 @@ ${fencedTermPrompt}`);
             style: { width: "100%", minWidth: 0, maxWidth: "100%", background: typeof _bt !== "undefined" ? _bt.inputBg : "rgba(255,255,255,0.04)", border: typeof _bt !== "undefined" ? _bt.inputBorder : "1px solid rgba(255,255,255,0.1)", borderRadius: "10px", padding: "8px 10px", color: typeof _bt !== "undefined" ? _bt.inputText : "#e2e8f0", fontSize: "12px", fontWeight: 600, cursor: "pointer" }
           },
           /* @__PURE__ */ React.createElement("option", { value: "custom", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "\u270F\uFE0F ", t("roster.bridge_f2f_custom_lang") || "Custom..."),
-          /* @__PURE__ */ React.createElement("option", { key: "English", value: "English", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "English"),
-          /* @__PURE__ */ React.createElement("option", { key: "Spanish", value: "Spanish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Spanish"),
-          /* @__PURE__ */ React.createElement("option", { key: "French", value: "French", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "French"),
-          /* @__PURE__ */ React.createElement("option", { key: "Arabic", value: "Arabic", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Arabic"),
-          /* @__PURE__ */ React.createElement("option", { key: "Somali", value: "Somali", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Somali"),
-          /* @__PURE__ */ React.createElement("option", { key: "Vietnamese", value: "Vietnamese", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Vietnamese"),
-          /* @__PURE__ */ React.createElement("option", { key: "Portuguese", value: "Portuguese", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Portuguese"),
-          /* @__PURE__ */ React.createElement("option", { key: "Mandarin", value: "Mandarin", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Mandarin"),
-          /* @__PURE__ */ React.createElement("option", { key: "Korean", value: "Korean", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Korean"),
-          /* @__PURE__ */ React.createElement("option", { key: "Tagalog", value: "Tagalog", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Tagalog"),
-          /* @__PURE__ */ React.createElement("option", { key: "Russian", value: "Russian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Russian"),
-          /* @__PURE__ */ React.createElement("option", { key: "Japanese", value: "Japanese", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Japanese"),
+          /* @__PURE__ */ React.createElement("option", { key: "English", value: "English", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.english", "English")),
+          /* @__PURE__ */ React.createElement("option", { key: "Spanish", value: "Spanish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.spanish", "Spanish")),
+          /* @__PURE__ */ React.createElement("option", { key: "French", value: "French", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.french", "French")),
+          /* @__PURE__ */ React.createElement("option", { key: "Arabic", value: "Arabic", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.arabic", "Arabic")),
+          /* @__PURE__ */ React.createElement("option", { key: "Somali", value: "Somali", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.somali", "Somali")),
+          /* @__PURE__ */ React.createElement("option", { key: "Vietnamese", value: "Vietnamese", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.vietnamese", "Vietnamese")),
+          /* @__PURE__ */ React.createElement("option", { key: "Portuguese", value: "Portuguese", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.portuguese", "Portuguese")),
+          /* @__PURE__ */ React.createElement("option", { key: "Mandarin", value: "Mandarin", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.mandarin", "Mandarin")),
+          /* @__PURE__ */ React.createElement("option", { key: "Korean", value: "Korean", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.korean", "Korean")),
+          /* @__PURE__ */ React.createElement("option", { key: "Tagalog", value: "Tagalog", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.tagalog", "Tagalog")),
+          /* @__PURE__ */ React.createElement("option", { key: "Russian", value: "Russian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.russian", "Russian")),
+          /* @__PURE__ */ React.createElement("option", { key: "Japanese", value: "Japanese", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.japanese", "Japanese")),
           /* @__PURE__ */ React.createElement("option", { key: "Haitian Creole", value: "Haitian Creole", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, t("common.haitian_creole")),
-          /* @__PURE__ */ React.createElement("option", { key: "Swahili", value: "Swahili", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Swahili"),
-          /* @__PURE__ */ React.createElement("option", { key: "Hmong", value: "Hmong", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Hmong"),
-          /* @__PURE__ */ React.createElement("option", { key: "Burmese", value: "Burmese", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Burmese"),
-          /* @__PURE__ */ React.createElement("option", { key: "Nepali", value: "Nepali", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Nepali"),
-          /* @__PURE__ */ React.createElement("option", { key: "German", value: "German", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "German"),
-          /* @__PURE__ */ React.createElement("option", { key: "Italian", value: "Italian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Italian"),
-          /* @__PURE__ */ React.createElement("option", { key: "Polish", value: "Polish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Polish"),
-          /* @__PURE__ */ React.createElement("option", { key: "Ukrainian", value: "Ukrainian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Ukrainian"),
-          /* @__PURE__ */ React.createElement("option", { key: "Hindi", value: "Hindi", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Hindi"),
-          /* @__PURE__ */ React.createElement("option", { key: "Urdu", value: "Urdu", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Urdu"),
-          /* @__PURE__ */ React.createElement("option", { key: "Bengali", value: "Bengali", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Bengali"),
-          /* @__PURE__ */ React.createElement("option", { key: "Thai", value: "Thai", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Thai"),
-          /* @__PURE__ */ React.createElement("option", { key: "Indonesian", value: "Indonesian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Indonesian"),
-          /* @__PURE__ */ React.createElement("option", { key: "Malay", value: "Malay", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Malay"),
-          /* @__PURE__ */ React.createElement("option", { key: "Turkish", value: "Turkish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Turkish"),
-          /* @__PURE__ */ React.createElement("option", { key: "Dutch", value: "Dutch", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Dutch"),
-          /* @__PURE__ */ React.createElement("option", { key: "Greek", value: "Greek", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Greek"),
-          /* @__PURE__ */ React.createElement("option", { key: "Czech", value: "Czech", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Czech"),
-          /* @__PURE__ */ React.createElement("option", { key: "Romanian", value: "Romanian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Romanian"),
-          /* @__PURE__ */ React.createElement("option", { key: "Hungarian", value: "Hungarian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Hungarian"),
-          /* @__PURE__ */ React.createElement("option", { key: "Swedish", value: "Swedish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Swedish"),
-          /* @__PURE__ */ React.createElement("option", { key: "Norwegian", value: "Norwegian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Norwegian"),
-          /* @__PURE__ */ React.createElement("option", { key: "Danish", value: "Danish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Danish"),
-          /* @__PURE__ */ React.createElement("option", { key: "Finnish", value: "Finnish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Finnish"),
-          /* @__PURE__ */ React.createElement("option", { key: "Hebrew", value: "Hebrew", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Hebrew"),
-          /* @__PURE__ */ React.createElement("option", { key: "Persian", value: "Persian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Persian"),
-          /* @__PURE__ */ React.createElement("option", { key: "Pashto", value: "Pashto", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Pashto"),
-          /* @__PURE__ */ React.createElement("option", { key: "Amharic", value: "Amharic", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Amharic"),
-          /* @__PURE__ */ React.createElement("option", { key: "Tigrinya", value: "Tigrinya", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Tigrinya"),
-          /* @__PURE__ */ React.createElement("option", { key: "Yoruba", value: "Yoruba", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Yoruba"),
-          /* @__PURE__ */ React.createElement("option", { key: "Igbo", value: "Igbo", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Igbo"),
-          /* @__PURE__ */ React.createElement("option", { key: "Hausa", value: "Hausa", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Hausa"),
-          /* @__PURE__ */ React.createElement("option", { key: "Zulu", value: "Zulu", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Zulu"),
-          /* @__PURE__ */ React.createElement("option", { key: "Xhosa", value: "Xhosa", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Xhosa"),
-          /* @__PURE__ */ React.createElement("option", { key: "Afrikaans", value: "Afrikaans", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Afrikaans"),
-          /* @__PURE__ */ React.createElement("option", { key: "Maori", value: "Maori", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Maori"),
-          /* @__PURE__ */ React.createElement("option", { key: "Samoan", value: "Samoan", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Samoan"),
-          /* @__PURE__ */ React.createElement("option", { key: "Tongan", value: "Tongan", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Tongan"),
-          /* @__PURE__ */ React.createElement("option", { key: "Hawaiian", value: "Hawaiian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Hawaiian"),
-          /* @__PURE__ */ React.createElement("option", { key: "Cherokee", value: "Cherokee", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Cherokee"),
-          /* @__PURE__ */ React.createElement("option", { key: "Navajo", value: "Navajo", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Navajo"),
-          /* @__PURE__ */ React.createElement("option", { key: "Marshallese", value: "Marshallese", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Marshallese"),
-          /* @__PURE__ */ React.createElement("option", { key: "Chuukese", value: "Chuukese", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Chuukese"),
-          /* @__PURE__ */ React.createElement("option", { key: "Gujarati", value: "Gujarati", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Gujarati"),
-          /* @__PURE__ */ React.createElement("option", { key: "Punjabi", value: "Punjabi", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Punjabi"),
-          /* @__PURE__ */ React.createElement("option", { key: "Tamil", value: "Tamil", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Tamil"),
-          /* @__PURE__ */ React.createElement("option", { key: "Telugu", value: "Telugu", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Telugu"),
-          /* @__PURE__ */ React.createElement("option", { key: "Kannada", value: "Kannada", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Kannada"),
-          /* @__PURE__ */ React.createElement("option", { key: "Malayalam", value: "Malayalam", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Malayalam"),
-          /* @__PURE__ */ React.createElement("option", { key: "Sinhala", value: "Sinhala", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Sinhala"),
-          /* @__PURE__ */ React.createElement("option", { key: "Khmer", value: "Khmer", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Khmer"),
-          /* @__PURE__ */ React.createElement("option", { key: "Lao", value: "Lao", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Lao"),
-          /* @__PURE__ */ React.createElement("option", { key: "Dari", value: "Dari", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Dari"),
-          /* @__PURE__ */ React.createElement("option", { key: "Kurdish", value: "Kurdish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Kurdish"),
-          /* @__PURE__ */ React.createElement("option", { key: "Azerbaijani", value: "Azerbaijani", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Azerbaijani"),
-          /* @__PURE__ */ React.createElement("option", { key: "Georgian", value: "Georgian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Georgian"),
-          /* @__PURE__ */ React.createElement("option", { key: "Armenian", value: "Armenian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Armenian"),
-          /* @__PURE__ */ React.createElement("option", { key: "Mongolian", value: "Mongolian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Mongolian"),
-          /* @__PURE__ */ React.createElement("option", { key: "Kazakh", value: "Kazakh", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Kazakh"),
-          /* @__PURE__ */ React.createElement("option", { key: "Uzbek", value: "Uzbek", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Uzbek")
+          /* @__PURE__ */ React.createElement("option", { key: "Swahili", value: "Swahili", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.swahili", "Swahili")),
+          /* @__PURE__ */ React.createElement("option", { key: "Hmong", value: "Hmong", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.hmong", "Hmong")),
+          /* @__PURE__ */ React.createElement("option", { key: "Burmese", value: "Burmese", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.burmese", "Burmese")),
+          /* @__PURE__ */ React.createElement("option", { key: "Nepali", value: "Nepali", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.nepali", "Nepali")),
+          /* @__PURE__ */ React.createElement("option", { key: "German", value: "German", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.german", "German")),
+          /* @__PURE__ */ React.createElement("option", { key: "Italian", value: "Italian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.italian", "Italian")),
+          /* @__PURE__ */ React.createElement("option", { key: "Polish", value: "Polish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.polish", "Polish")),
+          /* @__PURE__ */ React.createElement("option", { key: "Ukrainian", value: "Ukrainian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.ukrainian", "Ukrainian")),
+          /* @__PURE__ */ React.createElement("option", { key: "Hindi", value: "Hindi", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.hindi", "Hindi")),
+          /* @__PURE__ */ React.createElement("option", { key: "Urdu", value: "Urdu", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.urdu", "Urdu")),
+          /* @__PURE__ */ React.createElement("option", { key: "Bengali", value: "Bengali", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.bengali", "Bengali")),
+          /* @__PURE__ */ React.createElement("option", { key: "Thai", value: "Thai", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.thai", "Thai")),
+          /* @__PURE__ */ React.createElement("option", { key: "Indonesian", value: "Indonesian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.indonesian", "Indonesian")),
+          /* @__PURE__ */ React.createElement("option", { key: "Malay", value: "Malay", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.malay", "Malay")),
+          /* @__PURE__ */ React.createElement("option", { key: "Turkish", value: "Turkish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.turkish", "Turkish")),
+          /* @__PURE__ */ React.createElement("option", { key: "Dutch", value: "Dutch", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.dutch", "Dutch")),
+          /* @__PURE__ */ React.createElement("option", { key: "Greek", value: "Greek", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.greek", "Greek")),
+          /* @__PURE__ */ React.createElement("option", { key: "Czech", value: "Czech", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.czech", "Czech")),
+          /* @__PURE__ */ React.createElement("option", { key: "Romanian", value: "Romanian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.romanian", "Romanian")),
+          /* @__PURE__ */ React.createElement("option", { key: "Hungarian", value: "Hungarian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.hungarian", "Hungarian")),
+          /* @__PURE__ */ React.createElement("option", { key: "Swedish", value: "Swedish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.swedish", "Swedish")),
+          /* @__PURE__ */ React.createElement("option", { key: "Norwegian", value: "Norwegian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.norwegian", "Norwegian")),
+          /* @__PURE__ */ React.createElement("option", { key: "Danish", value: "Danish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.danish", "Danish")),
+          /* @__PURE__ */ React.createElement("option", { key: "Finnish", value: "Finnish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.finnish", "Finnish")),
+          /* @__PURE__ */ React.createElement("option", { key: "Hebrew", value: "Hebrew", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.hebrew", "Hebrew")),
+          /* @__PURE__ */ React.createElement("option", { key: "Persian", value: "Persian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.persian", "Persian")),
+          /* @__PURE__ */ React.createElement("option", { key: "Pashto", value: "Pashto", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.pashto", "Pashto")),
+          /* @__PURE__ */ React.createElement("option", { key: "Amharic", value: "Amharic", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.amharic", "Amharic")),
+          /* @__PURE__ */ React.createElement("option", { key: "Tigrinya", value: "Tigrinya", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.tigrinya", "Tigrinya")),
+          /* @__PURE__ */ React.createElement("option", { key: "Yoruba", value: "Yoruba", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.yoruba", "Yoruba")),
+          /* @__PURE__ */ React.createElement("option", { key: "Igbo", value: "Igbo", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.igbo", "Igbo")),
+          /* @__PURE__ */ React.createElement("option", { key: "Hausa", value: "Hausa", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.hausa", "Hausa")),
+          /* @__PURE__ */ React.createElement("option", { key: "Zulu", value: "Zulu", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.zulu", "Zulu")),
+          /* @__PURE__ */ React.createElement("option", { key: "Xhosa", value: "Xhosa", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.xhosa", "Xhosa")),
+          /* @__PURE__ */ React.createElement("option", { key: "Afrikaans", value: "Afrikaans", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.afrikaans", "Afrikaans")),
+          /* @__PURE__ */ React.createElement("option", { key: "Maori", value: "Maori", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.maori", "Maori")),
+          /* @__PURE__ */ React.createElement("option", { key: "Samoan", value: "Samoan", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.samoan", "Samoan")),
+          /* @__PURE__ */ React.createElement("option", { key: "Tongan", value: "Tongan", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.tongan", "Tongan")),
+          /* @__PURE__ */ React.createElement("option", { key: "Hawaiian", value: "Hawaiian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.hawaiian", "Hawaiian")),
+          /* @__PURE__ */ React.createElement("option", { key: "Cherokee", value: "Cherokee", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.cherokee", "Cherokee")),
+          /* @__PURE__ */ React.createElement("option", { key: "Navajo", value: "Navajo", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.navajo", "Navajo")),
+          /* @__PURE__ */ React.createElement("option", { key: "Marshallese", value: "Marshallese", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.marshallese", "Marshallese")),
+          /* @__PURE__ */ React.createElement("option", { key: "Chuukese", value: "Chuukese", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.chuukese", "Chuukese")),
+          /* @__PURE__ */ React.createElement("option", { key: "Gujarati", value: "Gujarati", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.gujarati", "Gujarati")),
+          /* @__PURE__ */ React.createElement("option", { key: "Punjabi", value: "Punjabi", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.punjabi", "Punjabi")),
+          /* @__PURE__ */ React.createElement("option", { key: "Tamil", value: "Tamil", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.tamil", "Tamil")),
+          /* @__PURE__ */ React.createElement("option", { key: "Telugu", value: "Telugu", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.telugu", "Telugu")),
+          /* @__PURE__ */ React.createElement("option", { key: "Kannada", value: "Kannada", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.kannada", "Kannada")),
+          /* @__PURE__ */ React.createElement("option", { key: "Malayalam", value: "Malayalam", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.malayalam", "Malayalam")),
+          /* @__PURE__ */ React.createElement("option", { key: "Sinhala", value: "Sinhala", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.sinhala", "Sinhala")),
+          /* @__PURE__ */ React.createElement("option", { key: "Khmer", value: "Khmer", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.khmer", "Khmer")),
+          /* @__PURE__ */ React.createElement("option", { key: "Lao", value: "Lao", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.lao", "Lao")),
+          /* @__PURE__ */ React.createElement("option", { key: "Dari", value: "Dari", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.dari", "Dari")),
+          /* @__PURE__ */ React.createElement("option", { key: "Kurdish", value: "Kurdish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.kurdish", "Kurdish")),
+          /* @__PURE__ */ React.createElement("option", { key: "Azerbaijani", value: "Azerbaijani", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.azerbaijani", "Azerbaijani")),
+          /* @__PURE__ */ React.createElement("option", { key: "Georgian", value: "Georgian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.georgian", "Georgian")),
+          /* @__PURE__ */ React.createElement("option", { key: "Armenian", value: "Armenian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.armenian", "Armenian")),
+          /* @__PURE__ */ React.createElement("option", { key: "Mongolian", value: "Mongolian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.mongolian", "Mongolian")),
+          /* @__PURE__ */ React.createElement("option", { key: "Kazakh", value: "Kazakh", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.kazakh", "Kazakh")),
+          /* @__PURE__ */ React.createElement("option", { key: "Uzbek", value: "Uzbek", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.uzbek", "Uzbek"))
         ), bridgeF2FTeacherLang === "custom" && /* @__PURE__ */ React.createElement(
           "input",
           {
@@ -1845,79 +1877,79 @@ ${fencedTermPrompt}`);
             style: { width: "100%", minWidth: 0, maxWidth: "100%", background: typeof _bt !== "undefined" ? _bt.inputBg : "rgba(255,255,255,0.04)", border: typeof _bt !== "undefined" ? _bt.inputBorder : "1px solid rgba(255,255,255,0.1)", borderRadius: "10px", padding: "8px 10px", color: typeof _bt !== "undefined" ? _bt.inputText : "#e2e8f0", fontSize: "12px", fontWeight: 600, cursor: "pointer" }
           },
           /* @__PURE__ */ React.createElement("option", { value: "custom", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "\u270F\uFE0F ", t("roster.bridge_f2f_custom_lang") || "Custom..."),
-          /* @__PURE__ */ React.createElement("option", { key: "English", value: "English", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "English"),
-          /* @__PURE__ */ React.createElement("option", { key: "Spanish", value: "Spanish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Spanish"),
-          /* @__PURE__ */ React.createElement("option", { key: "French", value: "French", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "French"),
-          /* @__PURE__ */ React.createElement("option", { key: "Arabic", value: "Arabic", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Arabic"),
-          /* @__PURE__ */ React.createElement("option", { key: "Somali", value: "Somali", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Somali"),
-          /* @__PURE__ */ React.createElement("option", { key: "Vietnamese", value: "Vietnamese", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Vietnamese"),
-          /* @__PURE__ */ React.createElement("option", { key: "Portuguese", value: "Portuguese", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Portuguese"),
-          /* @__PURE__ */ React.createElement("option", { key: "Mandarin", value: "Mandarin", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Mandarin"),
-          /* @__PURE__ */ React.createElement("option", { key: "Korean", value: "Korean", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Korean"),
-          /* @__PURE__ */ React.createElement("option", { key: "Tagalog", value: "Tagalog", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Tagalog"),
-          /* @__PURE__ */ React.createElement("option", { key: "Russian", value: "Russian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Russian"),
-          /* @__PURE__ */ React.createElement("option", { key: "Japanese", value: "Japanese", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Japanese"),
+          /* @__PURE__ */ React.createElement("option", { key: "English", value: "English", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.english", "English")),
+          /* @__PURE__ */ React.createElement("option", { key: "Spanish", value: "Spanish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.spanish", "Spanish")),
+          /* @__PURE__ */ React.createElement("option", { key: "French", value: "French", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.french", "French")),
+          /* @__PURE__ */ React.createElement("option", { key: "Arabic", value: "Arabic", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.arabic", "Arabic")),
+          /* @__PURE__ */ React.createElement("option", { key: "Somali", value: "Somali", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.somali", "Somali")),
+          /* @__PURE__ */ React.createElement("option", { key: "Vietnamese", value: "Vietnamese", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.vietnamese", "Vietnamese")),
+          /* @__PURE__ */ React.createElement("option", { key: "Portuguese", value: "Portuguese", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.portuguese", "Portuguese")),
+          /* @__PURE__ */ React.createElement("option", { key: "Mandarin", value: "Mandarin", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.mandarin", "Mandarin")),
+          /* @__PURE__ */ React.createElement("option", { key: "Korean", value: "Korean", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.korean", "Korean")),
+          /* @__PURE__ */ React.createElement("option", { key: "Tagalog", value: "Tagalog", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.tagalog", "Tagalog")),
+          /* @__PURE__ */ React.createElement("option", { key: "Russian", value: "Russian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.russian", "Russian")),
+          /* @__PURE__ */ React.createElement("option", { key: "Japanese", value: "Japanese", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.japanese", "Japanese")),
           /* @__PURE__ */ React.createElement("option", { key: "Haitian Creole", value: "Haitian Creole", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, t("common.haitian_creole")),
-          /* @__PURE__ */ React.createElement("option", { key: "Swahili", value: "Swahili", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Swahili"),
-          /* @__PURE__ */ React.createElement("option", { key: "Hmong", value: "Hmong", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Hmong"),
-          /* @__PURE__ */ React.createElement("option", { key: "Burmese", value: "Burmese", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Burmese"),
-          /* @__PURE__ */ React.createElement("option", { key: "Nepali", value: "Nepali", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Nepali"),
-          /* @__PURE__ */ React.createElement("option", { key: "German", value: "German", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "German"),
-          /* @__PURE__ */ React.createElement("option", { key: "Italian", value: "Italian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Italian"),
-          /* @__PURE__ */ React.createElement("option", { key: "Polish", value: "Polish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Polish"),
-          /* @__PURE__ */ React.createElement("option", { key: "Ukrainian", value: "Ukrainian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Ukrainian"),
-          /* @__PURE__ */ React.createElement("option", { key: "Hindi", value: "Hindi", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Hindi"),
-          /* @__PURE__ */ React.createElement("option", { key: "Urdu", value: "Urdu", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Urdu"),
-          /* @__PURE__ */ React.createElement("option", { key: "Bengali", value: "Bengali", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Bengali"),
-          /* @__PURE__ */ React.createElement("option", { key: "Thai", value: "Thai", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Thai"),
-          /* @__PURE__ */ React.createElement("option", { key: "Indonesian", value: "Indonesian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Indonesian"),
-          /* @__PURE__ */ React.createElement("option", { key: "Malay", value: "Malay", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Malay"),
-          /* @__PURE__ */ React.createElement("option", { key: "Turkish", value: "Turkish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Turkish"),
-          /* @__PURE__ */ React.createElement("option", { key: "Dutch", value: "Dutch", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Dutch"),
-          /* @__PURE__ */ React.createElement("option", { key: "Greek", value: "Greek", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Greek"),
-          /* @__PURE__ */ React.createElement("option", { key: "Czech", value: "Czech", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Czech"),
-          /* @__PURE__ */ React.createElement("option", { key: "Romanian", value: "Romanian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Romanian"),
-          /* @__PURE__ */ React.createElement("option", { key: "Hungarian", value: "Hungarian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Hungarian"),
-          /* @__PURE__ */ React.createElement("option", { key: "Swedish", value: "Swedish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Swedish"),
-          /* @__PURE__ */ React.createElement("option", { key: "Norwegian", value: "Norwegian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Norwegian"),
-          /* @__PURE__ */ React.createElement("option", { key: "Danish", value: "Danish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Danish"),
-          /* @__PURE__ */ React.createElement("option", { key: "Finnish", value: "Finnish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Finnish"),
-          /* @__PURE__ */ React.createElement("option", { key: "Hebrew", value: "Hebrew", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Hebrew"),
-          /* @__PURE__ */ React.createElement("option", { key: "Persian", value: "Persian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Persian"),
-          /* @__PURE__ */ React.createElement("option", { key: "Pashto", value: "Pashto", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Pashto"),
-          /* @__PURE__ */ React.createElement("option", { key: "Amharic", value: "Amharic", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Amharic"),
-          /* @__PURE__ */ React.createElement("option", { key: "Tigrinya", value: "Tigrinya", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Tigrinya"),
-          /* @__PURE__ */ React.createElement("option", { key: "Yoruba", value: "Yoruba", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Yoruba"),
-          /* @__PURE__ */ React.createElement("option", { key: "Igbo", value: "Igbo", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Igbo"),
-          /* @__PURE__ */ React.createElement("option", { key: "Hausa", value: "Hausa", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Hausa"),
-          /* @__PURE__ */ React.createElement("option", { key: "Zulu", value: "Zulu", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Zulu"),
-          /* @__PURE__ */ React.createElement("option", { key: "Xhosa", value: "Xhosa", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Xhosa"),
-          /* @__PURE__ */ React.createElement("option", { key: "Afrikaans", value: "Afrikaans", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Afrikaans"),
-          /* @__PURE__ */ React.createElement("option", { key: "Maori", value: "Maori", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Maori"),
-          /* @__PURE__ */ React.createElement("option", { key: "Samoan", value: "Samoan", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Samoan"),
-          /* @__PURE__ */ React.createElement("option", { key: "Tongan", value: "Tongan", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Tongan"),
-          /* @__PURE__ */ React.createElement("option", { key: "Hawaiian", value: "Hawaiian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Hawaiian"),
-          /* @__PURE__ */ React.createElement("option", { key: "Cherokee", value: "Cherokee", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Cherokee"),
-          /* @__PURE__ */ React.createElement("option", { key: "Navajo", value: "Navajo", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Navajo"),
-          /* @__PURE__ */ React.createElement("option", { key: "Marshallese", value: "Marshallese", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Marshallese"),
-          /* @__PURE__ */ React.createElement("option", { key: "Chuukese", value: "Chuukese", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Chuukese"),
-          /* @__PURE__ */ React.createElement("option", { key: "Gujarati", value: "Gujarati", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Gujarati"),
-          /* @__PURE__ */ React.createElement("option", { key: "Punjabi", value: "Punjabi", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Punjabi"),
-          /* @__PURE__ */ React.createElement("option", { key: "Tamil", value: "Tamil", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Tamil"),
-          /* @__PURE__ */ React.createElement("option", { key: "Telugu", value: "Telugu", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Telugu"),
-          /* @__PURE__ */ React.createElement("option", { key: "Kannada", value: "Kannada", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Kannada"),
-          /* @__PURE__ */ React.createElement("option", { key: "Malayalam", value: "Malayalam", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Malayalam"),
-          /* @__PURE__ */ React.createElement("option", { key: "Sinhala", value: "Sinhala", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Sinhala"),
-          /* @__PURE__ */ React.createElement("option", { key: "Khmer", value: "Khmer", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Khmer"),
-          /* @__PURE__ */ React.createElement("option", { key: "Lao", value: "Lao", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Lao"),
-          /* @__PURE__ */ React.createElement("option", { key: "Dari", value: "Dari", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Dari"),
-          /* @__PURE__ */ React.createElement("option", { key: "Kurdish", value: "Kurdish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Kurdish"),
-          /* @__PURE__ */ React.createElement("option", { key: "Azerbaijani", value: "Azerbaijani", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Azerbaijani"),
-          /* @__PURE__ */ React.createElement("option", { key: "Georgian", value: "Georgian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Georgian"),
-          /* @__PURE__ */ React.createElement("option", { key: "Armenian", value: "Armenian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Armenian"),
-          /* @__PURE__ */ React.createElement("option", { key: "Mongolian", value: "Mongolian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Mongolian"),
-          /* @__PURE__ */ React.createElement("option", { key: "Kazakh", value: "Kazakh", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Kazakh"),
-          /* @__PURE__ */ React.createElement("option", { key: "Uzbek", value: "Uzbek", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, "Uzbek")
+          /* @__PURE__ */ React.createElement("option", { key: "Swahili", value: "Swahili", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.swahili", "Swahili")),
+          /* @__PURE__ */ React.createElement("option", { key: "Hmong", value: "Hmong", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.hmong", "Hmong")),
+          /* @__PURE__ */ React.createElement("option", { key: "Burmese", value: "Burmese", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.burmese", "Burmese")),
+          /* @__PURE__ */ React.createElement("option", { key: "Nepali", value: "Nepali", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.nepali", "Nepali")),
+          /* @__PURE__ */ React.createElement("option", { key: "German", value: "German", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.german", "German")),
+          /* @__PURE__ */ React.createElement("option", { key: "Italian", value: "Italian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.italian", "Italian")),
+          /* @__PURE__ */ React.createElement("option", { key: "Polish", value: "Polish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.polish", "Polish")),
+          /* @__PURE__ */ React.createElement("option", { key: "Ukrainian", value: "Ukrainian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.ukrainian", "Ukrainian")),
+          /* @__PURE__ */ React.createElement("option", { key: "Hindi", value: "Hindi", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.hindi", "Hindi")),
+          /* @__PURE__ */ React.createElement("option", { key: "Urdu", value: "Urdu", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.urdu", "Urdu")),
+          /* @__PURE__ */ React.createElement("option", { key: "Bengali", value: "Bengali", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.bengali", "Bengali")),
+          /* @__PURE__ */ React.createElement("option", { key: "Thai", value: "Thai", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.thai", "Thai")),
+          /* @__PURE__ */ React.createElement("option", { key: "Indonesian", value: "Indonesian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.indonesian", "Indonesian")),
+          /* @__PURE__ */ React.createElement("option", { key: "Malay", value: "Malay", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.malay", "Malay")),
+          /* @__PURE__ */ React.createElement("option", { key: "Turkish", value: "Turkish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.turkish", "Turkish")),
+          /* @__PURE__ */ React.createElement("option", { key: "Dutch", value: "Dutch", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.dutch", "Dutch")),
+          /* @__PURE__ */ React.createElement("option", { key: "Greek", value: "Greek", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.greek", "Greek")),
+          /* @__PURE__ */ React.createElement("option", { key: "Czech", value: "Czech", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.czech", "Czech")),
+          /* @__PURE__ */ React.createElement("option", { key: "Romanian", value: "Romanian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.romanian", "Romanian")),
+          /* @__PURE__ */ React.createElement("option", { key: "Hungarian", value: "Hungarian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.hungarian", "Hungarian")),
+          /* @__PURE__ */ React.createElement("option", { key: "Swedish", value: "Swedish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.swedish", "Swedish")),
+          /* @__PURE__ */ React.createElement("option", { key: "Norwegian", value: "Norwegian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.norwegian", "Norwegian")),
+          /* @__PURE__ */ React.createElement("option", { key: "Danish", value: "Danish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.danish", "Danish")),
+          /* @__PURE__ */ React.createElement("option", { key: "Finnish", value: "Finnish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.finnish", "Finnish")),
+          /* @__PURE__ */ React.createElement("option", { key: "Hebrew", value: "Hebrew", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.hebrew", "Hebrew")),
+          /* @__PURE__ */ React.createElement("option", { key: "Persian", value: "Persian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.persian", "Persian")),
+          /* @__PURE__ */ React.createElement("option", { key: "Pashto", value: "Pashto", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.pashto", "Pashto")),
+          /* @__PURE__ */ React.createElement("option", { key: "Amharic", value: "Amharic", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.amharic", "Amharic")),
+          /* @__PURE__ */ React.createElement("option", { key: "Tigrinya", value: "Tigrinya", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.tigrinya", "Tigrinya")),
+          /* @__PURE__ */ React.createElement("option", { key: "Yoruba", value: "Yoruba", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.yoruba", "Yoruba")),
+          /* @__PURE__ */ React.createElement("option", { key: "Igbo", value: "Igbo", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.igbo", "Igbo")),
+          /* @__PURE__ */ React.createElement("option", { key: "Hausa", value: "Hausa", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.hausa", "Hausa")),
+          /* @__PURE__ */ React.createElement("option", { key: "Zulu", value: "Zulu", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.zulu", "Zulu")),
+          /* @__PURE__ */ React.createElement("option", { key: "Xhosa", value: "Xhosa", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.xhosa", "Xhosa")),
+          /* @__PURE__ */ React.createElement("option", { key: "Afrikaans", value: "Afrikaans", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.afrikaans", "Afrikaans")),
+          /* @__PURE__ */ React.createElement("option", { key: "Maori", value: "Maori", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.maori", "Maori")),
+          /* @__PURE__ */ React.createElement("option", { key: "Samoan", value: "Samoan", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.samoan", "Samoan")),
+          /* @__PURE__ */ React.createElement("option", { key: "Tongan", value: "Tongan", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.tongan", "Tongan")),
+          /* @__PURE__ */ React.createElement("option", { key: "Hawaiian", value: "Hawaiian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.hawaiian", "Hawaiian")),
+          /* @__PURE__ */ React.createElement("option", { key: "Cherokee", value: "Cherokee", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.cherokee", "Cherokee")),
+          /* @__PURE__ */ React.createElement("option", { key: "Navajo", value: "Navajo", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.navajo", "Navajo")),
+          /* @__PURE__ */ React.createElement("option", { key: "Marshallese", value: "Marshallese", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.marshallese", "Marshallese")),
+          /* @__PURE__ */ React.createElement("option", { key: "Chuukese", value: "Chuukese", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.chuukese", "Chuukese")),
+          /* @__PURE__ */ React.createElement("option", { key: "Gujarati", value: "Gujarati", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.gujarati", "Gujarati")),
+          /* @__PURE__ */ React.createElement("option", { key: "Punjabi", value: "Punjabi", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.punjabi", "Punjabi")),
+          /* @__PURE__ */ React.createElement("option", { key: "Tamil", value: "Tamil", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.tamil", "Tamil")),
+          /* @__PURE__ */ React.createElement("option", { key: "Telugu", value: "Telugu", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.telugu", "Telugu")),
+          /* @__PURE__ */ React.createElement("option", { key: "Kannada", value: "Kannada", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.kannada", "Kannada")),
+          /* @__PURE__ */ React.createElement("option", { key: "Malayalam", value: "Malayalam", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.malayalam", "Malayalam")),
+          /* @__PURE__ */ React.createElement("option", { key: "Sinhala", value: "Sinhala", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.sinhala", "Sinhala")),
+          /* @__PURE__ */ React.createElement("option", { key: "Khmer", value: "Khmer", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.khmer", "Khmer")),
+          /* @__PURE__ */ React.createElement("option", { key: "Lao", value: "Lao", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.lao", "Lao")),
+          /* @__PURE__ */ React.createElement("option", { key: "Dari", value: "Dari", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.dari", "Dari")),
+          /* @__PURE__ */ React.createElement("option", { key: "Kurdish", value: "Kurdish", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.kurdish", "Kurdish")),
+          /* @__PURE__ */ React.createElement("option", { key: "Azerbaijani", value: "Azerbaijani", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.azerbaijani", "Azerbaijani")),
+          /* @__PURE__ */ React.createElement("option", { key: "Georgian", value: "Georgian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.georgian", "Georgian")),
+          /* @__PURE__ */ React.createElement("option", { key: "Armenian", value: "Armenian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.armenian", "Armenian")),
+          /* @__PURE__ */ React.createElement("option", { key: "Mongolian", value: "Mongolian", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.mongolian", "Mongolian")),
+          /* @__PURE__ */ React.createElement("option", { key: "Kazakh", value: "Kazakh", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.kazakh", "Kazakh")),
+          /* @__PURE__ */ React.createElement("option", { key: "Uzbek", value: "Uzbek", style: { background: typeof _bt !== "undefined" ? _bt.selectBg : "#1e293b", color: typeof _bt !== "undefined" ? _bt.selectText : "#e2e8f0" } }, _alloW2T("bridge.ui.uzbek", "Uzbek"))
         ), bridgeF2FLang === "custom" && /* @__PURE__ */ React.createElement(
           "input",
           {
@@ -1991,7 +2023,7 @@ ${fencedTermPrompt}`);
           "button",
           {
             type: "button",
-            "aria-label": `Play original in ${msg.sender === "personA" ? _personALang : _personBLang}`,
+            "aria-label": _alloW2T("bridge.ui.play_original_in", "Play original in {v1}", { v1: msg.sender === "personA" ? _personALang : _personBLang }),
             onClick: () => handleAudio(msg.text, msg.sender === "personA" ? _personALang : _personBLang),
             style: { background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", color: _bt.textSecondary, minHeight: "44px", padding: "8px 12px", borderRadius: "8px", fontSize: "11px", cursor: "pointer", display: "flex", alignItems: "center", gap: "4px" }
           },
@@ -2002,7 +2034,7 @@ ${fencedTermPrompt}`);
           "button",
           {
             type: "button",
-            "aria-label": `Play translation in ${msg.sender === "personA" ? _personBLang : _personALang}`,
+            "aria-label": _alloW2T("bridge.ui.play_translation_in", "Play translation in {v1}", { v1: msg.sender === "personA" ? _personBLang : _personALang }),
             onClick: () => handleAudio(msg.translated, msg.sender === "personA" ? _personBLang : _personALang),
             style: { background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", color: _bt.textSecondary, minHeight: "44px", padding: "8px 12px", borderRadius: "8px", fontSize: "11px", cursor: "pointer", display: "flex", alignItems: "center", gap: "4px" }
           },
@@ -2111,6 +2143,7 @@ ${fencedTermPrompt}`);
   );
 }
 function BridgeMessageModal(props) {
+  if (props && typeof props.t === "function") _alloW2PropT = props.t;
   const {
     activeSessionAppId,
     activeSessionCode,
@@ -2435,7 +2468,7 @@ function BridgeMessageModal(props) {
       ), bridgeTtsPlaying && bridgeActiveLanguage === "en" && (() => {
         const _enTotal = Math.max(1, String(bridgeMessage.english || "").split(/\s+/).filter(Boolean).length);
         const _enPct = bridgeKaraokeIndex >= 0 ? Math.min(100, Math.round((bridgeKaraokeIndex + 1) / _enTotal * 100)) : 0;
-        return /* @__PURE__ */ React.createElement("div", { role: "progressbar", "aria-label": t("roster.bridge_play_en") || "English narration progress", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": _enPct, "aria-valuetext": bridgeKaraokeIndex >= 0 ? `Word ${Math.min(_enTotal, bridgeKaraokeIndex + 1)} of ${_enTotal} (${_enPct}%)` : "0%", style: { flex: 1, height: "4px", background: "rgba(255,255,255,0.06)", borderRadius: "2px", overflow: "hidden" } }, /* @__PURE__ */ React.createElement("div", { style: { height: "100%", background: "linear-gradient(90deg,#6366f1,#818cf8)", borderRadius: "2px", transition: "width 0.15s", width: `${_enPct}%` } }));
+        return /* @__PURE__ */ React.createElement("div", { role: "progressbar", "aria-label": t("roster.bridge_play_en") || "English narration progress", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": _enPct, "aria-valuetext": bridgeKaraokeIndex >= 0 ? _alloW2T("bridge.ui.word_of", "Word {v1} of {v2} ({v3}%)", { v1: Math.min(_enTotal, bridgeKaraokeIndex + 1), v2: _enTotal, v3: _enPct }) : "0%", style: { flex: 1, height: "4px", background: "rgba(255,255,255,0.06)", borderRadius: "2px", overflow: "hidden" } }, /* @__PURE__ */ React.createElement("div", { style: { height: "100%", background: "linear-gradient(90deg,#6366f1,#818cf8)", borderRadius: "2px", transition: "width 0.15s", width: `${_enPct}%` } }));
       })())), bridgeMessage.translated && /* @__PURE__ */ React.createElement("div", { style: { marginBottom: "20px", background: "rgba(20,184,166,0.08)", border: "1px solid rgba(20,184,166,0.18)", borderRadius: "16px", padding: "20px" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", fontWeight: 700, color: _dt.translatedAccent, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "10px" } }, "\u{1F310} ", bridgeMessage.languageName || bridgeMessage.language), /* @__PURE__ */ React.createElement("div", { dir: "auto", style: { fontSize: bridgeProjectionMode ? "24px" : "16px", lineHeight: 1.8, letterSpacing: "0.01em" } }, String(bridgeMessage.translated || "").split(/\s+/).map((word, idx) => {
         const isBold = /^\*\*(.*?)\*\*$/.test(word.trim());
         const cleanWord = word.replace(/\*\*/g, "");
@@ -2550,8 +2583,8 @@ function BridgeMessageModal(props) {
       ), bridgeTtsPlaying && bridgeActiveLanguage === "translated" && (() => {
         const _trTotal = Math.max(1, String(bridgeMessage.translated || "").split(/\s+/).filter(Boolean).length);
         const _trPct = bridgeKaraokeIndex >= 0 ? Math.min(100, Math.round((bridgeKaraokeIndex + 1) / _trTotal * 100)) : 0;
-        return /* @__PURE__ */ React.createElement("div", { role: "progressbar", "aria-label": t("roster.bridge_play_translated") || "Translation narration progress", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": _trPct, "aria-valuetext": bridgeKaraokeIndex >= 0 ? `Word ${Math.min(_trTotal, bridgeKaraokeIndex + 1)} of ${_trTotal} (${_trPct}%)` : "0%", style: { flex: 1, height: "4px", background: "rgba(255,255,255,0.06)", borderRadius: "2px", overflow: "hidden" } }, /* @__PURE__ */ React.createElement("div", { style: { height: "100%", background: "linear-gradient(90deg,#0d9488,#14b8a6)", borderRadius: "2px", transition: "width 0.15s", width: `${_trPct}%` } }));
-      })())), Array.isArray(bridgeMessage.terms) && bridgeMessage.terms.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginBottom: "20px" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", fontWeight: 700, color: _dt.textSecondary, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "10px" } }, "\u{1F4D6} Key Vocabulary"), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: bridgeMessage.terms.some((t2) => t2 && typeof t2 === "object" && t2.definition) ? "repeat(auto-fill, minmax(200px, 1fr))" : "none", gap: bridgeMessage.terms.some((t2) => t2 && typeof t2 === "object" && t2.definition) ? "12px" : "8px", flexWrap: "wrap", flexDirection: "row" } }, bridgeMessage.terms.map((termRaw, ti) => {
+        return /* @__PURE__ */ React.createElement("div", { role: "progressbar", "aria-label": t("roster.bridge_play_translated") || "Translation narration progress", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": _trPct, "aria-valuetext": bridgeKaraokeIndex >= 0 ? _alloW2T("bridge.ui.word_of", "Word {v1} of {v2} ({v3}%)", { v1: Math.min(_trTotal, bridgeKaraokeIndex + 1), v2: _trTotal, v3: _trPct }) : "0%", style: { flex: 1, height: "4px", background: "rgba(255,255,255,0.06)", borderRadius: "2px", overflow: "hidden" } }, /* @__PURE__ */ React.createElement("div", { style: { height: "100%", background: "linear-gradient(90deg,#0d9488,#14b8a6)", borderRadius: "2px", transition: "width 0.15s", width: `${_trPct}%` } }));
+      })())), Array.isArray(bridgeMessage.terms) && bridgeMessage.terms.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginBottom: "20px" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", fontWeight: 700, color: _dt.textSecondary, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "10px" } }, _alloW2T("bridge.ui.key_vocabulary", "\u{1F4D6} Key Vocabulary")), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: bridgeMessage.terms.some((t2) => t2 && typeof t2 === "object" && t2.definition) ? "repeat(auto-fill, minmax(200px, 1fr))" : "none", gap: bridgeMessage.terms.some((t2) => t2 && typeof t2 === "object" && t2.definition) ? "12px" : "8px", flexWrap: "wrap", flexDirection: "row" } }, bridgeMessage.terms.map((termRaw, ti) => {
         const isObj = !!(termRaw && typeof termRaw === "object");
         const word = String(isObj ? termRaw.word ?? "" : termRaw ?? "");
         const def = isObj && termRaw.definition != null ? String(termRaw.definition) : null;
@@ -2575,7 +2608,7 @@ function BridgeMessageModal(props) {
             } catch (err) {
               warnLog("Bridge term save failed:", err && err.message);
             }
-          }, style: { background: "rgba(99,102,241,0.12)", border: "1px solid rgba(99,102,241,0.2)", color: _dt.textAccent, minHeight: "44px", padding: "8px 12px", borderRadius: "8px", fontSize: "12px", cursor: "pointer", fontWeight: 700, width: "100%", transition: "all 0.2s" } }, "+ Save to Glossary"));
+          }, style: { background: "rgba(99,102,241,0.12)", border: "1px solid rgba(99,102,241,0.2)", color: _dt.textAccent, minHeight: "44px", padding: "8px 12px", borderRadius: "8px", fontSize: "12px", cursor: "pointer", fontWeight: 700, width: "100%", transition: "all 0.2s" } }, _alloW2T("bridge.ui.save_to_glossary", "+ Save to Glossary")));
         }
         return /* @__PURE__ */ React.createElement("span", { key: ti, style: {
           background: isSaved ? "rgba(34,197,94,0.15)" : "rgba(99,102,241,0.12)",
@@ -2589,7 +2622,7 @@ function BridgeMessageModal(props) {
           alignItems: "center",
           gap: "8px",
           transition: "all 0.2s"
-        } }, word, !isSaved ? /* @__PURE__ */ React.createElement("button", { type: "button", "aria-label": `Save ${word} to glossary`, onClick: async (e) => {
+        } }, word, !isSaved ? /* @__PURE__ */ React.createElement("button", { type: "button", "aria-label": _alloW2T("bridge.ui.save_to_glossary_2", "Save {v1} to glossary", { v1: word }), onClick: async (e) => {
           e.stopPropagation();
           try {
             const ok = await handleQuickAddGlossary(word, true);
@@ -2600,7 +2633,7 @@ function BridgeMessageModal(props) {
           } catch (err) {
             warnLog("Bridge term save failed:", err && err.message);
           }
-        }, style: { background: "none", border: "1px solid rgba(165,180,252,0.3)", color: _dt.textAccent, minHeight: "44px", padding: "6px 10px", borderRadius: "8px", fontSize: "12px", cursor: "pointer", fontWeight: 700 } }, "+ Save") : /* @__PURE__ */ React.createElement("span", { style: { fontSize: "12px", opacity: 0.8 } }, "\u2713"));
+        }, style: { background: "none", border: "1px solid rgba(165,180,252,0.3)", color: _dt.textAccent, minHeight: "44px", padding: "6px 10px", borderRadius: "8px", fontSize: "12px", cursor: "pointer", fontWeight: 700 } }, _alloW2T("bridge.ui.save", "+ Save")) : /* @__PURE__ */ React.createElement("span", { style: { fontSize: "12px", opacity: 0.8 } }, "\u2713"));
       }))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "10px", flexWrap: "wrap" } }, Array.isArray(bridgeMessage.terms) && bridgeMessage.terms.length > 0 && /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -2632,14 +2665,14 @@ function BridgeMessageModal(props) {
             if (savedCount > 0 && failedCount === 0) {
               addToast(_bridgeCopy(t, "roster.bridge_all_terms_saved", "All terms saved to glossary!"), "success");
             } else if (savedCount > 0) {
-              addToast(`Saved ${savedCount} of ${savedCount + failedCount} terms to glossary.`, "warning");
+              addToast(_alloW2T("bridge.ui.saved_of_terms_to_glossary", "Saved {v1} of {v2} terms to glossary.", { v1: savedCount, v2: savedCount + failedCount }), "warning");
             } else {
               addToast(_bridgeCopy(t, "glossary.actions.add_failed", "Could not save terms to glossary."), "error");
             }
           },
           style: { background: "rgba(99,102,241,0.15)", border: "1px solid rgba(99,102,241,0.25)", color: _dt.textAccent, minHeight: "44px", padding: "10px 18px", borderRadius: "12px", fontSize: "13px", fontWeight: 700, cursor: "pointer", transition: "all 0.2s", flex: 1 }
         },
-        bridgeMessage.terms.every((t2) => safeBridgeTermsSaved.includes(String(t2 && typeof t2 === "object" ? t2.word ?? "" : t2 ?? ""))) ? "\u2705 All Saved" : "\u{1F4D6} Save All Terms"
+        bridgeMessage.terms.every((t2) => safeBridgeTermsSaved.includes(String(t2 && typeof t2 === "object" ? t2.word ?? "" : t2 ?? ""))) ? _alloW2T("bridge.ui.all_saved", "\u2705 All Saved") : _alloW2T("bridge.ui.save_all_terms", "\u{1F4D6} Save All Terms")
       ), /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -2705,7 +2738,7 @@ function BridgeMessageModal(props) {
           style: { background: "rgba(20,184,166,0.15)", border: "1px solid rgba(20,184,166,0.25)", color: _dt.translatedAccent, minHeight: "44px", padding: "10px 18px", borderRadius: "12px", fontSize: "13px", fontWeight: 700, cursor: bridgeTtsPlaying ? "not-allowed" : "pointer", opacity: bridgeTtsPlaying ? 0.55 : 1, transition: "all 0.2s", flex: 1 }
         },
         /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F504} "),
-        "Read Again"
+        _alloW2T("bridge.ui.read_again", "Read Again")
       ), /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -2780,7 +2813,7 @@ function BridgeMessageModal(props) {
           style: { background: "rgba(168,85,247,0.15)", border: "1px solid rgba(168,85,247,0.25)", color: _dt.purpleAccent, minHeight: "44px", padding: "10px 18px", borderRadius: "12px", fontSize: "13px", fontWeight: 700, cursor: "pointer", transition: "all 0.2s", flex: 1 }
         },
         /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F5A8}\uFE0F "),
-        "Print"
+        _alloW2T("bridge.ui.print", "Print")
       ), /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -2797,14 +2830,14 @@ function BridgeMessageModal(props) {
         });
         const _brTotal = Object.keys(_brx).length;
         const _rosterSize = Object.keys(sessionData?.roster || {}).length;
-        return /* @__PURE__ */ React.createElement("div", { style: { marginTop: "20px", padding: "16px", background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.04)", borderRadius: "14px" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", fontWeight: 700, color: _dt.textSecondary, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "10px" } }, "\u{1F4CA} Student Reactions"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "10px", justifyContent: "center" } }, [{ emoji: "\u{1F44D}", label: "Got it!", text: "#86efac" }, { emoji: "\u{1F914}", label: "Confused", text: "#fcd34d" }, { emoji: "\u2753", label: "Question", text: "#a5b4fc" }].map((r, ri) => /* @__PURE__ */ React.createElement("div", { key: ri, style: { textAlign: "center", flex: 1 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "32px", marginBottom: "4px" } }, r.emoji), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", color: _dReactionText[r.emoji], fontWeight: 600 } }, r.label), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "28px", fontWeight: 900, color: _dReactionText[r.emoji], marginTop: "4px" } }, _brCounts[r.emoji])))), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", color: _dt.textSecondary, textAlign: "center", marginTop: "8px" } }, _brTotal, " ", _rosterSize > 0 ? `of ${_rosterSize}` : "", " student", _brTotal !== 1 ? "s" : "", " responded"));
+        return /* @__PURE__ */ React.createElement("div", { style: { marginTop: "20px", padding: "16px", background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.04)", borderRadius: "14px" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", fontWeight: 700, color: _dt.textSecondary, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "10px" } }, _alloW2T("bridge.ui.student_reactions", "\u{1F4CA} Student Reactions")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "10px", justifyContent: "center" } }, [{ emoji: "\u{1F44D}", label: _alloW2T("bridge.ui.got_it", "Got it!"), text: "#86efac" }, { emoji: "\u{1F914}", label: _alloW2T("bridge.ui.confused", "Confused"), text: "#fcd34d" }, { emoji: "\u2753", label: _alloW2T("bridge.ui.question", "Question"), text: "#a5b4fc" }].map((r, ri) => /* @__PURE__ */ React.createElement("div", { key: ri, style: { textAlign: "center", flex: 1 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "32px", marginBottom: "4px" } }, r.emoji), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", color: _dReactionText[r.emoji], fontWeight: 600 } }, r.label), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "28px", fontWeight: 900, color: _dReactionText[r.emoji], marginTop: "4px" } }, _brCounts[r.emoji])))), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", color: _dt.textSecondary, textAlign: "center", marginTop: "8px" } }, _brTotal, " ", _rosterSize > 0 ? `of ${_rosterSize}` : "", " ", _alloW2T("bridge.ui.student", "student"), _brTotal !== 1 ? "s" : "", " ", _alloW2T("bridge.ui.responded", "responded")));
       })(), activeSessionCode && !isTeacherMode && (() => {
         const _myRxnObj = _bridgeOwnGet(sessionData?.bridgeReactions, user?.uid, null);
         const _myRxn = _myRxnObj && typeof _myRxnObj === "object" ? _myRxnObj.emoji : void 0;
         return /* @__PURE__ */ React.createElement("div", { style: { marginTop: "20px", padding: "16px", background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.04)", borderRadius: "14px" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", fontWeight: 700, color: _dt.textSecondary, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "12px" } }, t("bridge.reaction_prompt") || "How do you feel about this?"), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": t("bridge.reaction_prompt") || "How do you feel about this?", style: { display: "flex", gap: "10px", justifyContent: "center" } }, [
-          { emoji: "\u{1F44D}", label: "Got it!", color: "rgba(34,197,94,0.2)", border: "rgba(34,197,94,0.4)", text: "#86efac" },
-          { emoji: "\u{1F914}", label: "Confused", color: "rgba(251,191,36,0.2)", border: "rgba(251,191,36,0.4)", text: "#fcd34d" },
-          { emoji: "\u2753", label: "Question", color: "rgba(99,102,241,0.2)", border: "rgba(99,102,241,0.4)", text: "#a5b4fc" }
+          { emoji: "\u{1F44D}", label: _alloW2T("bridge.ui.got_it", "Got it!"), color: "rgba(34,197,94,0.2)", border: "rgba(34,197,94,0.4)", text: "#86efac" },
+          { emoji: "\u{1F914}", label: _alloW2T("bridge.ui.confused", "Confused"), color: "rgba(251,191,36,0.2)", border: "rgba(251,191,36,0.4)", text: "#fcd34d" },
+          { emoji: "\u2753", label: _alloW2T("bridge.ui.question", "Question"), color: "rgba(99,102,241,0.2)", border: "rgba(99,102,241,0.4)", text: "#a5b4fc" }
         ].map((r, ri) => {
           const _sel = _myRxn === r.emoji;
           return /* @__PURE__ */ React.createElement("button", { type: "button", key: ri, onClick: () => {

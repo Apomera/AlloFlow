@@ -82,12 +82,22 @@
     { id: 'deliver', label: 'Preview & deliver', description: 'Choose the right export, sharing, or live-session route.' },
     { id: 'finish', label: 'Review & finish', description: 'Review the finished lesson and save the completion summary.' },
   ];
+  const _gmcT = (key, fallback, tFn) => {
+    const fn = typeof tFn === 'function' ? tFn : (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+    if (fn) {
+      try {
+        const val = fn(key);
+        if (typeof val === 'string' && val && val !== key) return val;
+      } catch (_) {}
+    }
+    return fallback;
+  };
   const GUIDED_DELIVERY_GROUPS = [
-    { id: 'print-editable', label: 'Print & editable documents', options: ['PDF / Print', 'Worksheet', 'Slides (.pptx)', 'Accessible Word (.docx)', 'OpenDocument (.odt)'] },
-    { id: 'web-accessible', label: 'Web, reading & accessibility', options: ['Interactive HTML', 'EPUB (.epub)', 'Plain text (.txt)', 'Markdown (.md)', 'NotebookLM source (.md)', 'Electronic Braille (.brf)'] },
-    { id: 'lms-interactive', label: 'LMS & interactive packages', options: ['QTI quiz package', 'H5P interactive activity (.h5p)', 'IMS content package'] },
-    { id: 'assign-share', label: 'Assign & share', options: ['Homework QR / self-contained link', 'Class Mailbox / hosted printable QR', 'Live class session', 'Editable AlloFlow project'] },
-    { id: 'resource-specific', label: 'Resource-specific exports', options: ['Adventure Storybook HTML (optional narration)', 'Persona private-session JSON + HTML transcript'] },
+    { id: 'print-editable', labelKey: 'guided.delivery_group_print_editable', label: 'Print & editable documents', options: ['PDF / Print', 'Worksheet', 'Slides (.pptx)', 'Accessible Word (.docx)', 'OpenDocument (.odt)'] },
+    { id: 'web-accessible', labelKey: 'guided.delivery_group_web_accessible', label: 'Web, reading & accessibility', options: ['Interactive HTML', 'EPUB (.epub)', 'Plain text (.txt)', 'Markdown (.md)', 'NotebookLM source (.md)', 'Electronic Braille (.brf)'] },
+    { id: 'lms-interactive', labelKey: 'guided.delivery_group_lms_interactive', label: 'LMS & interactive packages', options: ['QTI quiz package', 'H5P interactive activity (.h5p)', 'IMS content package'] },
+    { id: 'assign-share', labelKey: 'guided.delivery_group_assign_share', label: 'Assign & share', options: ['Homework QR / self-contained link', 'Class Mailbox / hosted printable QR', 'Live class session', 'Editable AlloFlow project'] },
+    { id: 'resource-specific', labelKey: 'guided.delivery_group_resource_specific', label: 'Resource-specific exports', options: ['Adventure Storybook HTML (optional narration)', 'Persona private-session JSON + HTML transcript'] },
   ];
   const GUIDED_STEPS = [
     { id: 'source-input', phase: 'plan', label: 'Source Material', action: 'Choose, paste, or type the original source for your lesson. Keep its wording and learning goal in view as you add supports.', success: 'Source captured. Review the learning goal and the supports students may need.' },
@@ -177,7 +187,7 @@ async function generateGuidedPlanFromGoal(rawGoal, refinementContext = null, dep
   const _gmcSanitizeUntrusted = value => String(value == null ? '' : value).replace(/<\/?UNTRUSTED_[A-Z0-9_]+>/gi, '[redacted-tag]');
   const _gmcFenceUntrusted = (tag, value) => '<' + tag + '>\n' + _gmcSanitizeUntrusted(value) + '\n</' + tag + '>';
     const goal = String(rawGoal || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 1200);
-    if (goal.length < 12) throw new Error('Describe the lesson goal in a little more detail.');
+    if (goal.length < 12) throw new Error(_gmcT('guided.plan_goal_too_short', 'Describe the lesson goal in a little more detail.', safeDeps.t));
     const selectableSteps = GUIDED_STEPS.filter(step => !['source-input', 'directions', 'package-deliver', '_final'].includes(step.id));
     const validStepIds = new Set(selectableSteps.map(step => step.id));
     const allowedSettings = new Set(['take-home', 'print', 'live', 'lms']);
@@ -194,7 +204,7 @@ async function generateGuidedPlanFromGoal(rawGoal, refinementContext = null, dep
     const normalizePlan = (value, source = 'ai') => {
       const raw = value && typeof value === 'object' ? value : {};
       const stepIds = Array.isArray(raw.stepIds) ? Array.from(new Set(raw.stepIds.filter(id => validStepIds.has(id)))).slice(0, 14) : [];
-      if (!stepIds.length) throw new Error('The plan did not include any supported Guided steps.');
+      if (!stepIds.length) throw new Error(_gmcT('guided.plan_no_supported_steps', 'The plan did not include any supported Guided steps.', safeDeps.t));
       const stepReasons = {};
       if (raw.stepReasons && typeof raw.stepReasons === 'object') stepIds.forEach(id => { const reason = cleanText(raw.stepReasons[id], 180); if (reason) stepReasons[id] = reason; });
       const rawMins = Number(raw.estimatedMinutes);
@@ -202,8 +212,8 @@ async function generateGuidedPlanFromGoal(rawGoal, refinementContext = null, dep
         id: 'ai-plan',
         source,
         goal,
-        title: cleanText(raw.title, 90) || 'AI-planned Guided lesson',
-        summary: cleanText(raw.summary, 320) || 'A focused Guided path based on your lesson goal.',
+        title: cleanText(raw.title, 90) || _gmcT('guided.plan_default_title', 'AI-planned Guided lesson', safeDeps.t),
+        summary: cleanText(raw.summary, 320) || _gmcT('guided.plan_default_summary', 'A focused Guided path based on your lesson goal.', safeDeps.t),
         rationale: cleanText(raw.rationale, 420),
         stepIds,
         stepReasons,
@@ -242,17 +252,19 @@ async function generateGuidedPlanFromGoal(rawGoal, refinementContext = null, dep
       const deliverySetting = /offline|paper|print/.test(lower) ? 'print' : /lms|canvas|schoology|moodle|classroom/.test(lower) ? 'lms' : /live|whole class|together/.test(lower) ? 'live' : 'take-home';
       const deliveryPriority = /offline|low.?connect|no internet/.test(lower) ? 'low-connectivity' : /edit|revise|collaborative document/.test(lower) ? 'editable' : /assess|quiz|test/.test(lower) ? 'assessment' : /interactive|engag|game/.test(lower) ? 'interactive' : 'accessible';
       return normalizePlan({
-        title: currentPlan?.title || 'Focused lesson path',
-        summary: refinement ? 'A locally refined path matched to your latest request.' : 'A dependable local plan matched to the goals and constraints in your description.',
-        rationale: 'This fallback uses the same protected Guided milestones and existing lesson-building tools.',
+        title: currentPlan?.title || _gmcT('guided.plan_fallback_title', 'Focused lesson path', safeDeps.t),
+        summary: refinement
+          ? _gmcT('guided.plan_fallback_refined_summary', 'A locally refined path matched to your latest request.', safeDeps.t)
+          : _gmcT('guided.plan_fallback_summary', 'A dependable local plan matched to the goals and constraints in your description.', safeDeps.t),
+        rationale: _gmcT('guided.plan_fallback_rationale', 'This fallback uses the same protected Guided milestones and existing lesson-building tools.', safeDeps.t),
         stepIds: Array.from(selected),
         deliverySetting: refinement && !/(offline|paper|print|lms|canvas|schoology|moodle|classroom|live|whole class|together)/.test(refinementLower) ? currentPlan?.deliverySetting : deliverySetting,
         deliveryPriority: refinement && !/(offline|low.?connect|no internet|edit|revise|assess|quiz|test|interactive|engag|game)/.test(refinementLower) ? currentPlan?.deliveryPriority : deliveryPriority,
-        assumptions: ['Review the proposed steps before applying them.'],
+        assumptions: [_gmcT('guided.plan_fallback_assumption', 'Review the proposed steps before applying them.', safeDeps.t)],
       }, 'fallback');
     };
     if (!_gmcAiUsable('text', callGemini)) {
-      return { ...fallbackPlan(), fallbackReason: 'AI planning was unavailable, so AlloFlow created a local goal-matched plan.' };
+      return { ...fallbackPlan(), fallbackReason: _gmcT('guided.plan_ai_unavailable_reason', 'AI planning was unavailable, so AlloFlow created a local goal-matched plan.', safeDeps.t) };
     }
     const catalog = selectableSteps.map(step => ({ id: step.id, label: step.label, purpose: step.action }));
     const refinementBlock = refinement && currentPlan ? `
@@ -281,7 +293,7 @@ Return ONLY JSON:
       return normalizePlan(parsed, 'ai');
     } catch (error) {
       warnLog('Guided AI planner used the local fallback:', error?.message || error);
-      return { ...fallbackPlan(), fallbackReason: 'AI planning was unavailable, so AlloFlow created a local goal-matched plan.' };
+      return { ...fallbackPlan(), fallbackReason: _gmcT('guided.plan_ai_unavailable_reason', 'AI planning was unavailable, so AlloFlow created a local goal-matched plan.', safeDeps.t) };
     }
 }
 

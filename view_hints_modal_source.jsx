@@ -247,12 +247,16 @@ function HintsModal({
             <div data-testid="hints-ideas-summary" className="mb-4 flex flex-wrap gap-1.5">
               {brainstormCount > 0 && (
                 <span className="rounded-full border border-yellow-300 bg-yellow-50 px-2.5 py-0.5 text-xs font-bold text-yellow-900">
-                  {brainstormCount} {brainstormCount === 1 ? 'brainstorm hint' : 'brainstorm hints'}
+                  {brainstormCount} {brainstormCount === 1
+                    ? (t?.('hints.brainstorm_hint_singular') || 'brainstorm hint')
+                    : (t?.('hints.brainstorm_hint_plural') || 'brainstorm hints')}
                 </span>
               )}
               {extensionCount > 0 && (
                 <span className="rounded-full border border-purple-300 bg-purple-50 px-2.5 py-0.5 text-xs font-bold text-purple-900">
-                  {extensionCount} {extensionCount === 1 ? 'extension idea' : 'extension ideas'}
+                  {extensionCount} {extensionCount === 1
+                    ? (t?.('hints.extension_idea_singular') || 'extension idea')
+                    : (t?.('hints.extension_idea_plural') || 'extension ideas')}
                 </span>
               )}
             </div>

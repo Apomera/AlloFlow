@@ -11,6 +11,25 @@
   var React = window.React;
   if (!React) { console.error('[HistoryPanel] React not found on window'); return; }
 
+var _alloS2PropT = null;
+function _alloS2T(key, fallback, params) {
+  var fn = (typeof _alloS2PropT === "function" ? _alloS2PropT : null) || (typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try {
+      val = params !== void 0 ? fn(key, params) : fn(key);
+    } catch (_) {
+      val = null;
+    }
+  }
+  var out = typeof val === "string" && val.trim() && val !== key ? val : fallback;
+  if (params && typeof params === "object" && typeof out === "string") {
+    Object.keys(params).forEach(function(name) {
+      out = out.split("{" + name + "}").join(String(params[name]));
+    });
+  }
+  return out;
+}
 function _hpCopy(t, key, fallback) {
   try {
     const fn = typeof t === "function" ? t : typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT : null;
@@ -352,6 +371,7 @@ const HISTORY_PANEL_THEME_CSS = `
   }
 `;
 function HistoryPanel(props) {
+  if (props && typeof props.t === "function") _alloS2PropT = props.t;
   const noop = () => null;
   const AlertCircle = window.AlertCircle || noop;
   const ChevronDown = window.ChevronDown || noop;
@@ -563,7 +583,7 @@ function HistoryPanel(props) {
     const needsReview = profile.role === "primary" && profile.form === "adapted" && !profile.authorized;
     const unavailable = profile.form === "same-text-supported" && !contract?.isSupportedOriginal?.(item);
     return {
-      label: formLabel + " \xB7 " + roleLabel + (needsReview ? " \u2014 needs educator confirmation" : ""),
+      label: formLabel + " \xB7 " + roleLabel + (needsReview ? " " + _alloS2T("history_panel.ui.needs_educator_confirmation", "\u2014 needs educator confirmation") : ""),
       tone: needsReview || unavailable ? "amber" : profile.role === "primary" ? "blue" : profile.role === "supplemental" ? "violet" : "slate"
     };
   };
@@ -1098,18 +1118,18 @@ function HistoryPanel(props) {
         "aria-label": isResourceFilterActive ? t("history.resource_count_filtered", { visible: filteredHistory.length, total: unitFilteredHistory.length }) : t("history.resource_count", { count: unitFilteredHistory.length })
       },
       isResourceFilterActive ? filteredHistory.length + " of " + unitFilteredHistory.length : unitFilteredHistory.length
-    )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1.5 mt-1 pl-10 text-xs font-medium text-slate-500" }, isCanvas && canvasRecoverySaveStatus === "inactive" ? /* @__PURE__ */ React.createElement("span", { className: "flex min-h-11 items-center gap-1 text-slate-500" }, "Live-session device recovery is off") : isCanvas ? /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1.5 mt-1 pl-10 text-xs font-medium text-slate-500" }, isCanvas && canvasRecoverySaveStatus === "inactive" ? /* @__PURE__ */ React.createElement("span", { className: "flex min-h-11 items-center gap-1 text-slate-500" }, _alloS2T("history_panel.ui.live_session_device_recovery_is_off", "Live-session device recovery is off")) : isCanvas ? /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
         onClick: onOpenDeviceRecovery,
         className: "flex min-h-11 items-center gap-1 rounded-lg px-2 text-left transition-colors hover:bg-slate-100 " + (canvasRecoverySaveStatus === "error" ? "text-red-700" : canvasRecoverySaveStatus === "locked" ? "text-amber-700" : canvasRecoverySaveStatus === "saved" ? "text-emerald-700" : "text-slate-500"),
-        title: canvasRecoverySaveStatus === "locked" ? "Protected recovery workspaces are locked in this tab. Open the manager to unlock." : String(canvasRecoverySnapshotCount) + " saved " + (canvasRecoverySnapshotCount === 1 ? "workspace" : "workspaces") + " on this device. Open saved work manager.",
-        "aria-label": (canvasRecoverySaveStatus === "error" ? "Device save needs attention" : canvasRecoverySaveStatus === "locked" ? "Protected recovery workspaces locked, " + canvasRecoverySnapshotCount + " workspaces" : canvasRecoverySaveStatus === "idle" ? "Current workspace is not saved yet" : safeLastSaved ? "Saved on this device at " + safeLastSaved.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "On-device saved work") + ". Open saved work manager.",
+        title: canvasRecoverySaveStatus === "locked" ? _alloS2T("history_panel.ui.protected_recovery_workspaces_are_locked_in", "Protected recovery workspaces are locked in this tab. Open the manager to unlock.") : String(canvasRecoverySnapshotCount) + " saved " + (canvasRecoverySnapshotCount === 1 ? "workspace" : "workspaces") + (" " + _alloS2T("history_panel.ui.on_this_device_open_saved_work", "on this device. Open saved work manager.")),
+        "aria-label": (canvasRecoverySaveStatus === "error" ? _alloS2T("history_panel.ui.device_save_needs_attention", "Device save needs attention") : canvasRecoverySaveStatus === "locked" ? _alloS2T("history_panel.ui.protected_recovery_workspaces_locked", "Protected recovery workspaces locked,") + " " + canvasRecoverySnapshotCount + " workspaces" : canvasRecoverySaveStatus === "idle" ? _alloS2T("history_panel.ui.current_workspace_is_not_saved_yet", "Current workspace is not saved yet") : safeLastSaved ? _alloS2T("history_panel.ui.saved_on_this_device_at", "Saved on this device at") + " " + safeLastSaved.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : _alloS2T("history_panel.ui.on_device_saved_work", "On-device saved work")) + _alloS2T("history_panel.ui.open_saved_work_manager", ". Open saved work manager."),
         "data-help-key": "history_device_storage"
       },
       canvasRecoverySaveStatus === "checking" || canvasRecoverySaveStatus === "saving" || canvasRecoverySaveStatus === "restoring" ? /* @__PURE__ */ React.createElement(RefreshCw, { size: 10, className: "animate-spin motion-reduce:animate-none", "aria-hidden": "true" }) : canvasRecoverySaveStatus === "error" ? /* @__PURE__ */ React.createElement(AlertCircle, { size: 10, "aria-hidden": "true" }) : canvasRecoverySaveStatus === "locked" ? /* @__PURE__ */ React.createElement(Lock, { size: 10, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(Save, { size: 10, "aria-hidden": "true" }),
-      /* @__PURE__ */ React.createElement("span", null, canvasRecoverySaveStatus === "checking" ? "Checking saved work\u2026" : canvasRecoverySaveStatus === "saving" ? "Saving on this device\u2026" : canvasRecoverySaveStatus === "restoring" ? "Restoring saved work\u2026" : canvasRecoverySaveStatus === "error" ? "Device save needs attention" : canvasRecoverySaveStatus === "locked" ? "Protected recovery workspaces locked \xB7 " + canvasRecoverySnapshotCount + (canvasRecoverySnapshotCount === 1 ? " workspace" : " workspaces") : canvasRecoverySaveStatus === "idle" ? canvasRecoverySnapshotCount > 0 ? "Current workspace not saved yet" : "Not saved on this device yet" : safeLastSaved ? "Saved on this device \xB7 " + safeLastSaved.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Saved on this device")
+      /* @__PURE__ */ React.createElement("span", null, canvasRecoverySaveStatus === "checking" ? _alloS2T("history_panel.ui.checking_saved_work", "Checking saved work\u2026") : canvasRecoverySaveStatus === "saving" ? _alloS2T("history_panel.ui.saving_on_this_device", "Saving on this device\u2026") : canvasRecoverySaveStatus === "restoring" ? _alloS2T("history_panel.ui.restoring_saved_work", "Restoring saved work\u2026") : canvasRecoverySaveStatus === "error" ? _alloS2T("history_panel.ui.device_save_needs_attention", "Device save needs attention") : canvasRecoverySaveStatus === "locked" ? _alloS2T("history_panel.ui.protected_recovery_workspaces_locked_2", "Protected recovery workspaces locked \xB7") + " " + canvasRecoverySnapshotCount + (canvasRecoverySnapshotCount === 1 ? " workspace" : " workspaces") : canvasRecoverySaveStatus === "idle" ? canvasRecoverySnapshotCount > 0 ? _alloS2T("history_panel.ui.current_workspace_not_saved_yet", "Current workspace not saved yet") : _alloS2T("history_panel.ui.not_saved_on_this_device_yet", "Not saved on this device yet") : safeLastSaved ? "Saved on this device \xB7 " + safeLastSaved.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : _alloS2T("history_panel.ui.saved_on_this_device", "Saved on this device"))
     ) : isStorageDisabled ? /* @__PURE__ */ React.createElement("span", { className: "text-red-700 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(AlertCircle, { size: 10, "aria-hidden": "true" }), " ", t("status.storage_disabled")) : isCloudSyncEnabled ? /* @__PURE__ */ React.createElement(React.Fragment, null, cloudSyncStatus === "syncing" && /* @__PURE__ */ React.createElement("span", { className: "text-slate-500 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 10, className: "animate-spin motion-reduce:animate-none", "aria-hidden": "true" }), " ", t("status.syncing")), cloudSyncStatus === "error" && /* @__PURE__ */ React.createElement("span", { className: "text-red-700 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(AlertCircle, { size: 10, "aria-hidden": "true" }), " ", t("status.sync_error")), (cloudSyncStatus === "saved" || cloudSyncStatus === "idle") && /* @__PURE__ */ React.createElement("span", { className: "text-emerald-700 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(Cloud, { size: 10, "aria-hidden": "true" }), " ", t("status.cloud_saved"))) : pendingSync ? /* @__PURE__ */ React.createElement("span", { className: "text-amber-700 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(CloudOff, { size: 10, "aria-hidden": "true" }), " ", t("status.unsaved")) : safeLastSaved ? /* @__PURE__ */ React.createElement("span", { className: "text-emerald-700 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(Cloud, { size: 10, "aria-hidden": "true" }), " ", t("status.autosaved", { time: safeLastSaved.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) })) : /* @__PURE__ */ React.createElement("span", { className: "text-slate-500 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 10, className: "animate-spin motion-reduce:animate-none", "aria-hidden": "true" }), " ", t("status.syncing")))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement("input", { "aria-label": t("common.upload_file"), type: "file", ref: projectFileInputRef, onChange: handleLoadProject, className: "hidden", accept: ".json" }), isHistoryMaximized && typeof handleToggleIsHistoryMaximized === "function" && /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -1177,7 +1197,7 @@ function HistoryPanel(props) {
           "data-help-key": "history_device_storage"
         },
         /* @__PURE__ */ React.createElement(Settings, { size: 15, "aria-hidden": "true" }),
-        /* @__PURE__ */ React.createElement("span", null, "Manage local storage and recovery")
+        /* @__PURE__ */ React.createElement("span", null, _alloS2T("history_panel.ui.manage_local_storage_and_recovery", "Manage local storage and recovery"))
       ),
       isTeacherMode && /* @__PURE__ */ React.createElement(
         "button",
@@ -1426,7 +1446,7 @@ function HistoryPanel(props) {
       }
       stations = Array.isArray(stations) ? stations.filter((st) => st && typeof st === "object") : [];
       if (stations.length === 0) return null;
-      return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-2" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5" }, "\u{1F4CC} STEM Stations", /* @__PURE__ */ React.createElement("span", { className: "rounded-full bg-emerald-50 px-1.5 py-0.5 text-xs text-emerald-700" }, stations.length))), /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5" }, stations.map((st) => {
+      return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-2" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5" }, _alloS2T("history_panel.ui.stem_stations", "\u{1F4CC} STEM Stations"), /* @__PURE__ */ React.createElement("span", { className: "rounded-full bg-emerald-50 px-1.5 py-0.5 text-xs text-emerald-700" }, stations.length))), /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5" }, stations.map((st) => {
         const delKey = "stem:" + st.id;
         const confirming = confirmDeleteStationKey === delKey;
         const toolList = Array.isArray(st.tools) ? st.tools : [];
@@ -1481,9 +1501,9 @@ function HistoryPanel(props) {
                 }
               },
               className: `min-h-11 min-w-11 px-2 inline-flex items-center justify-center rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${confirming ? "bg-red-600 text-white hover:bg-red-700" : "text-red-700 hover:bg-red-50"}`,
-              "aria-label": confirming ? `Confirm delete station ${st.name}` : t("history.delete_station_aria") || "Delete station"
+              "aria-label": confirming ? _alloS2T("history_panel.ui.confirm_delete_station", "Confirm delete station {v1}", { v1: st.name }) : t("history.delete_station_aria") || "Delete station"
             },
-            confirming ? "Delete?" : /* @__PURE__ */ React.createElement(X, { size: 12, "aria-hidden": "true" })
+            confirming ? _alloS2T("history_panel.ui.delete", "Delete?") : /* @__PURE__ */ React.createElement(X, { size: 12, "aria-hidden": "true" })
           )
         );
       })));
@@ -1497,7 +1517,7 @@ function HistoryPanel(props) {
       if ((!Array.isArray(stations) || !stations.length) && Array.isArray(window.__alloflowSelStations)) stations = window.__alloflowSelStations;
       stations = Array.isArray(stations) ? stations.filter((st) => st && typeof st === "object") : [];
       if (stations.length === 0) return null;
-      return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-2" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5" }, "\u{1F4CC} SEL Stations", /* @__PURE__ */ React.createElement("span", { className: "rounded-full bg-pink-50 px-1.5 py-0.5 text-xs text-pink-700" }, stations.length))), /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5" }, stations.map((st) => {
+      return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-2" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5" }, _alloS2T("history_panel.ui.sel_stations", "\u{1F4CC} SEL Stations"), /* @__PURE__ */ React.createElement("span", { className: "rounded-full bg-pink-50 px-1.5 py-0.5 text-xs text-pink-700" }, stations.length))), /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5" }, stations.map((st) => {
         const delKey = "sel:" + st.id;
         const confirming = confirmDeleteStationKey === delKey;
         const toolList = Array.isArray(st.tools) ? st.tools : [];
@@ -1521,7 +1541,7 @@ function HistoryPanel(props) {
               className: "min-h-11 min-w-0 flex-grow rounded-lg text-left"
             },
             /* @__PURE__ */ React.createElement("span", { className: "block text-sm font-bold text-slate-800 truncate" }, st.name),
-            /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-600" }, toolList.length, " tool", toolList.length !== 1 ? "s" : "", questList.length > 0 ? ` \xB7 ${questList.length} quest${questList.length !== 1 ? "s" : ""}` : "")
+            /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-600" }, toolList.length, " tool", toolList.length !== 1 ? "s" : "", questList.length > 0 ? " " + _alloS2T("history_panel.ui.quest", "\xB7 {v1} quest{v2}", { v1: questList.length, v2: questList.length !== 1 ? "s" : "" }) : "")
           ),
           isTeacherMode && /* @__PURE__ */ React.createElement(
             "button",
@@ -1556,9 +1576,9 @@ function HistoryPanel(props) {
                 }
               },
               className: `min-h-11 min-w-11 px-2 inline-flex items-center justify-center rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${confirming ? "bg-red-600 text-white hover:bg-red-700" : "text-red-700 hover:bg-red-50"}`,
-              "aria-label": confirming ? `Confirm delete SEL Station ${st.name}` : `Delete SEL Station ${st.name}`
+              "aria-label": confirming ? _alloS2T("history_panel.ui.confirm_delete_sel_station", "Confirm delete SEL Station {v1}", { v1: st.name }) : _alloS2T("history_panel.ui.delete_sel_station", "Delete SEL Station {v1}", { v1: st.name })
             },
-            confirming ? "Delete?" : /* @__PURE__ */ React.createElement(X, { size: 12, "aria-hidden": "true" })
+            confirming ? _alloS2T("history_panel.ui.delete", "Delete?") : /* @__PURE__ */ React.createElement(X, { size: 12, "aria-hidden": "true" })
           )
         );
       })));
@@ -1717,7 +1737,7 @@ function HistoryPanel(props) {
               "span",
               {
                 className: "bg-violet-100 text-violet-700 border border-violet-300 px-1 rounded font-bold",
-                title: itemDaItemIndex !== null ? `Auto-generated by Dynamic Assessment for item ${itemDaItemIndex + 1}` : "Auto-generated by Dynamic Assessment"
+                title: itemDaItemIndex !== null ? _alloS2T("history_panel.ui.auto_generated_by_dynamic_assessment_for", "Auto-generated by Dynamic Assessment for item {v1}", { v1: itemDaItemIndex + 1 }) : _alloS2T("history_panel.ui.auto_generated_by_dynamic_assessment", "Auto-generated by Dynamic Assessment")
               },
               /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F52C}"),
               " DA",

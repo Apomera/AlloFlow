@@ -1,3 +1,16 @@
+var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 // BEGIN SHARED DIRECTIONS MARKDOWN
 function _alloParsePreviewMarkdown(text) {
     if (!text) return '';
@@ -16364,7 +16377,7 @@ var createDocPipeline = function(deps) {
         const _fd = _fs.length ? ': ' + _fs.join(', ')
           : (_fabJ.lowGrounding ? ' (only ' + Math.round(_fabJ.tokenRecall * 100) + '% of output words trace to the source, ' + _fabJ.wordCountRatio + '× size)' : '');
         warnLog(`[aiFixChunked:${label}] [Hallucination] remediation may have ADDED content not in the source` + _fd + ' — review before distributing.');
-        if (typeof addToast === 'function') addToast('⚠ AI remediation may have added content not in the source' + _fd + '. Review the Diff panel before distributing.', 'warning');
+        if (typeof addToast === 'function') addToast(_alloW2T("doc_pipeline.ui.ai_remediation_may_have_added_content", "⚠ AI remediation may have added content not in the source") + _fd + _alloW2T("doc_pipeline.ui.review_the_diff_panel_before_distributing", ". Review the Diff panel before distributing."), 'warning');
       }
     } catch (_) {}
     return _out;
@@ -24534,7 +24547,7 @@ var createDocPipeline = function(deps) {
         // checkpoints. The quota-pause toast promised "use Resume", so the cleanup
         // must say why the banner never appeared instead of staying silent.
         await _clearActiveBatch(batchId);
-        try { if (typeof addToast === 'function') addToast('A saved batch checkpoint from an earlier AlloFlow version was cleared (the remediation pipeline was updated since it was saved). Files from that batch need to be re-added.', 'info'); } catch (_) {}
+        try { if (typeof addToast === 'function') addToast(_alloW2T("doc_pipeline.ui.a_saved_batch_checkpoint_from_an", "A saved batch checkpoint from an earlier AlloFlow version was cleared (the remediation pipeline was updated since it was saved). Files from that batch need to be re-added."), 'info'); } catch (_) {}
         return null;
       }
       const statusInfo = await _readBatchStatusForFiles(filesRec, { throwOnError: strict });
@@ -25088,7 +25101,7 @@ var createDocPipeline = function(deps) {
           const cachedForDocument = { ...cached, documentDigest: _runDocumentDigest, _fromAuditCache: true, _auditCachedAt: (_cachedRec.savedAt || null) };
           warnLog(`[PDF Audit] Cache hit (keyChars=${_cacheKey.length}) — skipping ${_auditorCount} audit calls`);
           if (_auditUiCurrent()) {
-            addToast && addToast('♿ Audit loaded from cache (identical document seen recently)', 'info');
+            addToast && addToast(_alloW2T("doc_pipeline.ui.audit_loaded_from_cache_identical_document", "♿ Audit loaded from cache (identical document seen recently)"), 'info');
             setPdfAuditResult(cachedForDocument);
           } else {
             // (2026-08-15, field report ×2: "the modal just doesn't appear on the first try")
@@ -25205,7 +25218,7 @@ var createDocPipeline = function(deps) {
         _invalidImage: true,
       };
       _publishAuditUi(() => setPdfAuditResult(unsupportedImage)); _finishAuditUi();
-      if (_auditUiCurrent() && addToast) addToast('Use a valid PNG, JPEG, or WebP image for remediation.', 'error');
+      if (_auditUiCurrent() && addToast) addToast(_alloW2T("doc_pipeline.ui.use_a_valid_png_jpeg_or", "Use a valid PNG, JPEG, or WebP image for remediation."), 'error');
       return _auditCancelled() ? null : unsupportedImage;
     }
     const _isZipContainer = typeof base64Data === 'string' && base64Data.slice(0, 5) === 'UEsDB';
@@ -25304,7 +25317,7 @@ var createDocPipeline = function(deps) {
         if (_cacheKey) { try { _writeAuditCache(_cacheKey, result); } catch (_) {} }
         if (_auditUiCurrent()) {
           setPdfAuditResult(result);
-          addToast && addToast(`📝 ${_officeKind.toUpperCase()} audited deterministically (axe-core on extracted text)${_mediaAll.length ? ` — ${_mediaAll.filter(m => !m.skipped).length} embedded image(s) preserved${_mediaAll.some(m => m.skipped) ? ` (${_mediaAll.filter(m => m.skipped).length} kept as descriptions only)` : ''}` : ''} — full AI verification runs during Fix & Verify.`, 'info');
+          addToast && addToast(_alloW2T("doc_pipeline.ui.audited_deterministically_axe_core_on_extrac", "📝 {v1} audited deterministically (axe-core on extracted text){v2} — full AI verification runs during Fix & Verify.", { v1: _officeKind.toUpperCase(), v2: _mediaAll.length ? ` — ${_mediaAll.filter(m => !m.skipped).length} embedded image(s) preserved${_mediaAll.some(m => m.skipped) ? ` (${_mediaAll.filter(m => m.skipped).length} kept as descriptions only)` : ''}` : '' }), 'info');
         }
         _finishAuditUi();
         return _auditCancelled() ? null : result;
@@ -25326,14 +25339,14 @@ var createDocPipeline = function(deps) {
         const _notPdf = { documentDigest: _runDocumentDigest, score: -1, summary: 'This file isn’t a valid PDF — its contents don’t start with %PDF (it may be a renamed image, or a corrupted/incomplete file). Re-export it as a PDF and try again.', critical: [], serious: [], moderate: [], minor: [], passes: [], _notPdf: true };
         _publishAuditUi(() => setPdfAuditResult(_notPdf)); _finishAuditUi();
         if (_auditUiCurrent()) {
-        if (addToast) addToast('⚠ This file isn’t a valid PDF (no %PDF header found) — re-export it as a PDF and try again.', 'error');
+        if (addToast) addToast(_alloW2T("doc_pipeline.ui.this_file_isnt_a_valid_pdf", "⚠ This file isn’t a valid PDF (no %PDF header found) — re-export it as a PDF and try again."), 'error');
         }
         return _auditCancelled() ? null : _notPdf;
       }
     } catch (_magicErr) { /* base64 decode hiccup — fail OPEN; the normal path will surface any real error */ }
 
     if (_auditUiCurrent()) {
-    if (!_skipUi) addToast && addToast(`♿ Auditing document (${dataSizeKB > 1024 ? (dataSizeKB / 1024).toFixed(1) + 'MB' : dataSizeKB + 'KB'}) — typically ${estTime}`, 'info');
+    if (!_skipUi) addToast && addToast(_alloW2T("doc_pipeline.ui.auditing_document_typically", "♿ Auditing document ({v1}) — typically {v2}", { v1: dataSizeKB > 1024 ? (dataSizeKB / 1024).toFixed(1) + 'MB' : dataSizeKB + 'KB', v2: estTime }), 'info');
     }
     try {
       // ── Tier 8: pre-extract PDF tag structure (cheap; null when untagged) ──
@@ -25512,7 +25525,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
         if (_cancelAuditNow()) return null;
         warnLog(`[PDF Audit] ${_chunkFirstReason === 'image-heavy' ? 'Image-heavy document' : 'Large document'} (~${dataSizeKB}KB${_chunkFirstReason === 'image-heavy' ? ', scanned or picture pages' : ''}) — auditing in page slices from the start (${_chunkFirstReason === 'image-heavy' ? 'a whole-document pass would send every page image to each auditor' : 'a whole-document pass would exceed the Vision model'}).`);
         if (_auditUiCurrent()) {
-        if (!_skipUi) addToast && addToast('📄 Large PDF — auditing in page slices…', 'info');
+        if (!_skipUi) addToast && addToast(_alloW2T("doc_pipeline.ui.large_pdf_auditing_in_page_slices", "📄 Large PDF — auditing in page slices…"), 'info');
         }
         _publishAuditStage('slices', 'Large document — auditing in page slices…');
         const _slicedFirst = await _auditPdfInSlices(base64Data, auditPrompt, _auditCancelled, _auditPageRange, _auditSignal, _structTree).catch((e) => { warnLog('[PDF Audit] Sliced audit failed: ' + (e && e.message)); return null; });
@@ -25536,7 +25549,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
         _publishAuditStage('retry', 'Re-running ' + shortfall + ' review pass(es) that did not return (round ' + retryRound + ')…', { round: retryRound, shortfall });
         warnLog(`[PDF Audit] Round ${retryRound}: ${parsedAudits.length}/${numAuditors} completed. Retrying ${shortfall}...`);
         if (_auditUiCurrent()) {
-        addToast && addToast(`Audit pass ${parsedAudits.length}/${numAuditors} — retrying ${shortfall} (round ${retryRound})...`, 'info');
+        addToast && addToast(_alloW2T("doc_pipeline.ui.audit_pass_retrying_round", "Audit pass {v1}/{v2} — retrying {v3} (round {v4})...", { v1: parsedAudits.length, v2: numAuditors, v3: shortfall, v4: retryRound }), 'info');
         }
         // Delay between retry rounds to avoid rate limiting
         if (retryRound > 1) await new Promise(r => setTimeout(r, 1000 * retryRound));
@@ -25560,7 +25573,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
       }
       if (parsedAudits.length < numAuditors && parsedAudits.length > 0) {
         if (_auditUiCurrent()) {
-        addToast(`⚠️ ${parsedAudits.length}/${numAuditors} audit passes completed after ${MAX_RETRY_ROUNDS} retry rounds`, 'info');
+        addToast(_alloW2T("doc_pipeline.ui.audit_passes_completed_after_retry_rounds", "⚠️ {v1}/{v2} audit passes completed after {v3} retry rounds", { v1: parsedAudits.length, v2: numAuditors, v3: MAX_RETRY_ROUNDS }), 'info');
         }
       }
       } // ── end whole-document audit path ──
@@ -25571,7 +25584,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
       if (!_auditCancelled() && parsedAudits.length === 0 && !_auditedViaSlices && _sliceCapable) {
         warnLog('[PDF Audit] Whole-document audit returned nothing — falling back to a page-slice audit.');
         if (_auditUiCurrent()) {
-        if (!_skipUi) addToast && addToast('📄 Switching to a page-slice audit…', 'info');
+        if (!_skipUi) addToast && addToast(_alloW2T("doc_pipeline.ui.switching_to_a_page_slice_audit", "📄 Switching to a page-slice audit…"), 'info');
         }
         const _slicedFallback = await _auditPdfInSlices(base64Data, auditPrompt, _auditCancelled, _auditPageRange, _auditSignal, _structTree).catch(() => null);
         if (_slicedFallback) { parsedAudits = [_slicedFallback]; _auditedViaSlices = true; }
@@ -25626,7 +25639,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
         warnLog(`[PDF Audit] Adaptive: adding ${additionalCount} auditor(s) due to ${reason}`);
         _publishAuditStage('escalate', 'Scores disagree — adding ' + additionalCount + ' more review pass(es)…', { added: additionalCount });
         if (_auditUiCurrent()) {
-        addToast && addToast(`Adding ${additionalCount} extra audit(s) — ${reason}`, 'info');
+        addToast && addToast(_alloW2T("doc_pipeline.ui.adding_extra_audit_s", "Adding {v1} extra audit(s) — {v2}", { v1: additionalCount, v2: reason }), 'info');
         }
         const extraVariants = allVariants.slice(parsedAudits.length, parsedAudits.length + additionalCount);
         const extraResults = await Promise.all(extraVariants.map(p => callGeminiVision(p, base64Data, _auditMimeType, { signal: _auditSignal }).catch(() => null)));
@@ -26183,7 +26196,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
       _busyError.name = 'RemediationAlreadyRunningError';
       _busyError.isAlreadyRunning = true;
       warnLog('[Batch] Start refused: a single-file remediation still owns the pipeline. Running both would cross-stamp their run identities and let either one abort the other\'s API calls.');
-      try { if (typeof addToast === 'function') addToast('A remediation is already running. Wait for it to finish before starting a batch.', 'info'); } catch (_) {}
+      try { if (typeof addToast === 'function') addToast(_alloW2T("doc_pipeline.ui.a_remediation_is_already_running_wait", "A remediation is already running. Wait for it to finish before starting a batch."), 'info'); } catch (_) {}
       throw _busyError;
     }
     const _batchGeneration = ++_batchRunGeneration;
@@ -26837,17 +26850,17 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
       ? 'Remaining files stay queued in THIS TAB only; the resume checkpoint could not be kept, so closing the tab loses them.'
       : null;
     if (_quotaStopped) {
-      addToast(`\u23f8 Batch paused at the AI quota: ${done.length}/${queue.length} PDFs remediated${_failList}. ${_queuedTail || 'Remaining files stay queued \u2014 use Resume after the quota resets.'}`, 'warning');
+      addToast(_alloW2T("doc_pipeline.ui.batch_paused_at_the_ai_quota", "⏸ Batch paused at the AI quota: {v1}/{v2} PDFs remediated{v3}. {v4}", { v1: done.length, v2: queue.length, v3: _failList, v4: _queuedTail || 'Remaining files stay queued \u2014 use Resume after the quota resets.' }), 'warning');
     } else if (_aborted) {
-      addToast(`\u23f9 Batch stopped: ${done.length}/${queue.length} processed${_failList}. ${_queuedTail || 'Remaining files stay queued.'}`, 'warning');
+      addToast(_alloW2T("doc_pipeline.ui.batch_stopped_processed", "⏹ Batch stopped: {v1}/{v2} processed{v3}. {v4}", { v1: done.length, v2: queue.length, v3: _failList, v4: _queuedTail || 'Remaining files stay queued.' }), 'warning');
     } else if (_batchHandoffStopped) {
-      addToast(`Batch paused safely: a timed-out file is still shutting down. ${done.length}/${queue.length} processed${_failList}. ${_queuedTail || 'Remaining files stay queued for Resume.'}`, 'warning');
+      addToast(_alloW2T("doc_pipeline.ui.batch_paused_safely_a_timed_out", "Batch paused safely: a timed-out file is still shutting down. {v1}/{v2} processed{v3}. {v4}", { v1: done.length, v2: queue.length, v3: _failList, v4: _queuedTail || 'Remaining files stay queued for Resume.' }), 'warning');
     } else if (pending.length > 0) {
-      addToast(`Selected files finished: ${done.length}/${queue.length} processed${_failList}. ${pending.length} file(s) remain queued for Resume.`, 'info');
+      addToast(_alloW2T("doc_pipeline.ui.selected_files_finished_processed_file_s", "Selected files finished: {v1}/{v2} processed{v3}. {v4} file(s) remain queued for Resume.", { v1: done.length, v2: queue.length, v3: _failList, v4: pending.length }), 'info');
     } else {
       const _verifiedDone = done.filter(_batchFullyVerified).length; // deep dive 2026-07-27: same rule as the summary above
       const _reviewDone = done.length - _verifiedDone;
-      addToast(`Batch complete: ${done.length}/${queue.length} PDFs processed · ${_verifiedDone} fully verified${_reviewDone > 0 ? ` · ${_reviewDone} require review` : ''} (avg +${(function(){ var _v = done.filter(q => q.result && q.result.afterScore != null && q.result.beforeScore != null); return _v.length ? Math.round(_v.reduce((s, q) => s + (q.result.afterScore - q.result.beforeScore), 0) / _v.length) : 0; })()} points)${_failList}`, (failed.length > 0 || _reviewDone > 0) ? 'warning' : 'success');
+      addToast(_alloW2T("doc_pipeline.ui.batch_complete_pdfs_processed_fully_verified", "Batch complete: {v1}/{v2} PDFs processed · {v3} fully verified{v4} (avg +{v5} points){v6}", { v1: done.length, v2: queue.length, v3: _verifiedDone, v4: _reviewDone > 0 ? ` · ${_reviewDone} require review` : '', v5: (function(){ var _v = done.filter(q => q.result && q.result.afterScore != null && q.result.beforeScore != null); return _v.length ? Math.round(_v.reduce((s, q) => s + (q.result.afterScore - q.result.beforeScore), 0) / _v.length) : 0; })(), v6: _failList }), (failed.length > 0 || _reviewDone > 0) ? 'warning' : 'success');
     }
     // Audio: triumphant chord ONLY on a genuine full completion (not a quota pause or a user abort).
     if (_batchRunIsCurrent() && !_quotaStopped && !_aborted && !_batchHandoffStopped && pending.length === 0) {
@@ -26880,7 +26893,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
         failedFiles: _fatalFailed.map(q => ({ fileName: q.fileName, error: q.error || 'unknown error' })),
         totalElapsed: Math.round((Date.now() - startTime) / 1000),
       });
-      addToast('Batch interrupted by an unexpected error. Completed files were kept and pending files can be resumed.', 'error');
+      addToast(_alloW2T("doc_pipeline.ui.batch_interrupted_by_an_unexpected_error", "Batch interrupted by an unexpected error. Completed files were kept and pending files can be resumed."), 'error');
     } finally {
       if (_batchRunIsCurrent()) {
         setPdfBatchProcessing(false);
@@ -27131,8 +27144,8 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
         files: _payloadFiles,
       });
       if (!_saveRes || _saveRes.canceled) return;
-      if (_saveRes.error) { addToast('Save failed: ' + _saveRes.error, 'error'); return; }
-      addToast(`\ud83d\udcc1 Saved ${_saveRes.saved} file(s) to ${_saveRes.folder}` + (_taggedCount > 0 ? ` (incl. ${_taggedCount} tagged PDF)` : '') + (_taggedCount < results.length ? ' \u2014 see the Tagged PDF column in the CSV for files that were skipped or excluded.' : '.'), 'success');
+      if (_saveRes.error) { addToast((_alloW2T("doc_pipeline.ui.save_failed", "Save failed:") + " ") + _saveRes.error, 'error'); return; }
+      addToast(_alloW2T("doc_pipeline.ui.saved_file_s_to", "📁 Saved {v1} file(s) to {v2}", { v1: _saveRes.saved, v2: _saveRes.folder }) + (_taggedCount > 0 ? (" " + _alloW2T("doc_pipeline.ui.incl_tagged_pdf", "(incl. {v1} tagged PDF)", { v1: _taggedCount })) : '') + (_taggedCount < results.length ? (" " + _alloW2T("doc_pipeline.ui.see_the_tagged_pdf_column_in", "— see the Tagged PDF column in the CSV for files that were skipped or excluded.")) : '.'), 'success');
       try { window.alloAPI.remediation.revealPath && window.alloAPI.remediation.revealPath(_saveRes.folder); } catch (_) {}
     } else {
     const blob = await zip.generateAsync({ type: 'blob' });
@@ -27141,7 +27154,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
     a.href = url;
     a.download = `alloflow_batch_remediation_${new Date().toISOString().slice(0,10)}.zip`;
     try { document.body.appendChild(a); a.click(); } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000); }
-    addToast(`\ud83d\udce6 Downloaded ZIP: ${results.length} processed file(s)` + (_taggedCount > 0 ? `, ${_taggedCount} tagged PDF(s)` : '') + ' + reports' + (_taggedCount < results.length ? ' \u2014 see the Tagged PDF column in the CSV for files that were skipped or excluded.' : '.'), 'success');
+    addToast(_alloW2T("doc_pipeline.ui.downloaded_zip_processed_file_s", "📦 Downloaded ZIP: {v1} processed file(s)", { v1: results.length }) + (_taggedCount > 0 ? _alloW2T("doc_pipeline.ui.tagged_pdf_s", ", {v1} tagged PDF(s)", { v1: _taggedCount }) : '') + (" " + _alloW2T("doc_pipeline.ui.reports", "+ reports")) + (_taggedCount < results.length ? (" " + _alloW2T("doc_pipeline.ui.see_the_tagged_pdf_column_in", "— see the Tagged PDF column in the CSV for files that were skipped or excluded.")) : '.'), 'success');
     }
     // C5 (deep dive 2026-07-01 \u2192 fixed 2026-07-02): files whose tagged PDF was EXCLUDED
     // (failed verification) or failed to generate used to be disclosed only as a CSV notes
@@ -27152,7 +27165,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
         .filter(x => /^(EXCLUDED|failed|typeset failed)/.test(x.note));
       if (_noTagged.length > 0) {
         const _names = _noTagged.slice(0, 3).map(x => x.name).join(', ') + (_noTagged.length > 3 ? ` +${_noTagged.length - 3} more` : '');
-        addToast(`\u26a0 ${_noTagged.length} file${_noTagged.length === 1 ? ' has' : 's have'} NO tagged PDF in the ZIP (${_names}) \u2014 their HTML versions are included; the CSV's Tagged PDF column explains each.`, 'warning');
+        addToast(_alloW2T("doc_pipeline.ui.file_no_tagged_pdf_in_the", "⚠ {v1} file{v2} NO tagged PDF in the ZIP ({v3}) — their HTML versions are included; the CSV's Tagged PDF column explains each.", { v1: _noTagged.length, v2: _noTagged.length === 1 ? ' has' : 's have', v3: _names }), 'warning');
       }
     } catch (_) {}
     } finally { _batchZipRunning = false; } // #13: release the export lock on EVERY exit
@@ -27217,7 +27230,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
     const a = document.createElement('a'); a.href = url; a.download = `experiment_${fileName.replace(/\.pdf$/i, '')}_${numRuns}runs.json`;
     try { document.body.appendChild(a); a.click(); } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000); }
     setPdfBatchProcessing(false); setPdfBatchStep('');
-    addToast(`Experiment: ${n} runs, after=${Math.round(mean)}+/-${sd.toFixed(1)} (SEM=${sem.toFixed(1)}, CV=${cv}%, range=${range})`, 'success');
+    addToast(_alloW2T("doc_pipeline.ui.experiment_runs_after_sem_cv_range", "Experiment: {v1} runs, after={v2}+/-{v3} (SEM={v4}, CV={v5}%, range={v6})", { v1: n, v2: Math.round(mean), v3: sd.toFixed(1), v4: sem.toFixed(1), v5: cv, v6: range }), 'success');
     return stats;
   };
 
@@ -27276,7 +27289,7 @@ Return ONLY the extracted text.`;
       // Large PDF chunking (>5MB) or if audit found many pages
       if (_file && _file.size > 5 * 1024 * 1024) {
         const sizeMB = (_file.size / (1024 * 1024)).toFixed(1);
-        addToast(`Processing ${sizeMB}MB PDF in sections...`, 'info');
+        addToast(_alloW2T("doc_pipeline.ui.processing_mb_pdf_in_sections", "Processing {v1}MB PDF in sections...", { v1: sizeMB }), 'info');
         const sectionPrompts = [
           `You are an OCR expert. Extract all text from the FIRST HALF of this document. Preserve structure using markdown. Describe images in [brackets]. Preserve tables as markdown. Return ONLY the text.`,
           `You are an OCR expert. Extract all text from the SECOND HALF of this document. Preserve structure using markdown. Describe images in [brackets]. Preserve tables as markdown. Return ONLY the text.`
@@ -27320,9 +27333,9 @@ Return ONLY JSON: {"quality": N, "issues": "description or null", "missingConten
             // warn regardless of the numeric score.
             const _missing = verification.missingContent === true;
             if (verification.quality < 6 || _missing) {
-              addToast(`⚠ Extraction: AI self-rated ${verification.quality}/10 on a sample${_missing ? ' and flagged possibly MISSING content' : ''}. ${verification.issues || 'Review against the original before distributing.'}`, 'warning');
+              addToast(_alloW2T("doc_pipeline.ui.extraction_ai_self_rated_10_on", "⚠ Extraction: AI self-rated {v1}/10 on a sample{v2}. {v3}", { v1: verification.quality, v2: _missing ? ' and flagged possibly MISSING content' : '', v3: verification.issues || 'Review against the original before distributing.' }), 'warning');
             } else {
-              addToast(`Extraction: AI self-rated ${verification.quality}/10 (sampled)`, 'info');
+              addToast(_alloW2T("doc_pipeline.ui.extraction_ai_self_rated_10_sampled", "Extraction: AI self-rated {v1}/10 (sampled)", { v1: verification.quality }), 'info');
             }
           } catch (parseErr) { /* verification parsing failed — non-critical */ }
         } catch (verifyErr) {
@@ -27352,7 +27365,7 @@ If there are no significant images, return: {"images": [], "totalImages": 0}`,
               const imgDescs = imageInfo.images.filter(i => i.educational).map(i => `[Image: ${i.description}]`).join('\n');
               if (imgDescs) {
                 extractedText += '\n\n## Images Described\n' + imgDescs;
-                addToast(`Found ${imageInfo.totalImages} images — descriptions added to source text`, 'info');
+                addToast(_alloW2T("doc_pipeline.ui.found_images_descriptions_added_to_source", "Found {v1} images — descriptions added to source text", { v1: imageInfo.totalImages }), 'info');
               }
             }
           } catch (imgParseErr) { /* image extraction parsing failed — non-critical */ }
@@ -27367,7 +27380,7 @@ If there are no significant images, return: {"images": [], "totalImages": 0}`,
       addToast(__t("toasts.pdf_prepared_for_review", "PDF content prepared. Review the report before sharing."), 'success');
     } catch (err) {
       warnLog('[PDF Transform] Failed:', err);
-      setError('PDF extraction failed. Try copying and pasting the text directly.');
+      setError(_alloW2T("doc_pipeline.ui.pdf_extraction_failed_try_copying_and", "PDF extraction failed. Try copying and pasting the text directly."));
     }
     setIsExtracting(false);
   };
@@ -31634,7 +31647,7 @@ Return ONLY the complete fixed HTML.`, true));
               const _detail = _samples.length ? ': ' + _samples.join(', ')
                 : (_fab.lowGrounding ? ' (only ' + Math.round(_fab.tokenRecall * 100) + '% of output words trace to the source, ' + _fab.wordCountRatio + '× size)' : '');
               warnLog('[Hallucination] Remediation may have added content not in the source' + _detail + ' — review before distributing.');
-              if (typeof addToast === 'function') addToast('⚠ AI remediation may have added content not in the source' + _detail + '. Review the Diff panel before distributing.', 'warning');
+              if (typeof addToast === 'function') addToast(_alloW2T("doc_pipeline.ui.ai_remediation_may_have_added_content", "⚠ AI remediation may have added content not in the source") + _detail + _alloW2T("doc_pipeline.ui.review_the_diff_panel_before_distributing", ". Review the Diff panel before distributing."), 'warning');
             }
           } else if (fixedHtml) {
             const _pct = _singlePassDecision.textRatio != null
@@ -31643,10 +31656,10 @@ Return ONLY the complete fixed HTML.`, true));
             const _fixedTextChars = textCharCount(fixedHtml), _srcTextChars = textCharCount(currentHtml);
             warnLog('[Auto-fix] Single-pass rejected (reason=' + _singlePassDecision.reason + (_pct != null ? ', ' + _pct + '% text loss' : '') + '): output ' + fixedHtml.length + ' chars (textChars=' + _fixedTextChars + ') vs source ' + currentHtml.length + ' chars (textChars=' + _srcTextChars + ')');
             if (_singlePassDecision.reason === 'text-shrink' && typeof addToast === 'function') {
-              addToast(`Remediation rejected: ${_pct}% text loss detected. Falling back to chunked fix.`, 'warning');
+              addToast(_alloW2T("doc_pipeline.ui.remediation_rejected_text_loss_detected_fall", "Remediation rejected: {v1}% text loss detected. Falling back to chunked fix.", { v1: _pct }), 'warning');
             }
             if (_singlePassDecision.reason === 'table-cell-transposition' && typeof addToast === 'function') {
-              addToast('Remediation pass rejected: table cell values would have moved positions (transposition risk). The original table layout was kept.', 'warning');
+              addToast(_alloW2T("doc_pipeline.ui.remediation_pass_rejected_table_cell_values", "Remediation pass rejected: table cell values would have moved positions (transposition risk). The original table layout was kept."), 'warning');
             }
           }
           // Emit single-pass completion so Live UI updates
@@ -32215,7 +32228,7 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
               const fallbackScore = scoreChunkLocally(chunk);
               accepted = { html: chunk, score: fallbackScore, integrityCheck: { passed: false, reason: 'ai-fix-failed-using-deterministic-only' }, aiVerified: false, wasRetried, usedOriginal: true, deterministicFixCount, surgicalFixCount };
               _pipeLog('AutoFix', 'Chunk ' + (chi + 1) + ' needs manual review — AI fix failed, kept deterministic-only version (' + deterministicFixCount + ' det + ' + surgicalFixCount + ' surgical fixes preserved)', { chunkIndex: chi, reason: 'ai-fix-failed', usedOriginal: true });
-              if (addToast) { try { addToast(t('toasts.section') + (chi + 1) + ' needs manual review — AI couldn\'t fix it', 'info'); } catch(e) {} }
+              if (addToast) { try { addToast(t('toasts.section') + (chi + 1) + (" " + _alloW2T("doc_pipeline.ui.needs_manual_review_ai_couldnt_fix", "needs manual review — AI couldn't fix it")), 'info'); } catch(e) {} }
             }
 
             chunkResults.push(accepted);
@@ -32922,7 +32935,7 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
 
     setStep('');
     if (!_refixLease.commit(_refixChunkState)) throw _staleRefixError();
-    if (_refixFallbackNotice && addToast) { try { addToast(t('toasts.section') + (chunkIndex + 1) + ' couldn\'t be re-fixed automatically - may need manual review', 'info'); } catch(e) {} }
+    if (_refixFallbackNotice && addToast) { try { addToast(t('toasts.section') + (chunkIndex + 1) + (" " + _alloW2T("doc_pipeline.ui.couldnt_be_re_fixed_automatically_may", "couldn't be re-fixed automatically - may need manual review")), 'info'); } catch(e) {} }
     warnLog(`[RefixChunk] Chunk ${chunkIndex + 1} re-fixed: score ${accepted.score}, weighted avg now ${newWeightedScore}`);
 
     // ── Emit refix event so live review panel updates ──
@@ -33663,11 +33676,11 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
             consecutiveRegressions++;
             if (consecutiveRegressions >= 2) {
               warnLog(`[Auto-fix] Pass ${fixPass + 1} REGRESSED (${_why}; AI: ${bestAiScore}→${newAiScore}, axe: ${bestAxeViolations}→${newAxeViolations}, EA: ${bestEaFailures}→${newEaFailures}) — ${consecutiveRegressions} consecutive reverts, stopping`);
-              if (addToast) addToast(`⚠️ Fix pass ${fixPass + 1} made things worse — reverted, stopping`, 'info');
+              if (addToast) addToast(_alloW2T("doc_pipeline.ui.fix_pass_made_things_worse_reverted", "⚠️ Fix pass {v1} made things worse — reverted, stopping", { v1: fixPass + 1 }), 'info');
               break;
             }
             warnLog(`[Auto-fix] Pass ${fixPass + 1} REGRESSED (${_why}; AI: ${bestAiScore}→${newAiScore}, axe: ${bestAxeViolations}→${newAxeViolations}, EA: ${bestEaFailures}→${newEaFailures}) — REVERTED, retrying`);
-            if (addToast) addToast(`⚠️ Fix pass ${fixPass + 1} made things worse — reverted, retrying`, 'info');
+            if (addToast) addToast(_alloW2T("doc_pipeline.ui.fix_pass_made_things_worse_reverted_2", "⚠️ Fix pass {v1} made things worse — reverted, retrying", { v1: fixPass + 1 }), 'info');
             continue;
           }
           consecutiveRegressions = 0;
@@ -33759,8 +33772,8 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
             warnLog(`[Auto-fix] Pass ${fixPass + 1}: AI verification ${_reAuditSkipped ? 'skipped this pass (no AI chunk applied)' : 'unavailable this pass (audit failed)'} — ${_reAxeUsable ? 'axe ' + newAxeViolations + ' violation(s)' : 'axe ALSO unavailable this pass'}, ${_reEaUsable ? 'Equal Access ' + newEaFailures + ' failure(s)' : 'Equal Access unavailable'}; not treating as three-engine clean`);
             // (2026-11-09) A skipped re-audit is not an outage: the AI changed nothing this pass, so there was nothing to re-check.
             if (_reAxeUsable && newAxeViolations === 0 && addToast) addToast(_reAuditSkipped
-              ? `Fix pass ${fixPass + 1}: the AI changed nothing to re-check; axe-core reports no problems, continuing`
-              : `⚠️ Fix pass ${fixPass + 1}: AI verification unavailable — axe-only clean, continuing`, 'info');
+              ? _alloW2T("doc_pipeline.ui.fix_pass_the_ai_changed_nothing", "Fix pass {v1}: the AI changed nothing to re-check; axe-core reports no problems, continuing", { v1: fixPass + 1 })
+              : _alloW2T("doc_pipeline.ui.fix_pass_ai_verification_unavailable_axe", "⚠️ Fix pass {v1}: AI verification unavailable — axe-only clean, continuing", { v1: fixPass + 1 }), 'info');
           } else if (!_reAxeUsable || !_reEaUsable) {
             warnLog(`[Auto-fix] Pass ${fixPass + 1}: deterministic verification incomplete — ${_reAxeUsable ? 'axe ran' : 'axe unavailable'}, ${_reEaUsable ? 'Equal Access ran' : 'Equal Access unavailable'}; continuing without a verified-success claim`);
           } else if (_passEvidenceComplete && newAxeViolations === 0 && newEaFailures === 0 && newEaReviewFindings === 0 && (!reVerify.issues || reVerify.issues.length === 0)) {
@@ -34282,7 +34295,7 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
       // regenerate buttons (imgReport panel) still cover detailed recovery.
       if (_imageFailureCount >= 3 && !_silentMode && typeof addToast === 'function') {
         const _displayCount = _imageFailureCount >= 99 ? 'all' : String(_imageFailureCount);
-        addToast(`⚠ ${_displayCount} image${_imageFailureCount === 1 ? '' : 's'} couldn't be extracted or regenerated — the final HTML may have missing images. Check the image review panel to retry individually.`, 'warning');
+        addToast(_alloW2T("doc_pipeline.ui.image_couldnt_be_extracted_or_regenerated", "⚠ {v1} image{v2} couldn't be extracted or regenerated — the final HTML may have missing images. Check the image review panel to retry individually.", { v1: _displayCount, v2: _imageFailureCount === 1 ? '' : 's' }), 'warning');
       }
     return { extractedImages };
   };
@@ -34520,7 +34533,7 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
                           .map(pg => ({ pageNum: pg.pageNum, confidence: pg.ocrConfidence }));
                         if (_lowRescue.length) {
                           window.__lastOcrLowConfidencePages = (window.__lastOcrLowConfidencePages || []).concat(_lowRescue);
-                          if (typeof addToast === 'function') addToast(`⚠ ${_lowRescue.length} rescued page${_lowRescue.length === 1 ? '' : 's'} OCR'd at low confidence — verify the text is correct (review the Diff / fidelity panel).`, 'warning');
+                          if (typeof addToast === 'function') addToast(_alloW2T("doc_pipeline.ui.rescued_page_ocrd_at_low_confidence", "⚠ {v1} rescued page{v2} OCR'd at low confidence — verify the text is correct (review the Diff / fidelity panel).", { v1: _lowRescue.length, v2: _lowRescue.length === 1 ? '' : 's' }), 'warning');
                         }
                       }
                       updateProgress(1, `Recovered text from ${_adoptedRescue} image-only page(s) via OCR`);
@@ -34629,8 +34642,8 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
             // can keep the original on every page (common when the existing text was the cleaner winner and a
             // scale-2.0 re-scan is junkier), in which case nothing actually changed.
             if (typeof addToast === 'function') {
-              if (_adopted > 0) addToast(`🔄 Re-OCR'd ${_adopted} page${_adopted === 1 ? '' : 's'} — review the Diff to confirm the text is correct.`, 'info');
-              else addToast(`Re-OCR ran but the new scan was not cleaner than the existing text — kept the original.`, 'info');
+              if (_adopted > 0) addToast(_alloW2T("doc_pipeline.ui.re_ocrd_page_review_the_diff", "🔄 Re-OCR'd {v1} page{v2} — review the Diff to confirm the text is correct.", { v1: _adopted, v2: _adopted === 1 ? '' : 's' }), 'info');
+              else addToast(_alloW2T("doc_pipeline.ui.re_ocr_ran_but_the_new", "Re-OCR ran but the new scan was not cleaner than the existing text — kept the original."), 'info');
             }
           } else {
             warnLog('[ForceOCR] per-page re-OCR produced no text for the requested pages — keeping original');
@@ -35764,10 +35777,10 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
         warnLog(`[OCR reconcile] Tesseract ${tessResult.fullText.length} chars · Vision ${visionResult.fullText.length} chars · merged ${extractedText.length} chars · ${rec.disagreements.length} page disagreements`);
         window.__lastOcrLowConfidencePages = (rec && rec.lowConfidence) || []; // B5: per-page low OCR confidence (Tesseract mean), for the fidelity panel + the banner below
         if (typeof addToast === 'function' && rec.disagreements.length > 0) {
-          addToast(`OCR reconciled — ${rec.disagreements.length} page${rec.disagreements.length === 1 ? '' : 's'} where Tesseract & Vision disagree. Review in the fidelity panel.`, 'info');
+          addToast(_alloW2T("doc_pipeline.ui.ocr_reconciled_page_where_tesseract_vision", "OCR reconciled — {v1} page{v2} where Tesseract & Vision disagree. Review in the fidelity panel.", { v1: rec.disagreements.length, v2: rec.disagreements.length === 1 ? '' : 's' }), 'info');
         }
         if (typeof addToast === 'function' && rec.lowConfidence && rec.lowConfidence.length > 0) {
-          addToast(`⚠ ${rec.lowConfidence.length} page${rec.lowConfidence.length === 1 ? '' : 's'} OCR'd at low confidence — verify the text is correct (review the Diff / fidelity panel).`, 'warning');
+          addToast(_alloW2T("doc_pipeline.ui.page_ocrd_at_low_confidence_verify", "⚠ {v1} page{v2} OCR'd at low confidence — verify the text is correct (review the Diff / fidelity panel).", { v1: rec.lowConfidence.length, v2: rec.lowConfidence.length === 1 ? '' : 's' }), 'warning');
         }
       } else if (numChunks <= 1 && effectivePageCount <= 2) {
         // Very short PDF (1-2 pages): single extraction pass is safe
@@ -37825,7 +37838,7 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
           }
           if (fixCount > 0) {
             warnLog(`[PDF Fix] Grammar/spelling: fixed ${fixCount}/${allCorrections.size} issues across ${grammarChunks.length} sections`);
-            if (addToast) addToast(`✏️ Fixed ${fixCount} spelling/grammar issue${fixCount > 1 ? 's' : ''}`, 'success');
+            if (addToast) addToast(_alloW2T("doc_pipeline.ui.fixed_spelling_grammar_issue", "✏️ Fixed {v1} spelling/grammar issue{v2}", { v1: fixCount, v2: fixCount > 1 ? 's' : '' }), 'success');
           }
         }
       } catch(gramErr) { warnLog('[PDF Fix] Grammar check failed (non-blocking):', gramErr); }
@@ -38094,7 +38107,7 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
 
         if (aiFixCount > 0) {
           warnLog(`[PDF Fix] Applied ${aiFixCount} deterministic accessibility fixes`);
-          if (addToast) addToast(`🔧 Auto-fixed ${aiFixCount} accessibility issues`, 'success');
+          if (addToast) addToast(_alloW2T("doc_pipeline.ui.auto_fixed_accessibility_issues", "🔧 Auto-fixed {v1} accessibility issues", { v1: aiFixCount }), 'success');
         }
       }
 
@@ -39057,7 +39070,7 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
               warnLog(`[Integrity] In-order coverage ${integrityCoverage}% is below 97%, but the source content is PRESENT (routed to the "Preserved source content" box) — placement, not loss; the placement note below covers it.`);
             }
           } else if (!_silentMode && integrityCoverage >= 98) {
-            addToast(`✅ Content integrity: ${integrityCoverage}% of source characters present`, 'success');
+            addToast(_alloW2T("doc_pipeline.ui.content_integrity_of_source_characters_prese", "✅ Content integrity: {v1}% of source characters present", { v1: integrityCoverage }), 'success');
           }
           // R2 (2026-07-03): flag ONLY passages that genuinely could NOT be placed — the orphans gathered
           // in the "Preserved source content" box. The earlier P2-d counted EVERY data-source-restored,
@@ -39600,7 +39613,7 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
           }));
           if (typeof addToast === 'function') {
             const failCount = _srcMissing.length + _aiDropped.length;
-            addToast('⚠️ ' + failCount + ' image' + (failCount === 1 ? '' : 's') + ' failed to reinsert — review in the fidelity panel.', 'warning');
+            addToast('⚠️ ' + failCount + (" " + _alloW2T("doc_pipeline.ui.image", "image")) + (failCount === 1 ? '' : 's') + (" " + _alloW2T("doc_pipeline.ui.failed_to_reinsert_review_in_the", "failed to reinsert — review in the fidelity panel.")), 'warning');
           }
           // The toast is gone by the time anyone reads a report, which said nothing (keyless ballot, 2026-11-05: the oval that shows voters how to mark).
           if (_srcMissing.length) _structuralFidelityNotes.push({ kind: 'imageNotReproduced', caution: true, msg: _srcMissing.length + (_srcMissing.length === 1 ? ' picture' : ' pictures') + ' could not be taken from the page, so a written description stands in. Check the description against the original, especially if the picture shows how to do something.' });
@@ -40094,13 +40107,13 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
             // manually export the project file.
             warnLog('[MultiSession] Auto-save rejected:', saveErr && saveErr.message, saveErr);
             if (!_silentMode && typeof addToast === 'function') {
-              addToast(t('toasts.couldn_save_progress_pages') + _pageRange[0] + '-' + _pageRange[1] + " to browser storage (" + (saveErr && saveErr.message ? saveErr.message : 'quota or permission error') + "). Please export the project file manually so you don't lose this range.", 'warning');
+              addToast(t('toasts.couldn_save_progress_pages') + _pageRange[0] + '-' + _pageRange[1] + (" " + _alloW2T("doc_pipeline.ui.to_browser_storage", "to browser storage (")) + (saveErr && saveErr.message ? saveErr.message : _alloW2T("doc_pipeline.ui.quota_or_permission_error", "quota or permission error")) + _alloW2T("doc_pipeline.ui.please_export_the_project_file_manually", "). Please export the project file manually so you don't lose this range."), 'warning');
             }
           });
         } catch (e) {
           warnLog('[MultiSession] Auto-save failed:', e && e.message);
           if (!_silentMode && typeof addToast === 'function') {
-            addToast(t('toasts.couldn_save_progress_pages') + _pageRange[0] + '-' + _pageRange[1] + " (" + (e && e.message ? e.message : 'unknown error') + "). Export the project file manually to preserve this range.", 'warning');
+            addToast(t('toasts.couldn_save_progress_pages') + _pageRange[0] + '-' + _pageRange[1] + " (" + (e && e.message ? e.message : _alloW2T("doc_pipeline.ui.unknown_error", "unknown error")) + _alloW2T("doc_pipeline.ui.export_the_project_file_manually_to", "). Export the project file manually to preserve this range."), 'warning');
           }
         }
       }
@@ -40132,7 +40145,7 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
         // "remediated" headline that contradicts the red integrity error + the failure sound
         // (the audio already distinguishes this case; the visible toast must too). This is the
         // literal "doesn't work every time" trap: the teacher acts on the last/loudest message.
-        addToast(`⚠️ Score ${beforeScore} → ${finalAfterScore}${fixNote}, but some source text may be missing — review the Diff before distributing.`, 'warning');
+        addToast(_alloW2T("doc_pipeline.ui.score_but_some_source_text_may", "⚠️ Score {v1} → {v2}{v3}, but some source text may be missing — review the Diff before distributing.", { v1: beforeScore, v2: finalAfterScore, v3: fixNote }), 'warning');
         try { window.remediationAudio && window.remediationAudio.error(); } catch(e) {}
       } else if (_toastBranch === 'ai-incomplete') {
         // The AI semantic audit was throttle-degraded → finalAfterScore is a deterministic structural-only
@@ -40140,27 +40153,27 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
         // (deterministic-only) is not the same methodology, so the +gain is not meaningful. Mirror the
         // neutral headline; no "remediated!" claim and no success chord. (score-blend-degraded-1, 2026-06-21)
         const _estNote = Number.isFinite(_estimatedMinimumScore) ? ` Estimated minimum from the last successful AI audit: ${_estimatedMinimumScore}/100.` : '';
-        addToast(`⚠️ Structural/automated checks: ${finalAfterScore}/100 — but the AI semantic audit was throttled and didn't finish${fixNote}.${_estNote} Use “Complete final audit” in the verification panel to finish the AI check when the service is calm — it re-audits only, and keeps everything already done.`, 'warning');
+        addToast(_alloW2T("doc_pipeline.ui.structural_automated_checks_100_but_the", "⚠️ Structural/automated checks: {v1}/100 — but the AI semantic audit was throttled and didn't finish{v2}.{v3} Use “Complete final audit” in the verification panel to finish the AI check when the service is calm — it re-audits only, and keeps everything already done.", { v1: finalAfterScore, v2: fixNote, v3: _estNote }), 'warning');
         try { window.remediationAudio && window.remediationAudio.refixSuccess(); } catch(e) {}
       } else if (_toastBranch === 'sliced-baseline') {
         // The BEFORE audit was a page-slice approximation (the whole-document audit failed), so
         // beforeScore and the whole-document finalAfterScore are NOT the same methodology — the
         // +gain is not a clean apples-to-apples delta. Report it neutrally; no "remediated!" claim
         // and no success chord. (sliced-baseline-delta, 2026-06-29)
-        addToast(`PDF processed: ${beforeScore} → ${finalAfterScore}${fixNote}. The 'before' score was a page-slice approximation, so this change is approximate — review the Diff before distributing.`, 'info');
+        addToast(_alloW2T("doc_pipeline.ui.pdf_processed_the_before_score_was", "PDF processed: {v1} → {v2}{v3}. The 'before' score was a page-slice approximation, so this change is approximate — review the Diff before distributing.", { v1: beforeScore, v2: finalAfterScore, v3: fixNote }), 'info');
         try { window.remediationAudio && window.remediationAudio.refixSuccess(); } catch(e) {}
       } else if (_toastBranch === 'success') {
-        addToast(`✅ PDF remediated and fully verified! Score: ${beforeDisplay} → ${finalAfterScore}${gainNote}${fixNote}`, 'success');
+        addToast(_alloW2T("doc_pipeline.ui.pdf_remediated_and_fully_verified_score", "✅ PDF remediated and fully verified! Score: {v1} → {v2}{v3}{v4}", { v1: beforeDisplay, v2: finalAfterScore, v3: gainNote, v4: fixNote }), 'success');
         try { window.remediationAudio && window.remediationAudio.sessionComplete(); } catch(e) {}
       } else if (_toastBranch === 'expert-review') {
         // M4 (2026-07-03): score is high but a fidelity concern (garbled OCR, low alt quality, a dropped
         // link/table, a changed number) set needsExpertReview WITHOUT an integrityWarning, so the branches
         // above missed it. Don't play the victory chord or a green "remediated!" the teacher acts on as
         // done — route to the neutral/actionable toast + non-triumphant sound, like the integrity branch.
-        addToast(`Score ${beforeScore} → ${finalAfterScore}${fixNote} — but this document needs an expert review before distributing (see the fidelity notes).`, 'warning');
+        addToast(_alloW2T("doc_pipeline.ui.score_but_this_document_needs_an", "Score {v1} → {v2}{v3} — but this document needs an expert review before distributing (see the fidelity notes).", { v1: beforeScore, v2: finalAfterScore, v3: fixNote }), 'warning');
         try { window.remediationAudio && window.remediationAudio.refixSuccess(); } catch(e) {}
       } else if (_toastBranch === 'improved') {
-        addToast(`⚠️ PDF improved: ${beforeScore} → ${finalAfterScore}${fixNote}. Some issues may need manual review.`, 'info');
+        addToast(_alloW2T("doc_pipeline.ui.pdf_improved_some_issues_may_need", "⚠️ PDF improved: {v1} → {v2}{v3}. Some issues may need manual review.", { v1: beforeScore, v2: finalAfterScore, v3: fixNote }), 'info');
         // Audio: partial-success plays the complete chord (the integrityWarning case is handled
         // by the first branch above, so this path is always the clean one).
         try { window.remediationAudio && window.remediationAudio.refixSuccess(); } catch(e) {}
@@ -40337,7 +40350,7 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
       }
       setPdfFixLoading(false);
       setPdfFixStep('');
-      addToast(t('toasts.pdf_remediation_failed') + (err.message || 'Unknown error'), 'error');
+      addToast(t('toasts.pdf_remediation_failed') + (err.message || _alloW2T("doc_pipeline.ui.unknown_error_2", "Unknown error")), 'error');
       // Audio: descending minor tone signals pipeline failure
       try { window.remediationAudio && window.remediationAudio.error(); } catch(e) {}
       // Failure contract (ChatGPT review 2026-07-10, finding 2): RETHROW after the UI handling.
@@ -45540,7 +45553,7 @@ tr { page-break-inside: avoid; }
       if (_pdfHasSignature) {
         _signedFormSkip = true;
         try { warnLog('[Stage3-AcroForm] /SigFlags SignaturesExist set — skipping form-field tagging so the form structure stays byte-faithful for whoever re-signs. NOTE: the remediated PDF cannot carry a valid signature (the full doc.save() rewrite breaks the /Sig ByteRange hash) — the ORIGINAL file remains the signed copy.'); } catch (_) {}
-        try { if (typeof addToast === 'function') addToast('This PDF is digitally signed. The remediated copy will NOT keep a valid signature — remediation rewrites the file. Keep your original as the signed copy, or have the remediated version re-signed.', 'warning'); } catch (_) {}
+        try { if (typeof addToast === 'function') addToast(_alloW2T("doc_pipeline.ui.this_pdf_is_digitally_signed_the", "This PDF is digitally signed. The remediated copy will NOT keep a valid signature — remediation rewrites the file. Keep your original as the signed copy, or have the remediated version re-signed."), 'warning'); } catch (_) {}
       }
       // XFA accessible names (2026-10-17): forms like the IRS 1040 carry NO /TU; their names live in the
       // XFA template's <assist> (<toolTip>, else <speak>, e.g. "Row: (3) S S N. Column: Dependent 2."),
@@ -47682,7 +47695,7 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
       sanitizedHtml = _alloSanitizeRemediationHtml(htmlContent);
     } catch (sanitizeErr) {
       warnLog('[downloadAccessiblePdf] canonical sanitization failed:', sanitizeErr && sanitizeErr.message);
-      if (typeof addToast === 'function') addToast('The print-style PDF was not opened because its HTML could not be sanitized safely.', 'error');
+      if (typeof addToast === 'function') addToast(_alloW2T("doc_pipeline.ui.the_print_style_pdf_was_not", "The print-style PDF was not opened because its HTML could not be sanitized safely."), 'error');
       return;
     }
     if (!sanitizedHtml) return;
@@ -47695,7 +47708,7 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
     } catch(writeErr) {
       warnLog('[downloadAccessiblePdf] sanitized document write failed:', writeErr && writeErr.message);
       try { printWindow.close(); } catch (_) {}
-      if (typeof addToast === 'function') addToast('The print-style PDF could not be opened safely. No unsanitized fallback was used.', 'error');
+      if (typeof addToast === 'function') addToast(_alloW2T("doc_pipeline.ui.the_print_style_pdf_could_not", "The print-style PDF could not be opened safely. No unsanitized fallback was used."), 'error');
       return;
     }
     // Handoff 2026-08-03: the filename parameter was accepted but never read — the browser derives
@@ -48135,7 +48148,7 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
           c.onclick = (e) => {
             e.preventDefault(); e.stopPropagation();
             let arg = null;
-            if (pair[1] === 'caption') { try { arg = (w.prompt && w.prompt('Caption text for this table:')) || ''; } catch (_) { arg = ''; } if (!arg) return; }
+            if (pair[1] === 'caption') { try { arg = (w.prompt && w.prompt(_alloW2T("doc_pipeline.ui.caption_text_for_this_table", "Caption text for this table:"))) || ''; } catch (_) { arg = ''; } if (!arg) return; }
             if (_snapshot == null) _snapshot = _cur.outerHTML; // snapshot the ORIGINAL once
             const res = applyOp(_cur, pair[1], arg, _snapshot);
             if (res.newTable) { _cur.replaceWith(res.newTable); _cur = res.newTable; }
@@ -48440,7 +48453,7 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
       _sanitizedPreviewHtml = _alloSanitizeRemediationHtml(themed);
     } catch (sanitizeErr) {
       warnLog('[updatePdfPreview] canonical sanitization failed: ' + (sanitizeErr?.message || sanitizeErr));
-      if (typeof addToast === 'function') addToast('The document preview was withheld because its HTML could not be sanitized safely.', 'error');
+      if (typeof addToast === 'function') addToast(_alloW2T("doc_pipeline.ui.the_document_preview_was_withheld_because", "The document preview was withheld because its HTML could not be sanitized safely."), 'error');
       return;
     }
     if (!_sanitizedPreviewHtml) return;
@@ -48451,7 +48464,7 @@ ${_uaDeclared ? '      <pdfuaid:part>1</pdfuaid:part>' : '      <!-- pdfuaid:par
     } catch(writeErr) {
       warnLog('[updatePdfPreview] sanitized document write failed: ' + (writeErr?.message || writeErr));
       try { doc.close(); } catch (_) {}
-      if (typeof addToast === 'function') addToast('The document preview could not be opened safely. No unsanitized fallback was used.', 'error');
+      if (typeof addToast === 'function') addToast(_alloW2T("doc_pipeline.ui.the_document_preview_could_not_be", "The document preview could not be opened safely. No unsanitized fallback was used."), 'error');
       return;
     }
     // Mark the HOST iframe element hydrated (not the inner doc — so it's never exported) so
@@ -63706,7 +63719,7 @@ function projectStudentGuideData(data, mode) {
       duplicateError.name = 'RemediationAlreadyRunningError';
       duplicateError.isAlreadyRunning = true;
       warnLog('[fixAndVerifyPdf] Concurrent remediation start ignored; the active run still owns the pipeline.');
-      try { if (!managedBatch && addToast) addToast('Remediation is already running. The duplicate start was ignored.', 'info'); } catch (_) {}
+      try { if (!managedBatch && addToast) addToast(_alloW2T("doc_pipeline.ui.remediation_is_already_running_the_duplicate", "Remediation is already running. The duplicate start was ignored."), 'info'); } catch (_) {}
       return Promise.reject(duplicateError);
     }
     // Pre-claim with a sentinel BEFORE invoking the async worker. An async function runs

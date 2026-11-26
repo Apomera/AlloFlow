@@ -4,6 +4,25 @@
 if (window.AlloModules && window.AlloModules.ImageAssetEditorModule) { console.log('[CDN] ImageAssetEditorModule already loaded, skipping'); return; }
 var React = window.React;
 if (!React) { console.error('[ImageAssetEditor] React not found on window'); return; }
+var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === "function" ? _alloW2PropT : null) || (typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try {
+      val = params !== void 0 ? fn(key, params) : fn(key);
+    } catch (_) {
+      val = null;
+    }
+  }
+  var out = typeof val === "string" && val.trim() && val !== key ? val : fallback;
+  if (params && typeof params === "object" && typeof out === "string") {
+    Object.keys(params).forEach(function(name) {
+      out = out.split("{" + name + "}").join(String(params[name]));
+    });
+  }
+  return out;
+}
 const IMAGE_ASSET_ACCEPT = "image/png,image/jpeg,image/webp";
 const IMAGE_ASSET_MAX_FILE_BYTES = 10 * 1024 * 1024;
 const IMAGE_ASSET_MAX_SOURCE_CHARS = 15 * 1024 * 1024;
@@ -93,13 +112,21 @@ function AiImageGenerationToggle() {
       onChange: (event) => policy.setEnabled(event.target.checked),
       className: "h-5 w-5 accent-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 rounded"
     }
-  ), "Allow AI image generation"), /* @__PURE__ */ React.createElement("p", { id: helpId, className: "mt-1 text-xs text-slate-600" }, "Remembered on this device. When off, new AI pictures and AI image edits are skipped across resources. You can still upload images, draw, and use existing pictures."));
+  ), _alloW2T("image_editor.ui.allow_ai_image_generation", "Allow AI image generation")), /* @__PURE__ */ React.createElement("p", { id: helpId, className: "mt-1 text-xs text-slate-600" }, _alloW2T("image_editor.ui.remembered_on_this_device_when_off", "Remembered on this device. When off, new AI pictures and AI image edits are skipped across resources. You can still upload images, draw, and use existing pictures.")));
 }
 const IMAGE_ASSET_ASPECTS = Object.freeze({
-  square: Object.freeze({ label: "Square (1:1)", ratio: 1 }),
-  landscape: Object.freeze({ label: "Landscape (4:3)", ratio: 4 / 3 }),
-  wide: Object.freeze({ label: "Wide (16:9)", ratio: 16 / 9 }),
-  portrait: Object.freeze({ label: "Portrait (4:5)", ratio: 4 / 5 })
+  square: Object.freeze({ get label() {
+    return _alloW2T("image_editor.ui.square_1_1", "Square (1:1)");
+  }, ratio: 1 }),
+  landscape: Object.freeze({ get label() {
+    return _alloW2T("image_editor.ui.landscape_4_3", "Landscape (4:3)");
+  }, ratio: 4 / 3 }),
+  wide: Object.freeze({ get label() {
+    return _alloW2T("image_editor.ui.wide_16_9", "Wide (16:9)");
+  }, ratio: 16 / 9 }),
+  portrait: Object.freeze({ get label() {
+    return _alloW2T("image_editor.ui.portrait_4_5", "Portrait (4:5)");
+  }, ratio: 4 / 5 })
 });
 const _iaeString = (value, max = 1e3) => String(value == null ? "" : value).slice(0, max);
 const _iaeClamp = (value, min, max, fallback) => {
@@ -366,6 +393,7 @@ async function renderImageAsset(value, settingsValue, options) {
 }
 let _iaePickerId = 0;
 function ImageAssetPicker(props) {
+  if (props && typeof props.t === "function") _alloW2PropT = props.t;
   const idRef = React.useRef("");
   if (!idRef.current) idRef.current = props.id || "image-asset-picker-" + String(++_iaePickerId);
   const inputId = idRef.current;
@@ -407,7 +435,7 @@ function ImageAssetPicker(props) {
       }
     }
   };
-  return /* @__PURE__ */ React.createElement("div", { className: props.className || "", "data-image-asset-picker": "true", "aria-busy": busy }, /* @__PURE__ */ React.createElement("label", { htmlFor: inputId, className: "block text-xs font-black text-slate-700" }, props.label || "Upload an image from this device"), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: props.className || "", "data-image-asset-picker": "true", "aria-busy": busy }, /* @__PURE__ */ React.createElement("label", { htmlFor: inputId, className: "block text-xs font-black text-slate-700" }, props.label || _alloW2T("image_editor.ui.upload_an_image_from_this_device", "Upload an image from this device")), /* @__PURE__ */ React.createElement(
     "input",
     {
       id: inputId,
@@ -418,9 +446,10 @@ function ImageAssetPicker(props) {
       "aria-describedby": helpId + (error ? " " + errorId : ""),
       className: "mt-1 block min-h-11 w-full cursor-pointer rounded-xl border border-fuchsia-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-fuchsia-100 file:px-3 file:py-2 file:font-black file:text-fuchsia-900 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600"
     }
-  ), /* @__PURE__ */ React.createElement("p", { id: helpId, className: "mt-1 text-xs leading-relaxed text-slate-600" }, "PNG, JPEG, or WebP; up to 10 MB. The file is processed in this browser, and only the resized result is saved with the resource."), busy && /* @__PURE__ */ React.createElement("p", { role: "status", className: "mt-1 text-xs font-bold text-fuchsia-900" }, "Reading image\u2026"), error && /* @__PURE__ */ React.createElement("p", { id: errorId, role: "alert", className: "mt-1 text-xs font-bold text-red-700" }, error));
+  ), /* @__PURE__ */ React.createElement("p", { id: helpId, className: "mt-1 text-xs leading-relaxed text-slate-600" }, _alloW2T("image_editor.ui.png_jpeg_or_webp_up_to", "PNG, JPEG, or WebP; up to 10 MB. The file is processed in this browser, and only the resized result is saved with the resource.")), busy && /* @__PURE__ */ React.createElement("p", { role: "status", className: "mt-1 text-xs font-bold text-fuchsia-900" }, _alloW2T("image_editor.ui.reading_image", "Reading image\u2026")), error && /* @__PURE__ */ React.createElement("p", { id: errorId, role: "alert", className: "mt-1 text-xs font-bold text-red-700" }, error));
 }
 function ImageAssetEditor(props) {
+  if (props && typeof props.t === "function") _alloW2PropT = props.t;
   const headingRef = React.useRef("");
   if (!headingRef.current) headingRef.current = "image-asset-editor-" + String(++_iaePickerId);
   const [settings, setSettings] = React.useState(() => normalizeImageAssetSettings(props.initialSettings));
@@ -476,16 +505,16 @@ function ImageAssetEditor(props) {
     }
   };
   if (!source) {
-    return /* @__PURE__ */ React.createElement("p", { role: "alert", className: "rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-bold text-red-800" }, "The selected image cannot be edited. Choose a PNG, JPEG, or WebP file.");
+    return /* @__PURE__ */ React.createElement("p", { role: "alert", className: "rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-bold text-red-800" }, _alloW2T("image_editor.ui.the_selected_image_cannot_be_edited", "The selected image cannot be edited. Choose a PNG, JPEG, or WebP file."));
   }
   const aspect = settings.mode === "crop" ? IMAGE_ASSET_ASPECTS[settings.aspect].ratio : 4 / 3;
   const framingSummary = settings.mode === "crop" ? "Crop \xB7 " + IMAGE_ASSET_ASPECTS[settings.aspect].label + " \xB7 " + settings.zoom + "%" : "Fit \xB7 Original";
   const focalPresets = [
-    { id: "center", label: "Center", focalX: 50, focalY: 50 },
-    { id: "top", label: "Top", focalX: 50, focalY: 15 },
-    { id: "bottom", label: "Bottom", focalX: 50, focalY: 85 },
-    { id: "left", label: "Left", focalX: 15, focalY: 50 },
-    { id: "right", label: "Right", focalX: 85, focalY: 50 }
+    { id: "center", label: _alloW2T("image_editor.ui.center", "Center"), focalX: 50, focalY: 50 },
+    { id: "top", label: _alloW2T("image_editor.ui.top", "Top"), focalX: 50, focalY: 15 },
+    { id: "bottom", label: _alloW2T("image_editor.ui.bottom", "Bottom"), focalX: 50, focalY: 85 },
+    { id: "left", label: _alloW2T("image_editor.ui.left", "Left"), focalX: 15, focalY: 50 },
+    { id: "right", label: _alloW2T("image_editor.ui.right", "Right"), focalX: 85, focalY: 50 }
   ];
   const previewImageStyle = settings.mode === "crop" ? {
     width: "100%",
@@ -510,14 +539,14 @@ function ImageAssetEditor(props) {
         }
       }
     },
-    /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-start justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { id: headingRef.current, className: "text-sm font-black text-fuchsia-950" }, "Position your visual"), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs leading-relaxed text-slate-600" }, "Fit keeps the whole image. Crop fills a chosen frame and lets you move the point of focus.")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5 max-w-full" }, /* @__PURE__ */ React.createElement("span", { "data-testid": "image-asset-summary", className: "rounded-full bg-fuchsia-50 border border-fuchsia-200 px-2.5 py-1 text-xs font-bold text-fuchsia-950" }, framingSummary), props.sourceName && /* @__PURE__ */ React.createElement("span", { className: "max-w-full truncate rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700" }, _iaeString(props.sourceName, 120)))),
-    /* @__PURE__ */ React.createElement("div", { className: "mt-3 grid gap-4 md:grid-cols-2" }, /* @__PURE__ */ React.createElement("div", { className: "relative overflow-hidden rounded-xl border border-slate-300 bg-slate-100", style: { aspectRatio: String(aspect) } }, /* @__PURE__ */ React.createElement("img", { src: source, alt: props.previewAlt || "Preview of the image being positioned", className: "block", style: previewImageStyle }), settings.mode === "crop" && /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", "data-testid": "image-asset-focal-indicator", className: "pointer-events-none absolute inset-0" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-x-0 top-1/3 h-px bg-white/50 shadow-sm" }), /* @__PURE__ */ React.createElement("div", { className: "absolute inset-x-0 top-2/3 h-px bg-white/50 shadow-sm" }), /* @__PURE__ */ React.createElement("div", { className: "absolute inset-y-0 left-1/3 w-px bg-white/50 shadow-sm" }), /* @__PURE__ */ React.createElement("div", { className: "absolute inset-y-0 left-2/3 w-px bg-white/50 shadow-sm" }), /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-start justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { id: headingRef.current, className: "text-sm font-black text-fuchsia-950" }, _alloW2T("image_editor.ui.position_your_visual", "Position your visual")), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs leading-relaxed text-slate-600" }, _alloW2T("image_editor.ui.fit_keeps_the_whole_image_crop", "Fit keeps the whole image. Crop fills a chosen frame and lets you move the point of focus."))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5 max-w-full" }, /* @__PURE__ */ React.createElement("span", { "data-testid": "image-asset-summary", className: "rounded-full bg-fuchsia-50 border border-fuchsia-200 px-2.5 py-1 text-xs font-bold text-fuchsia-950" }, framingSummary), props.sourceName && /* @__PURE__ */ React.createElement("span", { className: "max-w-full truncate rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700" }, _iaeString(props.sourceName, 120)))),
+    /* @__PURE__ */ React.createElement("div", { className: "mt-3 grid gap-4 md:grid-cols-2" }, /* @__PURE__ */ React.createElement("div", { className: "relative overflow-hidden rounded-xl border border-slate-300 bg-slate-100", style: { aspectRatio: String(aspect) } }, /* @__PURE__ */ React.createElement("img", { src: source, alt: props.previewAlt || _alloW2T("image_editor.ui.preview_of_the_image_being_positioned", "Preview of the image being positioned"), className: "block", style: previewImageStyle }), settings.mode === "crop" && /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", "data-testid": "image-asset-focal-indicator", className: "pointer-events-none absolute inset-0" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-x-0 top-1/3 h-px bg-white/50 shadow-sm" }), /* @__PURE__ */ React.createElement("div", { className: "absolute inset-x-0 top-2/3 h-px bg-white/50 shadow-sm" }), /* @__PURE__ */ React.createElement("div", { className: "absolute inset-y-0 left-1/3 w-px bg-white/50 shadow-sm" }), /* @__PURE__ */ React.createElement("div", { className: "absolute inset-y-0 left-2/3 w-px bg-white/50 shadow-sm" }), /* @__PURE__ */ React.createElement(
       "span",
       {
         className: "absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-fuchsia-700/80 shadow",
         style: { left: settings.focalX + "%", top: settings.focalY + "%" }
       }
-    ))), /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, /* @__PURE__ */ React.createElement("fieldset", { disabled: busy }, /* @__PURE__ */ React.createElement("legend", { className: "text-xs font-black text-slate-800" }, "Image treatment"), /* @__PURE__ */ React.createElement("div", { className: "mt-1 grid gap-2 sm:grid-cols-2" }, /* @__PURE__ */ React.createElement("label", { className: "flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-800" }, /* @__PURE__ */ React.createElement("input", { type: "radio", name: headingRef.current + "-mode", checked: settings.mode === "fit", disabled: busy, onChange: () => patchSettings({ mode: "fit" }), className: "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600" }), "Fit whole image"), /* @__PURE__ */ React.createElement("label", { className: "flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-800" }, /* @__PURE__ */ React.createElement("input", { type: "radio", name: headingRef.current + "-mode", checked: settings.mode === "crop", disabled: busy, onChange: () => patchSettings({ mode: "crop", aspect: "square" }), className: "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600" }), "Crop to frame"))), settings.mode === "crop" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-black text-slate-700" }, "Frame shape", /* @__PURE__ */ React.createElement("select", { value: settings.aspect, disabled: busy, onChange: (event) => patchSettings({ aspect: event.target.value }), className: "mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600" }, Object.keys(IMAGE_ASSET_ASPECTS).map((key) => /* @__PURE__ */ React.createElement("option", { key, value: key }, IMAGE_ASSET_ASPECTS[key].label)))), /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-black text-slate-700" }, "Zoom ", /* @__PURE__ */ React.createElement("output", { className: "font-medium" }, settings.zoom, "%"), /* @__PURE__ */ React.createElement("input", { type: "range", min: "100", max: "250", step: "5", value: settings.zoom, disabled: busy, onChange: (event) => patchSettings({ zoom: event.target.value }), "aria-label": "Image zoom", className: "mt-1 block min-h-11 w-full accent-fuchsia-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 rounded" })), /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-black text-slate-700" }, "Horizontal focus ", /* @__PURE__ */ React.createElement("output", { className: "font-medium" }, settings.focalX, "%"), /* @__PURE__ */ React.createElement("input", { type: "range", min: "0", max: "100", step: "5", value: settings.focalX, disabled: busy, onChange: (event) => patchSettings({ focalX: event.target.value }), "aria-label": "Horizontal image focus", className: "mt-1 block min-h-11 w-full accent-fuchsia-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 rounded" })), /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-black text-slate-700" }, "Vertical focus ", /* @__PURE__ */ React.createElement("output", { className: "font-medium" }, settings.focalY, "%"), /* @__PURE__ */ React.createElement("input", { type: "range", min: "0", max: "100", step: "5", value: settings.focalY, disabled: busy, onChange: (event) => patchSettings({ focalY: event.target.value }), "aria-label": "Vertical image focus", className: "mt-1 block min-h-11 w-full accent-fuchsia-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 rounded" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black text-slate-700 mb-1" }, "Quick focus"), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1.5", role: "group", "aria-label": "Quick focal point presets" }, focalPresets.map((preset) => {
+    ))), /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, /* @__PURE__ */ React.createElement("fieldset", { disabled: busy }, /* @__PURE__ */ React.createElement("legend", { className: "text-xs font-black text-slate-800" }, _alloW2T("image_editor.ui.image_treatment", "Image treatment")), /* @__PURE__ */ React.createElement("div", { className: "mt-1 grid gap-2 sm:grid-cols-2" }, /* @__PURE__ */ React.createElement("label", { className: "flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-800" }, /* @__PURE__ */ React.createElement("input", { type: "radio", name: headingRef.current + "-mode", checked: settings.mode === "fit", disabled: busy, onChange: () => patchSettings({ mode: "fit" }), className: "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600" }), _alloW2T("image_editor.ui.fit_whole_image", "Fit whole image")), /* @__PURE__ */ React.createElement("label", { className: "flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-800" }, /* @__PURE__ */ React.createElement("input", { type: "radio", name: headingRef.current + "-mode", checked: settings.mode === "crop", disabled: busy, onChange: () => patchSettings({ mode: "crop", aspect: "square" }), className: "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600" }), _alloW2T("image_editor.ui.crop_to_frame", "Crop to frame")))), settings.mode === "crop" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-black text-slate-700" }, _alloW2T("image_editor.ui.frame_shape", "Frame shape"), /* @__PURE__ */ React.createElement("select", { value: settings.aspect, disabled: busy, onChange: (event) => patchSettings({ aspect: event.target.value }), className: "mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600" }, Object.keys(IMAGE_ASSET_ASPECTS).map((key) => /* @__PURE__ */ React.createElement("option", { key, value: key }, IMAGE_ASSET_ASPECTS[key].label)))), /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-black text-slate-700" }, _alloW2T("image_editor.ui.zoom", "Zoom"), " ", /* @__PURE__ */ React.createElement("output", { className: "font-medium" }, settings.zoom, "%"), /* @__PURE__ */ React.createElement("input", { type: "range", min: "100", max: "250", step: "5", value: settings.zoom, disabled: busy, onChange: (event) => patchSettings({ zoom: event.target.value }), "aria-label": _alloW2T("image_editor.ui.image_zoom", "Image zoom"), className: "mt-1 block min-h-11 w-full accent-fuchsia-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 rounded" })), /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-black text-slate-700" }, _alloW2T("image_editor.ui.horizontal_focus", "Horizontal focus"), " ", /* @__PURE__ */ React.createElement("output", { className: "font-medium" }, settings.focalX, "%"), /* @__PURE__ */ React.createElement("input", { type: "range", min: "0", max: "100", step: "5", value: settings.focalX, disabled: busy, onChange: (event) => patchSettings({ focalX: event.target.value }), "aria-label": _alloW2T("image_editor.ui.horizontal_image_focus", "Horizontal image focus"), className: "mt-1 block min-h-11 w-full accent-fuchsia-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 rounded" })), /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-black text-slate-700" }, _alloW2T("image_editor.ui.vertical_focus", "Vertical focus"), " ", /* @__PURE__ */ React.createElement("output", { className: "font-medium" }, settings.focalY, "%"), /* @__PURE__ */ React.createElement("input", { type: "range", min: "0", max: "100", step: "5", value: settings.focalY, disabled: busy, onChange: (event) => patchSettings({ focalY: event.target.value }), "aria-label": _alloW2T("image_editor.ui.vertical_image_focus", "Vertical image focus"), className: "mt-1 block min-h-11 w-full accent-fuchsia-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 rounded" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black text-slate-700 mb-1" }, _alloW2T("image_editor.ui.quick_focus", "Quick focus")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1.5", role: "group", "aria-label": _alloW2T("image_editor.ui.quick_focal_point_presets", "Quick focal point presets") }, focalPresets.map((preset) => {
       const active = settings.focalX === preset.focalX && settings.focalY === preset.focalY;
       return /* @__PURE__ */ React.createElement(
         "button",
@@ -531,12 +560,30 @@ function ImageAssetEditor(props) {
         },
         preset.label
       );
-    }))), /* @__PURE__ */ React.createElement("button", { type: "button", disabled: busy, onClick: () => setSettings(normalizeImageAssetSettings({ mode: "crop", aspect: settings.aspect })), className: "min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors motion-reduce:transition-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600" }, "Center and reset zoom")))),
+    }))), /* @__PURE__ */ React.createElement("button", { type: "button", disabled: busy, onClick: () => setSettings(normalizeImageAssetSettings({ mode: "crop", aspect: settings.aspect })), className: "min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors motion-reduce:transition-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600" }, _alloW2T("image_editor.ui.center_and_reset_zoom", "Center and reset zoom"))))),
     error && /* @__PURE__ */ React.createElement("p", { role: "alert", className: "mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-bold text-red-800" }, error),
-    /* @__PURE__ */ React.createElement("div", { className: "mt-4 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: apply, disabled: busy, className: "min-h-11 rounded-xl bg-fuchsia-700 px-4 py-2 text-sm font-black text-white hover:bg-fuchsia-800 transition-colors motion-reduce:transition-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 focus-visible:ring-offset-2" }, busy ? "Preparing image\u2026" : "Use edited image"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => typeof props.onCancel === "function" && props.onCancel(), disabled: busy, className: "min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors motion-reduce:transition-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500" }, "Cancel"))
+    /* @__PURE__ */ React.createElement("div", { className: "mt-4 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: apply, disabled: busy, className: "min-h-11 rounded-xl bg-fuchsia-700 px-4 py-2 text-sm font-black text-white hover:bg-fuchsia-800 transition-colors motion-reduce:transition-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 focus-visible:ring-offset-2" }, busy ? _alloW2T("image_editor.ui.preparing_image", "Preparing image\u2026") : _alloW2T("image_editor.ui.use_edited_image", "Use edited image")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => typeof props.onCancel === "function" && props.onCancel(), disabled: busy, className: "min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors motion-reduce:transition-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500" }, _alloW2T("image_editor.ui.cancel", "Cancel")))
   );
 }
 const RESOURCE_IMAGE_FIELDS = /* @__PURE__ */ new Set(["image", "imageUrl", "iconUrl", "visualImage", "avatarUrl", "portrait", "sceneImage", "leftImageUrl", "rightImageUrl", "coverImage", "backgroundImage", "referenceImage", "imageSrc"]);
+function _riT(tProp, key, fallback, params) {
+  const fn = typeof tProp === "function" ? tProp : typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT : null;
+  let out = null;
+  if (fn) {
+    try {
+      const val = params ? fn(key, params) : fn(key);
+      if (typeof val === "string" && val && val !== key) out = val;
+    } catch (_) {
+    }
+  }
+  if (!out) out = fallback;
+  if (params && typeof out === "string") {
+    Object.keys(params).forEach((k) => {
+      out = out.split("{" + k + "}").join(String(params[k]));
+    });
+  }
+  return out;
+}
 const _riGet = (value, path) => path.reduce((node, key) => node == null ? void 0 : node[key], value);
 function _riSet(value, path, next) {
   if (!path.length) return next;
@@ -553,9 +600,10 @@ function _riImageStamp(image) {
   for (let i = 0; i < image.length; i++) hash = Math.imul(hash ^ image.charCodeAt(i), 16777619);
   return image.length + ":" + (hash >>> 0);
 }
-function resourceImageSlots(resource) {
+function resourceImageSlots(resource, t) {
   if (!resource || typeof resource !== "object") return [];
   const slots = [], seen = /* @__PURE__ */ new Set();
+  const tr = (key, fallback, params) => _riT(t, key, fallback, params);
   const htmlSlots = (html, path) => {
     if (!/<(?:img|figure)\b/i.test(html) || typeof DOMParser === "undefined") return;
     const doc = new DOMParser().parseFromString(html, "text/html");
@@ -563,7 +611,7 @@ function resourceImageSlots(resource) {
     nodes.forEach((node, htmlIndex) => {
       const key = JSON.stringify(path) + ":html:" + htmlIndex;
       const ownerId = node.id || node.parentElement?.id || "html-" + htmlIndex + ":" + _riImageStamp((node.parentElement?.textContent || "").slice(0, 500));
-      slots.push({ key, path, field: "html", htmlIndex, htmlSource: html, ownerId, value: node.getAttribute("src") || "", alt: node.getAttribute("alt") || node.getAttribute("data-allo-alt") || "", label: node.getAttribute("alt") || node.getAttribute("data-allo-alt") || "Document image " + (htmlIndex + 1) });
+      slots.push({ key, path, field: "html", htmlIndex, htmlSource: html, ownerId, value: node.getAttribute("src") || "", alt: node.getAttribute("alt") || node.getAttribute("data-allo-alt") || "", label: node.getAttribute("alt") || node.getAttribute("data-allo-alt") || tr("resource_images.slot_document_image", "Document image {n}", { n: htmlIndex + 1 }) });
     });
   };
   const add = (path, label, altKey) => {
@@ -580,37 +628,37 @@ function resourceImageSlots(resource) {
       path,
       field,
       ownerId,
-      label: label || _riLabel(owner) || "Image " + (slots.length + 1),
+      label: label || _riLabel(owner) || tr("resource_images.slot_image", "Image {n}", { n: slots.length + 1 }),
       value: value || "",
       alt: String(owner?.[altField] || ""),
       altField
     });
   };
-  const entries = (array, path, field, label) => (Array.isArray(array) ? array : []).forEach((entry, i) => {
-    if (entry && typeof entry === "object") add([...path, i, field], _riLabel(entry) || label + " " + (i + 1));
+  const entries = (array, path, field, labelKey, labelFallback) => (Array.isArray(array) ? array : []).forEach((entry, i) => {
+    if (entry && typeof entry === "object") add([...path, i, field], _riLabel(entry) || tr(labelKey, labelFallback + " {n}", { n: i + 1 }));
   });
   const data = resource.data;
-  if (["glossary", "word-sounds"].includes(resource.type)) entries(data, ["data"], "image", "Word");
-  if (resource.type === "word-sounds" && (!Array.isArray(data) || !data.length)) entries(resource.wsPreloadedWords, ["wsPreloadedWords"], "image", "Word");
-  if (["timeline", "concept-sort"].includes(resource.type)) entries(data?.items, ["data", "items"], "image", "Item");
-  if (resource.type === "anchor-chart") entries(data?.sections, ["data", "sections"], "iconUrl", "Section");
-  if (resource.type === "memory-aid") entries(data?.cards, ["data", "cards"], "visualImage", "Memory aid");
-  if (resource.type === "applied-challenge") add(["data", "visual", "image"], "Scenario illustration", "alt");
+  if (["glossary", "word-sounds"].includes(resource.type)) entries(data, ["data"], "image", "resource_images.slot_word", "Word");
+  if (resource.type === "word-sounds" && (!Array.isArray(data) || !data.length)) entries(resource.wsPreloadedWords, ["wsPreloadedWords"], "image", "resource_images.slot_word", "Word");
+  if (["timeline", "concept-sort"].includes(resource.type)) entries(data?.items, ["data", "items"], "image", "resource_images.slot_item", "Item");
+  if (resource.type === "anchor-chart") entries(data?.sections, ["data", "sections"], "iconUrl", "resource_images.slot_section", "Section");
+  if (resource.type === "memory-aid") entries(data?.cards, ["data", "cards"], "visualImage", "resource_images.slot_memory_aid", "Memory aid");
+  if (resource.type === "applied-challenge") add(["data", "visual", "image"], tr("resource_images.slot_scenario_illustration", "Scenario illustration"), "alt");
   if (resource.type === "image") {
-    if (data?.visualPlan?.panels?.length) entries(data.visualPlan.panels, ["data", "visualPlan", "panels"], "imageUrl", "Panel");
-    else add(["data", "imageUrl"], "Lesson image", "altText");
+    if (data?.visualPlan?.panels?.length) entries(data.visualPlan.panels, ["data", "visualPlan", "panels"], "imageUrl", "resource_images.slot_panel", "Panel");
+    else add(["data", "imageUrl"], tr("resource_images.slot_lesson_image", "Lesson image"), "altText");
   }
   if (resource.type === "quiz" && Array.isArray(data?.questions)) data.questions.forEach((q, i) => {
     if (!q || typeof q !== "object") return;
-    add(["data", "questions", i, "imageUrl"], "Question " + (i + 1), "imageAltText");
-    if (Array.isArray(q.options)) q.options.forEach((option, j) => add(["data", "questions", i, "optionImageUrls", j], "Question " + (i + 1) + " \u2014 choice " + (j + 1)));
+    add(["data", "questions", i, "imageUrl"], tr("resource_images.slot_question", "Question {n}", { n: i + 1 }), "imageAltText");
+    if (Array.isArray(q.options)) q.options.forEach((option, j) => add(["data", "questions", i, "optionImageUrls", j], tr("resource_images.slot_question_choice", "Question {n} \u2014 choice {choice}", { n: i + 1, choice: j + 1 })));
   });
   if (resource.type === "adventure") {
-    add(["data", "sceneImage"], "Current scene", "sceneImageAlt");
-    entries(data?.characters, ["data", "characters"], "portrait", "Character");
-    entries(data?.inventory, ["data", "inventory"], "image", "Inventory");
+    add(["data", "sceneImage"], tr("resource_images.slot_current_scene", "Current scene"), "sceneImageAlt");
+    entries(data?.characters, ["data", "characters"], "portrait", "resource_images.slot_character", "Character");
+    entries(data?.inventory, ["data", "inventory"], "image", "resource_images.slot_inventory", "Inventory");
   }
-  if (resource.type === "persona") entries(Array.isArray(data) ? data : data?.characters, Array.isArray(data) ? ["data"] : ["data", "characters"], "avatarUrl", "Character");
+  if (resource.type === "persona") entries(Array.isArray(data) ? data : data?.characters, Array.isArray(data) ? ["data"] : ["data", "characters"], "avatarUrl", "resource_images.slot_character", "Character");
   const visit = (node, path, depth) => {
     if (typeof node === "string") {
       htmlSlots(node, path);
@@ -624,7 +672,7 @@ function resourceImageSlots(resource) {
         if (value && typeof value === "object") visit(value, next, depth + 1);
         else if (!(resource.type === "image" && path.length === 1 && key === "imageUrl" && data?.visualPlan?.panels?.length)) add(next);
       } else if (["images", "optionImageUrls", "answerImageUrls", "evidenceImageUrls"].includes(key) && value && typeof value === "object") {
-        Object.keys(value).forEach((id) => add([...next, Array.isArray(value) ? Number(id) : id], _riLabel(node) || "Image " + id));
+        Object.keys(value).forEach((id) => add([...next, Array.isArray(value) ? Number(id) : id], _riLabel(node) || tr("resource_images.slot_image", "Image {n}", { n: id })));
       } else if (typeof value === "object" || typeof value === "string" && /<(?:img|figure)\b/i.test(value)) visit(value, next, depth + 1);
     });
   };
@@ -715,13 +763,14 @@ function resourceDrawingWhiteboardUrl(loc, token, hostOrigin) {
   url.search = "?imageSlot=" + encodeURIComponent(token) + "&host=" + encodeURIComponent(hostOrigin) + "&v=4";
   return url;
 }
-function openResourceDrawing({ scene, title, onSave, onCancel, onError, onStatus }) {
+function openResourceDrawing({ scene, title, onSave, onCancel, onError, onStatus, t }) {
+  const tr = (key, fallback, params) => _riT(t, key, fallback, params);
   const token = window.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
   const hostOrigin = typeof window.origin === "string" && window.origin || window.location.origin;
   const url = resourceDrawingWhiteboardUrl(window.location, token, hostOrigin), base = url.origin;
   const popup = window.open(url.href, "_blank", "width=1120,height=800");
   if (!popup) {
-    onError?.(new Error("Allow pop-ups for AlloFlow, then choose Draw again."));
+    onError?.(new Error(tr("resource_images.allow_popups", "Allow pop-ups for AlloFlow, then choose Draw again.")));
     return () => {
     };
   }
@@ -746,7 +795,7 @@ function openResourceDrawing({ scene, title, onSave, onCancel, onError, onStatus
       connected = true;
       clearTimeout(connectTimer);
       clearTimeout(slowTimer);
-      onStatus?.("Draw in the Whiteboard, then choose Use drawing.");
+      onStatus?.(tr("resource_images.draw_in_whiteboard", "Draw in the Whiteboard, then choose Use drawing."));
       post({ type: "alloasset-ack", title, scene: validResourceDrawingScene(scene) ? scene : null });
       return;
     }
@@ -759,10 +808,10 @@ function openResourceDrawing({ scene, title, onSave, onCancel, onError, onStatus
     saving = true;
     try {
       const png = normalizeRasterDataUrl(data.png);
-      if (!png || !validResourceDrawingScene(data.scene)) throw Error("The drawing is too large to save as an editable image. Remove large embedded photos and try again.");
+      if (!png || !validResourceDrawingScene(data.scene)) throw Error(tr("resource_images.drawing_too_large", "The drawing is too large to save as an editable image. Remove large embedded photos and try again."));
       const accepted = await onSave({ dataUrl: png, scene: data.scene });
       if (done) return;
-      if (accepted === false) throw Error("This image changed while the drawing was open. Export your drawing or reopen the image slot.");
+      if (accepted === false) throw Error(tr("resource_images.image_changed_while_open", "This image changed while the drawing was open. Export your drawing or reopen the image slot."));
       post({ type: "alloasset-saved" });
       cleanup();
     } catch (error) {
@@ -784,12 +833,12 @@ function openResourceDrawing({ scene, title, onSave, onCancel, onError, onStatus
     }
   }, 700);
   const slowTimer = setTimeout(() => {
-    if (!connected && !done) onStatus?.("Still connecting to the Whiteboard. If it says it has no link back to AlloFlow, choose Export PNG there, then Upload image here.");
+    if (!connected && !done) onStatus?.(tr("resource_images.whiteboard_still_connecting", "Still connecting to the Whiteboard. If it says it has no link back to AlloFlow, choose Export PNG there, then Upload image here."));
   }, 8e3);
   const connectTimer = setTimeout(() => {
     if (!connected && !done) {
       cleanup();
-      onError?.(Error("The Whiteboard could not connect. You can still draw there: choose Export PNG, then Upload image here."));
+      onError?.(Error(tr("resource_images.whiteboard_connect_failed", "The Whiteboard could not connect. You can still draw there: choose Export PNG, then Upload image here.")));
     }
   }, 3e4);
   popup.focus?.();
@@ -804,7 +853,9 @@ function openResourceDrawing({ scene, title, onSave, onCancel, onError, onStatus
     }
   };
 }
-function ResourceImageInput({ label = "Image", value = "", scene, alt = "", disabled = false, onApply }) {
+function ResourceImageInput({ label, value = "", scene, alt = "", disabled = false, onApply, t }) {
+  const tr = (key, fallback, params) => _riT(t, key, fallback, params);
+  const resolvedLabel = label || tr("resource_images.default_label", "Image");
   const [editor, setEditor] = React.useState(null), [description, setDescription] = React.useState(alt);
   const [message, setMessage] = React.useState(""), [isError, setIsError] = React.useState(false), [busy, setBusy] = React.useState(false);
   const alive = React.useRef(true), cancelDrawing = React.useRef(null), trigger = React.useRef(null), openerRef = React.useRef(null);
@@ -838,19 +889,19 @@ function ResourceImageInput({ label = "Image", value = "", scene, alt = "", disa
     if (!alive.current) return accepted !== false;
     if (accepted === false) {
       setIsError(true);
-      setMessage("This image changed. Reopen its controls and try again.");
+      setMessage(tr("resource_images.image_changed_reopen", "This image changed. Reopen its controls and try again."));
       setBusy(false);
       return false;
     }
     setEditor(null);
     setIsError(false);
-    setMessage("Image saved.");
+    setMessage(tr("resource_images.image_saved", "Image saved."));
     setBusy(false);
     restoreOpenerFocus();
     return true;
   };
   const button = "min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-50";
-  return /* @__PURE__ */ React.createElement("section", { className: "rounded-xl border border-slate-300 bg-white p-3 text-slate-900", "data-resource-image-input": true }, /* @__PURE__ */ React.createElement("h4", { className: "mb-2 font-bold" }, label), value && /* @__PURE__ */ React.createElement("img", { src: value, alt: alt || "", className: "mb-3 max-h-40 max-w-full rounded object-contain" }), /* @__PURE__ */ React.createElement("label", { className: "block text-sm" }, "Image description", /* @__PURE__ */ React.createElement("textarea", { value: description, maxLength: 1600, disabled: disabled || busy, onChange: (event) => setDescription(event.target.value), className: "mt-1 block min-h-16 w-full rounded border border-slate-400 p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" })), /* @__PURE__ */ React.createElement("div", { className: "my-2 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement(ImageAssetPicker, { label: "Upload image", disabled, onLoaded: (result) => {
+  return /* @__PURE__ */ React.createElement("section", { className: "rounded-xl border border-slate-300 bg-white p-3 text-slate-900", "data-resource-image-input": true }, /* @__PURE__ */ React.createElement("h4", { className: "mb-2 font-bold" }, resolvedLabel), value && /* @__PURE__ */ React.createElement("img", { src: value, alt: alt || "", className: "mb-3 max-h-40 max-w-full rounded object-contain" }), /* @__PURE__ */ React.createElement("label", { className: "block text-sm" }, tr("resource_images.image_description_label", "Image description"), /* @__PURE__ */ React.createElement("textarea", { value: description, maxLength: 1600, disabled: disabled || busy, onChange: (event) => setDescription(event.target.value), className: "mt-1 block min-h-16 w-full rounded border border-slate-400 p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" })), /* @__PURE__ */ React.createElement("div", { className: "my-2 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement(ImageAssetPicker, { label: tr("resource_images.upload_image", "Upload image"), disabled, onLoaded: (result) => {
     cancelDrawing.current?.();
     cancelDrawing.current = null;
     if (typeof document !== "undefined" && document.activeElement && document.activeElement !== document.body && document.activeElement !== document.documentElement) {
@@ -868,16 +919,17 @@ function ResourceImageInput({ label = "Image", value = "", scene, alt = "", disa
     openerRef.current = trigger.current;
     setBusy(true);
     setIsError(false);
-    setMessage("Draw in the Whiteboard, then choose Use drawing.");
+    setMessage(tr("resource_images.draw_in_whiteboard", "Draw in the Whiteboard, then choose Use drawing."));
     cancelDrawing.current = openResourceDrawing({
       scene,
-      title: label,
+      title: resolvedLabel,
+      t,
       onSave: finish,
       onCancel: () => {
         if (alive.current) {
           setBusy(false);
           setIsError(false);
-          setMessage("Drawing closed.");
+          setMessage(tr("resource_images.drawing_closed", "Drawing closed."));
           restoreOpenerFocus();
         }
       },
@@ -895,35 +947,36 @@ function ResourceImageInput({ label = "Image", value = "", scene, alt = "", disa
         }
       }
     });
-  } }, scene ? "Edit drawing" : "Draw with Excalidraw"), value && /* @__PURE__ */ React.createElement("button", { type: "button", className: button, disabled: disabled || busy, onClick: () => {
+  } }, scene ? tr("resource_images.edit_drawing", "Edit drawing") : tr("resource_images.draw_with_excalidraw", "Draw with Excalidraw")), value && /* @__PURE__ */ React.createElement("button", { type: "button", className: button, disabled: disabled || busy, onClick: () => {
     setBusy(true);
     setIsError(false);
     finish({ dataUrl: value, scene }).catch((error) => {
       if (alive.current) {
         setBusy(false);
         setIsError(true);
-        setMessage(error?.message || "The image description could not be saved.");
+        setMessage(error?.message || tr("resource_images.description_save_failed", "The image description could not be saved."));
       }
     });
-  } }, "Save description")), editor && /* @__PURE__ */ React.createElement(ImageAssetEditor, { sourceDataUrl: editor.dataUrl, onApply: (result) => finish(result).catch((error) => {
+  } }, tr("resource_images.save_description", "Save description"))), editor && /* @__PURE__ */ React.createElement(ImageAssetEditor, { sourceDataUrl: editor.dataUrl, onApply: (result) => finish(result).catch((error) => {
     if (alive.current) {
       setIsError(true);
-      setMessage(error?.message || "The image could not be saved.");
+      setMessage(error?.message || tr("resource_images.image_save_failed", "The image could not be saved."));
     }
   }), onCancel: () => {
     setEditor(null);
     restoreOpenerFocus();
   } }), /* @__PURE__ */ React.createElement("p", { className: isError ? "text-sm font-semibold text-red-700" : "text-sm text-slate-700", role: isError ? "alert" : "status" }, message));
 }
-function ResourceImagesPanel({ resource, onUpdateResource, disabled = false, instanceId = "" }) {
+function ResourceImagesPanel({ resource, onUpdateResource, disabled = false, instanceId = "", t }) {
+  const tr = (key, fallback, params) => _riT(t, key, fallback, params);
   const [open, setOpen] = React.useState(false);
   const current = React.useRef(resource);
   current.current = resource;
-  const slots = resourceImageSlots(resource);
+  const slots = resourceImageSlots(resource, t);
   const [enabled, setEnabled] = React.useState(() => typeof window !== "undefined" && window.AlloImageGeneration?.isEnabled ? window.AlloImageGeneration.isEnabled() : false);
   React.useEffect(() => typeof window !== "undefined" && typeof window.AlloImageGeneration?.subscribe === "function" ? window.AlloImageGeneration.subscribe(setEnabled) : void 0, []);
   if (!slots.length) return null;
-  return /* @__PURE__ */ React.createElement("div", { className: "no-print mb-4 rounded-xl border border-slate-300 bg-slate-50 p-3 text-slate-900", "data-resource-images": true }, /* @__PURE__ */ React.createElement("button", { type: "button", "aria-expanded": open, onClick: () => setOpen(!open), className: "min-h-11 rounded px-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" }, "Resource images (", slots.length, ") \u2014 upload or draw"), !enabled && /* @__PURE__ */ React.createElement("p", { className: "px-2 text-sm text-slate-600" }, "AI image generation is off. Add your own images below."), open && /* @__PURE__ */ React.createElement("div", { className: "mt-3 grid gap-3 sm:grid-cols-2" }, slots.map((slot) => {
+  return /* @__PURE__ */ React.createElement("div", { className: "no-print mb-4 rounded-xl border border-slate-300 bg-slate-50 p-3 text-slate-900", "data-resource-images": true }, /* @__PURE__ */ React.createElement("button", { type: "button", "aria-expanded": open, onClick: () => setOpen(!open), className: "min-h-11 rounded px-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" }, tr("resource_images.panel_toggle", "Resource images ({count}) \u2014 upload or draw", { count: slots.length })), !enabled && /* @__PURE__ */ React.createElement("p", { className: "px-2 text-sm text-slate-600" }, tr("resource_images.ai_off_note", "AI image generation is off. Add your own images below.")), open && /* @__PURE__ */ React.createElement("div", { className: "mt-3 grid gap-3 sm:grid-cols-2" }, slots.map((slot) => {
     const saved = resource.imageAssets?.[slot.key];
     const ownsSaved = saved?.imageStamp === _riImageStamp(slot.value) && saved?.ownerId === slot.ownerId;
     const scene = ownsSaved ? saved.scene : resource.type === "image" && slot.path.length === 2 ? resource.data?.whiteboardScene : null;
@@ -936,8 +989,9 @@ function ResourceImagesPanel({ resource, onUpdateResource, disabled = false, ins
         alt: ownsSaved ? saved.alt : slot.alt,
         scene,
         disabled,
+        t,
         onApply: (result) => {
-          const live = resourceImageSlots(current.current).find((item) => item.key === slot.key);
+          const live = resourceImageSlots(current.current, t).find((item) => item.key === slot.key);
           if (!live || live.value !== slot.value || live.ownerId !== slot.ownerId) return false;
           if (slot.field === "html" && live.htmlSource !== slot.htmlSource) return false;
           return onUpdateResource(resource.id, (previous) => replaceResourceImage(previous, slot, result), { instanceId });

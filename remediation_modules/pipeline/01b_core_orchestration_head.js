@@ -5440,7 +5440,7 @@ var createDocPipeline = function(deps) {
         const _fd = _fs.length ? ': ' + _fs.join(', ')
           : (_fabJ.lowGrounding ? ' (only ' + Math.round(_fabJ.tokenRecall * 100) + '% of output words trace to the source, ' + _fabJ.wordCountRatio + '× size)' : '');
         warnLog(`[aiFixChunked:${label}] [Hallucination] remediation may have ADDED content not in the source` + _fd + ' — review before distributing.');
-        if (typeof addToast === 'function') addToast('⚠ AI remediation may have added content not in the source' + _fd + '. Review the Diff panel before distributing.', 'warning');
+        if (typeof addToast === 'function') addToast(_alloW2T("doc_pipeline.ui.ai_remediation_may_have_added_content", "⚠ AI remediation may have added content not in the source") + _fd + _alloW2T("doc_pipeline.ui.review_the_diff_panel_before_distributing", ". Review the Diff panel before distributing."), 'warning');
       }
     } catch (_) {}
     return _out;

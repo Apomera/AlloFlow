@@ -913,7 +913,7 @@
         // checkpoints. The quota-pause toast promised "use Resume", so the cleanup
         // must say why the banner never appeared instead of staying silent.
         await _clearActiveBatch(batchId);
-        try { if (typeof addToast === 'function') addToast('A saved batch checkpoint from an earlier AlloFlow version was cleared (the remediation pipeline was updated since it was saved). Files from that batch need to be re-added.', 'info'); } catch (_) {}
+        try { if (typeof addToast === 'function') addToast(_alloW2T("doc_pipeline.ui.a_saved_batch_checkpoint_from_an", "A saved batch checkpoint from an earlier AlloFlow version was cleared (the remediation pipeline was updated since it was saved). Files from that batch need to be re-added."), 'info'); } catch (_) {}
         return null;
       }
       const statusInfo = await _readBatchStatusForFiles(filesRec, { throwOnError: strict });
@@ -1467,7 +1467,7 @@
           const cachedForDocument = { ...cached, documentDigest: _runDocumentDigest, _fromAuditCache: true, _auditCachedAt: (_cachedRec.savedAt || null) };
           warnLog(`[PDF Audit] Cache hit (keyChars=${_cacheKey.length}) — skipping ${_auditorCount} audit calls`);
           if (_auditUiCurrent()) {
-            addToast && addToast('♿ Audit loaded from cache (identical document seen recently)', 'info');
+            addToast && addToast(_alloW2T("doc_pipeline.ui.audit_loaded_from_cache_identical_document", "♿ Audit loaded from cache (identical document seen recently)"), 'info');
             setPdfAuditResult(cachedForDocument);
           } else {
             // (2026-08-15, field report ×2: "the modal just doesn't appear on the first try")
@@ -1584,7 +1584,7 @@
         _invalidImage: true,
       };
       _publishAuditUi(() => setPdfAuditResult(unsupportedImage)); _finishAuditUi();
-      if (_auditUiCurrent() && addToast) addToast('Use a valid PNG, JPEG, or WebP image for remediation.', 'error');
+      if (_auditUiCurrent() && addToast) addToast(_alloW2T("doc_pipeline.ui.use_a_valid_png_jpeg_or", "Use a valid PNG, JPEG, or WebP image for remediation."), 'error');
       return _auditCancelled() ? null : unsupportedImage;
     }
     const _isZipContainer = typeof base64Data === 'string' && base64Data.slice(0, 5) === 'UEsDB';
@@ -1683,7 +1683,7 @@
         if (_cacheKey) { try { _writeAuditCache(_cacheKey, result); } catch (_) {} }
         if (_auditUiCurrent()) {
           setPdfAuditResult(result);
-          addToast && addToast(`📝 ${_officeKind.toUpperCase()} audited deterministically (axe-core on extracted text)${_mediaAll.length ? ` — ${_mediaAll.filter(m => !m.skipped).length} embedded image(s) preserved${_mediaAll.some(m => m.skipped) ? ` (${_mediaAll.filter(m => m.skipped).length} kept as descriptions only)` : ''}` : ''} — full AI verification runs during Fix & Verify.`, 'info');
+          addToast && addToast(_alloW2T("doc_pipeline.ui.audited_deterministically_axe_core_on_extrac", "📝 {v1} audited deterministically (axe-core on extracted text){v2} — full AI verification runs during Fix & Verify.", { v1: _officeKind.toUpperCase(), v2: _mediaAll.length ? ` — ${_mediaAll.filter(m => !m.skipped).length} embedded image(s) preserved${_mediaAll.some(m => m.skipped) ? ` (${_mediaAll.filter(m => m.skipped).length} kept as descriptions only)` : ''}` : '' }), 'info');
         }
         _finishAuditUi();
         return _auditCancelled() ? null : result;
@@ -1705,14 +1705,14 @@
         const _notPdf = { documentDigest: _runDocumentDigest, score: -1, summary: 'This file isn’t a valid PDF — its contents don’t start with %PDF (it may be a renamed image, or a corrupted/incomplete file). Re-export it as a PDF and try again.', critical: [], serious: [], moderate: [], minor: [], passes: [], _notPdf: true };
         _publishAuditUi(() => setPdfAuditResult(_notPdf)); _finishAuditUi();
         if (_auditUiCurrent()) {
-        if (addToast) addToast('⚠ This file isn’t a valid PDF (no %PDF header found) — re-export it as a PDF and try again.', 'error');
+        if (addToast) addToast(_alloW2T("doc_pipeline.ui.this_file_isnt_a_valid_pdf", "⚠ This file isn’t a valid PDF (no %PDF header found) — re-export it as a PDF and try again."), 'error');
         }
         return _auditCancelled() ? null : _notPdf;
       }
     } catch (_magicErr) { /* base64 decode hiccup — fail OPEN; the normal path will surface any real error */ }
 
     if (_auditUiCurrent()) {
-    if (!_skipUi) addToast && addToast(`♿ Auditing document (${dataSizeKB > 1024 ? (dataSizeKB / 1024).toFixed(1) + 'MB' : dataSizeKB + 'KB'}) — typically ${estTime}`, 'info');
+    if (!_skipUi) addToast && addToast(_alloW2T("doc_pipeline.ui.auditing_document_typically", "♿ Auditing document ({v1}) — typically {v2}", { v1: dataSizeKB > 1024 ? (dataSizeKB / 1024).toFixed(1) + 'MB' : dataSizeKB + 'KB', v2: estTime }), 'info');
     }
     try {
       // ── Tier 8: pre-extract PDF tag structure (cheap; null when untagged) ──
@@ -1891,7 +1891,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
         if (_cancelAuditNow()) return null;
         warnLog(`[PDF Audit] ${_chunkFirstReason === 'image-heavy' ? 'Image-heavy document' : 'Large document'} (~${dataSizeKB}KB${_chunkFirstReason === 'image-heavy' ? ', scanned or picture pages' : ''}) — auditing in page slices from the start (${_chunkFirstReason === 'image-heavy' ? 'a whole-document pass would send every page image to each auditor' : 'a whole-document pass would exceed the Vision model'}).`);
         if (_auditUiCurrent()) {
-        if (!_skipUi) addToast && addToast('📄 Large PDF — auditing in page slices…', 'info');
+        if (!_skipUi) addToast && addToast(_alloW2T("doc_pipeline.ui.large_pdf_auditing_in_page_slices", "📄 Large PDF — auditing in page slices…"), 'info');
         }
         _publishAuditStage('slices', 'Large document — auditing in page slices…');
         const _slicedFirst = await _auditPdfInSlices(base64Data, auditPrompt, _auditCancelled, _auditPageRange, _auditSignal, _structTree).catch((e) => { warnLog('[PDF Audit] Sliced audit failed: ' + (e && e.message)); return null; });
@@ -1915,7 +1915,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
         _publishAuditStage('retry', 'Re-running ' + shortfall + ' review pass(es) that did not return (round ' + retryRound + ')…', { round: retryRound, shortfall });
         warnLog(`[PDF Audit] Round ${retryRound}: ${parsedAudits.length}/${numAuditors} completed. Retrying ${shortfall}...`);
         if (_auditUiCurrent()) {
-        addToast && addToast(`Audit pass ${parsedAudits.length}/${numAuditors} — retrying ${shortfall} (round ${retryRound})...`, 'info');
+        addToast && addToast(_alloW2T("doc_pipeline.ui.audit_pass_retrying_round", "Audit pass {v1}/{v2} — retrying {v3} (round {v4})...", { v1: parsedAudits.length, v2: numAuditors, v3: shortfall, v4: retryRound }), 'info');
         }
         // Delay between retry rounds to avoid rate limiting
         if (retryRound > 1) await new Promise(r => setTimeout(r, 1000 * retryRound));
@@ -1939,7 +1939,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
       }
       if (parsedAudits.length < numAuditors && parsedAudits.length > 0) {
         if (_auditUiCurrent()) {
-        addToast(`⚠️ ${parsedAudits.length}/${numAuditors} audit passes completed after ${MAX_RETRY_ROUNDS} retry rounds`, 'info');
+        addToast(_alloW2T("doc_pipeline.ui.audit_passes_completed_after_retry_rounds", "⚠️ {v1}/{v2} audit passes completed after {v3} retry rounds", { v1: parsedAudits.length, v2: numAuditors, v3: MAX_RETRY_ROUNDS }), 'info');
         }
       }
       } // ── end whole-document audit path ──
@@ -1950,7 +1950,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
       if (!_auditCancelled() && parsedAudits.length === 0 && !_auditedViaSlices && _sliceCapable) {
         warnLog('[PDF Audit] Whole-document audit returned nothing — falling back to a page-slice audit.');
         if (_auditUiCurrent()) {
-        if (!_skipUi) addToast && addToast('📄 Switching to a page-slice audit…', 'info');
+        if (!_skipUi) addToast && addToast(_alloW2T("doc_pipeline.ui.switching_to_a_page_slice_audit", "📄 Switching to a page-slice audit…"), 'info');
         }
         const _slicedFallback = await _auditPdfInSlices(base64Data, auditPrompt, _auditCancelled, _auditPageRange, _auditSignal, _structTree).catch(() => null);
         if (_slicedFallback) { parsedAudits = [_slicedFallback]; _auditedViaSlices = true; }
@@ -2005,7 +2005,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
         warnLog(`[PDF Audit] Adaptive: adding ${additionalCount} auditor(s) due to ${reason}`);
         _publishAuditStage('escalate', 'Scores disagree — adding ' + additionalCount + ' more review pass(es)…', { added: additionalCount });
         if (_auditUiCurrent()) {
-        addToast && addToast(`Adding ${additionalCount} extra audit(s) — ${reason}`, 'info');
+        addToast && addToast(_alloW2T("doc_pipeline.ui.adding_extra_audit_s", "Adding {v1} extra audit(s) — {v2}", { v1: additionalCount, v2: reason }), 'info');
         }
         const extraVariants = allVariants.slice(parsedAudits.length, parsedAudits.length + additionalCount);
         const extraResults = await Promise.all(extraVariants.map(p => callGeminiVision(p, base64Data, _auditMimeType, { signal: _auditSignal }).catch(() => null)));
@@ -2562,7 +2562,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
       _busyError.name = 'RemediationAlreadyRunningError';
       _busyError.isAlreadyRunning = true;
       warnLog('[Batch] Start refused: a single-file remediation still owns the pipeline. Running both would cross-stamp their run identities and let either one abort the other\'s API calls.');
-      try { if (typeof addToast === 'function') addToast('A remediation is already running. Wait for it to finish before starting a batch.', 'info'); } catch (_) {}
+      try { if (typeof addToast === 'function') addToast(_alloW2T("doc_pipeline.ui.a_remediation_is_already_running_wait", "A remediation is already running. Wait for it to finish before starting a batch."), 'info'); } catch (_) {}
       throw _busyError;
     }
     const _batchGeneration = ++_batchRunGeneration;
@@ -3216,17 +3216,17 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
       ? 'Remaining files stay queued in THIS TAB only; the resume checkpoint could not be kept, so closing the tab loses them.'
       : null;
     if (_quotaStopped) {
-      addToast(`\u23f8 Batch paused at the AI quota: ${done.length}/${queue.length} PDFs remediated${_failList}. ${_queuedTail || 'Remaining files stay queued \u2014 use Resume after the quota resets.'}`, 'warning');
+      addToast(_alloW2T("doc_pipeline.ui.batch_paused_at_the_ai_quota", "⏸ Batch paused at the AI quota: {v1}/{v2} PDFs remediated{v3}. {v4}", { v1: done.length, v2: queue.length, v3: _failList, v4: _queuedTail || 'Remaining files stay queued \u2014 use Resume after the quota resets.' }), 'warning');
     } else if (_aborted) {
-      addToast(`\u23f9 Batch stopped: ${done.length}/${queue.length} processed${_failList}. ${_queuedTail || 'Remaining files stay queued.'}`, 'warning');
+      addToast(_alloW2T("doc_pipeline.ui.batch_stopped_processed", "⏹ Batch stopped: {v1}/{v2} processed{v3}. {v4}", { v1: done.length, v2: queue.length, v3: _failList, v4: _queuedTail || 'Remaining files stay queued.' }), 'warning');
     } else if (_batchHandoffStopped) {
-      addToast(`Batch paused safely: a timed-out file is still shutting down. ${done.length}/${queue.length} processed${_failList}. ${_queuedTail || 'Remaining files stay queued for Resume.'}`, 'warning');
+      addToast(_alloW2T("doc_pipeline.ui.batch_paused_safely_a_timed_out", "Batch paused safely: a timed-out file is still shutting down. {v1}/{v2} processed{v3}. {v4}", { v1: done.length, v2: queue.length, v3: _failList, v4: _queuedTail || 'Remaining files stay queued for Resume.' }), 'warning');
     } else if (pending.length > 0) {
-      addToast(`Selected files finished: ${done.length}/${queue.length} processed${_failList}. ${pending.length} file(s) remain queued for Resume.`, 'info');
+      addToast(_alloW2T("doc_pipeline.ui.selected_files_finished_processed_file_s", "Selected files finished: {v1}/{v2} processed{v3}. {v4} file(s) remain queued for Resume.", { v1: done.length, v2: queue.length, v3: _failList, v4: pending.length }), 'info');
     } else {
       const _verifiedDone = done.filter(_batchFullyVerified).length; // deep dive 2026-07-27: same rule as the summary above
       const _reviewDone = done.length - _verifiedDone;
-      addToast(`Batch complete: ${done.length}/${queue.length} PDFs processed · ${_verifiedDone} fully verified${_reviewDone > 0 ? ` · ${_reviewDone} require review` : ''} (avg +${(function(){ var _v = done.filter(q => q.result && q.result.afterScore != null && q.result.beforeScore != null); return _v.length ? Math.round(_v.reduce((s, q) => s + (q.result.afterScore - q.result.beforeScore), 0) / _v.length) : 0; })()} points)${_failList}`, (failed.length > 0 || _reviewDone > 0) ? 'warning' : 'success');
+      addToast(_alloW2T("doc_pipeline.ui.batch_complete_pdfs_processed_fully_verified", "Batch complete: {v1}/{v2} PDFs processed · {v3} fully verified{v4} (avg +{v5} points){v6}", { v1: done.length, v2: queue.length, v3: _verifiedDone, v4: _reviewDone > 0 ? ` · ${_reviewDone} require review` : '', v5: (function(){ var _v = done.filter(q => q.result && q.result.afterScore != null && q.result.beforeScore != null); return _v.length ? Math.round(_v.reduce((s, q) => s + (q.result.afterScore - q.result.beforeScore), 0) / _v.length) : 0; })(), v6: _failList }), (failed.length > 0 || _reviewDone > 0) ? 'warning' : 'success');
     }
     // Audio: triumphant chord ONLY on a genuine full completion (not a quota pause or a user abort).
     if (_batchRunIsCurrent() && !_quotaStopped && !_aborted && !_batchHandoffStopped && pending.length === 0) {
@@ -3259,7 +3259,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
         failedFiles: _fatalFailed.map(q => ({ fileName: q.fileName, error: q.error || 'unknown error' })),
         totalElapsed: Math.round((Date.now() - startTime) / 1000),
       });
-      addToast('Batch interrupted by an unexpected error. Completed files were kept and pending files can be resumed.', 'error');
+      addToast(_alloW2T("doc_pipeline.ui.batch_interrupted_by_an_unexpected_error", "Batch interrupted by an unexpected error. Completed files were kept and pending files can be resumed."), 'error');
     } finally {
       if (_batchRunIsCurrent()) {
         setPdfBatchProcessing(false);
@@ -3510,8 +3510,8 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
         files: _payloadFiles,
       });
       if (!_saveRes || _saveRes.canceled) return;
-      if (_saveRes.error) { addToast('Save failed: ' + _saveRes.error, 'error'); return; }
-      addToast(`\ud83d\udcc1 Saved ${_saveRes.saved} file(s) to ${_saveRes.folder}` + (_taggedCount > 0 ? ` (incl. ${_taggedCount} tagged PDF)` : '') + (_taggedCount < results.length ? ' \u2014 see the Tagged PDF column in the CSV for files that were skipped or excluded.' : '.'), 'success');
+      if (_saveRes.error) { addToast((_alloW2T("doc_pipeline.ui.save_failed", "Save failed:") + " ") + _saveRes.error, 'error'); return; }
+      addToast(_alloW2T("doc_pipeline.ui.saved_file_s_to", "📁 Saved {v1} file(s) to {v2}", { v1: _saveRes.saved, v2: _saveRes.folder }) + (_taggedCount > 0 ? (" " + _alloW2T("doc_pipeline.ui.incl_tagged_pdf", "(incl. {v1} tagged PDF)", { v1: _taggedCount })) : '') + (_taggedCount < results.length ? (" " + _alloW2T("doc_pipeline.ui.see_the_tagged_pdf_column_in", "— see the Tagged PDF column in the CSV for files that were skipped or excluded.")) : '.'), 'success');
       try { window.alloAPI.remediation.revealPath && window.alloAPI.remediation.revealPath(_saveRes.folder); } catch (_) {}
     } else {
     const blob = await zip.generateAsync({ type: 'blob' });
@@ -3520,7 +3520,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
     a.href = url;
     a.download = `alloflow_batch_remediation_${new Date().toISOString().slice(0,10)}.zip`;
     try { document.body.appendChild(a); a.click(); } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000); }
-    addToast(`\ud83d\udce6 Downloaded ZIP: ${results.length} processed file(s)` + (_taggedCount > 0 ? `, ${_taggedCount} tagged PDF(s)` : '') + ' + reports' + (_taggedCount < results.length ? ' \u2014 see the Tagged PDF column in the CSV for files that were skipped or excluded.' : '.'), 'success');
+    addToast(_alloW2T("doc_pipeline.ui.downloaded_zip_processed_file_s", "📦 Downloaded ZIP: {v1} processed file(s)", { v1: results.length }) + (_taggedCount > 0 ? _alloW2T("doc_pipeline.ui.tagged_pdf_s", ", {v1} tagged PDF(s)", { v1: _taggedCount }) : '') + (" " + _alloW2T("doc_pipeline.ui.reports", "+ reports")) + (_taggedCount < results.length ? (" " + _alloW2T("doc_pipeline.ui.see_the_tagged_pdf_column_in", "— see the Tagged PDF column in the CSV for files that were skipped or excluded.")) : '.'), 'success');
     }
     // C5 (deep dive 2026-07-01 \u2192 fixed 2026-07-02): files whose tagged PDF was EXCLUDED
     // (failed verification) or failed to generate used to be disclosed only as a CSV notes
@@ -3531,7 +3531,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
         .filter(x => /^(EXCLUDED|failed|typeset failed)/.test(x.note));
       if (_noTagged.length > 0) {
         const _names = _noTagged.slice(0, 3).map(x => x.name).join(', ') + (_noTagged.length > 3 ? ` +${_noTagged.length - 3} more` : '');
-        addToast(`\u26a0 ${_noTagged.length} file${_noTagged.length === 1 ? ' has' : 's have'} NO tagged PDF in the ZIP (${_names}) \u2014 their HTML versions are included; the CSV's Tagged PDF column explains each.`, 'warning');
+        addToast(_alloW2T("doc_pipeline.ui.file_no_tagged_pdf_in_the", "⚠ {v1} file{v2} NO tagged PDF in the ZIP ({v3}) — their HTML versions are included; the CSV's Tagged PDF column explains each.", { v1: _noTagged.length, v2: _noTagged.length === 1 ? ' has' : 's have', v3: _names }), 'warning');
       }
     } catch (_) {}
     } finally { _batchZipRunning = false; } // #13: release the export lock on EVERY exit
@@ -3596,7 +3596,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
     const a = document.createElement('a'); a.href = url; a.download = `experiment_${fileName.replace(/\.pdf$/i, '')}_${numRuns}runs.json`;
     try { document.body.appendChild(a); a.click(); } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000); }
     setPdfBatchProcessing(false); setPdfBatchStep('');
-    addToast(`Experiment: ${n} runs, after=${Math.round(mean)}+/-${sd.toFixed(1)} (SEM=${sem.toFixed(1)}, CV=${cv}%, range=${range})`, 'success');
+    addToast(_alloW2T("doc_pipeline.ui.experiment_runs_after_sem_cv_range", "Experiment: {v1} runs, after={v2}+/-{v3} (SEM={v4}, CV={v5}%, range={v6})", { v1: n, v2: Math.round(mean), v3: sd.toFixed(1), v4: sem.toFixed(1), v5: cv, v6: range }), 'success');
     return stats;
   };
 
@@ -3655,7 +3655,7 @@ Return ONLY the extracted text.`;
       // Large PDF chunking (>5MB) or if audit found many pages
       if (_file && _file.size > 5 * 1024 * 1024) {
         const sizeMB = (_file.size / (1024 * 1024)).toFixed(1);
-        addToast(`Processing ${sizeMB}MB PDF in sections...`, 'info');
+        addToast(_alloW2T("doc_pipeline.ui.processing_mb_pdf_in_sections", "Processing {v1}MB PDF in sections...", { v1: sizeMB }), 'info');
         const sectionPrompts = [
           `You are an OCR expert. Extract all text from the FIRST HALF of this document. Preserve structure using markdown. Describe images in [brackets]. Preserve tables as markdown. Return ONLY the text.`,
           `You are an OCR expert. Extract all text from the SECOND HALF of this document. Preserve structure using markdown. Describe images in [brackets]. Preserve tables as markdown. Return ONLY the text.`
@@ -3699,9 +3699,9 @@ Return ONLY JSON: {"quality": N, "issues": "description or null", "missingConten
             // warn regardless of the numeric score.
             const _missing = verification.missingContent === true;
             if (verification.quality < 6 || _missing) {
-              addToast(`⚠ Extraction: AI self-rated ${verification.quality}/10 on a sample${_missing ? ' and flagged possibly MISSING content' : ''}. ${verification.issues || 'Review against the original before distributing.'}`, 'warning');
+              addToast(_alloW2T("doc_pipeline.ui.extraction_ai_self_rated_10_on", "⚠ Extraction: AI self-rated {v1}/10 on a sample{v2}. {v3}", { v1: verification.quality, v2: _missing ? ' and flagged possibly MISSING content' : '', v3: verification.issues || 'Review against the original before distributing.' }), 'warning');
             } else {
-              addToast(`Extraction: AI self-rated ${verification.quality}/10 (sampled)`, 'info');
+              addToast(_alloW2T("doc_pipeline.ui.extraction_ai_self_rated_10_sampled", "Extraction: AI self-rated {v1}/10 (sampled)", { v1: verification.quality }), 'info');
             }
           } catch (parseErr) { /* verification parsing failed — non-critical */ }
         } catch (verifyErr) {
@@ -3731,7 +3731,7 @@ If there are no significant images, return: {"images": [], "totalImages": 0}`,
               const imgDescs = imageInfo.images.filter(i => i.educational).map(i => `[Image: ${i.description}]`).join('\n');
               if (imgDescs) {
                 extractedText += '\n\n## Images Described\n' + imgDescs;
-                addToast(`Found ${imageInfo.totalImages} images — descriptions added to source text`, 'info');
+                addToast(_alloW2T("doc_pipeline.ui.found_images_descriptions_added_to_source", "Found {v1} images — descriptions added to source text", { v1: imageInfo.totalImages }), 'info');
               }
             }
           } catch (imgParseErr) { /* image extraction parsing failed — non-critical */ }
@@ -3746,7 +3746,7 @@ If there are no significant images, return: {"images": [], "totalImages": 0}`,
       addToast(__t("toasts.pdf_prepared_for_review", "PDF content prepared. Review the report before sharing."), 'success');
     } catch (err) {
       warnLog('[PDF Transform] Failed:', err);
-      setError('PDF extraction failed. Try copying and pasting the text directly.');
+      setError(_alloW2T("doc_pipeline.ui.pdf_extraction_failed_try_copying_and", "PDF extraction failed. Try copying and pasting the text directly."));
     }
     setIsExtracting(false);
   };

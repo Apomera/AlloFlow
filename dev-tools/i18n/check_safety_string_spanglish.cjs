@@ -72,7 +72,7 @@ const ALLOWLIST = new Set(
     'alloflow', 'gemini', 'firebase', 'chrome', 'edge', 'safari', 'kindle', 'canvas', 'schoology',
     'chromebook', 'github', 'wikipedia',
     // standard tech loanwords commonly kept across languages
-    'browser', 'clipboard', 'popup', 'url', 'html', 'json', 'csv', 'pdf', 'png', 'svg', 'ocr', 'api',
+    'browser', 'clipboard', 'popup', 'url', 'html', 'json', 'csv', 'pdf', 'png', 'jpeg', 'gif', 'webp', 'avif', 'svg', 'ocr', 'api',
     'encryption', 'crypto', 'module', 'microphone', 'submission', 'token', 'tokens', 'data', 'clip',
     'tab', 'cache', 'app', 'web', 'epub', 'markdown', 'ai', 'wcag', 'aria', 'ada', 'iep',
     // AlloFlow feature-name nouns used as proper nouns (translated context around them)

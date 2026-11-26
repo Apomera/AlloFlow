@@ -1,3 +1,16 @@
+var _alloW2PropT = null;
+function _alloW2T(key, fallback, params) {
+  var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
 // view_renderers_source.jsx — Phase G.2 of CDN modularization.
 // renderFormattedText + renderOutlineContent + renderInteractiveMap
 // extracted from AlloFlowANTI.txt 2026-04-25.
@@ -106,7 +119,7 @@ const _alloRuntimeAiAvailable = () => {
   try { return typeof window.callGemini === 'function' && _alloAiUsableKind('text', window.callGemini); } catch (_) { return false; }
 };
 
-const renderFormattedText = (text, enableGlossary = true, isDarkBg = false, deps) => {
+const renderFormattedText = (text, enableGlossary = true, isDarkBg = false, deps) => { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
   const { sanitizeTruncatedCitations, warnLog, SimpleBarChart, SimpleDonutChart, formatInlineText, normalizeResourceLinks, t } = deps;
   const _t = t || ((k) => null);
   try { if (window._DEBUG_VIEW_RENDERERS) console.log("[ViewRenderers] renderFormattedText fired"); } catch(_) {}
@@ -491,7 +504,7 @@ const _downloadOrganizerBlob = (blob, filename) => {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
-const FlowTopologyBoard = ({ branches, t, isEditingOutline, handleOutlineChange, leveledTextLanguage, topicTitle }) => {
+const FlowTopologyBoard = ({ branches, t, isEditingOutline, handleOutlineChange, leveledTextLanguage, topicTitle }) => { if (typeof t === 'function') _alloW2PropT = t; 
   const viewportRef = React.useRef(null);
   const boardRef = React.useRef(null);
   const nodeRefs = React.useRef({});
@@ -1049,7 +1062,7 @@ const useOrganizerInbox = (request, scope) => {
   return { ...(state.scope === scope ? state : { scope, records: [], error: '', loading: true }), refresh };
 };
 const organizerReviewText = (t, key, fallback) => organizerTranslate(t, 'organizer_reflection.' + key, fallback);
-const OrganizerFeedbackEditor = ({ record, request, onSaved, t, draftStore, draftKey }) => {
+const OrganizerFeedbackEditor = ({ record, request, onSaved, t, draftStore, draftKey }) => { if (typeof t === 'function') _alloW2PropT = t; 
   const tr = (key, fallback) => organizerReviewText(t, key, fallback);
   const cachedDraft = draftStore?.get(draftKey);
   const [draft, setDraft] = React.useState(cachedDraft?.text ?? record.feedback?.text ?? '');
@@ -1076,7 +1089,7 @@ const OrganizerFeedbackEditor = ({ record, request, onSaved, t, draftStore, draf
     <p role="status" aria-live="polite" className="mt-2 text-sm">{notice}</p>
   </section>;
 };
-const OrganizerReviewPanel = ({ request, sessionCode, t }) => {
+const OrganizerReviewPanel = ({ request, sessionCode, t }) => { if (typeof t === 'function') _alloW2PropT = t; 
   const tr = (key, fallback) => organizerReviewText(t, key, fallback);
   const inbox = useOrganizerInbox(request, sessionCode);
   const feedbackDrafts = React.useRef(new Map());
@@ -1119,7 +1132,7 @@ const OrganizerReviewPanel = ({ request, sessionCode, t }) => {
     </>}
   </section>;
 };
-const OrganizerLearnerFeedback = ({ request, sessionCode, resourceId, activityId, refreshKey, t }) => {
+const OrganizerLearnerFeedback = ({ request, sessionCode, resourceId, activityId, refreshKey, t }) => { if (typeof t === 'function') _alloW2PropT = t; 
   const tr = (key, fallback) => organizerReviewText(t, key, fallback);
   const inbox = useOrganizerInbox(request, sessionCode + '|' + resourceId + '|' + (activityId || '') + '|' + (refreshKey || ''));
   const records = inbox.records.filter(record => record.resourceId === resourceId && (!activityId || record.activityId === activityId));
@@ -1132,7 +1145,7 @@ const OrganizerLearnerFeedback = ({ request, sessionCode, resourceId, activityId
   </section>;
 };
 
-const OrganizerReflectionBoard = ({ resource, learnerId, sessionCode, activityId, submissionMethod, reflectionRequest, isTeacherMode, onSubmit, onClose, t }) => {
+const OrganizerReflectionBoard = ({ resource, learnerId, sessionCode, activityId, submissionMethod, reflectionRequest, isTeacherMode, onSubmit, onClose, t }) => { if (typeof t === 'function') _alloW2PropT = t; 
   const tr = (key, fallback) => organizerReviewText(t, key, fallback);
   const type = resource?.data?.structureType || 'Structured Outline';
   const fieldPrefix = ORGANIZER_REFLECTION_FIELDS[type] ? type.toLowerCase().replace(/[^a-z0-9]+/g, '_') : 'generic';
@@ -1230,8 +1243,8 @@ const OrganizerReflectionBoard = ({ resource, learnerId, sessionCode, activityId
     finally { if (owner.current === requestOwner) setBusy(false); }
   };
   const reflectionCrisis = !isTeacherMode && fields.some(([id]) => _vrCheckCrisisText(shown.values[id] || ''));
-  return <section data-organizer-activity-ready="true" aria-label={type + ' reflection'} className="mx-auto my-5 max-w-5xl rounded-2xl border-2 border-indigo-200 bg-white p-5 text-slate-900">
-    {reflectionCrisis && <div role="alert" className="mb-3 rounded-xl border-2 border-rose-300 bg-rose-50 p-3 text-sm font-semibold text-rose-900">You matter, and help is available right now. Call or text 988 (Suicide &amp; Crisis Lifeline), text HOME to 741741, or call 911 in an emergency. Please talk with a trusted adult.</div>}
+  return <section data-organizer-activity-ready="true" aria-label={type + (" " + _alloW2T("renderers.ui.reflection", "reflection"))} className="mx-auto my-5 max-w-5xl rounded-2xl border-2 border-indigo-200 bg-white p-5 text-slate-900">
+    {reflectionCrisis && <div role="alert" className="mb-3 rounded-xl border-2 border-rose-300 bg-rose-50 p-3 text-sm font-semibold text-rose-900">{_alloW2T("renderers.ui.you_matter_and_help_is_available", "You matter, and help is available right now. Call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, or call 911 in an emergency. Please talk with a trusted adult.")}</div>}
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h3 className="text-xl font-bold">{type === 'KWL Chart' ? tr("kwl_title", "My KWL reflection") : type === 'Claim-Evidence-Reasoning' ? tr("cer_title", "Build an argument") : tr("explain_title", "Explain your thinking")}</h3>
       {onClose && <button type="button" onClick={onClose} className="min-h-11 rounded-lg border border-slate-400 px-4">{tr("back_diagram", "Back to diagram")}</button>}
@@ -1318,7 +1331,7 @@ const OrganizerMountReceipt = ({ children, activityKey, onReady, onFailed }) => 
     }
     return () => { done = true; clearTimers(); };
   }, [activityKey]);
-  return mountFailed ? <div role="alert" className="mx-auto my-6 max-w-xl rounded-xl border-2 border-amber-400 bg-amber-50 p-5 text-amber-950"><h3 className="font-bold">This activity could not be opened.</h3><p className="mt-2">Ask your teacher to retry the activity from the Live Dashboard. Your saved work is still on this device.</p></div> : <div ref={element}>{children}</div>;
+  return mountFailed ? <div role="alert" className="mx-auto my-6 max-w-xl rounded-xl border-2 border-amber-400 bg-amber-50 p-5 text-amber-950"><h3 className="font-bold">{_alloW2T("renderers.ui.this_activity_could_not_be_opened", "This activity could not be opened.")}</h3><p className="mt-2">{_alloW2T("renderers.ui.ask_your_teacher_to_retry_the", "Ask your teacher to retry the activity from the Live Dashboard. Your saved work is still on this device.")}</p></div> : <div ref={element}>{children}</div>;
 };
 
 // Stable module-scope fallback for lazily-registered organizer games so React never remounts
@@ -1342,7 +1355,7 @@ const organizerDataWithLearnerWork = (data, work) => {
   return merged;
 };
 
-const renderOutlineContentCore = (deps) => {
+const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
   const _bt = (s) => (typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloIsBionicOn === 'function' && window.__alloIsBionicOn() && typeof window.__alloBionicReact === 'function') ? window.__alloBionicReact(s) : s;
   const { ErrorBoundary, KeyConceptMapView, VennGame, generatedContent, isInteractiveVenn, isProcessing, isTeacherMode, isVennPlaying, leveledTextLanguage, outlineTranslationMode, vennGameData, vennInputs, isEditingOutline, isMapLocked, setOutlineTranslationMode, setVennInputs, closeVenn, handleAddVennItem, handleGameCompletion, handleGameScoreUpdate, handleGenerateOutcome, handleInitializeVenn, handleOutlineChange, handleRemoveVennItem, handleSetIsVennPlayingToTrue, playSound, t, isCESortPlaying, ceGameData, closeCESort, setIsCESortPlaying, setCeGameData, isPipelinePlaying, setIsPipelinePlaying, closePipeline, isTChartPlaying, setIsTChartPlaying, closeTChart, isConceptMapSortPlaying, setIsConceptMapSortPlaying, closeConceptMapSort, isOutlineSortPlaying, setIsOutlineSortPlaying, closeOutlineSort, isFishboneSortPlaying, setIsFishboneSortPlaying, closeFishboneSort, isProblemSolutionSortPlaying, setIsProblemSolutionSortPlaying, closeProblemSolutionSort, isFrayerSortPlaying, setIsFrayerSortPlaying, closeFrayerSort, isSeeThinkWonderSortPlaying, setIsSeeThinkWonderSortPlaying, closeSeeThinkWonderSort, isStoryMapSortPlaying, setIsStoryMapSortPlaying, closeStoryMapSort, isInteractiveTChart, setIsInteractiveTChart, isInteractiveCESort, setIsInteractiveCESort, isInteractivePipeline, setIsInteractivePipeline, isInteractiveConceptMapSort, setIsInteractiveConceptMapSort, isInteractiveOutlineSort, setIsInteractiveOutlineSort, isInteractiveFishboneSort, setIsInteractiveFishboneSort, isInteractiveProblemSolutionSort, setIsInteractiveProblemSolutionSort, isInteractiveFrayerSort, setIsInteractiveFrayerSort, isInteractiveSeeThinkWonderSort, setIsInteractiveSeeThinkWonderSort, isInteractiveStoryMapSort, setIsInteractiveStoryMapSort, isInteractiveStrandChallenge, setIsInteractiveStrandChallenge, isInteractiveConceptRecall3d, setIsInteractiveConceptRecall3d, isInteractivePalaceRecall, setIsInteractivePalaceRecall, broadcastInteractiveOrganizer, interactiveOrganizerSync } = deps;
   // Fallback if older host hasn't passed broadcastInteractiveOrganizer yet — no-op, local-only behavior preserved.
@@ -1379,11 +1392,9 @@ const renderOutlineContentCore = (deps) => {
       <div className="ml-2 flex items-center gap-2" role="status" aria-live="polite">
         <span className={`rounded-full border px-3 py-1.5 text-xs font-bold ${tone}`}>{label}</span>
         {status === 'live' && (
-          <button type="button" onClick={() => _broadcastInteractiveOrganizer(null)} className="rounded-full border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100" aria-label={t('a11y.stop_interactive_activity')}>
-            Stop for students
-          </button>
+          <button type="button" onClick={() => _broadcastInteractiveOrganizer(null)} className="rounded-full border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100" aria-label={t('a11y.stop_interactive_activity')}>{_alloW2T("renderers.ui.stop_for_students", "Stop for students")}</button>
         )}
-        {interactiveOrganizerSync.error && status === 'live' && <span className="sr-only">The previous live-session change failed.</span>}
+        {interactiveOrganizerSync.error && status === 'live' && <span className="sr-only">{_alloW2T("renderers.ui.the_previous_live_session_change_failed", "The previous live-session change failed.")}</span>}
       </div>
     );
   };
@@ -1457,7 +1468,7 @@ const renderOutlineContentCore = (deps) => {
         }[organizerActivityType];
         const renderGameButtonHint = () => (
             <>
-                {isTeacherMode && deps.activeSessionCode && localPractice && <button type="button" disabled={!organizerLaunchReadiness.ok} onClick={() => localPractice(true)} className="mr-2 min-h-11 rounded-full border border-indigo-500 bg-white px-4 text-sm font-bold text-indigo-800 disabled:opacity-50">Practice activity</button>}
+                {isTeacherMode && deps.activeSessionCode && localPractice && <button type="button" disabled={!organizerLaunchReadiness.ok} onClick={() => localPractice(true)} className="mr-2 min-h-11 rounded-full border border-indigo-500 bg-white px-4 text-sm font-bold text-indigo-800 disabled:opacity-50">{_alloW2T("renderers.ui.practice_activity", "Practice activity")}</button>}
                 <p id="game-btn-hint" className="sr-only">
                     {t('games.button_hint') || 'Practice what you just learned with a quick drag-and-drop sorting game. Keyboard friendly: press Enter to select an item, then choose a destination.'}
                 </p>
@@ -1654,7 +1665,7 @@ const renderOutlineContentCore = (deps) => {
                           className="flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 px-5 py-2 text-sm font-bold text-white shadow-md transition-all hover:scale-105 hover:shadow-lg motion-safe:animate-[pulse_3s_ease-in-out_infinite] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
                           aria-describedby={organizerLaunchReadiness.ok ? 'game-btn-hint' : 'game-btn-hint game-btn-readiness'}
                         >
-                          <Gamepad2 size={16} /> {isTeacherMode && deps.activeSessionCode ? 'Start activity for students' : 'Practice activity'}
+                          <Gamepad2 size={16} /> {isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")}
                         </button>
                         {renderLiveOrganizerStatus("pipeline")}
                       </div>
@@ -1684,9 +1695,9 @@ const renderOutlineContentCore = (deps) => {
                     </div>
                 );
             }
-            const setA = branches[0] || { title: 'Set A', items: [] };
-            const setB = branches[1] || { title: 'Set B', items: [] };
-            const shared = branches[2] || { title: 'Shared / Overlap', items: [] };
+            const setA = branches[0] || { title: _alloW2T("renderers.ui.set_a", "Set A"), items: [] };
+            const setB = branches[1] || { title: _alloW2T("renderers.ui.set_b", "Set B"), items: [] };
+            const shared = branches[2] || { title: _alloW2T("renderers.ui.shared_overlap", "Shared / Overlap"), items: [] };
             const vennItemCount = vennGameData.setA.length + vennGameData.setB.length + vennGameData.shared.length;
             const isVennGameReady = vennGameData.setA.length > 0
                 && vennGameData.setB.length > 0
@@ -1716,8 +1727,7 @@ const renderOutlineContentCore = (deps) => {
                                  )}
                              </div>
                         ) : (
-                            <>
-                            &bull; {it}
+                            <>{_alloW2T("renderers.ui.bull", "&bull;")} {it}
                             {showEnglish && isNonEnglish && items_en?.[i] && (
                                 <div className="text-[0.8em] opacity-80 font-normal mt-0.5">
                                     ({items_en[i]})
@@ -1808,7 +1818,7 @@ const renderOutlineContentCore = (deps) => {
                                 </div>
                             </div>
                             <div className="bg-purple-50 rounded-xl border-2 border-purple-200 p-4 flex flex-col">
-                                <h4 className="font-bold text-purple-800 mb-3 text-center uppercase tracking-wider">{shared.title || "Shared"}</h4>
+                                <h4 className="font-bold text-purple-800 mb-3 text-center uppercase tracking-wider">{shared.title || _alloW2T("renderers.ui.shared", "Shared")}</h4>
                                 <div className="flex gap-2 mb-3">
                                     <input aria-label={t('common.enter_venn_inputs')}
                                         type="text"
@@ -1856,7 +1866,7 @@ const renderOutlineContentCore = (deps) => {
                         </div>
                         <div className="mb-4 flex justify-center">{renderLiveOrganizerStatus("venn")}</div>
                         <button type="button"
-                            aria-label={isTeacherMode && deps.activeSessionCode ? 'Start activity for students' : 'Practice activity'}
+                            aria-label={isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")}
                             disabled={!isVennGameReady}
                             aria-describedby={!isVennGameReady ? 'venn-game-readiness' : undefined}
                             className="w-full py-4 bg-indigo-600 text-white rounded-xl font-black text-xl shadow-lg hover:bg-indigo-700 hover:scale-[1.02] transition-all flex items-center justify-center gap-2 disabled:bg-slate-400 disabled:cursor-not-allowed disabled:hover:scale-100"
@@ -1865,12 +1875,10 @@ const renderOutlineContentCore = (deps) => {
                                 _startOrganizerGame('venn', handleSetIsVennPlayingToTrue, { gameData: vennGameData });
                             }}
                         >
-                            <Gamepad2 size={24} className="fill-current text-yellow-300"/> {isTeacherMode && deps.activeSessionCode ? 'Start activity for students' : 'Practice activity'}
+                            <Gamepad2 size={24} className="fill-current text-yellow-300"/> {isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")}
                         </button>
                         {!isVennGameReady && (
-                            <p id="venn-game-readiness" role="status" className="mt-3 text-center text-sm font-bold text-amber-800">
-                                Add at least one card to each region and four cards total before starting the student activity.
-                            </p>
+                            <p id="venn-game-readiness" role="status" className="mt-3 text-center text-sm font-bold text-amber-800">{_alloW2T("renderers.ui.add_at_least_one_card_to", "Add at least one card to each region and four cards total before starting the student activity.")}</p>
                         )}
                     </div>
                 );
@@ -1892,7 +1900,7 @@ const renderOutlineContentCore = (deps) => {
                                 className="text-xs border border-indigo-200 rounded-full px-3 py-2 bg-white text-indigo-700 font-bold focus:ring-2 focus:ring-indigo-200 shadow-sm cursor-pointer"
                             >
                                 <option value="bilingual">{leveledTextLanguage} + {t('languages.english')}</option>
-                                <option value="target">{leveledTextLanguage} Only</option>
+                                <option value="target">{leveledTextLanguage} {_alloW2T("renderers.ui.only", "Only")}</option>
                             </select>
                          )}
                     </div>
@@ -1945,8 +1953,8 @@ const renderOutlineContentCore = (deps) => {
                     </div>
                 );
             }
-            const left = branches[0] || { title: 'Column A', items: [] };
-            const right = branches[1] || { title: 'Column B', items: [] };
+            const left = branches[0] || { title: _alloW2T("renderers.ui.column_a", "Column A"), items: [] };
+            const right = branches[1] || { title: _alloW2T("renderers.ui.column_b", "Column B"), items: [] };
             const itemText = (it) => typeof it === 'object' ? (it?.text || '') : String(it);
             const leftItems = (left.items || []).map(itemText).filter(Boolean);
             const rightItems = (right.items || []).map(itemText).filter(Boolean);
@@ -2053,9 +2061,9 @@ const renderOutlineContentCore = (deps) => {
                                 disabled={!organizerLaunchReadiness.ok}
                                 className="flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-indigo-500 text-white px-5 py-2 rounded-full font-bold text-sm shadow-md hover:shadow-lg hover:scale-105 transition-all motion-safe:animate-[pulse_3s_ease-in-out_infinite] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
                                 aria-describedby={organizerLaunchReadiness.ok ? 'game-btn-hint' : 'game-btn-hint game-btn-readiness'}
-                                aria-label={isTeacherMode && deps.activeSessionCode ? 'Start activity for students' : 'Practice activity'}
+                                aria-label={isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")}
                             >
-                                <Gamepad2 size={16}/> {isTeacherMode && deps.activeSessionCode ? 'Start activity for students' : 'Practice activity'}
+                                <Gamepad2 size={16}/> {isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")}
                             </button>
                             {renderLiveOrganizerStatus("tchart")}
                         </div>
@@ -2126,9 +2134,9 @@ const renderOutlineContentCore = (deps) => {
                                 disabled={!organizerLaunchReadiness.ok}
                                 className="flex items-center gap-2 bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white px-5 py-2 rounded-full font-bold text-sm shadow-md hover:shadow-lg hover:scale-105 transition-all motion-safe:animate-[pulse_3s_ease-in-out_infinite] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
                                 aria-describedby={organizerLaunchReadiness.ok ? 'game-btn-hint' : 'game-btn-hint game-btn-readiness'}
-                                aria-label={isTeacherMode && deps.activeSessionCode ? 'Start activity for students' : 'Practice activity'}
+                                aria-label={isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")}
                             >
-                                <Gamepad2 size={16}/> {isTeacherMode && deps.activeSessionCode ? 'Start activity for students' : 'Practice activity'}
+                                <Gamepad2 size={16}/> {isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")}
                             </button>
                             {renderLiveOrganizerStatus("fishbone")}
                         </div>
@@ -2159,7 +2167,7 @@ const renderOutlineContentCore = (deps) => {
                                     <line x1={slot.startX} y1={SPINE_Y} x2={slot.endX} y2={slot.endY} stroke="#a78bfa" strokeWidth="3" strokeLinecap="round" />
                                     <circle cx={slot.endX} cy={slot.endY} r="6" fill="#7c3aed" />
                                     <text x={slot.labelX} y={slot.labelY} textAnchor="end" fill="#5b21b6" fontWeight="800" fontSize="13" fontFamily="Inter, sans-serif">
-                                        {slot.branch.title || `Category ${slot.idx + 1}`}
+                                        {slot.branch.title || _alloW2T("renderers.ui.category", "Category {v1}", { v1: slot.idx + 1 })}
                                     </text>
                                 </g>
                             ))}
@@ -2179,7 +2187,7 @@ const renderOutlineContentCore = (deps) => {
                                                     value={branch.title || ''}
                                                     onChange={(e) => handleOutlineChange(branchIdx, 'title', e.target.value)}
                                                     className="w-full font-black text-violet-900 text-sm uppercase tracking-wider bg-white px-2 py-1 rounded border border-violet-300 focus:ring-2 focus:ring-violet-300"
-                                                    placeholder={`Category ${branchIdx + 1}`}
+                                                    placeholder={_alloW2T("renderers.ui.category", "Category {v1}", { v1: branchIdx + 1 })}
                                                 />
                                                 {showBilingual && (
                                                     <input
@@ -2193,7 +2201,7 @@ const renderOutlineContentCore = (deps) => {
                                             </div>
                                         ) : (
                                             <h4 className="font-black text-violet-900 text-sm uppercase tracking-wider">
-                                                {branch.title || `Category ${branchIdx + 1}`}
+                                                {branch.title || _alloW2T("renderers.ui.category", "Category {v1}", { v1: branchIdx + 1 })}
                                                 {branch.title_en && <div className="text-xs italic font-normal opacity-80 normal-case tracking-normal">({branch.title_en})</div>}
                                             </h4>
                                         )}
@@ -2308,7 +2316,7 @@ const renderOutlineContentCore = (deps) => {
                                 aria-describedby={organizerLaunchReadiness.ok ? 'game-btn-hint' : 'game-btn-hint game-btn-readiness'}
                                 aria-label={t('games.ce_sort.title') || 'Sort Causes and Effects'}
                             >
-                                <Gamepad2 size={16}/> {isTeacherMode && deps.activeSessionCode ? 'Start activity for students' : 'Practice activity'}
+                                <Gamepad2 size={16}/> {isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")}
                             </button>
                             {renderLiveOrganizerStatus("cesort")}
                         </div>
@@ -2366,7 +2374,7 @@ const renderOutlineContentCore = (deps) => {
                             aria-describedby={organizerLaunchReadiness.ok ? 'game-btn-hint' : 'game-btn-hint game-btn-readiness'}
                             aria-label={t('games.ce_sort.title') || 'Sort Causes and Effects'}
                         >
-                            <Gamepad2 size={16}/> {isTeacherMode && deps.activeSessionCode ? 'Start activity for students' : 'Practice activity'}
+                            <Gamepad2 size={16}/> {isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")}
                         </button>
                         {renderLiveOrganizerStatus("cesort")}
                     </div>
@@ -2503,8 +2511,7 @@ const renderOutlineContentCore = (deps) => {
                                      <div key={i} className="flex flex-col relative group">
                                          <div className="absolute -top-8 left-1/2 -translate-x-1/2 h-8 w-1 bg-slate-200 hidden md:block group-hover:bg-green-300 transition-colors"></div>
                                          <div className="relative bg-white rounded-2xl border-t-8 border-green-500 shadow-md hover:shadow-xl transition-all duration-300 flex-grow p-6 flex flex-col h-full">
-                                             <div className="absolute -top-5 left-1/2 -translate-x-1/2 bg-green-100 text-green-800 px-4 py-1 rounded-full text-xs font-black uppercase tracking-wider border border-green-200 whitespace-nowrap shadow-sm z-10">
-                                                 Solution Path {i + 1}
+                                             <div className="absolute -top-5 left-1/2 -translate-x-1/2 bg-green-100 text-green-800 px-4 py-1 rounded-full text-xs font-black uppercase tracking-wider border border-green-200 whitespace-nowrap shadow-sm z-10">{_alloW2T("renderers.ui.solution_path", "Solution Path")} {i + 1}
                                              </div>
                                              <div className="mt-4 flex-grow">
                                                 {renderBranchItem({ branch: b, bIdx: originalIndex, colorClass: "bg-transparent border-none shadow-none p-0" })}
@@ -2532,9 +2539,7 @@ const renderOutlineContentCore = (deps) => {
                              ) : (
                                  <>
                                      <h3 className="text-xl font-black text-blue-900 mb-2">{t('outline.labels.outcome')}</h3>
-                                     <p className="text-sm text-blue-800/80 max-w-lg mx-auto leading-relaxed italic">
-                                         Analyze the results here. Did the proposed solutions effectively address the challenge? What were the trade-offs or final results?
-                                     </p>
+                                     <p className="text-sm text-blue-800/80 max-w-lg mx-auto leading-relaxed italic">{_alloW2T("renderers.ui.analyze_the_results_here_did_the", "Analyze the results here. Did the proposed solutions effectively address the challenge? What were the trade-offs or final results?")}</p>
                                      {isTeacherMode && (() => {
                                          const outcomeAiOff = typeof window !== 'undefined' && typeof window.__alloAiAvailable === 'function' && window.__alloAiAvailable('text') === false;
                                          return (
@@ -2592,9 +2597,9 @@ const renderOutlineContentCore = (deps) => {
                                 disabled={!organizerLaunchReadiness.ok}
                                 className="flex items-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-5 py-2 rounded-full font-bold text-sm shadow-md hover:shadow-lg hover:scale-105 transition-all motion-safe:animate-[pulse_3s_ease-in-out_infinite] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
                                 aria-describedby={organizerLaunchReadiness.ok ? 'game-btn-hint' : 'game-btn-hint game-btn-readiness'}
-                                aria-label={isTeacherMode && deps.activeSessionCode ? 'Start activity for students' : 'Practice activity'}
+                                aria-label={isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")}
                             >
-                                <Gamepad2 size={16}/> {isTeacherMode && deps.activeSessionCode ? 'Start activity for students' : 'Practice activity'}
+                                <Gamepad2 size={16}/> {isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")}
                             </button>
                             {renderLiveOrganizerStatus("conceptmap")}
                         </div>
@@ -2618,10 +2623,10 @@ const renderOutlineContentCore = (deps) => {
             const onRefineFrayerVisual = async () => {
                 const instruction = (typeof window !== 'undefined' && window.AlloFlowUX && typeof window.AlloFlowUX.prompt === 'function')
                     ? await window.AlloFlowUX.prompt(
-                        'How should the image change? (e.g., "make it more colorful", "show a microscope view")',
+                        _alloW2T("renderers.ui.how_should_the_image_change_e", "How should the image change? (e.g., \"make it more colorful\", \"show a microscope view\")"),
                         '',
                         {
-                            title: 'Refine Frayer model image',
+                            title: _alloW2T("renderers.ui.refine_frayer_model_image", "Refine Frayer model image"),
                             confirmText: 'Refine image',
                             cancelText: 'Cancel',
                             maxLength: 500,
@@ -2649,10 +2654,10 @@ const renderOutlineContentCore = (deps) => {
                     </ErrorBoundary>
                 );
             }
-            const defBranch = branches[0] || { title: 'Definition', items: [] };
-            const charBranch = branches[1] || { title: 'Characteristics', items: [] };
-            const exBranch = branches[2] || { title: 'Examples', items: [] };
-            const nonExBranch = branches[3] || { title: 'Non-Examples', items: [] };
+            const defBranch = branches[0] || { title: _alloW2T("renderers.ui.definition", "Definition"), items: [] };
+            const charBranch = branches[1] || { title: _alloW2T("renderers.ui.characteristics", "Characteristics"), items: [] };
+            const exBranch = branches[2] || { title: _alloW2T("renderers.ui.examples", "Examples"), items: [] };
+            const nonExBranch = branches[3] || { title: _alloW2T("renderers.ui.non_examples", "Non-Examples"), items: [] };
             const itemText = (it) => typeof it === 'object' ? (it?.text || '') : String(it);
             const QUADRANT_COLORS = {
                 indigo:  { bg: 'bg-indigo-50/70',  header: 'text-indigo-800',  dot: 'text-indigo-500' },
@@ -2674,7 +2679,7 @@ const renderOutlineContentCore = (deps) => {
                         </h4>
                         {includeImage && frayerImage ? (
                             <div className="mb-3 bg-white rounded-md border border-slate-200 p-2 flex items-center justify-center">
-                                <img src={frayerImage} alt={`Visual representation of ${main || 'the vocabulary term'}`} style={{ maxHeight: '120px', objectFit: 'contain' }} />
+                                <img src={frayerImage} alt={_alloW2T("renderers.ui.visual_representation_of", "Visual representation of {v1}", { v1: main || 'the vocabulary term' })} style={{ maxHeight: '120px', objectFit: 'contain' }} />
                             </div>
                         ) : null}
                         <ul className="space-y-1.5">
@@ -2700,9 +2705,9 @@ const renderOutlineContentCore = (deps) => {
                                 disabled={!organizerLaunchReadiness.ok}
                                 className="flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-emerald-500 text-white px-5 py-2 rounded-full font-bold text-sm shadow-md hover:shadow-lg hover:scale-105 transition-all motion-safe:animate-[pulse_3s_ease-in-out_infinite] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
                                 aria-describedby={organizerLaunchReadiness.ok ? 'game-btn-hint' : 'game-btn-hint game-btn-readiness'}
-                                aria-label={isTeacherMode && deps.activeSessionCode ? 'Start activity for students' : 'Practice activity'}
+                                aria-label={isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")}
                             >
-                                <Gamepad2 size={16}/> {isTeacherMode && deps.activeSessionCode ? 'Start activity for students' : 'Practice activity'}
+                                <Gamepad2 size={16}/> {isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")}
                             </button>
                             {renderLiveOrganizerStatus("frayer")}
                         </div>
@@ -2719,7 +2724,7 @@ const renderOutlineContentCore = (deps) => {
                             below this pill. */}
                         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white border-4 border-slate-700 rounded-full px-5 py-2 shadow-2xl z-10 max-w-[180px]">
                             <div className="text-center font-black text-base text-slate-800 leading-tight whitespace-normal break-words">
-                                {main || 'Vocabulary Term'}
+                                {main || _alloW2T("renderers.ui.vocabulary_term", "Vocabulary Term")}
                             </div>
                         </div>
                     </div>
@@ -2789,9 +2794,9 @@ const renderOutlineContentCore = (deps) => {
                     </ErrorBoundary>
                 );
             }
-            const seeBranch    = branches[0] || { title: 'See',    items: [] };
-            const thinkBranch  = branches[1] || { title: 'Think',  items: [] };
-            const wonderBranch = branches[2] || { title: 'Wonder', items: [] };
+            const seeBranch    = branches[0] || { title: _alloW2T("renderers.ui.see", "See"),    items: [] };
+            const thinkBranch  = branches[1] || { title: _alloW2T("renderers.ui.think", "Think"),  items: [] };
+            const wonderBranch = branches[2] || { title: _alloW2T("renderers.ui.wonder", "Wonder"), items: [] };
             const itemText = (it) => typeof it === 'object' ? (it?.text || '') : String(it);
             const STW_COLORS = {
                 sky:    { bg: 'bg-sky-50/70',    header: 'bg-sky-700 text-white',    dot: 'text-sky-500' },
@@ -2829,9 +2834,9 @@ const renderOutlineContentCore = (deps) => {
                                 disabled={!organizerLaunchReadiness.ok}
                                 className="flex items-center gap-2 bg-gradient-to-r from-sky-500 to-amber-500 text-white px-5 py-2 rounded-full font-bold text-sm shadow-md hover:shadow-lg hover:scale-105 transition-all motion-safe:animate-[pulse_3s_ease-in-out_infinite] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
                                 aria-describedby={organizerLaunchReadiness.ok ? 'game-btn-hint' : 'game-btn-hint game-btn-readiness'}
-                                aria-label={isTeacherMode && deps.activeSessionCode ? 'Start activity for students' : 'Practice activity'}
+                                aria-label={isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")}
                             >
-                                <Gamepad2 size={16}/> {isTeacherMode && deps.activeSessionCode ? 'Start activity for students' : 'Practice activity'}
+                                <Gamepad2 size={16}/> {isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")}
                             </button>
                             {renderLiveOrganizerStatus("seethinkwonder")}
                         </div>
@@ -2854,9 +2859,9 @@ const renderOutlineContentCore = (deps) => {
                     t('outline.kwl_invalid_desc') || 'A KWL Chart needs exactly three sections: Know, Want to Know, and Learned. Regenerate it or switch to edit mode to repair the sections.'
                 );
             }
-            const knowBranch = branches[0] || { title: 'Know', items: [] };
-            const wantBranch = branches[1] || { title: 'Want to Know', items: [] };
-            const learnedBranch = branches[2] || { title: 'Learned', items: [] };
+            const knowBranch = branches[0] || { title: _alloW2T("renderers.ui.know", "Know"), items: [] };
+            const wantBranch = branches[1] || { title: _alloW2T("renderers.ui.want_to_know", "Want to Know"), items: [] };
+            const learnedBranch = branches[2] || { title: _alloW2T("renderers.ui.learned", "Learned"), items: [] };
             const itemText = (it) => typeof it === 'object' ? (it?.text || '') : String(it);
             const KWL_COLORS = {
                 sky:     { bg: 'bg-sky-50/70',     header: 'bg-sky-700 text-white',     dot: 'text-sky-500' },
@@ -2946,7 +2951,7 @@ const renderOutlineContentCore = (deps) => {
                             onClick={() => _startOrganizerGame('outline', () => setIsOutlineSortPlaying(true))}
                             aria-describedby={organizerLaunchReadiness.ok ? 'game-btn-hint' : 'game-btn-hint game-btn-readiness'}
                             className="min-h-11 rounded-full bg-indigo-700 px-5 py-2 font-bold text-white focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-50">
-                            {isTeacherMode && deps.activeSessionCode ? 'Start CER sorting for students' : 'Practice CER sorting'}
+                            {isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_cer_sorting_for_students", "Start CER sorting for students") : _alloW2T("renderers.ui.practice_cer_sorting", "Practice CER sorting")}
                         </button>
                         {renderLiveOrganizerStatus("outline")}
                     </div>
@@ -3015,11 +3020,11 @@ const renderOutlineContentCore = (deps) => {
                 );
             }
             const stages = [
-                { branch: branches[0] || { title: 'Exposition',     items: [] }, x: 60,  y: 340, color: '#0891b2', anchor: 'start'  },
-                { branch: branches[1] || { title: 'Rising Action',  items: [] }, x: 250, y: 220, color: '#7c3aed', anchor: 'middle' },
-                { branch: branches[2] || { title: 'Climax',         items: [] }, x: 450, y: 70,  color: '#dc2626', anchor: 'middle' },
-                { branch: branches[3] || { title: 'Falling Action', items: [] }, x: 650, y: 220, color: '#7c3aed', anchor: 'middle' },
-                { branch: branches[4] || { title: 'Resolution',     items: [] }, x: 840, y: 340, color: '#059669', anchor: 'end'    },
+                { branch: branches[0] || { title: _alloW2T("renderers.ui.exposition", "Exposition"),     items: [] }, x: 60,  y: 340, color: '#0891b2', anchor: 'start'  },
+                { branch: branches[1] || { title: _alloW2T("renderers.ui.rising_action", "Rising Action"),  items: [] }, x: 250, y: 220, color: '#7c3aed', anchor: 'middle' },
+                { branch: branches[2] || { title: _alloW2T("renderers.ui.climax", "Climax"),         items: [] }, x: 450, y: 70,  color: '#dc2626', anchor: 'middle' },
+                { branch: branches[3] || { title: _alloW2T("renderers.ui.falling_action", "Falling Action"), items: [] }, x: 650, y: 220, color: '#7c3aed', anchor: 'middle' },
+                { branch: branches[4] || { title: _alloW2T("renderers.ui.resolution", "Resolution"),     items: [] }, x: 840, y: 340, color: '#059669', anchor: 'end'    },
             ];
             const itemText = (it) => typeof it === 'object' ? (it?.text || '') : String(it);
             return (
@@ -3033,9 +3038,9 @@ const renderOutlineContentCore = (deps) => {
                                 disabled={!organizerLaunchReadiness.ok}
                                 className="flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-rose-500 text-white px-5 py-2 rounded-full font-bold text-sm shadow-md hover:shadow-lg hover:scale-105 transition-all motion-safe:animate-[pulse_3s_ease-in-out_infinite] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
                                 aria-describedby={organizerLaunchReadiness.ok ? 'game-btn-hint' : 'game-btn-hint game-btn-readiness'}
-                                aria-label={isTeacherMode && deps.activeSessionCode ? 'Start activity for students' : 'Practice activity'}
+                                aria-label={isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")}
                             >
-                                <Gamepad2 size={16}/> {isTeacherMode && deps.activeSessionCode ? 'Start activity for students' : 'Practice activity'}
+                                <Gamepad2 size={16}/> {isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")}
                             </button>
                             {renderLiveOrganizerStatus("storymap")}
                         </div>
@@ -3189,9 +3194,9 @@ const renderOutlineContentCore = (deps) => {
                                 disabled={!organizerLaunchReadiness.ok}
                                 className="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white px-5 py-2 rounded-full font-bold text-sm shadow-md hover:shadow-lg hover:scale-105 transition-all motion-safe:animate-[pulse_3s_ease-in-out_infinite] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
                                 aria-describedby={organizerLaunchReadiness.ok ? 'game-btn-hint' : 'game-btn-hint game-btn-readiness'}
-                                aria-label={isTeacherMode && deps.activeSessionCode ? 'Start activity for students' : 'Practice activity'}
+                                aria-label={isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")}
                             >
-                                <Gamepad2 size={16}/> {isTeacherMode && deps.activeSessionCode ? 'Start activity for students' : 'Practice activity'}
+                                <Gamepad2 size={16}/> {isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")}
                             </button>
                             {renderLiveOrganizerStatus("outline")}
                         </div>
@@ -3566,7 +3571,7 @@ function openConceptMap3D(opts) {
 // onPersist. ConceptGraph3D owns the a11y spine (sr-only reading-order outline that
 // becomes visible on any load/WebGL failure), and this component adds its own
 // static-outline fallback for the case where the modules themselves never load.
-const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen, onPersist, playSound, onScoreUpdate, onGameComplete, isTeacherMode, armed, recallArmed, challengeLiveReadiness, recallLiveReadiness, onChallengeArm, onChallengeClose, onRecallArm, onRecallClose, onActivityReady, onActivityFailed }) => {
+const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen, onPersist, playSound, onScoreUpdate, onGameComplete, isTeacherMode, armed, recallArmed, challengeLiveReadiness, recallLiveReadiness, onChallengeArm, onChallengeClose, onRecallArm, onRecallClose, onActivityReady, onActivityFailed }) => { if (typeof t === 'function') _alloW2PropT = t; 
     const hasContent = Array.isArray(data?.branches) && data.branches.length > 0;
     const hostRef = React.useRef(null);
     const handleRef = React.useRef(null);
@@ -4479,13 +4484,11 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
                                 </button>
                             )}
                             {isTeacherMode && !challenge && !recall && challengeLiveReadiness?.ok === false && (
-                                <span role="status" className="max-w-xs rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 text-xs font-bold text-amber-900">
-                                    Strand Challenge: {challengeLiveReadiness.message}
+                                <span role="status" className="max-w-xs rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 text-xs font-bold text-amber-900">{_alloW2T("renderers.ui.strand_challenge", "Strand Challenge:")} {challengeLiveReadiness.message}
                                 </span>
                             )}
                             {isTeacherMode && !challenge && !recall && recallLiveReadiness?.ok === false && (
-                                <span role="status" className="max-w-xs rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 text-xs font-bold text-amber-900">
-                                    Concept Recall: {recallLiveReadiness.message}
+                                <span role="status" className="max-w-xs rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 text-xs font-bold text-amber-900">{_alloW2T("renderers.ui.concept_recall", "Concept Recall:")} {recallLiveReadiness.message}
                                 </span>
                             )}
                             {hasContent && _alloRuntimeAiAvailable() && !failed && (
@@ -4899,7 +4902,7 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
                                         {_alloRuntimeAiAvailable() && (
                                         <form onSubmit={(e) => { e.preventDefault(); handleArtRefine(); }} className="flex gap-1">
                                             <input value={refinePrompt} onChange={(e) => setRefinePrompt(e.target.value)} disabled={refineBusy || !_alloRuntimeAiAvailable()} placeholder={t('concept_space.refine_placeholder') || 'Tell the AI what to change…'} aria-label={t('concept_space.refine_placeholder') || 'Tell the AI what to change'} className="flex-1 min-w-0 text-xs px-2 py-1.5 rounded-lg border border-fuchsia-200 focus:ring-2 focus:ring-fuchsia-400 disabled:opacity-50" />
-                                            <button type="submit" aria-label="Apply art change" disabled={!refinePrompt.trim() || refineBusy || !_alloRuntimeAiAvailable()} className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-fuchsia-600 text-white hover:bg-fuchsia-700 disabled:opacity-50"><span aria-hidden="true">✨</span></button>
+                                            <button type="submit" aria-label={_alloW2T("renderers.ui.apply_art_change", "Apply art change")} disabled={!refinePrompt.trim() || refineBusy || !_alloRuntimeAiAvailable()} className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-fuchsia-600 text-white hover:bg-fuchsia-700 disabled:opacity-50"><span aria-hidden="true">✨</span></button>
                                         </form>
                                         )}
                                     </>
@@ -4963,18 +4966,18 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
 // KB each, and they ride the exact same images store/live-reveal path as
 // Imagen art. Labels are EN fallbacks; t() keys memory_palace.stamp_<id>.
 const _MP_STAMPS = [
-    { id: 'star', e: '⭐', label: 'Star' },
-    { id: 'heart', e: '❤️', label: 'Heart' },
-    { id: 'bolt', e: '⚡', label: 'Lightning bolt' },
-    { id: 'flame', e: '🔥', label: 'Flame' },
-    { id: 'rainbow', e: '🌈', label: 'Rainbow' },
-    { id: 'dragon', e: '🐉', label: 'Dragon' },
-    { id: 'trex', e: '🦖', label: 'T-rex' },
-    { id: 'rocket', e: '🚀', label: 'Rocket' },
-    { id: 'crown', e: '👑', label: 'Crown' },
-    { id: 'music', e: '🎵', label: 'Music note' },
-    { id: 'ice', e: '🧊', label: 'Ice cube' },
-    { id: 'volcano', e: '🌋', label: 'Volcano' },
+    { id: 'star', e: '⭐', get label() { return _alloW2T("renderers.ui.star", "Star"); } },
+    { id: 'heart', e: '❤️', get label() { return _alloW2T("renderers.ui.heart", "Heart"); } },
+    { id: 'bolt', e: '⚡', get label() { return _alloW2T("renderers.ui.lightning_bolt", "Lightning bolt"); } },
+    { id: 'flame', e: '🔥', get label() { return _alloW2T("renderers.ui.flame", "Flame"); } },
+    { id: 'rainbow', e: '🌈', get label() { return _alloW2T("renderers.ui.rainbow", "Rainbow"); } },
+    { id: 'dragon', e: '🐉', get label() { return _alloW2T("renderers.ui.dragon", "Dragon"); } },
+    { id: 'trex', e: '🦖', get label() { return _alloW2T("renderers.ui.t_rex", "T-rex"); } },
+    { id: 'rocket', e: '🚀', get label() { return _alloW2T("renderers.ui.rocket", "Rocket"); } },
+    { id: 'crown', e: '👑', get label() { return _alloW2T("renderers.ui.crown", "Crown"); } },
+    { id: 'music', e: '🎵', get label() { return _alloW2T("renderers.ui.music_note", "Music note"); } },
+    { id: 'ice', e: '🧊', get label() { return _alloW2T("renderers.ui.ice_cube", "Ice cube"); } },
+    { id: 'volcano', e: '🌋', get label() { return _alloW2T("renderers.ui.volcano", "Volcano"); } },
 ];
 // Per-theme stamp card palette so an emoji stamp reads against the room it hangs
 // in — the dark-indigo card vanished on the pasture sky and the space void.
@@ -5010,12 +5013,12 @@ const _mpEsc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => (
 ));
 
 const _mpTourPaces = Object.freeze({
-    relaxed: { label: 'Relaxed', dwell: 7600, camera: 0.72, speech: 0.88 },
-    standard: { label: 'Standard', dwell: 5100, camera: 1, speech: 1 },
-    brisk: { label: 'Brisk', dwell: 3200, camera: 1.38, speech: 1.12 },
+    relaxed: { get label() { return _alloW2T("renderers.ui.relaxed", "Relaxed"); }, dwell: 7600, camera: 0.72, speech: 0.88 },
+    standard: { get label() { return _alloW2T("renderers.ui.standard", "Standard"); }, dwell: 5100, camera: 1, speech: 1 },
+    brisk: { get label() { return _alloW2T("renderers.ui.brisk", "Brisk"); }, dwell: 3200, camera: 1.38, speech: 1.12 },
 });
 
-const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, callImagen, playSound, onScoreUpdate, onGameComplete, isTeacherMode, armed, liveRecallReadiness, onRecallArm, onRecallClose, onActivityReady, onActivityFailed }) => {    const hasContent = Array.isArray(data?.branches) && data.branches.length > 0;
+const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, callImagen, playSound, onScoreUpdate, onGameComplete, isTeacherMode, armed, liveRecallReadiness, onRecallArm, onRecallClose, onActivityReady, onActivityFailed }) => { if (typeof t === 'function') _alloW2PropT = t;     const hasContent = Array.isArray(data?.branches) && data.branches.length > 0;
     const hostRef = React.useRef(null);
     const presentationRef = React.useRef(null);
     const presentationNativeRef = React.useRef(false);
@@ -6939,8 +6942,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                                 </button>
                             )}
                             {isTeacherMode && liveRecallReadiness?.ok === false && (
-                                <span role="status" className="max-w-xs rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 text-xs font-bold text-amber-900">
-                                    Recall walk: {liveRecallReadiness.message}
+                                <span role="status" className="max-w-xs rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 text-xs font-bold text-amber-900">{_alloW2T("renderers.ui.recall_walk", "Recall walk:")} {liveRecallReadiness.message}
                                 </span>
                             )}
 </div>
@@ -7261,8 +7263,8 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                                         role="listitem"
                                         onClick={() => handleRef.current?.goTo(i + 1)}
                                         aria-current={isCurrent ? 'step' : undefined}
-                                        aria-label={(i + 1) + '. ' + locus.label + '; ' + statusLabel + (strengthLabel ? '; memory strength ' + strengthLabel : '')}
-                                        title={(room?.label || '') + ': ' + locus.label + ' — ' + statusLabel + (strengthLabel ? ' · memory strength ' + strengthLabel : '')}
+                                        aria-label={(i + 1) + '. ' + locus.label + '; ' + statusLabel + (strengthLabel ? (_alloW2T("renderers.ui.memory_strength", "; memory strength") + " ") + strengthLabel : '')}
+                                        title={(room?.label || '') + ': ' + locus.label + ' — ' + statusLabel + (strengthLabel ? (" " + _alloW2T("renderers.ui.memory_strength_2", "· memory strength") + " ") + strengthLabel : '')}
                                         className={'relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 text-[11px] font-black text-slate-900 shadow-sm transition-transform hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 motion-reduce:transition-none ' + progressColors[status] + (isCurrent ? ' ring-2 ring-amber-400 ring-offset-2' : '')}
                                     >
                                         {i + 1}
@@ -8094,7 +8096,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
 
 // Flow geometry belongs to this renderer; host state and actions arrive through deps.
 const STYLE_POINTER_EVENTS_NONE = { pointerEvents: 'none' };
-const renderFlowShape = (node, isSelected, deps) => {
+const renderFlowShape = (node, isSelected, deps) => { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
     const { isMapLocked, handleNodeMouseDown, handleNodeClick, isChallengeActive, isTeacherMode, handleDeleteNode, mapContainerRef, setConceptMapNodes, t } = deps;
     const { type, x, y, text, id } = node;
     const strokeColor = isSelected ? "#6366f1" : "#94a3b8";
@@ -8217,7 +8219,7 @@ const getElbowPath = (sourceNode, targetNode) => {
     return `M ${startX} ${startY} L ${startX} ${midY} L ${endX} ${midY} L ${endX} ${endY}`;
   };
 
-const renderOutlineContent = (deps) => {
+const renderOutlineContent = (deps) => { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
   const tr = (key, fallback) => organizerReviewText(deps.t, key, fallback);
   const resource = deps.generatedContent;
   if (!resource?.data) return renderOutlineContentCore(deps);
@@ -8260,20 +8262,20 @@ const renderOutlineContent = (deps) => {
   return <>
     {diagram}
     <section aria-label={tr("reflection_controls_aria", "Reflection activity controls")} className="mx-auto my-4 max-w-5xl rounded-xl border border-indigo-200 bg-indigo-50 p-4">
-      <p className="text-sm text-indigo-950">Use the diagram to explain your thinking. Written reflections allow more than one supported answer.</p>
+      <p className="text-sm text-indigo-950">{_alloW2T("renderers.ui.use_the_diagram_to_explain_your", "Use the diagram to explain your thinking. Written reflections allow more than one supported answer.")}</p>
       <div className="mt-3 flex flex-wrap gap-3">
         {type !== 'KWL Chart' && <button type="button" disabled={!readiness.ok} onClick={() => deps.setIsReflectionPlaying?.(true)} className="min-h-11 rounded-lg border border-indigo-700 bg-white px-4 font-bold text-indigo-800 disabled:opacity-50">{tr("practice_reflection","Practice reflection")}</button>}
         {deps.isTeacherMode && deps.activeSessionCode && <button type="button" disabled={!readiness.ok || deps.interactiveOrganizerSync?.status === 'starting'} onClick={() => deps.broadcastInteractiveOrganizer?.('reflection')} className="min-h-11 rounded-lg bg-indigo-700 px-4 font-bold text-white disabled:opacity-50">{deps.interactiveOrganizerSync?.type === 'reflection' && deps.interactiveOrganizerSync?.status === 'starting' ? tr("starting_reflection","Starting reflection…") : tr("start_reflection","Start reflection for students")}</button>}
         {reflectionLive && <button type="button" onClick={() => deps.broadcastInteractiveOrganizer?.(null)} className="min-h-11 rounded-lg border border-red-700 bg-white px-4 font-bold text-red-800">{tr("stop_reflection","Stop reflection for students")}</button>}
       </div>
       {!readiness.ok && <p role="status" className="mt-2 text-sm">{readiness.message}</p>}
-      {deps.interactiveOrganizerSync?.type === 'reflection' && <p role="status" className="mt-2 text-sm">{reflectionLive ? tr("reflection_live","Reflection is live for students.") : deps.interactiveOrganizerSync?.status === 'error' ? 'The reflection did not start. Check the session connection and try again.' : ''}</p>}
+      {deps.interactiveOrganizerSync?.type === 'reflection' && <p role="status" className="mt-2 text-sm">{reflectionLive ? tr("reflection_live","Reflection is live for students.") : deps.interactiveOrganizerSync?.status === 'error' ? _alloW2T("renderers.ui.the_reflection_did_not_start_check", "The reflection did not start. Check the session connection and try again.") : ''}</p>}
     </section>
     {type === 'KWL Chart' && reflection()}
   </>;
 };
 
-const renderInteractiveMap = (deps) => {
+const renderInteractiveMap = (deps) => { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
   const { ConfettiExplosion, STYLE_TEXT_SHADOW_WHITE, VENN_ZONES, activeChallengeMode, challengeFeedback, challengeModeType, generatedContent, isChallengeActive, isCheckingChallenge, isProcessing, isTeacherMode, letterSpacing, nodeInputText, isMapLocked, connectingSourceId, conceptMapNodes, conceptMapEdges, draggedNodeId, setChallengeModeType, setConnectingSourceId, setIsInteractiveMap, setIsInteractiveVenn, setNodeInputText, mapContainerRef, addToast, handleAddManualNode, handleAutoLayout, handleCheckChallengeRouter, handleClearEdges, handleCreateChallenge, handleDeleteEdge, handleDeleteNode, handleExitChallenge, handleNodeClick, handleNodeMouseDown, handleResetLayout, handleRetryChallenge, handleSetIsConceptMapReadyToFalse, handleToggleIsMapLocked, setConceptMapNodes, t } = deps;
   const nudgeConceptNode = (node, dx, dy) => {
       if (isMapLocked || !node) return;
@@ -8544,13 +8546,11 @@ const renderInteractiveMap = (deps) => {
                                       <div className="flex items-center gap-2">
                                           {challengeFeedback && (
                                               activeChallengeMode === 'strict' ? (
-                                                  <span className={`text-xs font-black px-2 py-1 rounded ${challengeFeedback.score >= 90 ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>
-                                                      Score: {challengeFeedback.score}%
+                                                  <span className={`text-xs font-black px-2 py-1 rounded ${challengeFeedback.score >= 90 ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>{_alloW2T("renderers.ui.score", "Score:")} {challengeFeedback.score}%
                                                   </span>
                                               ) : (
                                                   <div className="flex flex-col items-end gap-1 max-w-[250px]">
-                                                       <span className={`text-xs font-black px-2 py-1 rounded ${challengeFeedback.score >= 90 ? 'bg-green-100 text-green-700' : challengeFeedback.score >= 70 ? 'bg-yellow-100 text-yellow-800' : 'bg-orange-100 text-orange-700'}`}>
-                                                          AI Score: {challengeFeedback.score}%
+                                                       <span className={`text-xs font-black px-2 py-1 rounded ${challengeFeedback.score >= 90 ? 'bg-green-100 text-green-700' : challengeFeedback.score >= 70 ? 'bg-yellow-100 text-yellow-800' : 'bg-orange-100 text-orange-700'}`}>{_alloW2T("renderers.ui.ai_score", "AI Score:")} {challengeFeedback.score}%
                                                        </span>
                                                        {challengeFeedback.feedbackText && (
                                                            <div className="text-xs text-slate-600 italic text-right leading-tight bg-white/80 p-1.5 rounded border border-slate-400 shadow-sm animate-in motion-reduce:animate-none slide-in-from-right-2">
@@ -8615,14 +8615,10 @@ const renderInteractiveMap = (deps) => {
                       <div className="absolute inset-0 pointer-events-none z-0 flex">
                           <div className="w-1/2 h-full bg-gradient-to-br from-orange-50/80 to-orange-100/40 border-r-2 border-dashed border-orange-200">
                               <div className="absolute top-3 left-4 text-orange-700 text-xs font-black uppercase tracking-widest flex items-center gap-1.5">
-                                  <div className="w-2.5 h-2.5 rounded-full bg-orange-300"></div>
-                                  CAUSES
-                              </div>
+                                  <div className="w-2.5 h-2.5 rounded-full bg-orange-300"></div>{_alloW2T("renderers.ui.causes", "CAUSES")}</div>
                           </div>
                           <div className="w-1/2 h-full bg-gradient-to-bl from-teal-50/80 to-teal-100/40">
-                              <div className="absolute top-3 right-4 text-teal-700 text-xs font-black uppercase tracking-widest flex items-center gap-1.5">
-                                  EFFECTS
-                                  <div className="w-2.5 h-2.5 rounded-full bg-teal-300"></div>
+                              <div className="absolute top-3 right-4 text-teal-700 text-xs font-black uppercase tracking-widest flex items-center gap-1.5">{_alloW2T("renderers.ui.effects", "EFFECTS")}<div className="w-2.5 h-2.5 rounded-full bg-teal-300"></div>
                               </div>
                           </div>
                           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-slate-600">
@@ -8637,21 +8633,15 @@ const renderInteractiveMap = (deps) => {
                       <div className="absolute inset-0 pointer-events-none z-0 flex flex-col">
                           <div className="h-[20%] w-full bg-gradient-to-b from-red-50/70 to-transparent border-b-2 border-dashed border-red-200">
                               <div className="absolute top-3 left-4 text-red-600 text-xs font-black uppercase tracking-widest flex items-center gap-1.5">
-                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                                  PROBLEM
-                              </div>
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>{_alloW2T("renderers.ui.problem", "PROBLEM")}</div>
                           </div>
                           <div className="flex-grow w-full bg-gradient-to-b from-transparent via-green-50/30 to-transparent">
                               <div className="absolute top-[22%] left-4 text-green-700 text-xs font-black uppercase tracking-widest flex items-center gap-1.5">
-                                  <div className="w-2.5 h-2.5 rounded-sm bg-green-300 rotate-45"></div>
-                                  SOLUTIONS
-                              </div>
+                                  <div className="w-2.5 h-2.5 rounded-sm bg-green-300 rotate-45"></div>{_alloW2T("renderers.ui.solutions", "SOLUTIONS")}</div>
                           </div>
                           <div className="h-[25%] w-full bg-gradient-to-t from-blue-50/60 to-transparent border-t-2 border-dashed border-blue-200">
                               <div className="absolute bottom-3 left-4 text-blue-700 text-xs font-black uppercase tracking-widest flex items-center gap-1.5">
-                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                                  OUTCOME
-                              </div>
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>{_alloW2T("renderers.ui.outcome", "OUTCOME")}</div>
                           </div>
                       </div>
                   )}
@@ -8685,7 +8675,7 @@ const renderInteractiveMap = (deps) => {
                                   filter="url(#vennShadow)"
                               />
                               <text x="170" y="100" textAnchor="middle" fill="#be123c" fontSize="18" fontWeight="900" opacity="0.9" style={STYLE_TEXT_SHADOW_WHITE}>
-                                  {generatedContent?.data.branches?.[0]?.title || "Set A"}
+                                  {generatedContent?.data.branches?.[0]?.title || _alloW2T("renderers.ui.set_a", "Set A")}
                               </text>
                               <circle
                                   cx={VENN_ZONES.B.x}
@@ -8697,11 +8687,11 @@ const renderInteractiveMap = (deps) => {
                                   filter="url(#vennShadow)"
                               />
                               <text x="630" y="100" textAnchor="middle" fill="#1d4ed8" fontSize="18" fontWeight="900" opacity="0.9" style={STYLE_TEXT_SHADOW_WHITE}>
-                                  {generatedContent?.data.branches?.[1]?.title || "Set B"}
+                                  {generatedContent?.data.branches?.[1]?.title || _alloW2T("renderers.ui.set_b", "Set B")}
                               </text>
                               <circle cx="400" cy="250" r="100" fill="url(#vennGradientShared)" />
                               <text x="400" y="250" textAnchor="middle" fill="#6b21a8" fontSize="14" fontWeight="bold" opacity="0.8" style={{ textShadow: '0 1px 2px rgba(255,255,255,0.8)' }}>
-                                  {generatedContent?.data.branches?.[2]?.title || "Shared"}
+                                  {generatedContent?.data.branches?.[2]?.title || _alloW2T("renderers.ui.shared", "Shared")}
                               </text>
                               <line x1="0" y1="500" x2="100%" y2="500" stroke="#cbd5e1" strokeWidth="2" strokeDasharray="6,6" />
                               <text x="40" y="525" fill="#94a3b8" fontSize="12" fontWeight="bold" letterSpacing="1">{t('concept_map.venn.item_bank')}</text>
@@ -8740,7 +8730,7 @@ const renderInteractiveMap = (deps) => {
                                     role={!isMapLocked ? "button" : undefined}
                                     tabIndex={!isMapLocked ? 0 : undefined}
                                     focusable={!isMapLocked ? "true" : "false"}
-                                    aria-label={!isMapLocked ? (t('concept_map.tooltips.delete_edge') || 'Delete connection') + ': ' + fromNode.text + ' to ' + toNode.text : undefined}
+                                    aria-label={!isMapLocked ? (t('concept_map.tooltips.delete_edge') || 'Delete connection') + ': ' + fromNode.text + (" " + _alloW2T("renderers.ui.to", "to") + " ") + toNode.text : undefined}
                                     className={!isMapLocked ? "pointer-events-auto cursor-pointer hover:opacity-70 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" : ""}
                                     onClick={() => !isMapLocked && handleDeleteEdge(edge.id)}
                                     onKeyDown={(e) => { if (!isMapLocked && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); handleDeleteEdge(edge.id); } }}
@@ -8998,7 +8988,7 @@ function insertMarkdownBlock(text, start, end, block) {
   const head = before + lead + block;
   return { text: head + trail + after, caret: head.length };
 }
-function TableChartTools(props) {
+function TableChartTools(props) { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
   const t = props.t;
   const tx = (key, fallback, vars) => _tcText(t, key, fallback, vars);
   const labels = { column: n => tx('table_chart.column_n', 'Column {n}', { n }), row: n => tx('table_chart.row_n', 'Row {n}', { n }) };
@@ -9115,7 +9105,7 @@ function TableChartTools(props) {
         <label className={smallLabel}>{tx('table_chart.chart_type', 'Chart type')}<select ref={firstFieldRef} value={form.type} onChange={e => set({ type: e.target.value })} className={field}><option value="bar">{tx('table_chart.type_bar', 'Bar chart (compare values)')}</option><option value="donut">{tx('table_chart.type_donut', 'Percentage (one value out of 100)')}</option></select></label>
         <label className={smallLabel}>{tx('table_chart.chart_title', 'Title')}<input value={form.title} onChange={e => set({ title: e.target.value })} className={field} /></label>
         {form.type === 'bar'
-          ? <label className={smallLabel}>{tx('table_chart.data_rows', 'Data, one per line as Label: value')}<textarea data-tc-rows rows={4} value={form.rowsText} onChange={e => set({ rowsText: e.target.value })} placeholder={'Apples: 12\nPears: 7'} className={field + ' font-mono'} /></label>
+          ? <label className={smallLabel}>{tx('table_chart.data_rows', 'Data, one per line as Label: value')}<textarea data-tc-rows rows={4} value={form.rowsText} onChange={e => set({ rowsText: e.target.value })} placeholder={_alloW2T("renderers.ui.apples_12_pears_7", "Apples: 12\nPears: 7")} className={field + ' font-mono'} /></label>
           : <div className="flex gap-3 flex-wrap">
             <label className={smallLabel}>{tx('table_chart.percentage', 'Percentage')}<input data-tc-percentage type="number" min="0" max="100" value={form.percentage} onChange={e => set({ percentage: e.target.value })} className={field + ' w-24'} /></label>
             <label className={smallLabel}>{tx('table_chart.center_label', 'Center label (optional)')}<input value={form.label} onChange={e => set({ label: e.target.value })} className={field} /></label>
