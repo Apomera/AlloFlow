@@ -23,8 +23,8 @@ describe('Anatomy connection journey localization', () => {
   });
 
   it.each(languages)('preserves complete %s controls and exact placeholders in both copies', language => {
-    const catalog = fs.readFileSync('lang/' + language + '.js', 'utf8');
-    const mirror = fs.readFileSync('desktop/web-app/public/lang/' + language + '.js', 'utf8');
+    const catalog = fs.readFileSync('lang/stem/' + language + '.p1.js', 'utf8');
+    const mirror = fs.readFileSync('desktop/web-app/public/lang/stem/' + language + '.p1.js', 'utf8');
     expect(mirror).toBe(catalog);
     const dictionary = JSON.parse(catalog).stem.anatomy;
     expect(Object.keys(manifest.translations[language])).toEqual(keys);

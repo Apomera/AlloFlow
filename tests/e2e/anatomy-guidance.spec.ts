@@ -93,7 +93,7 @@ async function scan(page:Page,record:any,width:number,theme:string,locale:string
   }
 }
 async function installArabic(page:Page){
-  const dict=JSON.parse(await readFile('lang/arabic.js','utf8'));
+  const dict=JSON.parse(await readFile('lang/stem/arabic.p1.js','utf8'));
   await page.evaluate(dict=>{
     document.documentElement.lang='ar';document.documentElement.dir='rtl';const ctx=(window as any).__ctx;
     ctx.t=(key:string,fallback:string)=>key.split('.').reduce((node:any,part:string)=>node?.[part],dict)||fallback;

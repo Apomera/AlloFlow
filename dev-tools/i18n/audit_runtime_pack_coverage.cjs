@@ -18,6 +18,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { LANGUAGE_CODES } = require('./main_ui_i18n_manifest.cjs');
+const { readFullLangPack, shardFilesForSlug } = require('./lang_pack_io.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const LANG_DIR = path.join(ROOT, 'lang');
@@ -84,7 +85,7 @@ const targetKeys = scan.literalTKeys
   .filter((key) => !namespace || key === namespace || key.startsWith(`${namespace}.`))
   .sort();
 const slugs = Object.keys(LANGUAGE_CODES);
-const packs = Object.fromEntries(slugs.map((slug) => [slug, readJson(path.join(LANG_DIR, `${slug}.js`))]));
+const packs = Object.fromEntries(slugs.map((slug) => [slug, readFullLangPack(slug, { langDir: LANG_DIR })]));
 const errors = [...(scan.missingT || []).map(({ key }) => `runtime key is not in ui_strings.js: ${key}`)];
 const rows = [];
 const missingByKey = {};
@@ -167,9 +168,17 @@ function inspectPack(pack, side) {
 for (const slug of slugs) {
   const rootFile = path.join(LANG_DIR, `${slug}.js`);
   const mirrorFile = path.join(MIRROR_DIR, `${slug}.js`);
-  if (fs.readFileSync(rootFile, 'utf8') !== fs.readFileSync(mirrorFile, 'utf8')) mirrorDrift += 1;
+  let drifted = fs.readFileSync(rootFile, 'utf8') !== fs.readFileSync(mirrorFile, 'utf8');
+  for (const rootShard of shardFilesForSlug(slug, LANG_DIR)) {
+    if (!fs.existsSync(rootShard)) continue;
+    const mirrorShard = path.join(MIRROR_DIR, 'stem', path.basename(rootShard));
+    if (!fs.existsSync(mirrorShard) || fs.readFileSync(rootShard, 'utf8') !== fs.readFileSync(mirrorShard, 'utf8')) {
+      drifted = true;
+    }
+  }
+  if (drifted) mirrorDrift += 1;
   const rootMetrics = inspectPack(packs[slug], 'root');
-  const mirrorMetrics = inspectPack(readJson(mirrorFile), 'mirror');
+  const mirrorMetrics = inspectPack(readFullLangPack(slug, { langDir: MIRROR_DIR }), 'mirror');
   totalMissing += rootMetrics.missing.length;
   totalInvalidType += rootMetrics.invalidType.length;
   totalPassthrough += rootMetrics.passthrough.length;

@@ -10,12 +10,13 @@
 import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
+import { readFullLangPack } from './helpers/read_lang_pack.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const TOOL = process.env.ROADREADY_SOURCE || 'stem_lab/stem_tool_roadready.js';
 let loadTool, resetStemLab, renderTool, makeCtx, React, ReactDOMClient;
 
-const PACK = JSON.parse(readFileSync(path.resolve(process.cwd(), 'lang/arabic.js'), 'utf8'));
+const PACK = readFullLangPack('arabic');
 const tAr = (k, fb) => { let v = PACK; for (const p of String(k).split('.')) v = (v && typeof v === 'object') ? v[p] : undefined; return typeof v === 'string' ? v : (fb != null ? fb : k); };
 const tEn = (k, fb) => (fb != null ? fb : k);
 const AR = /[؀-ۿ]/;

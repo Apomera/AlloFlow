@@ -7,7 +7,7 @@ const placeholders=s=>[...s.matchAll(/\{\w+\}/g)].map(m=>m[0]).sort();
 describe('Anatomy enhancement localization',()=>{
 for(const [language,dictionary] of Object.entries(table)){
   it(`ships complete matching ${language} labels with safe placeholders`,()=>{
-    for(const prefix of ['','desktop/web-app/public/']){const shipped=JSON.parse(fs.readFileSync(prefix+'lang/'+language+'.js','utf8')).stem.anatomy;for(const [key,value] of Object.entries(dictionary)){expect(shipped[key],key).toBe(value);expect(placeholders(value),key).toEqual(placeholders(english[key]));}}
+    for(const prefix of ['','desktop/web-app/public/']){const shipped=JSON.parse(fs.readFileSync(prefix+'lang/stem/'+language+'.p1.js','utf8')).stem.anatomy;for(const [key,value] of Object.entries(dictionary)){expect(shipped[key],key).toBe(value);expect(placeholders(value),key).toEqual(placeholders(english[key]));}}
   });
   it(`renders the ${language} prediction, result, and explanatory labels`,()=>{
     resetStemLab();loadTool('stem_lab/stem_tool_anatomy.js','anatomy');const t=(key,fallback)=>dictionary[key.slice(13)]||fallback;

@@ -117,7 +117,7 @@ test('A learner explores four heart steps and valves, retains paused flow and sa
 });
 
 async function display(page:Page,view:View){
-  await page.setViewportSize({width:view.width,height:1000});await page.emulateMedia({forcedColors:view.theme==='forced-colors'?'active':'none',reducedMotion:'reduce'});const dict=view.locale==='ar'?JSON.parse(await readFile('lang/arabic.js','utf8')):null;
+  await page.setViewportSize({width:view.width,height:1000});await page.emulateMedia({forcedColors:view.theme==='forced-colors'?'active':'none',reducedMotion:'reduce'});const dict=view.locale==='ar'?JSON.parse(await readFile('lang/stem/arabic.p1.js','utf8')):null;
   await page.evaluate(({dict,view})=>{document.documentElement.lang=dict?'ar':'en';document.documentElement.dir=dict?'rtl':'ltr';document.body.className=view.theme==='dark'?'theme-dark':'';const ctx=(window as any).__ctx;ctx.t=dict?(key:string,fallback:string)=>key.split('.').reduce((node:any,part:string)=>node?.[part],dict)||fallback:(key:string,fallback:string)=>fallback;ctx.updateMulti('anatomy',{_readingMode:view.reading,_regionalAtlasStep:dict?3:0,_regionalAtlasClinical:!!dict});},{dict,view});await expect(page.locator(atlas)).toBeVisible();
 }
 async function measure(page:Page,record:any,view:View){
@@ -159,7 +159,7 @@ test('Heart circuit, chamber and valve keys remain readable across desktop, 320p
   for(const view of views){
     record.currentDisplay=view;await display(page,view);await assertFigures(page);await measure(page,record,view);await scan(page,record,view);await sameWork(page,saved);
     if(view.locale==='ar'){
-      expect(await page.evaluate(()=>document.documentElement.dir)).toBe('rtl');const labels=JSON.parse(await readFile('lang/arabic.js','utf8')).stem.anatomy;
+      expect(await page.evaluate(()=>document.documentElement.dir)).toBe('rtl');const labels=JSON.parse(await readFile('lang/stem/arabic.p1.js','utf8')).stem.anatomy;
       for(const [scale,key] of [['circuit','heart_guide_circuit_title'],['chambers','heart_guide_chambers_title']])await expect(page.locator(atlas+' figure[data-anatomy-heart-scale="'+scale+'"]')).toHaveAccessibleName(labels[key]);
       await expect(page.locator(flow)).toHaveText(labels.heart_guide_play_flow);await expect(page.locator(stepDetail)).toContainText(labels.heart_guide_step_position.replace('{current}','4').replace('{total}','4'));
       await expect(page.locator(atlas+' [data-anatomy-clinical-panel="aortic_stenosis"]')).toContainText(labels.heart_guide_clinical_effect);

@@ -54,9 +54,9 @@ for(const file of paths)describe('Quiz study flow: '+file,()=>{
  });
 });
 describe('Quiz flow translation parity',()=>{for(const lang of ['french','spanish_latin_america','arabic'])it(lang+' covers new labels and placeholders',()=>{
- const source=fs.readFileSync(paths[0],'utf8'),strings=[...source.matchAll(/t\('stem\.anatomy\.(quiz_flow_[^']+)',\s*'([^']*)'\)/g)],data=JSON.parse(fs.readFileSync('lang/'+lang+'.js','utf8')).stem.anatomy;
+ const source=fs.readFileSync(paths[0],'utf8'),strings=[...source.matchAll(/t\('stem\.anatomy\.(quiz_flow_[^']+)',\s*'([^']*)'\)/g)],data=JSON.parse(fs.readFileSync('lang/stem/'+lang+'.p1.js','utf8')).stem.anatomy;
  const keys=new Set(strings.map(([,key])=>key));
  for(const key of ['quiz_flow_return','quiz_flow_number','quiz_flow_score','quiz_flow_keys','quiz_flow_chosen_option','quiz_flow_correct_option','quiz_flow_answer','quiz_flow_correct','quiz_flow_restart_help','quiz_flow_diagram','quiz_flow_anterior','quiz_flow_posterior'])expect(keys.has(key),key).toBe(true);
  for(const [,key,fallback]of strings){expect(data[key],key).toBeTruthy();expect((data[key].match(/\{\w+\}/g)||[]).sort()).toEqual((fallback.match(/\{\w+\}/g)||[]).sort());}
- expect(fs.readFileSync('lang/'+lang+'.js','utf8')).toBe(fs.readFileSync('desktop/web-app/public/lang/'+lang+'.js','utf8'));
+ expect(fs.readFileSync('lang/stem/'+lang+'.p1.js','utf8')).toBe(fs.readFileSync('desktop/web-app/public/lang/stem/'+lang+'.p1.js','utf8'));
 });});

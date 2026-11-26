@@ -111,7 +111,7 @@ test('A 3D Spotter preference uses the marker atlas for practice and returns to 
     expect(size.scrollWidth).toBeLessThanOrEqual(width + 2);
   }
 
-  const arabic = JSON.parse(await readFile(process.env.ANATOMY_QA_ARABIC || 'lang/arabic.js', 'utf8'));
+  const arabic = JSON.parse(await readFile(process.env.ANATOMY_QA_ARABIC || 'lang/stem/arabic.p1.js', 'utf8'));
   await page.evaluate(dict => {
     const runtime = window as any;
     runtime.__spotterEnglishT = runtime.__ctx.t;

@@ -130,7 +130,7 @@ test('Tour recap review, return, and restart preserve learning history and keybo
   await scan('larger-text',320,'light');await panel.screenshot({path:out+'/tour-larger-text-320.png'});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(322);
 
-  const arabic=JSON.parse(await readFile(process.env.ANATOMY_QA_ARABIC||'lang/arabic.js','utf8'));
+  const arabic=JSON.parse(await readFile(process.env.ANATOMY_QA_ARABIC||'lang/stem/arabic.p1.js','utf8'));
   await page.evaluate(dict=>{
     document.documentElement.dir='rtl';
     (window as any).__ctx.t=(key:string,fallback:string)=>key.split('.').reduce((node:any,part:string)=>node?.[part],dict)||fallback;

@@ -7703,6 +7703,7 @@ const _alloStringsSources = () => ({
     raw: 'https://raw.githubusercontent.com/Apomera/AlloFlow/main/',
 });
 let _alloStemStringsLoad = null;
+let _alloStemStringsRequested = false;
 const _alloApplyStemStrings = (stem, text) => {
     _alloStemStringsPart = stem;
     _alloStemStringsText = text;
@@ -7712,6 +7713,8 @@ const _alloApplyStemStrings = (stem, text) => {
 };
 // Loads the STEM tool strings once (cache first, then the network). Resolves true when present.
 const _alloEnsureStemStrings = () => {
+    _alloStemStringsRequested = true;
+    try { if (typeof window !== 'undefined' && typeof window.__alloEnsureLangStemPack === 'function') window.__alloEnsureLangStemPack(); } catch (_) {}
     if (_alloStemStringsLoad) return _alloStemStringsLoad;
     _alloStemStringsLoad = (async () => {
         if (!_alloStemStringsText && typeof indexedDB !== 'undefined') {
@@ -7920,6 +7923,69 @@ const _alloLanguagePackUrls = slug => {
   if (!urls.includes(ghUrl)) urls.push(ghUrl);
   return urls;
 };
+const ALLO_LANG_STEM_SHARD_COUNT = 3;
+const _alloLanguageStemShardUrls = (slug, shardIdx) => {
+  const idx = Math.max(1, Number(shardIdx) || 1);
+  const suffix = 'lang/stem/' + slug + '.p' + idx + '.js';
+  const rawBase = (typeof window !== 'undefined' && typeof window.__alloCdnBase === 'string' && window.__alloCdnBase.trim())
+    ? window.__alloCdnBase.trim()
+    : '';
+  const base = rawBase ? (rawBase.endsWith('/') ? rawBase : rawBase + '/') : '';
+  const offlineOnly = typeof window !== 'undefined' && window.__alloOfflineOnly === true;
+  if (offlineOnly) {
+    return [(base || './') + suffix];
+  }
+  const urls = [];
+  if (base) {
+    urls.push(base + suffix);
+  } else if (typeof window !== 'undefined' && window.location && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(String(window.location.hostname || ''))) {
+    urls.push('/' + suffix);
+  }
+  const cfUrl = 'https://alloflow-cdn.pages.dev/' + suffix;
+  if (!urls.includes(cfUrl)) urls.push(cfUrl);
+  const ghUrl = 'https://raw.githubusercontent.com/Apomera/AlloFlow/main/' + suffix;
+  if (!urls.includes(ghUrl)) urls.push(ghUrl);
+  return urls;
+};
+async function _alloFetchLanguageStemShards(o) {
+  const count = Math.max(1, Number(o && o.shardCount) || ALLO_LANG_STEM_SHARD_COUNT);
+  const mergeObj = (base, extra) => {
+    if (!extra || typeof extra !== 'object' || Array.isArray(extra)) return base;
+    const out = (base && typeof base === 'object' && !Array.isArray(base)) ? { ...base } : {};
+    for (const k of Object.keys(extra)) {
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+      const bv = Object.prototype.hasOwnProperty.call(out, k) ? out[k] : undefined;
+      const ev = extra[k];
+      out[k] = (bv && typeof bv === 'object' && !Array.isArray(bv) && ev && typeof ev === 'object' && !Array.isArray(ev))
+        ? mergeObj(bv, ev)
+        : ev;
+    }
+    return out;
+  };
+  const fetchShard = async (shardIdx) => {
+    const urls = _alloLanguageStemShardUrls(o.slug, shardIdx);
+    for (const url of urls) {
+      let resp;
+      try { resp = await o.fetchPack(url); } catch (e) { if (e && e.name === 'AbortError') throw e; continue; }
+      if (!resp || !resp.ok) continue;
+      const parsed = _alloParseUntrustedObject(await resp.text());
+      _translationThrowIfAborted(o.signal);
+      if (parsed && parsed.stem && typeof parsed.stem === 'object' && !Array.isArray(parsed.stem)) {
+        return parsed.stem;
+      }
+    }
+    return null;
+  };
+  const parts = await Promise.all(Array.from({ length: count }, (_, i) => fetchShard(i + 1)));
+  let merged = null;
+  let loadedCount = 0;
+  for (const part of parts) {
+    if (!part) continue;
+    loadedCount++;
+    merged = merged ? mergeObj(merged, part) : part;
+  }
+  return merged ? { stem: merged, loadedCount, expectedCount: count } : null;
+}
 async function _alloRefreshCachedLanguagePack(o) {
   const metaKey = o.storageKey + '_meta';
   let meta = null;
@@ -8443,7 +8509,15 @@ const useTranslation = (targetLanguage, apiKey) => {
         && current.identity === run.identity;
     };
     const isCurrent = () => ownsRun() && !signal.aborted;
-    const setLanguagePack = (value) => { if (isCurrent()) _setOwnedLanguagePack(value); };
+    let mergedStemRef = null;
+    const setLanguagePack = (value) => {
+      if (!isCurrent()) return;
+      if (value && typeof value === 'object' && mergedStemRef) {
+        _setOwnedLanguagePack({ ...value, stem: _alloDeepMerge(value.stem, mergedStemRef) });
+      } else {
+        _setOwnedLanguagePack(value);
+      }
+    };
     const setIsTranslating = (value) => { if (isCurrent()) _setOwnedIsTranslating(value); };
     const setProgress = (value) => { if (isCurrent()) _setOwnedProgress(value); };
     const setStatusMessage = (value) => { if (isCurrent()) _setOwnedStatusMessage(value); };
@@ -8455,6 +8529,7 @@ const useTranslation = (targetLanguage, apiKey) => {
       if (!isCurrent()) throw _translationAbortError();
     };
     if (!targetLanguage || targetLanguage === 'English') {
+      if (typeof window !== 'undefined') window.__alloEnsureLangStemPack = null;
       setLanguagePack(null);
       setIsTranslating(false);
       return () => {
@@ -8471,8 +8546,88 @@ const useTranslation = (targetLanguage, apiKey) => {
       return { slug: (matched && matched.slug) || raw, trusted: true };
     };
     const packRelease = () => String((window.__alloBuildStamp && window.__alloBuildStamp.hash) || '');
+    const storageKey = `allo_lang_${targetLanguage}_${TRANSLATION_VERSION}`;
+    let resolvedStemSlug = null;
+    let stemPackLoadPromise = null;
+    const applyStemShardObject = (stemObj) => {
+      if (!isCurrent() || !stemObj || typeof stemObj !== 'object') return false;
+      const cleanStem = sanitizeLanguagePack(stemObj);
+      mergedStemRef = mergedStemRef ? _alloDeepMerge(mergedStemRef, cleanStem) : cleanStem;
+      _setOwnedLanguagePack((prev) => (prev && typeof prev === 'object' ? { ...prev, stem: _alloDeepMerge(prev.stem, cleanStem) } : prev));
+      return true;
+    };
+    const ensureLangStemPack = (explicitSlug) => {
+      if (explicitSlug) resolvedStemSlug = explicitSlug;
+      if (stemPackLoadPromise) return stemPackLoadPromise;
+      stemPackLoadPromise = (async () => {
+        if (!isCurrent()) return false;
+        const release = packRelease();
+        const stemKey = storageKey + '_stem';
+        const stemMetaKey = storageKey + '_stem_meta';
+        let slug = resolvedStemSlug;
+        let cachedStem = null;
+        let stemMeta = null;
+        try {
+          if (typeof window !== 'undefined' && window.idbKeyval) {
+            stemMeta = await storageDB.get(stemMetaKey);
+            _translationThrowIfAborted(signal);
+            if (!slug && stemMeta && stemMeta.slug) slug = stemMeta.slug;
+            const cached = await storageDB.get(stemKey);
+            _translationThrowIfAborted(signal);
+            if (cached && cached.stem && typeof cached.stem === 'object') {
+              cachedStem = cached.stem;
+              applyStemShardObject(cachedStem);
+              if (stemMeta && stemMeta.source === 'cdn' && stemMeta.release && release && stemMeta.release === release) {
+                return true;
+              }
+            }
+          }
+        } catch (dbErr) {
+          if (dbErr && dbErr.name === 'AbortError') throw dbErr;
+          warnLog('Stem shard cache check skipped:', dbErr?.message || dbErr);
+        }
+        if (!slug) {
+          try {
+            const coreMeta = (typeof window !== 'undefined' && window.idbKeyval) ? await storageDB.get(storageKey + '_meta') : null;
+            _translationThrowIfAborted(signal);
+            if (coreMeta && coreMeta.source === 'none') return false;
+            if (coreMeta && coreMeta.slug) slug = coreMeta.slug;
+          } catch (e) { if (e && e.name === 'AbortError') throw e; }
+        }
+        if (!slug) {
+          const target = await resolvePackSlug();
+          slug = target && target.slug;
+        }
+        if (!slug || !isCurrent()) return !!cachedStem;
+        resolvedStemSlug = slug;
+        const fetched = await _alloFetchLanguageStemShards({
+          slug,
+          signal,
+          fetchPack: url => _translationFetchWithTimeout(url, {}, signal, 60000),
+        });
+        _translationThrowIfAborted(signal);
+        if (fetched && fetched.stem) {
+          applyStemShardObject(fetched.stem);
+          try {
+            await setOwnedStorage(stemKey, { stem: mergedStemRef || fetched.stem });
+            await setOwnedStorage(stemMetaKey, { source: 'cdn', slug, release, shards: fetched.loadedCount });
+          } catch (e) { if (e?.name !== 'AbortError') warnLog('Stem shard cache save error:', e?.message || e); }
+          return true;
+        }
+        if (!cachedStem) stemPackLoadPromise = null;
+        return !!cachedStem;
+      })().catch((e) => {
+        if (!e || e.name !== 'AbortError') {
+          stemPackLoadPromise = null;
+          warnLog('Language stem shard load skipped:', e?.message || e);
+        }
+        return !!mergedStemRef;
+      });
+      return stemPackLoadPromise;
+    };
+    const boundEnsureLangStemPack = () => ensureLangStemPack();
+    if (typeof window !== 'undefined') window.__alloEnsureLangStemPack = boundEnsureLangStemPack;
     const loadLanguage = async (forceRefresh = false) => {
-      const storageKey = `allo_lang_${targetLanguage}_${TRANSLATION_VERSION}`;
       try {
         if (!forceRefresh) {
             try {
@@ -8483,6 +8638,7 @@ const useTranslation = (targetLanguage, apiKey) => {
                         debugLog(`[useTranslation] Loaded ${targetLanguage} from local device.`);
                         setLanguagePack(sanitizeLanguagePack(cachedPack));
                         setIsTranslating(false);
+                        if (_alloStemStringsRequested) ensureLangStemPack().catch(() => {});
                         _alloRefreshCachedLanguagePack({
                             storageKey, cachedPack, signal, release: packRelease, resolveSlug: resolvePackSlug,
                             read: key => storageDB.get(key), write: setOwnedStorage,
@@ -8539,9 +8695,11 @@ const useTranslation = (targetLanguage, apiKey) => {
                 }
                 if (pack && Object.keys(pack).length > 10) {
                     debugLog('[useTranslation] Loaded ' + resolvedDisplay + ' from ' + packUrl);
+                    resolvedStemSlug = langSlug;
                     setLanguagePack(sanitizeLanguagePack(pack));
                     setIsTranslating(false);
                     try { await setOwnedStorage(storageKey, pack); await setOwnedStorage(storageKey + '_meta', { source: 'cdn', slug: langSlug, release: packRelease() }); } catch(e) { if (e?.name !== 'AbortError') warnLog('Cache save error:', e?.message || e); }
+                    if (_alloStemStringsRequested) ensureLangStemPack(langSlug).catch(() => {});
                     loaded = true;
                     break;
                 }
@@ -8694,6 +8852,9 @@ const useTranslation = (targetLanguage, apiKey) => {
     };
     loadLanguage(trigger > 0);
     return () => {
+      if (typeof window !== 'undefined' && window.__alloEnsureLangStemPack === boundEnsureLangStemPack) {
+        window.__alloEnsureLangStemPack = null;
+      }
       if (ownsRun()) run.controller.abort();
     };
   }, [targetLanguage, apiKey, trigger]);

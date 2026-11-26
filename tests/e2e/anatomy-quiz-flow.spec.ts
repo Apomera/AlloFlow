@@ -56,7 +56,7 @@ test('Quiz feedback, diagram study, and keyboard return preserve the current pra
  await page.getByRole('tab',{name:'Quiz',exact:true}).click();
  await page.getByRole('button',{name:'Larger text',exact:true}).click();await page.setViewportSize({width:320,height:900});
  await panel.screenshot({path:out+'/larger-text-320.png'});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(322);
- const arabic=JSON.parse(await readFile(process.env.ANATOMY_QA_ARABIC||'lang/arabic.js','utf8'));
+ const arabic=JSON.parse(await readFile(process.env.ANATOMY_QA_ARABIC||'lang/stem/arabic.p1.js','utf8'));
  await page.evaluate(dict=>{document.documentElement.dir='rtl';(window as any).__ctx.t=(key:string,fallback:string)=>key.split('.').reduce((n:any,k:string)=>n?.[k],dict)||fallback;(window as any).__ctx.updateMulti('anatomy',{_readingMode:false});},arabic);
  await expect(panel.locator('.anatomy-quiz-summary')).toContainText(arabic.stem.anatomy.quiz_flow_continuous);
  await expect(panel.getByRole('button',{name:arabic.stem.anatomy.restart_quiz,exact:true})).toBeVisible();

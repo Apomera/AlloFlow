@@ -7,7 +7,7 @@ const strings=JSON.parse(fs.readFileSync('reports/anatomy-integrated-refinements
 function find(node,p){if(!node||typeof node!=='object')return null;if(Array.isArray(node)){for(const child of node){const match=find(child,p);if(match)return match;}return null;}return p(node)?node:find(node.props?.children,p);}
 function session(file,patch={},grade='9',lang=null){
  resetStemLab();const tool=loadTool(file,'anatomy');let data={anatomy:{system:'skeletal',view:'anterior',complexity:3,_activeTab:'quiz',...patch}};const announcements=[];
- const dict=lang?JSON.parse(fs.readFileSync('lang/'+lang+'.js','utf8')).stem.anatomy:null;
+ const dict=lang?JSON.parse(fs.readFileSync('lang/stem/'+lang+'.p1.js','utf8')).stem.anatomy:null;
  const overrides={gradeLevel:grade,t:(k,f)=>dict?.[k.slice(13)]||f,announceToSR:m=>announcements.push(m),setToolData:f=>{data=typeof f==='function'?f(data):f;}};
  const tree=()=>tool.render(makeCtx({toolData:data,...overrides}));const node=(attr,value)=>find(tree(),n=>n.props?.[attr]===value);
  return {data:()=>data.anatomy,patch:p=>{data={anatomy:{...data.anatomy,...p}};},node,announcements,

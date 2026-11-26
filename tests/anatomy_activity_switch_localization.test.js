@@ -8,7 +8,7 @@ const english = {
   activity_switch_saved_quiz: 'Question {number} is saved',
   activity_switch_saved_help: 'Your answer and score are kept while you use other activities. Return whenever you are ready.'
 };
-const catalogs = Object.fromEntries(languages.map(language => [language, fs.readFileSync('lang/' + language + '.js', 'utf8')]));
+const catalogs = Object.fromEntries(languages.map(language => [language, fs.readFileSync('lang/stem/' + language + '.p1.js', 'utf8')]));
 const dictionaries = Object.fromEntries(languages.map(language => [language, JSON.parse(catalogs[language]).stem.anatomy]));
 const placeholders = value => [...value.matchAll(/\{[^{}]+\}/g)].map(match => match[0]).sort();
 const format = (value, fields) => value.replace(/\{([a-z]+)\}/g, (match, key) => fields[key] ?? match);
@@ -22,7 +22,7 @@ afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks();
 
 describe('Saved Quiz return localization catalogs', () => {
   it.each(languages)('keeps the two %s labels translated with exact placeholders in both catalogs', language => {
-    const mirror = fs.readFileSync('desktop/web-app/public/lang/' + language + '.js', 'utf8');
+    const mirror = fs.readFileSync('desktop/web-app/public/lang/stem/' + language + '.p1.js', 'utf8');
     expect(mirror).toBe(catalogs[language]);
     for (const [key, fallback] of Object.entries(english)) {
       const value = dictionaries[language][key]; expect(typeof value, key).toBe('string');

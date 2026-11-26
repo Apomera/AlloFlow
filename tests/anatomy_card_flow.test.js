@@ -90,7 +90,7 @@ describe('Card flow translations',()=>{
   const source=fs.readFileSync(paths[0],'utf8');
   const entries=[...source.matchAll(/t\('stem\.anatomy\.(card_flow_[^']+)', '([^']*)'\)/g)];
   for(const lang of ['french','spanish_latin_america','arabic'])it(lang+' includes each new label and preserves placeholders',()=>{
-    const file='lang/'+lang+'.js',raw=fs.readFileSync(file,'utf8'),anatomy=JSON.parse(raw).stem.anatomy;
+    const file='lang/stem/'+lang+'.p1.js',raw=fs.readFileSync(file,'utf8'),anatomy=JSON.parse(raw).stem.anatomy;
     for(const [,key,english] of entries){expect(anatomy[key],key).toBeTruthy();expect(anatomy[key],key).not.toBe(english);expect(anatomy[key].match(/\{\w+\}/g)||[]).toEqual(english.match(/\{\w+\}/g)||[]);}
     expect(fs.readFileSync('desktop/web-app/public/'+file,'utf8')).toBe(raw);
   });

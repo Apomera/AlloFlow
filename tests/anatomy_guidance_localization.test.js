@@ -30,7 +30,7 @@ const english = {
   guidance_quiz_opened: 'Quiz opened. Your saved place and answers are kept.',
   guidance_scope_help: 'Viewed, systems, quiz, and badges cover all saved work. Confidence counts and recommendations use this view.'
 };
-const catalogs = Object.fromEntries(languages.map(language => [language, fs.readFileSync('lang/' + language + '.js', 'utf8')]));
+const catalogs = Object.fromEntries(languages.map(language => [language, fs.readFileSync('lang/stem/' + language + '.p1.js', 'utf8')]));
 const dictionaries = Object.fromEntries(languages.map(language => [language, JSON.parse(catalogs[language]).stem.anatomy]));
 const placeholders = value => [...value.matchAll(/\{[^{}]+\}/g)].map(match => match[0]).sort();
 const format = (value, fields = {}) => value.replace(/\{([a-z]+)\}/g, (match, key) => fields[key] ?? match);
@@ -40,7 +40,7 @@ afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks();
 
 describe('Anatomy guidance localization catalogs', () => {
   it.each(languages)('preserves all 24 labels and exact placeholders in both %s catalogs', language => {
-    const mirrorText = fs.readFileSync('desktop/web-app/public/lang/' + language + '.js', 'utf8');
+    const mirrorText = fs.readFileSync('desktop/web-app/public/lang/stem/' + language + '.p1.js', 'utf8');
     expect(mirrorText).toBe(catalogs[language]);
     const mirror = JSON.parse(mirrorText).stem.anatomy;
     for (const [key, fallback] of Object.entries(english)) {

@@ -72,7 +72,7 @@ test('Pathway checks retain answers across review and route changes with clear k
   expect(restarted._structureConfidence).toEqual(completedCheck._structureConfidence);expect(restarted._retrievalEvidence).toEqual(completedCheck._retrievalEvidence);
   await first.locator('[data-anatomy-pathway-option=rich]').click();await first.locator('[data-anatomy-pathway-review]').click();await expect(step).toBeFocused();
   await page.getByRole('button',{name:'Larger text',exact:true}).click();
-  const arabic=JSON.parse(await readFile(process.env.ANATOMY_QA_ARABIC||'lang/arabic.js','utf8'));
+  const arabic=JSON.parse(await readFile(process.env.ANATOMY_QA_ARABIC||'lang/stem/arabic.p1.js','utf8'));
   await page.evaluate(dict=>{document.documentElement.dir='rtl';(window as any).__ctx.t=(key:string,fallback:string)=>key.split('.').reduce((n:any,k:string)=>n?.[k],dict)||fallback;(window as any).__ctx.updateMulti('anatomy',{_readingMode:true});},arabic);
   for(const theme of ['light','dark','contrast']){await scan(320,theme,'ar-large');if(theme==='light')await panel.screenshot({path:out+'/arabic-320.png'});}
   await resume.click();await expect(first.locator('[data-anatomy-pathway-feedback]')).toBeFocused();

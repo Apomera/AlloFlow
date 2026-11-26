@@ -75,7 +75,7 @@ for(const file of paths)describe('Honest, reliable anatomy study records: '+file
  });
 });
 describe('Study clarity locale parity',()=>{for(const lang of ['french','spanish_latin_america','arabic'])it(lang+' translates all study clarity strings and preserves placeholders',()=>{
- const source=fs.readFileSync(paths[0],'utf8'),strings=[...source.matchAll(/t\('stem\.anatomy\.(study_ref_[^']+)','([^']*)'\)/g)],local=JSON.parse(fs.readFileSync('lang/'+lang+'.js','utf8')).stem.anatomy;
+ const source=fs.readFileSync(paths[0],'utf8'),strings=[...source.matchAll(/t\('stem\.anatomy\.(study_ref_[^']+)','([^']*)'\)/g)],local=JSON.parse(fs.readFileSync('lang/stem/'+lang+'.p1.js','utf8')).stem.anatomy;
  expect(strings.length).toBeGreaterThan(15);for(const [,key,fallback]of strings){expect(local[key],key).toBeTruthy();expect((local[key].match(/\{\w+\}/g)||[]).sort()).toEqual((fallback.match(/\{\w+\}/g)||[]).sort());}
- expect(fs.readFileSync('lang/'+lang+'.js','utf8')).toBe(fs.readFileSync('desktop/web-app/public/lang/'+lang+'.js','utf8'));
+ expect(fs.readFileSync('lang/stem/'+lang+'.p1.js','utf8')).toBe(fs.readFileSync('desktop/web-app/public/lang/stem/'+lang+'.p1.js','utf8'));
 });});

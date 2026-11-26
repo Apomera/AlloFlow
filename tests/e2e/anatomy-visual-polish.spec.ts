@@ -89,7 +89,7 @@ const visualContexts=[{width:1280,locale:'en',reading:false},{width:320,locale:'
 const savedNote='My saved explanation stays intact while I change the display.';
 async function visualContext(page:Page,context:{width:number,locale:string,reading:boolean},theme:string){
   await page.setViewportSize({width:context.width,height:1000});
-  const dict=context.locale==='ar'?JSON.parse(await readFile('lang/arabic.js','utf8')):null;
+  const dict=context.locale==='ar'?JSON.parse(await readFile('lang/stem/arabic.p1.js','utf8')):null;
   await page.evaluate(({dict,theme,reading})=>{
     document.documentElement.lang=dict?'ar':'en';document.documentElement.dir=dict?'rtl':'ltr';
     document.body.className=theme==='light'?'':'theme-'+theme;

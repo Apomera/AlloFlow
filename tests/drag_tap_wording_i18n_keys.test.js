@@ -79,10 +79,11 @@ describe('every language pack translates the new keys', () => {
   it('finds the language packs (the scan must not go blind)', () => {
     expect(slugs.length).toBeGreaterThanOrEqual(60);
   });
-  it('has a non-English value with the same placeholders for every key in every pack', () => {
+  it('has a non-English value with the same placeholders for every key in every pack', async () => {
+    const { readFullLangPack } = await import('./helpers/read_lang_pack.js');
     const problems = [];
     for (const slug of slugs) {
-      const pack = JSON.parse(read('lang/' + slug + '.js'));
+      const pack = readFullLangPack(slug);
       for (const [k, en] of Object.entries(KEYS)) {
         const v = dig(pack, k);
         if (typeof v !== 'string' || !v.trim()) { problems.push(`${slug} ${k}: missing`); continue; }

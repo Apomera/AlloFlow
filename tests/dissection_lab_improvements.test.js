@@ -230,15 +230,17 @@ describe('dissection improvement contracts', { timeout: 60000 }, () => {
     expect(publicCatalogBytes.equals(sourceCatalogBytes)).toBe(true);
     expect(JSON.parse(sourceCatalogBytes.toString('utf8')).stem.dissection).toMatchObject(expectedDescriptions);
 
+    const { readShardIndex, readLangStemSubtree } = await import('./helpers/read_lang_pack.js');
+    const dissectionShard = 'p' + (readShardIndex()?.tools?.dissection || 1);
     const languageFiles = readdirSync('lang').filter((file) => file.endsWith('.js')).sort();
     expect(languageFiles.length).toBeGreaterThan(0);
     for (const languageFile of languageFiles) {
-      const sourceBytes = readFileSync('lang/' + languageFile);
-      const publicBytes = readFileSync('desktop/web-app/public/lang/' + languageFile);
-      // This pair was parsed twice and never compared, so a mirror could drift in any key the
-      // assertion below does not read and still pass. Compare the bytes, then parse once.
-      expect(publicBytes.equals(sourceBytes), languageFile + ' mirror').toBe(true);
-      expect(JSON.parse(sourceBytes.toString('utf8')).stem.dissection, languageFile).toMatchObject(expectedDescriptions);
+      const slug = languageFile.replace(/\.js$/, '');
+      const shardRel = `lang/stem/${slug}.${dissectionShard}.js`;
+      const sourceBytes = readFileSync(shardRel);
+      const publicBytes = readFileSync('desktop/web-app/public/' + shardRel);
+      expect(publicBytes.equals(sourceBytes), shardRel + ' mirror').toBe(true);
+      expect(readLangStemSubtree(slug, 'dissection'), languageFile).toMatchObject(expectedDescriptions);
     }
     // Measured 2026-09-04 on an idle machine: this test reads ~1GB (63 language packs at a 7.3MB
     // median, each in two copies, plus the 6.9MB catalog) and needs ~110s of I/O. The old 60s

@@ -4582,8 +4582,9 @@ describe('Raptor Hunt accessibility string translation', () => {
   const KEYS = [...new Set([...text.matchAll(/__alloT\(\s*'([^']+)'/g)].map((m) => m[1]))];
   const isAccessibility = (key) => /\.(sr|a11y)_/.test(key);
 
-  function packLeaves(file) {
-    const parsed = JSON.parse(readFileSync(file, 'utf8'));
+  function packLeaves(slug) {
+    const { readFullLangPack } = require('./helpers/read_lang_pack.js');
+    const parsed = readFullLangPack(slug);
     const leaves = new Set();
     (function walk(node, prefix) {
       for (const key of Object.keys(node)) {
@@ -4599,7 +4600,7 @@ describe('Raptor Hunt accessibility string translation', () => {
   // Another session rewrites the packs, so a pack that is mid-write must not fail the
   // raptor suite. Missing or unparseable means "cannot check", not "broken".
   let leaves = null;
-  try { leaves = packLeaves('lang/french.js'); } catch (error) { leaves = null; }
+  try { leaves = packLeaves('french'); } catch (error) { leaves = null; }
 
   it('reaches the translator from inside the simulation', () => {
     // The handoff claimed for several passes that __alloT was out of scope inside

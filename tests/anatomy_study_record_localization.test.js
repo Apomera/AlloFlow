@@ -79,7 +79,7 @@ const english = {
   study_flow_activity_wound_title: 'Wound repair: perfusion to rebuilding',
   study_flow_activity_fluid_title: 'Fluid balance: perfusion to concentration'
 };
-const catalogs = Object.fromEntries(languages.map(language => [language, fs.readFileSync('lang/' + language + '.js', 'utf8')]));
+const catalogs = Object.fromEntries(languages.map(language => [language, fs.readFileSync('lang/stem/' + language + '.p1.js', 'utf8')]));
 const dictionaries = Object.fromEntries(languages.map(language => [language, JSON.parse(catalogs[language]).stem.anatomy]));
 const sourceTexts = Object.fromEntries(files.map(file => [file, fs.readFileSync(file, 'utf8')]));
 const dynamicFilterKeys = ['study_filter_all', 'study_filter_review', 'study_filter_notes', 'study_filter_mastered'];
@@ -171,7 +171,7 @@ function session(file, dictionary, extra = {}) {
 // Limit catalog coverage to the exact 73 labels owned by this study-record pass.
 describe('Study record localization catalogs', () => {
   it.each(languages)('ships all 73 owned labels and exact placeholders in both %s catalogs', language => {
-    const mirrorText = fs.readFileSync('desktop/web-app/public/lang/' + language + '.js', 'utf8');
+    const mirrorText = fs.readFileSync('desktop/web-app/public/lang/stem/' + language + '.p1.js', 'utf8');
     expect(mirrorText).toBe(catalogs[language]);
     const mirror = JSON.parse(mirrorText).stem.anatomy;
     for (const [key, fallback] of Object.entries(english)) {

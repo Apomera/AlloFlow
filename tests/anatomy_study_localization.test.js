@@ -4,7 +4,7 @@ import { loadTool, makeCtx, renderTool, resetStemLab } from './helpers/stem_widg
 const table = JSON.parse(fs.readFileSync('dev-tools/i18n/handtl_anatomy_study_20260904.json', 'utf8'));
 const english = JSON.parse(fs.readFileSync('dev-tools/i18n/stem_anatomy_en.json', 'utf8'));
 const languages = Object.keys(table);
-const dictionaries = Object.fromEntries(languages.map(language => [language, JSON.parse(fs.readFileSync('lang/' + language + '.js', 'utf8')).stem.anatomy]));
+const dictionaries = Object.fromEntries(languages.map(language => [language, JSON.parse(fs.readFileSync('lang/stem/' + language + '.p1.js', 'utf8')).stem.anatomy]));
 const paths = ['stem_lab/stem_tool_anatomy.js', 'desktop/web-app/public/stem_lab/stem_tool_anatomy.js'];
 const format = (value, fields) => value.replace(/\{([a-z]+)\}/g, (match, key) => fields[key] ?? match);
 function find(node, predicate) {
@@ -29,7 +29,7 @@ function session(file, dictionary) {
 beforeEach(resetStemLab);
 describe('Anatomy study localization', () => {
   it.each(languages)('ships the study translations with matching placeholders in both %s catalogs', language => {
-    const mirror = JSON.parse(fs.readFileSync('desktop/web-app/public/lang/' + language + '.js', 'utf8')).stem.anatomy;
+    const mirror = JSON.parse(fs.readFileSync('desktop/web-app/public/lang/stem/' + language + '.p1.js', 'utf8')).stem.anatomy;
     for (const [key, expected] of Object.entries(table[language])) {
       expect(expected.trim()).not.toBe(''); expect(dictionaries[language][key], key).toBe(expected); expect(mirror[key], key).toBe(expected);
       const placeholders = value => [...value.matchAll(/\{([a-z]+)\}/g)].map(match => match[1]).sort();

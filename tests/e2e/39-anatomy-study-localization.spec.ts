@@ -8,7 +8,7 @@ test.beforeAll(async () => { await harness.start(); });
 test.afterAll(async () => { await harness.stop(); });
 for (const locale of locales) {
   test(locale.language + ' phone study controls support translated recall and notes', async ({ page }) => {
-    const dictionary = JSON.parse(fs.readFileSync('lang/' + locale.language + '.js', 'utf8')).stem.anatomy;
+    const dictionary = JSON.parse(fs.readFileSync('lang/stem/' + locale.language + '.p1.js', 'utf8')).stem.anatomy;
     await page.setViewportSize({ width: 390, height: 844 });
     await harness.mount(page, { anatomy: { system: 'skeletal', view: 'anterior', complexity: 3, _activeTab: 'flashcards', _structureConfidence: { ribs: 'practice' } } }, undefined, { expectCanvas: false });
     await page.evaluate(({ dictionary, locale }) => {

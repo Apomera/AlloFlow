@@ -168,7 +168,7 @@ test('Tutor composer, reference, keyboard questions, and saved context stay clea
   await page.evaluate(() => { document.body.className = ''; });
   await page.getByRole('button', { name: 'Larger text', exact: true }).click();
   await expect(page.locator('.anatomy-tool-shell')).toHaveAttribute('data-reading-mode', 'true');
-  const arabic = JSON.parse(await readFile(process.env.ANATOMY_QA_ARABIC || 'lang/arabic.js', 'utf8'));
+  const arabic = JSON.parse(await readFile(process.env.ANATOMY_QA_ARABIC || 'lang/stem/arabic.p1.js', 'utf8'));
   await page.evaluate(dict => {
     const runtime = window as any;
     document.documentElement.dir = 'rtl';

@@ -115,20 +115,25 @@ function findDuplicateKeys(text, file) {
   return duplicates;
 }
 
-const files = fs.readdirSync(LANG_DIR).filter((name) => name.endsWith('.js')).sort();
+const files = fs.readdirSync(LANG_DIR).filter((name) => name.endsWith('.js')).sort().map((name) => ({ label: name, file: path.join(LANG_DIR, name) }));
+const STEM_DIR = path.join(LANG_DIR, 'stem');
+if (fs.existsSync(STEM_DIR)) {
+  for (const name of fs.readdirSync(STEM_DIR).filter((n) => n.endsWith('.js')).sort()) {
+    files.push({ label: `stem/${name}`, file: path.join(STEM_DIR, name) });
+  }
+}
 let count = 0;
-for (const name of files) {
-  const file = path.join(LANG_DIR, name);
-  const duplicates = findDuplicateKeys(fs.readFileSync(file, 'utf8'), name);
+for (const { label, file } of files) {
+  const duplicates = findDuplicateKeys(fs.readFileSync(file, 'utf8'), label);
   for (const item of duplicates) {
     count += 1;
-    console.error(`${name}:${item.duplicateLine}: duplicate ${item.path} (first at line ${item.firstLine})`);
+    console.error(`${label}:${item.duplicateLine}: duplicate ${item.path} (first at line ${item.firstLine})`);
   }
 }
 
 if (count) {
-  console.error(`✗ check_lang_duplicate_keys: ${count} duplicate key(s) across ${files.length} pack(s).`);
+  console.error(`✗ check_lang_duplicate_keys: ${count} duplicate key(s) across ${files.length} pack/shard file(s).`);
   process.exitCode = 1;
 } else {
-  console.log(`✓ check_lang_duplicate_keys: ${files.length} lang pack(s) have no duplicate object keys.`);
+  console.log(`✓ check_lang_duplicate_keys: ${files.length} lang pack/shard file(s) have no duplicate object keys.`);
 }

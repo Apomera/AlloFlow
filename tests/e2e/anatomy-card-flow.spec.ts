@@ -92,7 +92,7 @@ test('Explore to Cards to Quiz preserves work and makes round progress and compl
   await panel.screenshot({path:out+'/larger-text-320.png'});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(322);
   // Exercise the new labels in a right-to-left locale as well as the default language.
-  const arabic=JSON.parse(await readFile('lang/arabic.js','utf8'));
+  const arabic=JSON.parse(await readFile('lang/stem/arabic.p1.js','utf8'));
   await page.evaluate(dict=>{
     document.documentElement.dir='rtl';
     (window as any).__ctx.t=(key:string,fallback:string)=>key.split('.').reduce((node:any,part:string)=>node?.[part],dict)||fallback;

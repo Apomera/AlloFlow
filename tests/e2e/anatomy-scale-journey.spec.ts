@@ -82,7 +82,7 @@ test('Scale actions expose their destination, focus the opened gallery and keep 
 
 async function display(page:Page,view:{width:number,locale:string,reading:boolean,theme:string}){
   await page.setViewportSize({width:view.width,height:1000});await page.emulateMedia({forcedColors:view.theme==='forced-colors'?'active':'none',reducedMotion:'reduce'});
-  const dict=view.locale==='ar'?JSON.parse(await readFile('lang/arabic.js','utf8')):null;
+  const dict=view.locale==='ar'?JSON.parse(await readFile('lang/stem/arabic.p1.js','utf8')):null;
   await page.evaluate(({dict,view})=>{document.documentElement.lang=dict?'ar':'en';document.documentElement.dir=dict?'rtl':'ltr';document.body.className=view.theme==='dark'?'theme-dark':'';const ctx=(window as any).__ctx;ctx.t=dict?(key:string,fallback:string)=>key.split('.').reduce((node:any,part:string)=>node?.[part],dict)||fallback:(key:string,fallback:string)=>fallback;ctx.updateMulti('anatomy',{_readingMode:view.reading});},{dict,view});
   await openTools(page);
 }
@@ -115,7 +115,7 @@ test('Learning tools remain readable and operable on desktop, 320px phones, Arab
     expect(await page.locator(journey+' .anatomy-scale-track').evaluate(element=>getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(view.width===1280?2:1);
     if(view.locale==='ar'){
       expect(await page.evaluate(()=>document.documentElement.dir)).toBe('rtl');await expect(page.locator(journey+' h3')).toContainText(/[\u0600-\u06ff]/);await expect(page.locator(tissue)).toHaveAccessibleName(/[\u0600-\u06ff]/);
-      const dict=JSON.parse(await readFile('lang/arabic.js','utf8'));await expect(page.locator(tissue)).toContainText(dict.stem.anatomy.scale_open_detail);await expect(page.locator(cell)).toContainText(dict.stem.anatomy.scale_open_cell);
+      const dict=JSON.parse(await readFile('lang/stem/arabic.p1.js','utf8'));await expect(page.locator(tissue)).toContainText(dict.stem.anatomy.scale_open_detail);await expect(page.locator(cell)).toContainText(dict.stem.anatomy.scale_open_cell);
       await expect(page.locator(tools)).not.toContainText('Open detail view');await expect(page.locator(tools)).not.toContainText('Learning tools');expect(await page.locator(journey+' [data-scale-stage="structure"] bdi').count()).toBe(1);
     }
     await page.locator(tools+' > summary').focus();await page.keyboard.press('Tab');await expect(page.locator(tissue)).toBeFocused();const focus=await page.locator(tissue).evaluate(element=>({width:getComputedStyle(element).outlineWidth,style:getComputedStyle(element).outlineStyle,color:getComputedStyle(element).outlineColor}));expect(parseFloat(focus.width)).toBeGreaterThanOrEqual(3);expect(focus.style).toBe('solid');record.steps.push({view,keyboardFocus:focus});

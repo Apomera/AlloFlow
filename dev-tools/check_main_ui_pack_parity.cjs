@@ -4,6 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const { ENGLISH_ADDITIONS, LANGUAGE_CODES, isMainUiKey, PACK_REQUIRED_KEYS } = require('./i18n/main_ui_i18n_manifest.cjs');
+const { readFullLangPack, shardFilesForSlug } = require('./i18n/lang_pack_io.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -57,8 +58,16 @@ for (const slug of Object.keys(LANGUAGE_CODES)) {
   const mirrorFile = path.join(ROOT, 'desktop', 'web-app', 'public', 'lang', `${slug}.js`);
   const rootText = fs.readFileSync(rootFile, 'utf8');
   const mirrorText = fs.readFileSync(mirrorFile, 'utf8');
-  if (rootText !== mirrorText) failures.push(`${slug}: root/public mirror drift`);
-  const pack = flatten(JSON.parse(rootText));
+  let drifted = rootText !== mirrorText;
+  for (const rootShard of shardFilesForSlug(slug, path.join(ROOT, 'lang'))) {
+    if (!fs.existsSync(rootShard)) continue;
+    const mirrorShard = path.join(ROOT, 'desktop', 'web-app', 'public', 'lang', 'stem', path.basename(rootShard));
+    if (!fs.existsSync(mirrorShard) || fs.readFileSync(rootShard, 'utf8') !== fs.readFileSync(mirrorShard, 'utf8')) {
+      drifted = true;
+    }
+  }
+  if (drifted) failures.push(`${slug}: root/public mirror drift`);
+  const pack = flatten(readFullLangPack(slug, { langDir: path.join(ROOT, 'lang') }));
 
   for (const key of targetKeys) {
     const value = pack[key];

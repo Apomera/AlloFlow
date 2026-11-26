@@ -277,10 +277,14 @@ describe('Galaxy Real Sky evidence workflow contracts', () => {
     //  - Buffer.equals for the mirror check instead of decode-both-sides-and-hash,
     //    which is the same comparison and removes ~80s of CPU;
     //  - only the canonical side is decoded to a string, for the key checks below.
+    const { readShardIndex } = await import('./helpers/read_lang_pack.js');
+    const galaxyShard = 'p' + (readShardIndex()?.tools?.galaxy || 1);
     const localePairs = localeFiles.map((file) => {
-      const canonicalBuf = readFileSync('lang/' + file);
-      const deployedBuf = readFileSync('desktop/web-app/public/lang/' + file);
-      return { file, mirrored: canonicalBuf.equals(deployedBuf), canonical: canonicalBuf.toString('utf8') };
+      const slug = file.replace(/\.js$/, '');
+      const rel = `lang/stem/${slug}.${galaxyShard}.js`;
+      const canonicalBuf = readFileSync(rel);
+      const deployedBuf = readFileSync('desktop/web-app/public/' + rel);
+      return { file: rel, mirrored: canonicalBuf.equals(deployedBuf), canonical: canonicalBuf.toString('utf8') };
     });
     localePairs.forEach(({ file, mirrored, canonical }) => {
       expect(mirrored, file + ' deploy mirror is byte-identical').toBe(true);

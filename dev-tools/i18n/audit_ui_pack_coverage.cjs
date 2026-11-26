@@ -15,6 +15,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { readFullLangPack, shardFilesForSlug } = require('./lang_pack_io.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const UI_FILE = path.join(ROOT, 'ui_strings.js');
@@ -82,6 +83,7 @@ for (const key of keys) {
 }
 
 for (const file of files) {
+  const slug = file.replace(/\.js$/, '');
   const rootFile = path.join(LANG_DIR, file);
   const mirrorFile = path.join(MIRROR_DIR, file);
   if (!fs.existsSync(mirrorFile)) {
@@ -90,9 +92,20 @@ for (const file of files) {
   }
   const rootText = fs.readFileSync(rootFile, 'utf8');
   const mirrorText = fs.readFileSync(mirrorFile, 'utf8');
-  if (rootText !== mirrorText) mirrorDrift += 1;
+  let drifted = rootText !== mirrorText;
+  for (const rootShard of shardFilesForSlug(slug, LANG_DIR)) {
+    if (!fs.existsSync(rootShard)) continue;
+    const mirrorShard = path.join(MIRROR_DIR, 'stem', path.basename(rootShard));
+    if (!fs.existsSync(mirrorShard)) {
+      errors.push(`stem/${path.basename(rootShard)}: deployed mirror missing`);
+      drifted = true;
+    } else if (fs.readFileSync(rootShard, 'utf8') !== fs.readFileSync(mirrorShard, 'utf8')) {
+      drifted = true;
+    }
+  }
+  if (drifted) mirrorDrift += 1;
   let pack;
-  try { pack = readJson(rootFile); }
+  try { pack = readFullLangPack(slug, { langDir: LANG_DIR }); }
   catch (error) {
     errors.push(`${file}: invalid JSON (${error.message})`);
     continue;

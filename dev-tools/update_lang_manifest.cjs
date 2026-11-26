@@ -123,19 +123,23 @@ const ENDONYMS = {
   yoruba: 'Yorùbá',
 };
 
-function countKeys(filepath) {
-  try {
-    const text = fs.readFileSync(filepath, 'utf8').replace(/^\s*\/\/.*$/gm, '').trim();
-    let obj;
-    try { obj = JSON.parse(text); } catch (_) { obj = new Function('return ' + text)(); }
-    function flat(o, p, acc) {
-      for (const k in o) {
-        if (typeof o[k] === 'object' && o[k] !== null && !Array.isArray(o[k])) flat(o[k], p + k + '.', acc);
-        else acc[p + k] = o[k];
-      }
-      return acc;
+const { readFullLangPack, shardFilesForSlug, readShardIndex } = require('./i18n/lang_pack_io.cjs');
+
+function countKeysInObj(obj) {
+  let n = 0;
+  (function walk(o) {
+    for (const k in o) {
+      const v = o[k];
+      if (typeof v === 'object' && v !== null && !Array.isArray(v)) walk(v);
+      else n++;
     }
-    return Object.keys(flat(obj, '', {})).length;
+  })(obj || {});
+  return n;
+}
+
+function countKeys(slug) {
+  try {
+    return countKeysInObj(readFullLangPack(slug, { langDir: LANG_DIR }));
   } catch (_) { return 0; }
 }
 
@@ -157,14 +161,23 @@ function main() {
     ? fs.readdirSync(LANG_DIR).filter((f) => f.endsWith('.js') && !f.startsWith('.'))
     : [];
 
+  const shardIndex = readShardIndex(LANG_DIR);
+  const stemShards = (shardIndex && Number(shardIndex.shardCount)) || 0;
   const available = files.map((f) => {
     const slug = f.replace(/\.js$/, '');
     const display = slugToDisplay(slug);
     const fp = path.join(LANG_DIR, f);
     const stat = fs.statSync(fp);
-    const keys = countKeys(fp);
+    const keys = countKeys(slug);
     const endonym = ENDONYMS[slug] || display;
-    return { slug, display, endonym, keys, bytes: stat.size, updated: stat.mtime.toISOString().slice(0, 10) };
+    const shardPaths = shardFilesForSlug(slug, LANG_DIR).filter((sp) => fs.existsSync(sp));
+    const stemBytes = shardPaths.reduce((sum, sp) => sum + fs.statSync(sp).size, 0);
+    const entry = { slug, display, endonym, keys, bytes: stat.size, updated: stat.mtime.toISOString().slice(0, 10) };
+    if (shardPaths.length) {
+      entry.stemShards = shardPaths.length;
+      entry.stemBytes = stemBytes;
+    }
+    return entry;
   }).sort((a, b) => a.display.localeCompare(b.display));
 
   const manifest = {
@@ -172,6 +185,7 @@ function main() {
     generated: new Date().toISOString(),
     count: available.length,
     total_keys_expected: 9307,
+    ...(stemShards ? { stemShards } : {}),
     available
   };
 

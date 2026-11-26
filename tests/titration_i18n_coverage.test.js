@@ -26,6 +26,7 @@
 
 import fs from 'node:fs';
 import { describe, it, expect } from 'vitest';
+import { readLangStemSubtree } from './helpers/read_lang_pack.js';
 
 const TOOL = 'stem_lab/stem_tool_titration.js';
 const EN_SOURCE = 'dev-tools/i18n/stem_titration_en.json';
@@ -49,8 +50,7 @@ function requestedKeys() {
 const _packCache = new Map();
 function packTitration(name) {
   if (!_packCache.has(name)) {
-    const pack = JSON.parse(fs.readFileSync('lang/' + name + '.js', 'utf8'));
-    _packCache.set(name, (pack.stem && pack.stem.titration) || {});
+    _packCache.set(name, readLangStemSubtree(name, 'titration') || {});
   }
   return _packCache.get(name);
 }

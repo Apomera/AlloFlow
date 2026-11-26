@@ -11,7 +11,7 @@ const english = {
   study_reflection_use_cool: 'Use for cooling',
   study_reflection_conflict: 'This activity already has writing. Your earlier reflection is still saved in the study sheet.'
 };
-const catalogs = Object.fromEntries(languages.map(language => [language, fs.readFileSync('lang/' + language + '.js', 'utf8')]));
+const catalogs = Object.fromEntries(languages.map(language => [language, fs.readFileSync('lang/stem/' + language + '.p1.js', 'utf8')]));
 const dictionaries = Object.fromEntries(languages.map(language => [language, JSON.parse(catalogs[language]).stem.anatomy]));
 const sourceTexts = Object.fromEntries(files.map(file => [file, fs.readFileSync(file, 'utf8')]));
 const placeholders = value => [...value.matchAll(/\{[^{}]+\}/g)].map(match => match[0]).sort();
@@ -21,7 +21,7 @@ afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks();
 
 describe('Saved reflection localization catalogs', () => {
   it.each(languages)('ships exactly the five owned labels with matching placeholders in both %s catalogs', language => {
-    const mirrorText = fs.readFileSync('desktop/web-app/public/lang/' + language + '.js', 'utf8');
+    const mirrorText = fs.readFileSync('desktop/web-app/public/lang/stem/' + language + '.p1.js', 'utf8');
     expect(mirrorText).toBe(catalogs[language]);
     const mirror = JSON.parse(mirrorText).stem.anatomy;
     for (const [key, fallback] of Object.entries(english)) {

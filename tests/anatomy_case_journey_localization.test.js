@@ -33,8 +33,8 @@ describe('Anatomy Clinical case journey localization', () => {
   });
 
   it.each(languages)('keeps complete native %s labels, placeholders, and desktop parity', language => {
-    const canonical = fs.readFileSync('lang/' + language + '.js', 'utf8');
-    expect(fs.readFileSync('desktop/web-app/public/lang/' + language + '.js', 'utf8')).toBe(canonical);
+    const canonical = fs.readFileSync('lang/stem/' + language + '.p1.js', 'utf8');
+    expect(fs.readFileSync('desktop/web-app/public/lang/stem/' + language + '.p1.js', 'utf8')).toBe(canonical);
     const dictionary = JSON.parse(canonical).stem.anatomy;
     expect(Object.keys(manifest.translations[language])).toEqual(keys);
     for (const key of keys) {

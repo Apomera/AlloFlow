@@ -16,7 +16,7 @@ async function scan(page:Page,record:any,width:number,theme:string,locale:string
   const violations=await page.evaluate(async selectors=>{const result=await (window as any).axe.run({include:selectors.map(selector=>[selector])},{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}});return result.violations.map((v:any)=>({id:v.id,nodes:v.nodes.map((n:any)=>({target:n.target,summary:n.failureSummary}))}));},selectors);
   record.scans.push({width,theme,locale,dimensions,violations});expect(dimensions.scroll).toBeLessThanOrEqual(width);
 }
-async function installArabic(page:Page){const dict=JSON.parse(await readFile('lang/arabic.js','utf8'));await page.evaluate(dict=>{document.documentElement.dir='rtl';const ctx=(window as any).__ctx;ctx.t=(key:string,fallback:string)=>key.split('.').reduce((o:any,p:string)=>o?.[p],dict)||fallback;ctx.updateMulti('anatomy',{_readingMode:true});},dict);return dict.stem.anatomy;}
+async function installArabic(page:Page){const dict=JSON.parse(await readFile('lang/stem/arabic.p1.js','utf8'));await page.evaluate(dict=>{document.documentElement.dir='rtl';const ctx=(window as any).__ctx;ctx.t=(key:string,fallback:string)=>key.split('.').reduce((o:any,p:string)=>o?.[p],dict)||fallback;ctx.updateMulti('anatomy',{_readingMode:true});},dict);return dict.stem.anatomy;}
 
 test('Spotter keeps the attempt while moving between its diagram, question and feedback',async({page})=>{
   test.setTimeout(300000);const record:any={errors:[],scans:[]};validation.spotter=record;page.on('pageerror',e=>record.errors.push(e.message));

@@ -22,6 +22,7 @@
     "test_prep",
     "reading_library/books",
     "lang/*.js",
+    "lang/stem",
     "allopacks/media/*.png",
     "allopacks/media/**/*.png",
     "*_source.jsx",

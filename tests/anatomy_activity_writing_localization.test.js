@@ -9,7 +9,7 @@ const english = {
   feedback_saved_explanation_title: 'My saved explanation',
   feedback_saved_explanation_help: 'Your earlier writing is saved. Make a prediction and compare the model before revising it.'
 };
-const catalogs = Object.fromEntries(languages.map(language => [language, fs.readFileSync('lang/' + language + '.js', 'utf8')]));
+const catalogs = Object.fromEntries(languages.map(language => [language, fs.readFileSync('lang/stem/' + language + '.p1.js', 'utf8')]));
 const dictionaries = Object.fromEntries(languages.map(language => [language, JSON.parse(catalogs[language]).stem.anatomy]));
 const sourceTexts = Object.fromEntries(files.map(file => [file, fs.readFileSync(file, 'utf8')]));
 const placeholders = value => [...value.matchAll(/\{[^{}]+\}/g)].map(match => match[0]).sort();
@@ -20,7 +20,7 @@ afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks();
 
 describe('Activity writing localization catalogs', () => {
   it.each(languages)('ships the three owned labels with exact placeholders in both %s catalogs', language => {
-    const mirrorText = fs.readFileSync('desktop/web-app/public/lang/' + language + '.js', 'utf8');
+    const mirrorText = fs.readFileSync('desktop/web-app/public/lang/stem/' + language + '.p1.js', 'utf8');
     expect(mirrorText).toBe(catalogs[language]);
     const mirror = JSON.parse(mirrorText).stem.anatomy;
     for (const [key, fallback] of Object.entries(english)) {
