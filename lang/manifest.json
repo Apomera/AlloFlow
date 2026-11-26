@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-11-26T18:21:10.727Z",
+  "generated": "2026-11-26T20:13:35.633Z",
   "count": 63,
   "total_keys_expected": 9307,
   "stemShards": 3,
@@ -139,11 +139,11 @@
       "slug": "french",
       "display": "French",
       "endonym": "Français",
-      "keys": 137886,
+      "keys": 141144,
       "bytes": 4721360,
       "updated": "2026-11-26",
       "stemShards": 3,
-      "stemBytes": 8311969
+      "stemBytes": 8624414
     },
     {
       "slug": "french_canadian",
@@ -189,11 +189,11 @@
       "slug": "haitian_creole",
       "display": "Haitian Creole",
       "endonym": "Kreyòl Ayisyen",
-      "keys": 130150,
+      "keys": 133157,
       "bytes": 4102110,
       "updated": "2026-11-26",
       "stemShards": 3,
-      "stemBytes": 7108027
+      "stemBytes": 7343993
     },
     {
       "slug": "hausa",
@@ -449,11 +449,11 @@
       "slug": "portuguese_brazil",
       "display": "Portuguese (Brazil)",
       "endonym": "Português (Brasil)",
-      "keys": 130789,
+      "keys": 133796,
       "bytes": 4497549,
       "updated": "2026-11-26",
       "stemShards": 3,
-      "stemBytes": 7373796
+      "stemBytes": 7642557
     },
     {
       "slug": "portuguese_portugal",
@@ -519,11 +519,11 @@
       "slug": "spanish_latin_america",
       "display": "Spanish (Latin America)",
       "endonym": "Español (Latinoamérica)",
-      "keys": 142581,
+      "keys": 145588,
       "bytes": 4584380,
       "updated": "2026-11-26",
       "stemShards": 3,
-      "stemBytes": 8568081
+      "stemBytes": 8840923
     },
     {
       "slug": "swahili",
