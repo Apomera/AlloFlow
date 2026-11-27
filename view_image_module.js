@@ -574,7 +574,7 @@ function ImageView(props) {
     "data-visual-listen": true,
     "aria-pressed": speakingDesc,
     onClick: toggleSpeakDescription,
-    className: "min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+    className: `min-h-11 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${speakingDesc ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50'}`
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
   }, speakingDesc ? '⏹' : '🔊'), /*#__PURE__*/React.createElement("span", null, speakingDesc ? imageText('common.stop', 'Stop') : imageText('visuals.listen_description', 'Listen to description'))), !isTeacherMode && /*#__PURE__*/React.createElement("button", {
@@ -760,6 +760,7 @@ function ImageView(props) {
   }, t('visuals.prompt_label')), /*#__PURE__*/React.createElement("p", {
     className: "text-slate-700 italic bg-slate-50 p-3 rounded border border-slate-100 text-sm"
   }, "\"", generatedContent?.data?.prompt, "\"")), isTeacherMode && /*#__PURE__*/React.createElement("div", {
+    hidden: !(usesVisualPanelGrid || _imgSafeImageUrl(generatedContent?.data?.imageUrl)),
     className: "w-full max-w-2xl bg-yellow-50 rounded-xl border border-yellow-200 p-4 shadow-sm mb-6",
     "data-help-key": "visuals_refiner"
   }, /*#__PURE__*/React.createElement("div", {
@@ -770,16 +771,18 @@ function ImageView(props) {
   }, "🍌"), /*#__PURE__*/React.createElement("div", {
     className: "text-sm font-bold text-yellow-800"
   }, t('visuals.refiner_title'))), /*#__PURE__*/React.createElement("div", {
-    className: "flex gap-2"
+    hidden: !!imageEditDoor?.disabled,
+    className: `${imageEditDoor?.disabled ? 'hidden' : 'flex'} gap-2`
   }, /*#__PURE__*/React.createElement("input", {
     "aria-label": t('common.visuals_refiner_placeholder'),
     type: "text",
     value: imageRefinementInput,
+    disabled: isProcessing || !!imageEditDoor?.disabled,
     onChange: e => {
       if (typeof setImageRefinementInput === 'function') setImageRefinementInput(e.target.value);
     },
     placeholder: t('visuals.refiner_placeholder'),
-    className: "min-w-0 min-h-11 flex-grow text-sm p-2 border border-yellow-600 rounded-md focus:ring-2 focus:ring-amber-700 focus:outline-none",
+    className: "min-w-0 min-h-11 flex-grow text-sm p-2 border border-yellow-600 rounded-md focus:ring-2 focus:ring-amber-700 focus:outline-none disabled:bg-slate-50",
     onCompositionStart: () => {
       imageRefinementComposingRef.current = true;
     },

@@ -1112,7 +1112,7 @@ function LessonPlanView(props) {
     "data-lesson-plan-listen": "true",
     "aria-pressed": isSpeakingGuide,
     onClick: handleListenLessonPlan,
-    className: "flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-full transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
+    className: `flex min-h-11 items-center gap-1 text-sm font-bold border px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${isSpeakingGuide ? 'bg-rose-100 text-rose-900 border-rose-300 hover:bg-rose-200' : 'bg-white text-indigo-700 hover:bg-indigo-100 border-indigo-200'}`,
     title: isSpeakingGuide ? tl('common.stop', 'Stop') : tl('lesson_plan.listen_guide', 'Listen'),
     "aria-label": isSpeakingGuide ? tl('common.stop', 'Stop reading') : tl('lesson_plan.listen_guide_aria', 'Listen to ' + headerTitle)
   }, /*#__PURE__*/React.createElement("span", {
@@ -1204,7 +1204,7 @@ function LessonPlanView(props) {
     type: "button",
     "aria-pressed": showWoven,
     onClick: () => _scriptInPlan[1](value => !value),
-    className: "min-h-11 rounded-full border border-indigo-300 bg-white px-3 py-1.5 text-sm font-bold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+    className: `min-h-11 rounded-full border px-3 py-1.5 text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${showWoven ? 'border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700' : 'border-indigo-300 bg-white text-indigo-700 hover:bg-indigo-50'}`
   }, tl('lesson_plan.script_woven_toggle', 'Show script lines in the plan'))), showWoven && woven.stale && /*#__PURE__*/React.createElement("p", {
     role: "status",
     className: "mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-amber-950"

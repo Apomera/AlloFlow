@@ -362,7 +362,6 @@ function PersonaWorkspaceView({
                                             </span>
                                         )}
                                     </div>
-                                    {selectedPanelList.length > 0 && <p className="mt-1 text-xs leading-relaxed break-words">{selectedPanelList.map(person => person.name).join(' · ')}</p>}
                                 </div>
                                 <button type="button"
                                     onClick={() => { if (typeof handleStartPanelChat === 'function') handleStartPanelChat(); }}

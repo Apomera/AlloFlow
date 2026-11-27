@@ -412,7 +412,7 @@ function ImageView(props) {
                                         data-visual-listen
                                         aria-pressed={speakingDesc}
                                         onClick={toggleSpeakDescription}
-                                        className="min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                        className={`min-h-11 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${speakingDesc ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50'}`}
                                       >
                                         <span aria-hidden="true">{speakingDesc ? '⏹' : '🔊'}</span>
                                         <span>{speakingDesc ? imageText('common.stop', 'Stop') : imageText('visuals.listen_description', 'Listen to description')}</span>
@@ -547,18 +547,19 @@ function ImageView(props) {
                             <p className="text-slate-700 italic bg-slate-50 p-3 rounded border border-slate-100 text-sm">"{generatedContent?.data?.prompt}"</p>
                         </div>}
                         {isTeacherMode && (
-                        <div className="w-full max-w-2xl bg-yellow-50 rounded-xl border border-yellow-200 p-4 shadow-sm mb-6" data-help-key="visuals_refiner">
+                        <div hidden={!(usesVisualPanelGrid || _imgSafeImageUrl(generatedContent?.data?.imageUrl))} className="w-full max-w-2xl bg-yellow-50 rounded-xl border border-yellow-200 p-4 shadow-sm mb-6" data-help-key="visuals_refiner">
                              <div className="flex items-center gap-2 mb-3">
                                 <div className="w-8 h-8 bg-yellow-200 rounded-full flex items-center justify-center text-lg" aria-hidden="true">🍌</div>
                                 <div className="text-sm font-bold text-yellow-800">{t('visuals.refiner_title')}</div>
                              </div>
-                             <div className="flex gap-2">
+                             <div hidden={!!imageEditDoor?.disabled} className={`${imageEditDoor?.disabled ? 'hidden' : 'flex'} gap-2`}>
                                 <input aria-label={t('common.visuals_refiner_placeholder')}
                                     type="text"
                                     value={imageRefinementInput}
+                                    disabled={isProcessing || !!imageEditDoor?.disabled}
                                     onChange={(e) => { if (typeof setImageRefinementInput === 'function') setImageRefinementInput(e.target.value); }}
                                     placeholder={t('visuals.refiner_placeholder')}
-                                    className="min-w-0 min-h-11 flex-grow text-sm p-2 border border-yellow-600 rounded-md focus:ring-2 focus:ring-amber-700 focus:outline-none"
+                                    className="min-w-0 min-h-11 flex-grow text-sm p-2 border border-yellow-600 rounded-md focus:ring-2 focus:ring-amber-700 focus:outline-none disabled:bg-slate-50"
                                     onCompositionStart={() => { imageRefinementComposingRef.current = true; }}
                                     onCompositionEnd={() => { imageRefinementComposingRef.current = false; }}
                                     onBlur={() => { imageRefinementComposingRef.current = false; }}
