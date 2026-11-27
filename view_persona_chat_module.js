@@ -2266,7 +2266,7 @@ function PersonaChatView(props) {
     onClick: _requestPersonaTopicSpark,
     disabled: topicSparkCount >= 2 || personaState.isGeneratingTopicSpark || topicSparkPending,
     "aria-busy": personaState.isGeneratingTopicSpark || topicSparkPending ? 'true' : 'false',
-    className: "rounded border border-red-300 bg-white px-2 py-1 font-bold hover:bg-red-100 disabled:opacity-50"
+    className: "min-h-11 rounded border border-red-300 bg-white px-3 py-1.5 font-bold hover:bg-red-100 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
   }, t('persona.topic_spark_retry')))), /*#__PURE__*/React.createElement("div", {
     className: "shrink-0 md:hidden px-3 py-2 bg-white border-b border-slate-200 flex items-start gap-2 overflow-x-auto"
   }, (personaState.selectedCharacters || []).map((char, cIdx) => {
@@ -3200,7 +3200,7 @@ function PersonaChatView(props) {
     onClick: _requestPersonaTopicSpark,
     disabled: topicSparkCount >= 2 || personaState.isGeneratingTopicSpark || topicSparkPending,
     "aria-busy": personaState.isGeneratingTopicSpark || topicSparkPending ? 'true' : 'false',
-    className: "rounded border border-red-300 bg-white px-2 py-1 font-bold hover:bg-red-100 disabled:opacity-50"
+    className: "min-h-11 rounded border border-red-300 bg-white px-3 py-1.5 font-bold hover:bg-red-100 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
   }, t('persona.topic_spark_retry')))), /*#__PURE__*/React.createElement("div", {
     className: "flex-1 min-h-0 overflow-y-auto p-6 space-y-6 bg-slate-50/30 custom-scrollbar focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600",
     ref: personaScrollRef,
@@ -3836,7 +3836,7 @@ function PersonaChatView(props) {
     type: "button",
     onClick: _retryPersonaSummary,
     disabled: summaryBusy || !canGeneratePersonaSummary,
-    className: "rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-bold hover:bg-amber-100 disabled:opacity-50"
+    className: "min-h-11 rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs font-bold hover:bg-amber-100 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
   }, t('persona.summary.retry'))), !hasRenderableSummaryContent && !summaryBusy && /*#__PURE__*/React.createElement("div", {
     role: "alert",
     className: "rounded-xl border border-amber-200 bg-amber-50 p-5 text-center text-sm text-amber-900"
@@ -3846,7 +3846,7 @@ function PersonaChatView(props) {
     type: "button",
     onClick: _retryPersonaSummary,
     disabled: !canGeneratePersonaSummary,
-    className: "mt-3 rounded-lg border border-amber-300 bg-white px-3 py-2 font-bold hover:bg-amber-100 disabled:opacity-50"
+    className: "mt-3 min-h-11 rounded-lg border border-amber-300 bg-white px-4 py-2 font-bold hover:bg-amber-100 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
   }, t('persona.summary.retry'))), summaryOverview && /*#__PURE__*/React.createElement("section", {
     "aria-labelledby": "persona-summary-overview",
     className: "rounded-xl border border-violet-100 bg-violet-50 p-4"

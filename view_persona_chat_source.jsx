@@ -1801,7 +1801,7 @@ function PersonaChatView(props) {
                                 ) : (
                                     <span className="inline-flex flex-wrap items-center justify-center gap-2">
                                         {t('persona.topic_spark_error')}
-                                        <button type="button" onClick={_requestPersonaTopicSpark} disabled={topicSparkCount >= 2 || personaState.isGeneratingTopicSpark || topicSparkPending} aria-busy={(personaState.isGeneratingTopicSpark || topicSparkPending) ? 'true' : 'false'} className="rounded border border-red-300 bg-white px-2 py-1 font-bold hover:bg-red-100 disabled:opacity-50">{t('persona.topic_spark_retry')}</button>
+                                        <button type="button" onClick={_requestPersonaTopicSpark} disabled={topicSparkCount >= 2 || personaState.isGeneratingTopicSpark || topicSparkPending} aria-busy={(personaState.isGeneratingTopicSpark || topicSparkPending) ? 'true' : 'false'} className="min-h-11 rounded border border-red-300 bg-white px-3 py-1.5 font-bold hover:bg-red-100 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600">{t('persona.topic_spark_retry')}</button>
                                     </span>
                                 )}
                             </div>
@@ -2575,7 +2575,7 @@ function PersonaChatView(props) {
                             ) : (
                                 <span className="inline-flex flex-wrap items-center justify-center gap-2">
                                     {t('persona.topic_spark_error')}
-                                    <button type="button" onClick={_requestPersonaTopicSpark} disabled={topicSparkCount >= 2 || personaState.isGeneratingTopicSpark || topicSparkPending} aria-busy={(personaState.isGeneratingTopicSpark || topicSparkPending) ? 'true' : 'false'} className="rounded border border-red-300 bg-white px-2 py-1 font-bold hover:bg-red-100 disabled:opacity-50">{t('persona.topic_spark_retry')}</button>
+                                    <button type="button" onClick={_requestPersonaTopicSpark} disabled={topicSparkCount >= 2 || personaState.isGeneratingTopicSpark || topicSparkPending} aria-busy={(personaState.isGeneratingTopicSpark || topicSparkPending) ? 'true' : 'false'} className="min-h-11 rounded border border-red-300 bg-white px-3 py-1.5 font-bold hover:bg-red-100 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600">{t('persona.topic_spark_retry')}</button>
                                 </span>
                             )}
                         </div>
@@ -3170,13 +3170,13 @@ function PersonaChatView(props) {
                                         {personaState.personaSummaryError && (
                                             <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
                                                 <span>{t('persona.summary.refresh_failed')}</span>
-                                                <button type="button" onClick={_retryPersonaSummary} disabled={summaryBusy || !canGeneratePersonaSummary} className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-bold hover:bg-amber-100 disabled:opacity-50">{t('persona.summary.retry')}</button>
+                                                <button type="button" onClick={_retryPersonaSummary} disabled={summaryBusy || !canGeneratePersonaSummary} className="min-h-11 rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs font-bold hover:bg-amber-100 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600">{t('persona.summary.retry')}</button>
                                             </div>
                                         )}
                                         {!hasRenderableSummaryContent && !summaryBusy && (
                                             <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-center text-sm text-amber-900">
                                                 <p className="font-bold">{t('persona.summary.no_usable_content')}</p>
-                                                <button type="button" onClick={_retryPersonaSummary} disabled={!canGeneratePersonaSummary} className="mt-3 rounded-lg border border-amber-300 bg-white px-3 py-2 font-bold hover:bg-amber-100 disabled:opacity-50">{t('persona.summary.retry')}</button>
+                                                <button type="button" onClick={_retryPersonaSummary} disabled={!canGeneratePersonaSummary} className="mt-3 min-h-11 rounded-lg border border-amber-300 bg-white px-4 py-2 font-bold hover:bg-amber-100 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600">{t('persona.summary.retry')}</button>
                                             </div>
                                         )}
                                         {summaryOverview && (

@@ -2810,7 +2810,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                          <option value="">{t('codenames.pick_animal') || '— Animal —'}</option>
                          {rosterAnimals.map(a => <option key={a} value={a}>{a}</option>)}
                        </select>
-                       <button type="button" onClick={randomizeRosterName} title={t('common.randomize') || 'Randomize'} aria-label={t('common.randomize') || 'Randomize codename'} className="min-h-10 min-w-10 p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors motion-reduce:transition-none">
+                       <button type="button" onClick={randomizeRosterName} title={t('common.randomize') || 'Randomize'} aria-label={t('common.randomize') || 'Randomize codename'} className="min-h-10 min-w-10 p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600">
                          <RefreshCw size={12} />
                        </button>
                      </div>
@@ -2822,7 +2822,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                    {groupIds.map(gId => <option key={gId} value={gId}>{groups[gId].name}</option>)}
                  </select>
                  <button type="button" onClick={handleAddStudent} disabled={!rosterAdjIsValid || !rosterAnimalIsValid || studentCodenames.length >= ALLO_ROSTER_MAX_STUDENTS} title={studentCodenames.length >= ALLO_ROSTER_MAX_STUDENTS ? (_alloW2DT("teacher.ui.maximum", "Maximum") + " ") + ALLO_ROSTER_MAX_STUDENTS + (" " + _alloW2DT("teacher.ui.codenames_reached", "codenames reached")) : undefined}
-                   className="w-full sm:w-auto min-h-10 px-3 py-1.5 bg-teal-700 text-white rounded-lg text-xs font-bold hover:bg-teal-800 transition-colors motion-reduce:transition-none disabled:opacity-40 flex items-center justify-center gap-1">
+                   className="w-full sm:w-auto min-h-10 px-3 py-1.5 bg-teal-700 text-white rounded-lg text-xs font-bold hover:bg-teal-800 transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 flex items-center justify-center gap-1">
                    <Plus size={14} /> {t('roster.add_student') || 'Add'}
                  </button>
                </div>
@@ -2853,10 +2853,10 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                       <option value="">{_alloW2DT("teacher.ui.unassigned", "Unassigned")}</option>
                       {groupIds.map(gId => <option key={gId} value={gId}>{groups[gId].name}</option>)}
                     </select>
-                    <button type="button" onClick={() => setReadingPreferencesStudent(name)} className="w-9 h-9 inline-flex items-center justify-center rounded-full hover:bg-amber-100 hover:text-amber-950 transition-colors motion-reduce:transition-none" aria-label={(_alloW2DT("teacher.ui.edit_reading_preferences_for", "Edit reading preferences for") + " ") + name} title={_alloW2DT("teacher.ui.reading_preferences", "Reading preferences")}>
+                    <button type="button" onClick={() => setReadingPreferencesStudent(name)} className="w-9 h-9 inline-flex items-center justify-center rounded-full hover:bg-amber-100 hover:text-amber-950 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600" aria-label={(_alloW2DT("teacher.ui.edit_reading_preferences_for", "Edit reading preferences for") + " ") + name} title={_alloW2DT("teacher.ui.reading_preferences", "Reading preferences")}>
                       <span aria-hidden="true">★</span>
                     </button>
-                    <button type="button" onClick={() => handleRemoveStudent(name)} className="min-h-9 rounded-lg border border-red-200 px-2 text-red-700 hover:bg-red-50 transition-colors motion-reduce:transition-none" aria-label={(_alloW2DT("teacher.ui.delete", "Delete") + " ") + name + (" " + _alloW2DT("teacher.ui.from_roster", "from roster"))}>{_alloW2DT("teacher.ui.delete", "Delete")}</button>
+                    <button type="button" onClick={() => handleRemoveStudent(name)} className="min-h-9 rounded-lg border border-red-200 px-2 text-red-700 hover:bg-red-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600" aria-label={(_alloW2DT("teacher.ui.delete", "Delete") + " ") + name + (" " + _alloW2DT("teacher.ui.from_roster", "from roster"))}>{_alloW2DT("teacher.ui.delete", "Delete")}</button>
                   </span>
                 ))}
               </div>
@@ -5825,7 +5825,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                                  value={rule.then.groupId || ''}
                                                  onChange={e => updateQuizRoutingRule(rule.id, { then: { groupId: e.target.value } })}
                                                  aria-label={_alloW2DT("teacher.ui.destination_group", "Destination group")}
-                                                 className="border border-slate-300 rounded px-1 py-0.5 text-xs"
+                                                 className="min-h-9 border border-slate-300 rounded px-2 py-1 text-xs bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                              >
                                                <option value="">{_alloW2DT("teacher.ui.pick_group", "— pick group —")}</option>
                                                {groupEntriesForRouting.map(([gid, g]) => <option key={gid} value={gid}>{g.name || gid}</option>)}
@@ -5833,7 +5833,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                              <button type="button"
                                                  onClick={() => removeQuizRoutingRule(rule.id)}
                                                  aria-label={_alloW2DT("teacher.ui.remove_confidence_rule", "Remove confidence rule")}
-                                                 className="ml-auto px-1.5 py-0.5 text-red-700 hover:bg-red-50 rounded border border-red-200"
+                                                 className="ml-auto min-h-9 min-w-9 inline-flex items-center justify-center px-2 py-1 text-red-700 hover:bg-red-50 rounded border border-red-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
                                              >✕</button>
                                            </div>
                                            <div className="text-xs text-slate-600 italic pl-1">{_alloW2DT("teacher.ui.screening_heuristic_not_a_measurement_fires", "Screening heuristic, not a measurement: fires only when ≥2 of these items match the pattern (with a confidence report). Use it to start a conversation, not to label a learner.")}</div>
@@ -5855,7 +5855,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                              <button type="button"
                                                  onClick={() => removeQuizRoutingRule(rule.id)}
                                                  aria-label={_alloW2DT("teacher.ui.remove_aggregation_rule", "Remove aggregation rule")}
-                                                 className="ml-auto px-1.5 py-0.5 text-red-700 hover:bg-red-50 rounded border border-red-200"
+                                                 className="ml-auto min-h-9 min-w-9 inline-flex items-center justify-center px-2 py-1 text-red-700 hover:bg-red-50 rounded border border-red-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
                                              >✕</button>
                                            </div>
                                            <div className="text-xs text-slate-600 italic pl-1">{_alloW2DT("teacher.ui.aggregation_rule_editing_lands_in_a", "Aggregation-rule editing lands in a future update. Pre-authored or AI-generated rules can be deleted but not edited inline yet.")}</div>
@@ -5870,7 +5870,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                              aria-label={_alloW2DT("teacher.ui.predicate", "Predicate")}
                                              value={rule.when.predicate}
                                              onChange={(e) => updateQuizRoutingRule(rule.id, { when: { predicate: e.target.value } })}
-                                             className="px-1 py-0.5 border border-slate-300 rounded text-xs"
+                                             className="min-h-9 px-2 py-1 border border-slate-300 rounded text-xs bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                          >
                                              <option value="eq">{_alloW2DT("teacher.ui.is", "is")}</option>
                                              <option value="in">{_alloW2DT("teacher.ui.is_one_of", "is one of")}</option>
@@ -5879,7 +5879,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                              aria-label={t('teacher.quiz_routing.answer_option_aria') || 'Answer option'}
                                              value={rule.when.predicate === 'in' ? '' : rule.when.value}
                                              onChange={(e) => updateQuizRoutingRule(rule.id, { when: { value: e.target.value } })}
-                                             className="px-1 py-0.5 border border-slate-300 rounded text-xs"
+                                             className="min-h-9 px-2 py-1 border border-slate-300 rounded text-xs bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                          >
                                              <option value="">{_alloW2DT("teacher.ui.pick_option", "— pick option —")}</option>
                                              {(question?.options || []).map((opt, oi) => (
@@ -5891,7 +5891,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                              aria-label={t('teacher.quiz_routing.target_group_aria') || 'Target group'}
                                              value={rule.then.groupId || ''}
                                              onChange={(e) => updateQuizRoutingRule(rule.id, { then: { groupId: e.target.value } })}
-                                             className="px-1 py-0.5 border border-slate-300 rounded text-xs"
+                                             className="min-h-9 px-2 py-1 border border-slate-300 rounded text-xs bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                          >
                                              <option value="">{_alloW2DT("teacher.ui.pick_group", "— pick group —")}</option>
                                              {groupEntriesForRouting.map(([gid, g]) => (
@@ -5901,7 +5901,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                          <button type="button"
                                              onClick={() => removeQuizRoutingRule(rule.id)}
                                              aria-label={t('teacher.quiz_routing.remove_rule_aria') || 'Remove rule'}
-                                             className="ml-auto px-1.5 py-0.5 text-red-700 hover:bg-red-50 rounded border border-red-200"
+                                             className="ml-auto min-h-9 min-w-9 inline-flex items-center justify-center px-2 py-1 text-red-700 hover:bg-red-50 rounded border border-red-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
                                          >✕</button>
                                        </div>
                                        {/* Conditional resource visibility — fail-open. Checked items hide for
