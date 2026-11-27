@@ -2900,7 +2900,7 @@ const PictionaryHostView = React.memo((props) => { if (typeof props?.t === 'func
                     <span className="italic">{_alloW2DT("pictionary.ui.ended_without_a_winner", "— ended without a winner")}</span>
                   )}
                   <div className="mt-2">
-                    <button type="button" onClick={handleResetForNextRound} className="px-3 py-1 text-xs font-bold rounded-full bg-emerald-700 text-white hover:bg-emerald-800">{_alloW2DT("pictionary.ui.set_up_next_round", "Set up next round →")}</button>
+                    <button type="button" onClick={handleResetForNextRound} className="min-h-10 px-3.5 py-1.5 text-xs font-bold rounded-full bg-emerald-700 text-white hover:bg-emerald-800 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-1">{_alloW2DT("pictionary.ui.set_up_next_round", "Set up next round →")}</button>
                   </div>
                 </div>
               ) : null}
@@ -2969,7 +2969,7 @@ const PictionaryHostView = React.memo((props) => { if (typeof props?.t === 'func
                   <div className="flex items-center gap-3">
                     <span className="px-2 py-1 rounded-lg bg-blue-100 border border-blue-300 text-blue-900 text-sm font-black">A · {picTeamScores.A || 0}</span>
                     <span className="px-2 py-1 rounded-lg bg-rose-100 border border-rose-300 text-rose-900 text-sm font-black">B · {picTeamScores.B || 0}</span>
-                    <button type="button" onClick={assignTeams} title={_alloW2DT("pictionary.ui.re_split_the_current_roster_into", "Re-split the current roster into two teams (resets scores)")} className="ml-auto px-2 py-1 text-xs font-bold rounded border border-slate-300 hover:bg-slate-50">{_alloW2DT("pictionary.ui.re_team", "↻ re-team")}</button>
+                    <button type="button" onClick={assignTeams} title={_alloW2DT("pictionary.ui.re_split_the_current_roster_into", "Re-split the current roster into two teams (resets scores)")} className="ml-auto min-h-9 px-2.5 py-1 text-xs font-bold rounded border border-slate-300 bg-white hover:bg-slate-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1">{_alloW2DT("pictionary.ui.re_team", "↻ re-team")}</button>
                   </div>
                   <div className="text-xs text-slate-600 leading-snug">
                     {Object.keys(picTeams).length === 0 ? _alloW2DT("pictionary.ui.no_students_in_the_roster_yet", "No students in the roster yet.") : (
@@ -2980,7 +2980,7 @@ const PictionaryHostView = React.memo((props) => { if (typeof props?.t === 'func
                     )}
                   </div>
                   {!roundActive && (
-                    <button type="button" onClick={suggestNextDrawers} className="w-full px-2 py-1.5 text-xs font-bold rounded-lg border border-indigo-300 text-indigo-800 hover:bg-indigo-50" title={_alloW2DT("pictionary.ui.fair_rotation_picks_the_next_drawer", "Fair rotation: picks the next drawer from each team in join order")}>{_alloW2DT("pictionary.ui.suggest_next_drawers_one_per_team", "🎨 Suggest next drawers (one per team)")}</button>
+                    <button type="button" onClick={suggestNextDrawers} className="w-full min-h-9 px-3 py-1.5 text-xs font-bold rounded-lg border border-indigo-300 text-indigo-800 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1" title={_alloW2DT("pictionary.ui.fair_rotation_picks_the_next_drawer", "Fair rotation: picks the next drawer from each team in join order")}>{_alloW2DT("pictionary.ui.suggest_next_drawers_one_per_team", "🎨 Suggest next drawers (one per team)")}</button>
                   )}
                   <div className="text-xs text-slate-600">{_alloW2DT("pictionary.ui.correct_guess_2_guessers_team_1", "Correct guess: +2 guesser's team · +1 drawing team.")}</div>
                 </div>
@@ -3027,17 +3027,17 @@ const PictionaryHostView = React.memo((props) => { if (typeof props?.t === 'func
                 <div className="bg-white border border-slate-200 rounded-xl p-3">
                   <div className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">2. {activityMode === SKETCH_RESPONSE_ACTIVITY_MODE ? _alloW2DT("pictionary.ui.choose_participants", "Choose participants") : _alloW2DT("pictionary.ui.pick_drawers_max_4", "Pick drawers (max 4)")}</div>
                   {activityMode === SKETCH_RESPONSE_ACTIVITY_MODE && rosterEntries.length > 0 ? (
-                    <div className="flex flex-wrap gap-1 mb-2">
-                      <button type="button" onClick={() => setDrawerUids(Object.keys(roster))} className="px-2 py-1 text-xs font-bold rounded border border-indigo-300 text-indigo-800">{_alloW2DT("pictionary.ui.whole_class", "Whole class")}</button>
+                    <div className="flex flex-wrap gap-1.5 mb-2">
+                      <button type="button" onClick={() => setDrawerUids(Object.keys(roster))} className="min-h-9 px-2.5 py-1 text-xs font-bold rounded border border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1">{_alloW2DT("pictionary.ui.whole_class", "Whole class")}</button>
                       {Object.entries(groups).map(([groupId, group]) => {
                         const memberUids = Object.keys(roster).filter((uid) => roster[uid] && roster[uid].groupId === groupId);
                         return (
-                          <button type="button" key={groupId} disabled={memberUids.length === 0} onClick={() => setDrawerUids(memberUids)} className="px-2 py-1 text-xs font-bold rounded border border-violet-300 text-violet-800 disabled:opacity-40">
+                          <button type="button" key={groupId} disabled={memberUids.length === 0} onClick={() => setDrawerUids(memberUids)} className="min-h-9 px-2.5 py-1 text-xs font-bold rounded border border-violet-300 bg-white text-violet-800 hover:bg-violet-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-1">
                             {group && group.name ? group.name : groupId}
                           </button>
                         );
                       })}
-                      <button type="button" onClick={() => setDrawerUids([])} className="px-2 py-1 text-xs font-bold rounded border border-slate-300 text-slate-600">{_alloW2DT("pictionary.ui.clear", "Clear")}</button>
+                      <button type="button" onClick={() => setDrawerUids([])} className="min-h-9 px-2.5 py-1 text-xs font-bold rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1">{_alloW2DT("pictionary.ui.clear", "Clear")}</button>
                     </div>
                   ) : null}
                   {rosterEntries.length === 0 ? (

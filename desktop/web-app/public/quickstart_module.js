@@ -2465,14 +2465,14 @@ const QuickStartWizard = React.memo(({
     onClick: () => handleWizToggleSource(source),
     disabled: wizImporting || source.allowAI === false,
     "aria-pressed": isWizSourceSelected(source),
-    className: "min-h-11 px-2 rounded border border-purple-300 bg-white font-bold text-purple-800 disabled:opacity-50"
+    className: `min-h-11 px-3 rounded border font-bold transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-1 ${isWizSourceSelected(source) ? 'border-purple-700 bg-purple-700 text-white hover:bg-purple-800' : 'border-purple-300 bg-white text-purple-800 hover:bg-purple-50'}`
   }, isWizSourceSelected(source) ? t('input.my_sources_exclude') : t('input.my_sources_include')))))))), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "aria-label": t('common.next'),
     onClick: () => setStep(4),
     disabled: aiOff || !localData.topic.trim() || wizImporting || localData.documentsOnly && (!wizOwnSourceCount || wizSourceLoading || !!wizSourceReadError),
     title: aiTitle,
-    className: "w-full bg-purple-600 text-white font-bold py-3 rounded-xl hover:bg-purple-700 disabled:opacity-50 transition-transform motion-reduce:transition-none hover:scale-[1.02] motion-reduce:hover:scale-100 active:scale-95 motion-reduce:active:scale-100 flex items-center justify-center gap-2 shadow-md mt-4"
+    className: "w-full bg-purple-600 text-white font-bold py-3 rounded-xl hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-transform motion-reduce:transition-none hover:scale-[1.02] motion-reduce:hover:scale-100 active:scale-95 motion-reduce:active:scale-100 focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2 flex items-center justify-center gap-2 shadow-md mt-4"
   }, t('common.next'), " ", /*#__PURE__*/React.createElement(ArrowRight, {
     size: 18
   })))), localData.sourceMode === 'paste' && (() => {
