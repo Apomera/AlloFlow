@@ -2830,14 +2830,14 @@ const PictionaryHostView = React.memo((props) => { if (typeof props?.t === 'func
                     <RoundCountdown startedAt={activeRoundMeta.startedAt} durationMs={activeRoundMeta.durationMs} isPaused={activeRoundMeta.isPaused} pausedAt={activeRoundMeta.pausedAt} pausedTotalMs={activeRoundMeta.pausedTotalMs} />
                   ) : null}
                   {roundActive ? (
-                    <span role="status" className="px-2 py-0.5 text-xs font-bold rounded-full bg-rose-100 text-rose-800 border border-rose-300">{activeRoundMeta && activeRoundMeta.isPaused ? _alloW2DT("pictionary.ui.round_paused", "Round paused") : _alloW2DT("pictionary.ui.round_live", "Round live")}</span>
+                    <span role="status" className={`px-2 py-0.5 text-xs font-bold rounded-full border ${activeRoundMeta && activeRoundMeta.isPaused ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-rose-100 text-rose-800 border-rose-300'}`}>{activeRoundMeta && activeRoundMeta.isPaused ? _alloW2DT("pictionary.ui.round_paused", "Round paused") : _alloW2DT("pictionary.ui.round_live", "Round live")}</span>
                   ) : roundResolved ? (
                     <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">{_alloW2DT("pictionary.ui.resolved", "Resolved")}</span>
                   ) : (
                     <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-slate-100 text-slate-600 border border-slate-300">{_alloW2DT("pictionary.ui.idle", "Idle")}</span>
                   )}
                   {roundActive && activeRoundMeta ? (
-                    <button type="button" onClick={handleTogglePause} aria-pressed={!!activeRoundMeta.isPaused} className="min-h-11 px-3 py-2 text-xs font-bold rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2">{activeRoundMeta.isPaused ? _alloW2DT("pictionary.ui.resume_timer", "Resume timer") : _alloW2DT("pictionary.ui.pause_timer", "Pause timer")}</button>
+                    <button type="button" onClick={handleTogglePause} aria-pressed={!!activeRoundMeta.isPaused} className={`min-h-11 px-3 py-2 text-xs font-bold rounded-lg transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2 ${activeRoundMeta.isPaused ? 'bg-amber-600 hover:bg-amber-700 text-white' : 'bg-amber-100 hover:bg-amber-200 text-amber-900'}`}>{activeRoundMeta.isPaused ? _alloW2DT("pictionary.ui.resume_timer", "Resume timer") : _alloW2DT("pictionary.ui.pause_timer", "Pause timer")}</button>
                   ) : null}
                   {roundActive ? (
                     <button type="button" onClick={handleEndRound} className="min-h-11 px-3 py-2 text-xs font-bold rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">{_alloW2DT("pictionary.ui.end_round", "End round")}</button>

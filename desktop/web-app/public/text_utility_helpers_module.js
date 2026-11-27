@@ -210,7 +210,7 @@ const GlossaryTermSpan = ({ item, artifact, leveledTextLanguage, isDarkBg, isLin
       role: readerInteractions ? "button" : void 0,
       "aria-expanded": readerInteractions ? !!tip : void 0,
       "aria-describedby": tip ? tipIdRef.current : void 0,
-      className: `allo-glossary-term cursor-help border-b border-dotted rounded px-0.5 transition-colors inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ${isDarkBg ? darkStyle : lightStyle}`
+      className: `allo-glossary-term cursor-help border-b border-dotted rounded px-0.5 transition-colors motion-reduce:transition-none inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ${isDarkBg ? darkStyle : lightStyle}`
     },
     children,
     tip && canPortal && ReactDOM.createPortal(

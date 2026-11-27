@@ -620,7 +620,7 @@ function VideoRefPlayerOverlay({
       "aria-pressed": active,
       "aria-label": (tr('video_ref.speed_aria') || 'Playback speed {rate}x').replace('{rate}', String(rate)),
       onClick: () => setPlaybackRate(rate),
-      className: 'min-h-11 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (active ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100')
+      className: 'min-h-11 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (active ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100')
     }, rate, "\xD7");
   }))), visualDescriptions.length > 0 && /*#__PURE__*/React.createElement("section", {
     className: "mt-3 rounded-xl border border-violet-200 bg-violet-50 p-3",

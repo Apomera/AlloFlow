@@ -1066,7 +1066,7 @@ function ProjectSettingsView(props) { if (props && typeof props.t === 'function'
                 // restrictions by opening the public fallback form directly.
                 if (Object.prototype.hasOwnProperty.call(window, 'ALLOFLOW_SUPPORT_REPORTING_POLICY') &&
                     (!reporter || typeof reporter.getSupportReportingPolicy !== 'function')) {
-                  try { window.alert(_alloS2T("project_settings.ui.the_support_reporter_is_unavailable_for", "The support reporter is unavailable for this managed configuration. Reload the app or use your organization's approved support channel.")); } catch (_) {}
+                  notifyWarning(_alloS2T("project_settings.ui.the_support_reporter_is_unavailable_for", "The support reporter is unavailable for this managed configuration. Reload the app or use your organization's approved support channel."));
                   return;
                 }
                 if (reporter && (typeof reporter.openManualReport === 'function' || typeof reporter.openPanel === 'function')) {
@@ -1074,7 +1074,7 @@ function ProjectSettingsView(props) { if (props && typeof props.t === 'function'
                   else reporter.openPanel('errors');
                   handleSetIsProjectSettingsOpenToFalse();
                 } else if (qrStudentModeActive || window.__alloOfflineOnly === true) {
-                  try { window.alert(_alloS2T("project_settings.ui.external_feedback_links_are_disabled_in", "External feedback links are disabled in this classroom or offline configuration.")); } catch (_) {}
+                  notifyWarning(_alloS2T("project_settings.ui.external_feedback_links_are_disabled_in", "External feedback links are disabled in this classroom or offline configuration."));
                 } else {
                   window.open('https://docs.google.com/forms/d/e/1FAIpQLSd9dJexeOjd6fvFio9V0Jd45FDpuL7cSQNnm-BLmqyTwrPrhg/viewform', '_blank', 'noopener,noreferrer');
                 }

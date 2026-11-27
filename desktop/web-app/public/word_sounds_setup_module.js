@@ -9097,7 +9097,7 @@ const WordSoundsGenerator = React.memo(({ glossaryTerms, onStartGame, onClose, c
     },
     /* @__PURE__ */ React.createElement("span", { className: "block" }, tf("word_sounds.lesson_length_" + length, { short: "Short", regular: "Regular", long: "Long" }[length])),
     /* @__PURE__ */ React.createElement("span", { className: "block text-xs font-normal" }, tf("word_sounds.lesson_length_minutes", "about {minutes} min", { minutes: WS_CORE.LESSON_LENGTHS[length].minutes }))
-  ))), /* @__PURE__ */ React.createElement("label", { hidden: !includeLessonPlan, className: "flex min-h-11 items-start gap-2 text-sm text-slate-800" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", className: "mt-0.5 h-5 w-5 shrink-0 accent-violet-700", checked: !!freeRoaming || !includeLessonPlan, disabled: !includeLessonPlan, onChange: (event) => setFreeRoaming(event.target.checked), "data-ws-free-roaming": "true" }), /* @__PURE__ */ React.createElement("span", null, tf("word_sounds.plan_free_roaming", "Let students choose from all activities (takes longer to prepare)"))), /* @__PURE__ */ React.createElement(
+  ))), /* @__PURE__ */ React.createElement("label", { hidden: !includeLessonPlan, className: `${includeLessonPlan ? "flex" : "hidden"} min-h-11 items-start gap-2 text-sm text-slate-800` }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", className: "mt-0.5 h-5 w-5 shrink-0 accent-violet-700", checked: !!freeRoaming || !includeLessonPlan, disabled: !includeLessonPlan, onChange: (event) => setFreeRoaming(event.target.checked), "data-ws-free-roaming": "true" }), /* @__PURE__ */ React.createElement("span", null, tf("word_sounds.plan_free_roaming", "Let students choose from all activities (takes longer to prepare)"))), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -9105,7 +9105,7 @@ const WordSoundsGenerator = React.memo(({ glossaryTerms, onStartGame, onClose, c
       "aria-expanded": planEditorOpen,
       "aria-controls": "ws-plan-editor",
       "data-ws-change-activities": "true",
-      className: "min-h-11 rounded-lg border border-indigo-300 bg-white px-3 py-1.5 text-sm font-bold text-indigo-800 hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+      className: `min-h-11 rounded-lg border px-3 py-1.5 text-sm font-bold transition-colors motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${planEditorOpen ? "border-indigo-400 bg-indigo-100 text-indigo-950 hover:bg-indigo-200/80" : "border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50"}`
     },
     tf("word_sounds.plan_change_activities", "Change activities")
   ), planEditorOpen && /* @__PURE__ */ React.createElement("div", { id: "ws-plan-editor", className: "space-y-2 mt-1 animate-in motion-reduce:animate-none fade-in slide-in-from-top-1", role: "list", "aria-label": _alloW2DT("word_sounds.ui.lesson_plan_activity_order", "Lesson plan activity order"), "data-ws-lesson-activities": "true" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, _alloW2DT("word_sounds.ui.drag_activities_or_use_the_move", "Drag activities or use the Move up and Move down buttons to reorder.")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2", "data-ws-recommended-order": "true" }, /* @__PURE__ */ React.createElement(

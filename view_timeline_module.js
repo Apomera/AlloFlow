@@ -636,7 +636,7 @@ function TimelineView(props) {
     },
     disabled: isAutoFixingTimeline || !timelineTextAiUsable,
     title: !timelineTextAiUsable ? _timelineReviewLabel(t, 'sidebar.needs_ai_setup', 'Needs AI setup') : undefined,
-    className: "shrink-0 self-start flex items-center gap-1 px-3 py-1.5 min-h-11 rounded-full text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 transition-colors disabled:opacity-50",
+    className: "shrink-0 self-start flex items-center gap-1 px-3 py-1.5 min-h-11 rounded-full text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 transition-colors motion-reduce:transition-none disabled:opacity-50",
     "aria-busy": isAutoFixingTimeline
   }, isAutoFixingTimeline ? /*#__PURE__*/React.createElement(Loader2, {
     size: 12,
@@ -678,7 +678,7 @@ function TimelineView(props) {
       if (typeof handleVerifyTimelineAccuracy === 'function') handleVerifyTimelineAccuracy();
     },
     disabled: isVerifyingTimeline || !timelineTextAiUsable,
-    className: "min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed",
+    className: "min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-all motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed",
     "aria-busy": isVerifyingTimeline,
     title: !timelineTextAiUsable ? _timelineReviewLabel(t, 'sidebar.needs_ai_setup', 'Needs AI setup') : _timelineReviewLabel(t, 'timeline.ai_review.tooltip', 'Ask AI to review these items. No external sources are checked.')
   }, isVerifyingTimeline ? /*#__PURE__*/React.createElement(Loader2, {
@@ -768,7 +768,7 @@ function TimelineView(props) {
         if (typeof handleTimelineDragOver === 'function') handleTimelineDragOver(e, idx);
       },
       onDragEnd: handleTimelineDragEnd,
-      className: `relative flex flex-wrap items-start gap-2 p-3 rounded-xl border-2 transition-all ${draggedTimelineIndex === idx ? 'opacity-50 border-dashed border-indigo-300 bg-indigo-50' : 'bg-white border-slate-200 shadow-sm'}`
+      className: `relative flex flex-wrap items-start gap-2 p-3 rounded-xl border-2 transition-all motion-reduce:transition-none ${draggedTimelineIndex === idx ? 'opacity-50 border-dashed border-indigo-300 bg-indigo-50' : 'bg-white border-slate-200 shadow-sm'}`
     }, /*#__PURE__*/React.createElement("div", {
       "data-timeline-move-controls": true,
       className: "flex flex-col items-center gap-1 mt-2 text-slate-600 cursor-grab active:cursor-grabbing hover:text-indigo-500"
@@ -877,7 +877,7 @@ function TimelineView(props) {
       disabled: isGeneratingTimelineImage[idx] || !timelineImageAiUsable,
       "aria-busy": !!isGeneratingTimelineImage[idx],
       "aria-label": t('timeline.visuals.regen_button_aria') || 'Regenerate image for this item',
-      className: "absolute inset-0 bg-black/60 rounded flex items-center justify-center opacity-0 group-hover/timgimg:opacity-100 focus:opacity-100 transition-opacity text-white disabled:opacity-80",
+      className: "absolute inset-0 bg-black/60 rounded flex items-center justify-center opacity-0 group-hover/timgimg:opacity-100 focus:opacity-100 transition-opacity motion-reduce:transition-none text-white disabled:opacity-80",
       title: !timelineImageAiUsable ? _timelineReviewLabel(t, 'sidebar.needs_ai_setup', 'Needs AI setup') : t('common.regenerate') || 'Regenerate'
     }, isGeneratingTimelineImage[idx] ? /*#__PURE__*/React.createElement(RefreshCw, {
       size: 14,
@@ -894,7 +894,7 @@ function TimelineView(props) {
       disabled: isGeneratingTimelineImage[idx] || !item.event || !timelineImageAiUsable,
       "aria-busy": !!isGeneratingTimelineImage[idx],
       "aria-label": t('timeline.visuals.regen_button_aria') || 'Generate image for this item',
-      className: "w-12 h-12 rounded border-2 border-dashed border-indigo-200 text-indigo-500 hover:border-indigo-400 hover:bg-indigo-50 transition-colors flex items-center justify-center disabled:opacity-50 disabled:cursor-wait",
+      className: "w-12 h-12 rounded border-2 border-dashed border-indigo-200 text-indigo-500 hover:border-indigo-400 hover:bg-indigo-50 transition-colors motion-reduce:transition-none flex items-center justify-center disabled:opacity-50 disabled:cursor-wait",
       title: !timelineImageAiUsable ? _timelineReviewLabel(t, 'sidebar.needs_ai_setup', 'Needs AI setup') : t('timeline.visuals.regen_button_aria') || 'Generate image'
     }, isGeneratingTimelineImage[idx] ? /*#__PURE__*/React.createElement(RefreshCw, {
       size: 14,
@@ -945,7 +945,7 @@ function TimelineView(props) {
       onClick: () => {
         if (typeof handleDeleteTimelineStep === 'function') handleDeleteTimelineStep(idx);
       },
-      className: "min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 text-slate-600 hover:text-red-700 hover:bg-red-50 rounded transition-colors mt-1",
+      className: "min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 text-slate-600 hover:text-red-700 hover:bg-red-50 rounded transition-colors motion-reduce:transition-none mt-1",
       title: t('timeline.remove_step_title')
     }, /*#__PURE__*/React.createElement(Trash2, {
       size: 16,
@@ -1019,7 +1019,7 @@ function TimelineView(props) {
   }), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: handleAddTimelineStep,
-    className: "w-full min-h-11 py-3 border-2 border-dashed border-indigo-200 rounded-xl text-indigo-600 font-bold text-xs hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-600 transition-all flex items-center justify-center gap-2"
+    className: "w-full min-h-11 py-3 border-2 border-dashed border-indigo-200 rounded-xl text-indigo-600 font-bold text-xs hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-600 transition-all motion-reduce:transition-none flex items-center justify-center gap-2"
   }, /*#__PURE__*/React.createElement(Plus, {
     size: 16,
     "aria-hidden": "true"
@@ -1034,7 +1034,7 @@ function TimelineView(props) {
     }, /*#__PURE__*/React.createElement("div", {
       className: "absolute -left-[57px] sm:-left-[73px] top-1 w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-indigo-600 border-4 border-indigo-100 box-content"
     }), /*#__PURE__*/React.createElement("div", {
-      className: "bg-white p-4 rounded-xl border border-slate-400 shadow-sm hover:shadow-md transition-shadow flex gap-3 items-start"
+      className: "bg-white p-4 rounded-xl border border-slate-400 shadow-sm hover:shadow-md transition-shadow motion-reduce:transition-none flex gap-3 items-start"
     }, safeImg && /*#__PURE__*/React.createElement("img", {
       loading: "lazy",
       src: safeImg,
@@ -1117,14 +1117,14 @@ function TimelineView(props) {
     })(), item.verification && item.verification.factual === true && item.verification.position === true && (item.verification.rationale ? /*#__PURE__*/React.createElement("details", {
       className: "mt-2 group"
     }, /*#__PURE__*/React.createElement("summary", {
-      className: "min-h-11 inline-flex items-center gap-1 text-xs bg-emerald-50 border border-emerald-200 rounded px-2.5 py-1 text-emerald-800 cursor-pointer hover:bg-emerald-100 list-none transition-colors"
+      className: "min-h-11 inline-flex items-center gap-1 text-xs bg-emerald-50 border border-emerald-200 rounded px-2.5 py-1 text-emerald-800 cursor-pointer hover:bg-emerald-100 list-none transition-colors motion-reduce:transition-none"
     }, /*#__PURE__*/React.createElement(CheckCircle2, {
       size: 11,
       className: "text-emerald-700",
       "aria-hidden": "true"
     }), _timelineReviewLabel(t, 'timeline.ai_review.no_issue', 'AI review: no issue flagged'), /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true",
-      className: "text-emerald-800 ml-0.5 group-open:rotate-180 transition-transform"
+      className: "text-emerald-800 ml-0.5 group-open:rotate-180 transition-transform motion-reduce:transition-none"
     }, "▾")), /*#__PURE__*/React.createElement("div", {
       className: "mt-1.5 text-xs bg-emerald-50/50 border-l-2 border-emerald-300 px-2 py-1.5 text-emerald-900/90 leading-relaxed rounded-r"
     }, bt(item.verification.rationale))) : /*#__PURE__*/React.createElement("div", {
@@ -1160,7 +1160,7 @@ function TimelineView(props) {
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: handleSetIsTimelineGameToTrue,
-    className: "min-h-11 px-8 py-4 bg-indigo-600 text-white font-bold text-lg rounded-xl shadow-lg hover:bg-indigo-700 hover:scale-105 motion-reduce:hover:scale-100 transition-all flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+    className: "min-h-11 px-8 py-4 bg-indigo-600 text-white font-bold text-lg rounded-xl shadow-lg hover:bg-indigo-700 hover:scale-105 motion-reduce:hover:scale-100 transition-all motion-reduce:transition-none flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, /*#__PURE__*/React.createElement(Gamepad2, {
     size: 24,
     className: "fill-current text-yellow-300",

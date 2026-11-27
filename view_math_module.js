@@ -1421,7 +1421,7 @@ function MathView(props) {
     type: "button",
     disabled: !canOpenStemLab,
     onClick: () => openMathManipulativeSupport(problem),
-    className: "flex min-h-[44px] items-center gap-2 px-3 py-1.5 bg-blue-50 text-blue-700 font-bold rounded-lg border border-blue-600 hover:bg-blue-100 transition-all text-sm mb-2 disabled:cursor-not-allowed disabled:opacity-50"
+    className: "flex min-h-[44px] items-center gap-2 px-3 py-1.5 bg-blue-50 text-blue-700 font-bold rounded-lg border border-blue-600 hover:bg-blue-100 transition-all motion-reduce:transition-none text-sm mb-2 disabled:cursor-not-allowed disabled:opacity-50"
   }, /*#__PURE__*/React.createElement("span", {
     className: "text-lg"
   }, "📂"), " ", tr('math.open_visual_support', 'Open Visual Support ({tool})', {
@@ -1444,14 +1444,14 @@ function MathView(props) {
       type: "button",
       disabled: !canOpenStemLab,
       onClick: () => openMathManipulativeResponse(problem),
-      className: "min-h-[44px] px-4 py-2 bg-white text-emerald-700 font-bold rounded-lg border border-emerald-300 hover:bg-emerald-100 transition-all text-sm shadow-sm flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
+      className: "min-h-[44px] px-4 py-2 bg-white text-emerald-700 font-bold rounded-lg border border-emerald-300 hover:bg-emerald-100 transition-all motion-reduce:transition-none text-sm shadow-sm flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
     }, tr('math.open_manipulative_tool', 'Open {tool}', {
       tool: displayTool
     })), /*#__PURE__*/React.createElement("button", {
       type: "button",
       disabled: !canHandleStudentInput,
       onClick: () => checkMathManipulativeResponse(problem),
-      className: "min-h-[44px] px-4 py-2 bg-emerald-700 text-white font-bold rounded-lg hover:bg-emerald-700 transition-all text-sm shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
+      className: "min-h-[44px] px-4 py-2 bg-emerald-700 text-white font-bold rounded-lg hover:bg-emerald-700 transition-all motion-reduce:transition-none text-sm shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
     }, tr('math.check_my_manipulative', 'Check My Manipulative'))), typeof resourceStudentResponses[problem.__viewKey] === 'string' && resourceStudentResponses[problem.__viewKey] && /*#__PURE__*/React.createElement("div", {
       role: "status",
       "aria-live": "polite",
@@ -1490,7 +1490,7 @@ function MathView(props) {
       announceMath(showMathAnswers ? 'Answers hidden.' : 'Answers revealed.');
     },
     disabled: !canToggleShowMathAnswers,
-    className: `flex min-h-[44px] items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${showMathAnswers ? 'bg-indigo-600 text-white shadow-md' : 'bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-50'}`,
+    className: `flex min-h-[44px] items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold transition-all motion-reduce:transition-none ${showMathAnswers ? 'bg-indigo-600 text-white shadow-md' : 'bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-50'}`,
     "data-help-key": "math_toggle_answers"
   }, showMathAnswers ? /*#__PURE__*/React.createElement(EyeOff, {
     "aria-hidden": "true",
@@ -1506,7 +1506,7 @@ function MathView(props) {
     },
     "aria-pressed": mathSelfGradeMode,
     disabled: !canToggleMathSelfGrade,
-    className: `flex min-h-[44px] items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${mathSelfGradeMode ? 'bg-emerald-700 text-white shadow-md' : 'bg-white text-emerald-700 border border-emerald-700 hover:bg-emerald-50'}`
+    className: `flex min-h-[44px] items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold transition-all motion-reduce:transition-none ${mathSelfGradeMode ? 'bg-emerald-700 text-white shadow-md' : 'bg-white text-emerald-700 border border-emerald-700 hover:bg-emerald-50'}`
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
   }, "✏️"), " ", mathSelfGradeMode ? t('math.exit_self_grade') || 'Exit Self-Grade' : t('math.self_grade') || 'Self-Grade'), mathSelfGradeMode && /*#__PURE__*/React.createElement("button", {
@@ -1514,7 +1514,7 @@ function MathView(props) {
     onClick: () => submitMathSelfGrade(mathResourceId, mathProblems),
     "aria-describedby": selfGradeHelpId,
     disabled: !canSubmitMathSelfGrade || !hasAllSelfGradeAnswers,
-    className: "flex min-h-[44px] items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-emerald-700 to-teal-700 text-white shadow-md hover:from-emerald-800 hover:to-teal-800 transition-all disabled:cursor-not-allowed disabled:opacity-50"
+    className: "flex min-h-[44px] items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-emerald-700 to-teal-700 text-white shadow-md hover:from-emerald-800 hover:to-teal-800 transition-all motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
   }, "📊"), " ", tr('math.submit_assessment', 'Submit Assessment')), /*#__PURE__*/React.createElement("button", {
@@ -1532,7 +1532,7 @@ function MathView(props) {
         count: mathProblems.length
       }));
     },
-    className: "min-h-[44px] min-w-[44px] text-indigo-700 hover:text-indigo-800 p-1.5 rounded-md hover:bg-indigo-100 transition-colors",
+    className: "min-h-[44px] min-w-[44px] text-indigo-700 hover:text-indigo-800 p-1.5 rounded-md hover:bg-indigo-100 transition-colors motion-reduce:transition-none",
     title: t('math.display.copy_all') || 'Copy all problems'
   }, /*#__PURE__*/React.createElement(Copy, {
     "aria-hidden": "true",
@@ -1724,7 +1724,7 @@ function MathView(props) {
     "aria-label": isMathEditing(pIdx, problem.__viewKey, mathResourceId) ? tr('math.save_edits', 'Save edits') : tr('math.edit_problem', 'Edit problem'),
     onClick: () => toggleMathEdit(pIdx, problem.__viewKey, mathResourceId),
     disabled: !canToggleMathEdit,
-    className: `min-h-[44px] min-w-[44px] shrink-0 p-1.5 rounded-lg transition-all disabled:cursor-not-allowed disabled:opacity-50 ${isMathEditing(pIdx, problem.__viewKey, mathResourceId) ? 'bg-green-100 text-green-700 hover:bg-green-200' : 'text-slate-600 hover:text-amber-600 hover:bg-amber-50'}`,
+    className: `min-h-[44px] min-w-[44px] shrink-0 p-1.5 rounded-lg transition-all motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 ${isMathEditing(pIdx, problem.__viewKey, mathResourceId) ? 'bg-green-100 text-green-700 hover:bg-green-200' : 'text-slate-600 hover:text-amber-600 hover:bg-amber-50'}`,
     title: isMathEditing(pIdx, problem.__viewKey, mathResourceId) ? tr('math.done_editing', 'Done editing') : tr('math.edit_this_problem', 'Edit this problem')
   }, isMathEditing(pIdx, problem.__viewKey, mathResourceId) ? /*#__PURE__*/React.createElement(CheckCircle2, {
     "aria-hidden": "true",
@@ -1778,7 +1778,7 @@ function MathView(props) {
   })), /*#__PURE__*/React.createElement("textarea", {
     id: mathResponseInputId(problem.__viewKey),
     "aria-label": t('math.display.student_work') || `Show your work for problem ${pIdx + 1}`,
-    className: "w-full p-3 pl-10 border border-slate-400 rounded-xl focus:ring-2 focus:ring-indigo-200 focus:border-indigo-300 outline-none resize-y bg-slate-50/50 focus:bg-white transition-all font-serif text-lg leading-relaxed text-slate-700 placeholder:text-slate-600 min-h-[120px]",
+    className: "w-full p-3 pl-10 border border-slate-400 rounded-xl focus:ring-2 focus:ring-indigo-200 focus:border-indigo-300 outline-none resize-y bg-slate-50/50 focus:bg-white transition-all motion-reduce:transition-none font-serif text-lg leading-relaxed text-slate-700 placeholder:text-slate-600 min-h-[120px]",
     placeholder: t('math.display.placeholder_work') || 'Show your work here...',
     value: _mathScalarText(resourceStudentResponses[problem.__viewKey]),
     onChange: e => handleStudentInput(mathResourceId, problem.__viewKey, e.target.value),
@@ -1944,7 +1944,7 @@ function MathView(props) {
     type: "button",
     onClick: handleSetShowMathAnswersToTrue,
     disabled: !canSetShowMathAnswers,
-    className: "flex min-h-[44px] items-center gap-2 text-indigo-700 hover:text-indigo-800 font-bold transition-colors py-2 px-4 hover:bg-white rounded-lg disabled:cursor-not-allowed disabled:opacity-50"
+    className: "flex min-h-[44px] items-center gap-2 text-indigo-700 hover:text-indigo-800 font-bold transition-colors motion-reduce:transition-none py-2 px-4 hover:bg-white rounded-lg disabled:cursor-not-allowed disabled:opacity-50"
   }, /*#__PURE__*/React.createElement(Eye, {
     "aria-hidden": "true",
     size: 16
@@ -1964,7 +1964,7 @@ function MathView(props) {
   })), /*#__PURE__*/React.createElement("textarea", {
     id: mathResponseInputId(problem.__viewKey),
     "aria-label": t('math.display.student_work') || `Show your work for problem ${pIdx + 1}`,
-    className: "w-full p-3 pl-10 border border-slate-400 rounded-xl focus:ring-2 focus:ring-indigo-200 focus:border-indigo-300 outline-none resize-y bg-slate-50/50 focus:bg-white transition-all font-serif text-lg leading-relaxed text-slate-700 placeholder:text-slate-600 min-h-[120px]",
+    className: "w-full p-3 pl-10 border border-slate-400 rounded-xl focus:ring-2 focus:ring-indigo-200 focus:border-indigo-300 outline-none resize-y bg-slate-50/50 focus:bg-white transition-all motion-reduce:transition-none font-serif text-lg leading-relaxed text-slate-700 placeholder:text-slate-600 min-h-[120px]",
     placeholder: t('math.display.placeholder_work') || 'Show your work here... Type your answer and explain your thinking.',
     value: _mathScalarText(resourceStudentResponses[problem.__viewKey]),
     onChange: e => handleStudentInput(mathResourceId, problem.__viewKey, e.target.value),
@@ -2000,7 +2000,7 @@ function MathView(props) {
         handleCheckMathWork(mathResourceId, problem.__viewKey, mathQuestionForGrading(problem), problem.answer, problem.steps, studentWork);
       },
       disabled: !canHandleCheckMathWork || !studentWork.trim() || checkResult?.checking === true,
-      className: "flex min-h-[44px] items-center justify-center gap-2 w-full py-3 px-4 rounded-xl font-bold text-sm transition-all shadow-sm disabled:opacity-40 disabled:cursor-not-allowed bg-gradient-to-r from-indigo-600 to-purple-700 text-white hover:from-indigo-700 hover:to-purple-800 hover:shadow-md active:scale-[0.98]",
+      className: "flex min-h-[44px] items-center justify-center gap-2 w-full py-3 px-4 rounded-xl font-bold text-sm transition-all motion-reduce:transition-none shadow-sm disabled:opacity-40 disabled:cursor-not-allowed bg-gradient-to-r from-indigo-600 to-purple-700 text-white hover:from-indigo-700 hover:to-purple-800 hover:shadow-md active:scale-[0.98]",
       "data-help-key": "math_check_work"
     }, checkResult?.checking ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(RefreshCw, {
       "aria-hidden": "true",
@@ -2036,7 +2036,7 @@ function MathView(props) {
         "aria-busy": hintInfo.loading,
         onClick: () => handleGetMathHint(mathResourceId, problem.__viewKey, mathQuestionForGrading(problem), problem.answer, problem.steps),
         disabled: !canHandleGetMathHint || hintInfo.loading,
-        className: "flex min-h-[44px] items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl font-bold text-xs transition-all border-2 border-dashed border-amber-400 text-amber-800 hover:bg-amber-50 hover:border-amber-500 disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98]"
+        className: "flex min-h-[44px] items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl font-bold text-xs transition-all motion-reduce:transition-none border-2 border-dashed border-amber-400 text-amber-800 hover:bg-amber-50 hover:border-amber-500 disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98]"
       }, hintInfo.loading ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(RefreshCw, {
         "aria-hidden": "true",
         size: 14,
@@ -2079,7 +2079,7 @@ function MathView(props) {
       type: "button",
       onClick: () => handleResetMathCheck(mathResourceId, problem.__viewKey),
       disabled: !canHandleResetMathCheck,
-      className: `flex min-h-[44px] items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${checkResult.verdict === 'correct' ? 'text-green-800 hover:bg-green-100' : 'text-indigo-700 hover:bg-indigo-100'}`
+      className: `flex min-h-[44px] items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 ${checkResult.verdict === 'correct' ? 'text-green-800 hover:bg-green-100' : 'text-indigo-700 hover:bg-indigo-100'}`
     }, /*#__PURE__*/React.createElement(RefreshCw, {
       "aria-hidden": "true",
       size: 12
@@ -2089,7 +2089,7 @@ function MathView(props) {
         if (e.currentTarget.open && !checkResult.xpAwarded) _markMathSolutionViewed(mathResourceId, problem.__viewKey);
       }
     }, /*#__PURE__*/React.createElement("summary", {
-      className: "flex min-h-[44px] items-center gap-2 cursor-pointer select-none px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 hover:from-blue-100 hover:to-indigo-100 transition-all"
+      className: "flex min-h-[44px] items-center gap-2 cursor-pointer select-none px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 hover:from-blue-100 hover:to-indigo-100 transition-all motion-reduce:transition-none"
     }, /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true",
       className: "text-sm"
@@ -2100,7 +2100,7 @@ function MathView(props) {
     }, _mathT(t, 'math.solution.xp_note', '(shows the answer: XP for this problem drops to the final-hint level)')), /*#__PURE__*/React.createElement(ChevronDown, {
       "aria-hidden": "true",
       size: 14,
-      className: "text-blue-700 ml-auto group-open:rotate-180 transition-transform"
+      className: "text-blue-700 ml-auto group-open:rotate-180 transition-transform motion-reduce:transition-none"
     })), /*#__PURE__*/React.createElement("div", {
       className: "mt-2 space-y-2 pl-2 border-l-3 border-blue-200"
     }, problem.steps.map((step, sIdx) => /*#__PURE__*/React.createElement("div", {
@@ -2160,7 +2160,7 @@ function MathView(props) {
         } : null);
         setCubeBuilderFeedback(null);
       },
-      className: "ml-auto min-h-[44px] text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-600 rounded-full px-2.5 py-0.5 transition-all hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
+      className: "ml-auto min-h-[44px] text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-600 rounded-full px-2.5 py-0.5 transition-all motion-reduce:transition-none hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
     }, "📦 ", _mathT(t, 'math.solution.try_with_cubes', 'Try with cubes'))))));
   })())))), mathProblems.length === 1 && _mathViewAiUsable() && /*#__PURE__*/React.createElement("div", {
     className: "mt-8 flex justify-center pb-4"
@@ -2169,7 +2169,7 @@ function MathView(props) {
     onClick: handleGenerateSimilar,
     disabled: !canHandleGenerateSimilar || isProcessing,
     "aria-busy": isProcessing,
-    className: "flex min-h-[44px] items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-full font-bold shadow-lg hover:bg-indigo-700 hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:scale-100",
+    className: "flex min-h-[44px] items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-full font-bold shadow-lg hover:bg-indigo-700 hover:scale-105 transition-all motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed disabled:scale-100",
     "data-help-key": "math_generate_similar"
   }, isProcessing ? /*#__PURE__*/React.createElement(RefreshCw, {
     "aria-hidden": "true",
@@ -2234,7 +2234,7 @@ function MathView(props) {
     },
     "aria-busy": isMathEditingChat || isProcessing,
     disabled: !canHandleMathEdit || !mathEditInput.trim() || isMathEditingChat || isProcessing,
-    className: "min-h-[44px] px-4 py-2 bg-gradient-to-r from-indigo-700 to-purple-700 text-white font-bold text-sm rounded-lg hover:from-indigo-800 hover:to-purple-800 disabled:opacity-40 transition-all flex items-center gap-2 shadow-md"
+    className: "min-h-[44px] px-4 py-2 bg-gradient-to-r from-indigo-700 to-purple-700 text-white font-bold text-sm rounded-lg hover:from-indigo-800 hover:to-purple-800 disabled:opacity-40 transition-all motion-reduce:transition-none flex items-center gap-2 shadow-md"
   }, isMathEditingChat ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(RefreshCw, {
     "aria-hidden": "true",
     size: 14,
@@ -2249,7 +2249,7 @@ function MathView(props) {
       handleMathEdit(suggestion, mathResourceId);
     },
     disabled: !canSetMathEditInput || !canHandleMathEdit || isMathEditingChat || isProcessing,
-    className: "min-h-[44px] px-2.5 py-1 text-xs font-bold text-indigo-700 bg-white border border-indigo-600 rounded-full hover:bg-indigo-100 transition-all disabled:opacity-40"
+    className: "min-h-[44px] px-2.5 py-1 text-xs font-bold text-indigo-700 bg-white border border-indigo-600 rounded-full hover:bg-indigo-100 transition-all motion-reduce:transition-none disabled:opacity-40"
   }, suggestion)))));
 }
 

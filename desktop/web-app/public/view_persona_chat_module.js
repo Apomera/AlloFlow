@@ -2105,8 +2105,7 @@ function PersonaChatView(props) {
     "aria-pressed": personaAutoRead
   }, personaAutoRead ? /*#__PURE__*/React.createElement(Volume2, {
     size: 16,
-    "aria-hidden": "true",
-    className: "animate-pulse motion-reduce:animate-none"
+    "aria-hidden": "true"
   }) : /*#__PURE__*/React.createElement(VolumeX, {
     size: 16,
     "aria-hidden": "true"

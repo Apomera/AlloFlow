@@ -9593,21 +9593,22 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                 </div>
                 <div className="flex gap-2 items-center flex-wrap sm:justify-end">
                   <button type="button"
+                    hidden={!sfTextAi}
                     onClick={generateScaffolds}
                     disabled={!sfTextAi || isProcessing}
-                    className="px-4 py-2 bg-rose-600 text-white rounded-full text-xs font-bold hover:bg-rose-700 transition-colors flex items-center gap-2 disabled:opacity-50"
+                    className={`min-h-11 px-4 py-2 bg-rose-600 text-white rounded-full text-xs font-bold hover:bg-rose-700 transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2 ${sfTextAi ? 'flex' : 'hidden'} items-center gap-2 disabled:opacity-50`}
                   >
                     <Sparkles size={14} /> {layoutMode === 'comic'
                       ? (scaffoldsGenerated ? _alloE2T("story_forge.ui.regenerate_panel_plan", "Regenerate Panel Plan") : _alloE2T("story_forge.ui.generate_panel_plan", "Generate Panel Plan"))
                       : (scaffoldsGenerated ? _alloE2T("story_forge.ui.regenerate_scene_plan", "Regenerate Scene Plan") : _alloE2T("story_forge.ui.generate_scene_plan", "Generate Scene Plan"))}
                   </button>
-                  <button type="button" aria-pressed={focusMode} onClick={() => { setFocusMode(!focusMode); setFocusParagraphIdx(0); }} className="min-h-11 rounded-full border border-indigo-300 px-4 py-2 text-xs font-bold text-indigo-800">{focusMode ? ux('all_scenes', 'All scenes') : ux('focus_writing', 'Focus on writing')}</button>
+                  <button type="button" aria-pressed={focusMode} onClick={() => { setFocusMode(!focusMode); setFocusParagraphIdx(0); }} className={`min-h-11 rounded-full border px-4 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${focusMode ? 'border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800' : 'border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50'}`}>{focusMode ? ux('all_scenes', 'All scenes') : ux('focus_writing', 'Focus on writing')}</button>
                   <button
                     type="button"
                     onClick={() => setShowWritingTools(value => !value)}
                     aria-expanded={showWritingTools}
                     aria-controls="sf-writing-tools-panel"
-                    className="px-4 py-2 rounded-full border border-slate-300 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50"
+                    className={`min-h-11 px-4 py-2 rounded-full border text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${showWritingTools ? 'border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`}
                   >
                     {showWritingTools ? _alloE2T("story_forge.ui.hide_tools", "Hide tools") : _alloE2T("story_forge.ui.more_tools", "More tools")}
                   </button>

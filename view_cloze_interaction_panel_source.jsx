@@ -226,7 +226,7 @@ function ClozeInteractionPanel(props) {
                             data-cloze-dock-toggle="true"
                             aria-pressed={dockTop}
                             onClick={() => setDockTop(prev => !prev)}
-                            className="text-blue-800 bg-blue-100/50 hover:bg-blue-100 px-2.5 py-1 rounded-full text-xs font-bold transition-colors flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                            className={`px-2.5 py-1 rounded-full text-xs font-bold transition-colors motion-reduce:transition-none flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${dockTop ? 'bg-blue-700 text-white hover:bg-blue-800' : 'text-blue-800 bg-blue-100/50 hover:bg-blue-100'}`}
                             aria-label={dockTop ? (t('simplified.dock_bottom') || 'Move word bank to bottom') : (t('simplified.dock_top') || 'Move word bank to top')}
                             title={dockTop ? (t('simplified.dock_bottom') || 'Move word bank to bottom') : (t('simplified.dock_top') || 'Move word bank to top')}
                         >
@@ -236,7 +236,7 @@ function ClozeInteractionPanel(props) {
                             data-cloze-minimize-toggle="true"
                             aria-expanded={!isMinimized}
                             onClick={() => setIsMinimized(prev => !prev)}
-                            className="text-blue-800 bg-blue-100/50 hover:bg-blue-100 px-2.5 py-1 rounded-full text-xs font-bold transition-colors flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                            className="text-blue-800 bg-blue-100/50 hover:bg-blue-100 px-2.5 py-1 rounded-full text-xs font-bold transition-colors motion-reduce:transition-none flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                             aria-label={isMinimized ? (t('simplified.expand_word_bank') || 'Expand word bank') : (t('simplified.minimize_word_bank') || 'Minimize word bank')}
                             title={isMinimized ? (t('simplified.expand_word_bank') || 'Expand word bank') : (t('simplified.minimize_word_bank') || 'Minimize word bank')}
                         >
@@ -246,7 +246,7 @@ function ClozeInteractionPanel(props) {
                             data-cloze-reset disabled={!hasCompletedAnswers}
                             aria-expanded={resetOpen} aria-controls={panelId + '-reset'}
                             onClick={() => { setResetStatus(''); setResetPrompt(resetScope); }}
-                            className="text-blue-800 hover:text-blue-800 bg-blue-100/50 hover:bg-blue-100 px-3 py-1 rounded-full text-xs font-bold transition-colors flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                            className={`px-3 py-1 rounded-full text-xs font-bold transition-colors motion-reduce:transition-none flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${resetOpen ? 'bg-blue-700 text-white hover:bg-blue-800' : 'text-blue-800 hover:text-blue-800 bg-blue-100/50 hover:bg-blue-100'}`}
                             title={t('simplified.reset_activity')}
                         >
                             <RefreshCw size={12} aria-hidden="true"/> {tx('common.reset', 'Reset')}
@@ -254,7 +254,7 @@ function ClozeInteractionPanel(props) {
                         <button type="button" style={controlSize}
                             aria-label={t('common.close')}
                             onClick={() => { if (typeof handleSetInteractionModeToRead === 'function') handleSetInteractionModeToRead(); }}
-                            className="text-blue-700 hover:text-blue-700 bg-blue-100/50 hover:bg-blue-100 p-1 rounded-full transition-colors flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                            className="text-blue-700 hover:text-blue-700 bg-blue-100/50 hover:bg-blue-100 p-1 rounded-full transition-colors motion-reduce:transition-none flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                             title={t('simplified.exit_cloze')}
                         >
                             <X size={14} aria-hidden="true"/>
@@ -294,7 +294,7 @@ function ClozeInteractionPanel(props) {
                           type="button"
                           aria-pressed={bankLang === opt.id}
                           onClick={() => setBankLang(opt.id)}
-                          className={`min-h-11 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wide border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${bankLang === opt.id ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-blue-700 border-blue-200 hover:bg-blue-100'}`}
+                          className={`min-h-11 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wide border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${bankLang === opt.id ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-blue-700 border-blue-200 hover:bg-blue-100'}`}
                         >
                           {opt.label}
                         </button>

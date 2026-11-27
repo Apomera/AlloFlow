@@ -4550,7 +4550,7 @@ const ClassicEscapeRoomTeacherControls = React.memo(({ sessionData, activeSessio
               <button type="button" data-safe-default="true" onClick={closeEndGameDialog} className="flex-1 min-h-11 px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 {t('cancel')}
               </button>
-              <button type="button" onClick={handleEndGame} disabled={controlBusy} className="flex-1 min-h-11 px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
+              <button type="button" onClick={handleEndGame} disabled={controlBusy} className="flex-1 min-h-11 px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
                 {t('escape_room.end_game')}
               </button>
             </div>
@@ -5511,7 +5511,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                             percent: percentage
                         })}
                      </div>
-                     <button type="button" onClick={handleEndQuiz} disabled={quizBusy} className="text-xs bg-red-500 hover:bg-red-600 px-3 py-1.5 rounded-full font-bold transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-white">
+                     <button type="button" onClick={handleEndQuiz} disabled={quizBusy} className="text-xs bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded-full font-bold transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-white">
                         {t('quiz.end_quiz')}
                      </button>
                 </div>

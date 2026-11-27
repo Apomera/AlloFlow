@@ -248,7 +248,7 @@ function StudyTimerModal(props) {
           onChange: (e) => safeSetTaskLabel(e.target.value),
           disabled: isStudyTimerRunning,
           placeholder: t("timer.placeholder"),
-          className: "w-full text-sm p-3 border-2 border-indigo-600 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-1 transition-all font-medium text-slate-700 bg-slate-50 focus:bg-white"
+          className: "w-full text-sm p-3 border-2 border-indigo-600 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-1 transition-all motion-reduce:transition-none font-medium text-slate-700 bg-slate-50 focus:bg-white"
         }
       ), !isStudyTimerRunning && !String(studyTaskLabel || "").trim() && /* @__PURE__ */ React.createElement("div", { "data-timer-task-presets": true, role: "group", "aria-label": timerTx("timer.quick_tasks_aria", "Quick focus goals"), className: "mt-2 flex flex-wrap gap-1.5" }, [
         timerTx("timer.preset_reading", "Reading"),
@@ -310,7 +310,7 @@ function StudyTimerModal(props) {
           type: "button",
           onClick: applyCustomMinutes,
           disabled: !customTimerMinutes || isStudyTimerRunning,
-          className: "min-h-11 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2"
+          className: "min-h-11 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2"
         },
         t("timer.set_btn") || "Set"
       ))),
@@ -350,7 +350,7 @@ function StudyTimerModal(props) {
               safeSetRunning(true);
             }
           },
-          className: `flex-1 py-3 rounded-xl font-black text-white shadow-lg transition-all transform active:scale-95 motion-reduce:transform-none flex items-center justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 ${isStudyTimerRunning ? "bg-amber-700 hover:bg-amber-800" : "bg-green-700 hover:bg-green-800"}`
+          className: `flex-1 py-3 rounded-xl font-black text-white shadow-lg transition-all motion-reduce:transition-none transform active:scale-95 motion-reduce:transform-none flex items-center justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 ${isStudyTimerRunning ? "bg-amber-700 hover:bg-amber-800" : "bg-green-700 hover:bg-green-800"}`
         },
         isStudyTimerRunning ? /* @__PURE__ */ React.createElement(Pause, { size: 20, className: "fill-current", "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(Play, { size: 20, className: "fill-current", "aria-hidden": "true" }),
         isStudyTimerRunning ? t("timer.pause") : t("timer.start")
@@ -367,7 +367,7 @@ function StudyTimerModal(props) {
             safeSetCustomMins("");
             setTimerStatus(`${t("timer.title")}: ${t("timer.reset")}`);
           },
-          className: "px-4 py-3 bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-red-700 rounded-xl font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2",
+          className: "px-4 py-3 bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-red-700 rounded-xl font-bold transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2",
           title: t("timer.reset")
         },
         /* @__PURE__ */ React.createElement(RefreshCw, { size: 20, "aria-hidden": "true" })

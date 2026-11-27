@@ -447,7 +447,7 @@ function ConceptSortView(props) {
     "aria-expanded": reasoningOpen,
     "aria-controls": "concept-sort-reasoning-panel",
     onClick: () => setReasoningOpen(v => !v),
-    className: "min-h-11 px-4 py-2 rounded-xl border border-indigo-300 bg-white text-indigo-800 text-sm font-bold hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+    className: `min-h-11 px-4 py-2 rounded-xl border text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${reasoningOpen ? 'border-indigo-400 bg-indigo-100 text-indigo-950 hover:bg-indigo-200/80' : 'border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50'}`
   }, reasoningOpen ? _conceptSortText(t, 'concept_sort.hide_reasoning', 'Hide reasoning notes') : _conceptSortText(t, 'concept_sort.explain_reasoning', 'Explain your sorting'))), reasoningOpen && /*#__PURE__*/React.createElement("div", {
     id: "concept-sort-reasoning-panel",
     "data-concept-sort-reasoning": true,

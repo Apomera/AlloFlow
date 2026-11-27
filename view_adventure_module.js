@@ -109,6 +109,7 @@ function AdventureSettingsSurface({
   }, /*#__PURE__*/React.createElement("style", null, `
       [data-adventure-settings]{color:var(--as-ink);background:var(--as-bg);font-size:14px;line-height:1.5;min-width:0}
       [data-adventure-settings] *{box-sizing:border-box}
+      [data-adventure-settings] [hidden]{display:none!important}
       [data-adventure-settings] .as-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
       [data-adventure-settings].as-compact .as-grid{grid-template-columns:1fr}
       [data-adventure-settings] .as-box{padding:16px;background:var(--as-wash);border:1px solid var(--as-line);border-radius:12px;margin:0 0 16px;min-width:0}
@@ -1680,7 +1681,7 @@ function useAdventureDialogFocus(isOpen, dialogRef, onClose) {
       if (event.__alloAdvDialogHandled) return;
       event.__alloAdvDialogHandled = true;
       if (!isTopTrap()) return;
-      if (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229) return;
+      if (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         closeHandlerRef.current();
@@ -2262,7 +2263,18 @@ function AdventureFluencyPractice(props) {
     "aria-hidden": "true"
   }, "✓ "), t('adventure.fluency_saved') || 'Saved to reading history')));
 }
+function _ensureAdventureViewA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-adventure-view-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-adventure-view-a11y-css';
+  style.textContent = '[data-adventure-view] button,[data-adventure-view] a,[data-adventure-view] summary,[data-adventure-view] [role="button"],[data-adventure-view] input,[data-adventure-view] select,[data-adventure-view] textarea{touch-action:manipulation}' + '[data-adventure-view] :focus-visible{outline:2px solid var(--av-focus,#4338ca);outline-offset:2px}' + '@media (forced-colors: active){[data-adventure-view] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' + '@media (prefers-reduced-motion: reduce){[data-adventure-view],[data-adventure-view] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+}
 function AdventureView(props) {
+  React.useEffect(() => {
+    _ensureAdventureViewA11yCss();
+  }, []);
   const [showFullIllustration, setShowFullIllustration] = React.useState(false);
   const [showOfflinePanel, setShowOfflinePanel] = React.useState(false);
   const [showStudentStoryPanel, setShowStudentStoryPanel] = React.useState(false);
@@ -2312,7 +2324,7 @@ function AdventureView(props) {
     } catch (_) {}
     const onKey = event => {
       if (!isTopTrap()) return;
-      if (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229) return;
+      if (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
@@ -2547,7 +2559,7 @@ function AdventureView(props) {
       }
     };
     const onKey = event => {
-      if (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229) return;
+      if (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (typeof window !== 'undefined' && Array.isArray(window.__alloFocusTrapStack) && window.__alloFocusTrapStack.length > 0) return;
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -2683,7 +2695,7 @@ function AdventureView(props) {
       className: "block w-full min-w-0 min-h-[120px] max-h-56 resize-y rounded-xl border border-[var(--av-control)] bg-[var(--av-wash)] p-3 text-base leading-relaxed text-[var(--av-ink)] placeholder:text-[var(--av-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)]",
       onKeyDown: e => {
         // Enter may confirm an input-method candidate instead of submitting the action.
-        if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
+        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.key === 'Enter' && !e.shiftKey && adventureTextInput.trim() && !adventureState.isLoading) {
           e.preventDefault();
           handleAdventureTextSubmit();
@@ -3772,6 +3784,7 @@ function AdventureView(props) {
             handleSpeak(adventureState.currentScene.text, 'adventure-active', currentGlobalIdx);
           },
           onKeyDown: e => {
+            if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key === 'Enter' || e.key === ' ') {
               if (e.target !== e.currentTarget && e.target?.closest?.('button, a, [role="button"]')) return;
               e.preventDefault();
@@ -4286,6 +4299,7 @@ function AdventureView(props) {
             handleSpeak(adventureState.currentScene.text, 'adventure-active', currentGlobalIdx);
           },
           onKeyDown: e => {
+            if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key === 'Enter' || e.key === ' ') {
               if (e.target !== e.currentTarget && e.target?.closest?.('button, a, [role="button"]')) return;
               e.preventDefault();

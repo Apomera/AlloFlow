@@ -6088,7 +6088,7 @@ const AlloBot = React.memo(React.forwardRef(({ mood = 'idle', accessory = null, 
                         height="36"
                         rx="14"
                         fill={theme === 'contrast' ? colors.screenBg : (isTalking ? '#312E81' : colors.screenBg)}
-                        className="transition-colors duration-200"
+                        className="transition-colors motion-reduce:transition-none duration-200"
                     />
                     <path
                         data-allobot-visor-layer="reflection"

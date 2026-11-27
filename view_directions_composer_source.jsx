@@ -370,7 +370,7 @@ function DirectionsComposerView({
                         const full = choices.length >= 6 && !included;
                         const station = _alloStationStyle(it.type);
                         return (
-                          <label key={it.id} className={'flex items-start gap-2 rounded-lg border p-2 cursor-pointer transition-colors ' + (included ? 'border-indigo-400 bg-indigo-50' : 'border-slate-200 bg-slate-50 hover:border-indigo-300')}>
+                          <label key={it.id} className={'flex items-start gap-2 rounded-lg border p-2 cursor-pointer transition-colors motion-reduce:transition-none ' + (included ? 'border-indigo-400 bg-indigo-50' : 'border-slate-200 bg-slate-50 hover:border-indigo-300')}>
                             <input
                               type="checkbox"
                               checked={included}

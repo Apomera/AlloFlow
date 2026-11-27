@@ -387,7 +387,7 @@ function DirectionsComposerView({
     const included = choices.some((choice) => choice.resourceRef === it.id);
     const full = choices.length >= 6 && !included;
     const station = _alloStationStyle(it.type);
-    return /* @__PURE__ */ React.createElement("label", { key: it.id, className: "flex items-start gap-2 rounded-lg border p-2 cursor-pointer transition-colors " + (included ? "border-indigo-400 bg-indigo-50" : "border-slate-200 bg-slate-50 hover:border-indigo-300") }, /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("label", { key: it.id, className: "flex items-start gap-2 rounded-lg border p-2 cursor-pointer transition-colors motion-reduce:transition-none " + (included ? "border-indigo-400 bg-indigo-50" : "border-slate-200 bg-slate-50 hover:border-indigo-300") }, /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "checkbox",

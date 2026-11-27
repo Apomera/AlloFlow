@@ -37,6 +37,7 @@ function AdventureSettingsSurface({ theme, children, compact = false }) {
     <style>{`
       [data-adventure-settings]{color:var(--as-ink);background:var(--as-bg);font-size:14px;line-height:1.5;min-width:0}
       [data-adventure-settings] *{box-sizing:border-box}
+      [data-adventure-settings] [hidden]{display:none!important}
       [data-adventure-settings] .as-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
       [data-adventure-settings].as-compact .as-grid{grid-template-columns:1fr}
       [data-adventure-settings] .as-box{padding:16px;background:var(--as-wash);border:1px solid var(--as-line);border-radius:12px;margin:0 0 16px;min-width:0}

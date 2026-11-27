@@ -2147,13 +2147,13 @@ function ConceptQuestSoloGM({
   }, tr('solo_gm_title', 'Game master')), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-sm text-slate-600"
   }, tr('solo_gm_intro', 'Investigate the scene, talk with your guide, or explain a lesson idea.'))), /*#__PURE__*/React.createElement("label", {
-    className: "flex min-h-11 items-center gap-2 text-sm font-bold text-indigo-900"
+    className: `flex min-h-11 items-center gap-2 text-sm font-bold text-indigo-900 ${hasProvider ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'}`
   }, /*#__PURE__*/React.createElement("input", {
     type: "checkbox",
     checked: aiEnabled,
     disabled: !hasProvider,
     onChange: event => onEnabledChange?.(event.target.checked),
-    className: "h-4 w-4 accent-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+    className: "h-4 w-4 accent-indigo-700 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }), tr('solo_gm_ai_toggle', 'AI game master'))), !hasProvider && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-slate-600"
   }, tr('solo_gm_no_provider', 'The adventure guide is available now. AI narration becomes available when your AI provider is connected.')), SetupNotice && !(typeof window !== 'undefined' && window.__alloStudentAiDisabled === true) && /*#__PURE__*/React.createElement(SetupNotice, {
@@ -2714,6 +2714,14 @@ function ConceptQuestSoloQuestion({
 }
 
 /* Solo orchestration keeps game rules, local persistence and AI narration separate. */
+function _ensureConceptQuestSoloA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-concept-quest-solo-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-concept-quest-solo-a11y-css';
+  style.textContent = '[data-concept-quest-solo="true"] button,[data-concept-quest-solo="true"] a,[data-concept-quest-solo="true"] summary,[data-concept-quest-solo="true"] [role="button"],[data-concept-quest-solo="true"] input,[data-concept-quest-solo="true"] select,[data-concept-quest-solo="true"] textarea,[data-concept-quest-solo="true"] label,[data-concept-quest-solo-gm="true"] button,[data-concept-quest-solo-gm="true"] summary,[data-concept-quest-solo-gm="true"] input,[data-concept-quest-solo-gm="true"] select,[data-concept-quest-solo-gm="true"] textarea,[data-targeted-practice] button,[data-targeted-practice] input,[data-targeted-practice] select,[data-targeted-practice] textarea{touch-action:manipulation}' + '[data-concept-quest-solo="true"] :focus-visible,[data-concept-quest-solo-gm="true"] :focus-visible,[data-targeted-practice] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' + '@media (forced-colors: active){[data-concept-quest-solo="true"] :focus-visible,[data-concept-quest-solo-gm="true"] :focus-visible,[data-targeted-practice] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' + '@media (prefers-reduced-motion: reduce){[data-concept-quest-solo="true"],[data-concept-quest-solo="true"] *,[data-concept-quest-solo-gm="true"],[data-concept-quest-solo-gm="true"] *,[data-targeted-practice],[data-targeted-practice] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+}
 function createConceptQuestSoloSession(engine, generatedContent, translate) {
   return window.AlloModules.ConceptQuestSoloEngine.createSession(engine, generatedContent, translate);
 }
@@ -2723,6 +2731,9 @@ function ConceptQuestTargetedPractice({
   onChange,
   t
 }) {
+  React.useEffect(() => {
+    _ensureConceptQuestSoloA11yCss();
+  }, []);
   // Item text uses the Assess view's light markdown (Concept Quest opens from it); plain text without it.
   const cqMd = window.AlloModules?.QuizView?.markdown || {
     inline: v => v == null ? '' : String(v),
@@ -2872,6 +2883,9 @@ function ConceptQuestSolo({
   t,
   onClose
 }) {
+  React.useEffect(() => {
+    _ensureConceptQuestSoloA11yCss();
+  }, []);
   // Item text uses the Assess view's light markdown (Concept Quest opens from it); plain text without it.
   const cqMd = window.AlloModules?.QuizView?.markdown || {
     inline: v => v == null ? '' : String(v),
@@ -3626,6 +3640,10 @@ function ConceptQuestSolo({
       "aria-valuemin": 0,
       "aria-valuemax": Math.max(1, enemyMax),
       "aria-valuenow": enemyHp,
+      "aria-valuetext": tr('solo_enemy_health', 'Encounter health: {current}/{maximum}', {
+        current: enemyHp,
+        maximum: enemyMax
+      }),
       className: "mt-2 h-3 overflow-hidden rounded-full bg-slate-200"
     }, /*#__PURE__*/React.createElement("div", {
       className: "h-full bg-fuchsia-600",

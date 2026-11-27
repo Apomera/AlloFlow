@@ -2618,7 +2618,7 @@ const formatInlineText = (text, enableGlossary = true, isDarkBg = false, deps) =
                             addToast(t('toasts.resource_not_found_history'), "error");
                         }
                     }}
-                    className="text-indigo-600 font-bold hover:underline bg-indigo-50 px-1.5 py-0.5 rounded cursor-pointer inline-flex items-center gap-1 align-baseline border border-indigo-200 mx-1 text-xs transition-colors hover:bg-indigo-100"
+                    className="text-indigo-600 font-bold hover:underline bg-indigo-50 px-1.5 py-0.5 rounded cursor-pointer inline-flex items-center gap-1 align-baseline border border-indigo-200 mx-1 text-xs transition-colors motion-reduce:transition-none hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                     title={t('common.click_to_open')}
                 >
                     <ExternalLink size={10} /> {label}
@@ -2646,7 +2646,7 @@ const formatInlineText = (text, enableGlossary = true, isDarkBg = false, deps) =
                                       addToast(t('toasts.resource_not_found'), "error");
                                   }
                               }}
-                              className="text-indigo-600 font-bold hover:underline bg-indigo-50 px-1.5 py-0.5 rounded cursor-pointer inline-flex items-center gap-1 align-baseline border border-indigo-200 mx-1 text-xs transition-colors hover:bg-indigo-100"
+                              className="text-indigo-600 font-bold hover:underline bg-indigo-50 px-1.5 py-0.5 rounded cursor-pointer inline-flex items-center gap-1 align-baseline border border-indigo-200 mx-1 text-xs transition-colors motion-reduce:transition-none hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                               title={t('common.click_to_open')}
                           >
                               <ExternalLink size={10} /> {label}

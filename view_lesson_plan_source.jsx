@@ -670,7 +670,7 @@ function LessonPlanView(props) {
                                             type="button"
                                             aria-pressed={!!isEditingLessonPlan}
                                             onClick={toggleLessonPlanEditing}
-                                            className={`flex min-h-11 items-center gap-1 text-sm font-bold px-3 py-1.5 rounded-full transition-colors shadow-sm ${isEditingLessonPlan ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-white text-indigo-600 hover:bg-indigo-100 border border-indigo-200'}`}
+                                            className={`flex min-h-11 items-center gap-1 text-sm font-bold px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm ${isEditingLessonPlan ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-white text-indigo-600 hover:bg-indigo-100 border border-indigo-200'}`}
                                             title={t('lesson_plan.edit_plan')}
                                         >
                                             {isEditingLessonPlan ? <CheckCircle2 size={14}/> : <Pencil size={14}/>}
@@ -692,7 +692,7 @@ function LessonPlanView(props) {
                                         type="button"
                                         onClick={handleCopyToClipboard}
                                         data-help-key="export_copy_button"
-                                        className="flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-600 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-full transition-colors shadow-sm"
+                                        className="flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-600 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm"
                                         title={t('lesson_plan.tooltip_copy')}
                                         aria-label={t('lesson_plan.tooltip_copy')}
                                     >
@@ -702,7 +702,7 @@ function LessonPlanView(props) {
                                         type="button"
                                         onClick={handleExportPDF}
                                         data-help-key="export_pdf_button"
-                                        className="flex min-h-11 items-center gap-1 text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 border border-indigo-600 px-3 py-1.5 rounded-full transition-colors shadow-sm"
+                                        className="flex min-h-11 items-center gap-1 text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 border border-indigo-600 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm"
                                         data-lesson-plan-print-pdf
                                         title={t('lesson_plan.print_pdf_tooltip') || 'Opens the print window. Choose Save as PDF there to keep a file.'}
                                     >
@@ -713,7 +713,7 @@ function LessonPlanView(props) {
                                         type="button"
                                         onClick={printLessonSummary}
                                         data-lesson-plan-print-summary
-                                        className="flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors shadow-sm"
+                                        className="flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm"
                                         title={t('lesson_plan.print_summary_tooltip') || 'Prints the objectives, success criteria, materials and timing on one page.'}
                                     >
                                         <Printer size={14} aria-hidden="true" /> {t('lesson_plan.print_summary_button') || 'Print 1-page summary'}
@@ -805,7 +805,7 @@ function LessonPlanView(props) {
                                             aria-label={t('lesson_plan.edit_essential_question') || 'Edit essential question'}
                                             value={_lessonPlanText(generatedContent.data.essentialQuestion)}
                                             onChange={(e) => handleLessonPlanChange('essentialQuestion', e.target.value)}
-                                            className="w-full text-lg text-slate-800 bg-transparent border border-indigo-200 focus:border-indigo-500 focus:bg-indigo-50 focus:ring-2 focus:ring-indigo-200 rounded p-2 outline-none resize-y transition-all"
+                                            className="w-full text-lg text-slate-800 bg-transparent border border-indigo-200 focus:border-indigo-500 focus:bg-indigo-50 focus:ring-2 focus:ring-indigo-200 rounded p-2 outline-none resize-y transition-all motion-reduce:transition-none"
                                             rows={2}
                                          />
                                      ) : (
@@ -835,7 +835,7 @@ function LessonPlanView(props) {
                                                 aria-label={t('lesson_plan.edit_hook') || 'Edit hook or opener'}
                                                 value={_lessonPlanText(generatedContent.data.hook)}
                                                 onChange={(e) => handleLessonPlanChange('hook', e.target.value)}
-                                                className="w-full text-sm text-slate-700 bg-transparent border border-indigo-200 focus:border-indigo-500 focus:bg-indigo-50 focus:ring-2 focus:ring-indigo-200 rounded p-2 outline-none resize-y transition-all"
+                                                className="w-full text-sm text-slate-700 bg-transparent border border-indigo-200 focus:border-indigo-500 focus:bg-indigo-50 focus:ring-2 focus:ring-indigo-200 rounded p-2 outline-none resize-y transition-all motion-reduce:transition-none"
                                                 rows={getRows(generatedContent?.data.hook)}
                                              />
                                          ) : (
@@ -907,7 +907,7 @@ function LessonPlanView(props) {
                                             aria-label={t('lesson_plan.edit_direct_instruction') || 'Edit direct instruction'}
                                             value={_lessonPlanText(generatedContent.data.directInstruction)}
                                             onChange={(e) => handleLessonPlanChange('directInstruction', e.target.value)}
-                                            className="w-full text-sm text-slate-700 bg-transparent border border-indigo-200 focus:border-indigo-500 focus:bg-indigo-50 focus:ring-2 focus:ring-indigo-200 rounded p-2 outline-none resize-y transition-all font-medium"
+                                            className="w-full text-sm text-slate-700 bg-transparent border border-indigo-200 focus:border-indigo-500 focus:bg-indigo-50 focus:ring-2 focus:ring-indigo-200 rounded p-2 outline-none resize-y transition-all motion-reduce:transition-none font-medium"
                                             rows={getRows(generatedContent?.data.directInstruction)}
                                             data-help-key="lesson_edit_instruction"
                                          />
@@ -925,7 +925,7 @@ function LessonPlanView(props) {
                                                 aria-label={t('lesson_plan.edit_guided_practice') || 'Edit guided practice'}
                                                 value={_lessonPlanText(generatedContent.data.guidedPractice)}
                                                 onChange={(e) => handleLessonPlanChange('guidedPractice', e.target.value)}
-                                                className="w-full text-sm text-slate-700 bg-transparent border border-indigo-200 focus:border-indigo-500 focus:bg-indigo-50 focus:ring-2 focus:ring-indigo-200 rounded p-2 outline-none resize-y transition-all"
+                                                className="w-full text-sm text-slate-700 bg-transparent border border-indigo-200 focus:border-indigo-500 focus:bg-indigo-50 focus:ring-2 focus:ring-indigo-200 rounded p-2 outline-none resize-y transition-all motion-reduce:transition-none"
                                                 rows={getRows(generatedContent?.data.guidedPractice)}
                                              />
                                          ) : (
@@ -941,7 +941,7 @@ function LessonPlanView(props) {
                                                 aria-label={t('lesson_plan.edit_independent_practice') || 'Edit independent practice'}
                                                 value={_lessonPlanText(generatedContent.data.independentPractice)}
                                                 onChange={(e) => handleLessonPlanChange('independentPractice', e.target.value)}
-                                                className="w-full text-sm text-slate-700 bg-transparent border border-indigo-200 focus:border-indigo-500 focus:bg-indigo-50 focus:ring-2 focus:ring-indigo-200 rounded p-2 outline-none resize-y transition-all"
+                                                className="w-full text-sm text-slate-700 bg-transparent border border-indigo-200 focus:border-indigo-500 focus:bg-indigo-50 focus:ring-2 focus:ring-indigo-200 rounded p-2 outline-none resize-y transition-all motion-reduce:transition-none"
                                                 rows={getRows(generatedContent?.data.independentPractice)}
                                              />
                                          ) : (
@@ -958,7 +958,7 @@ function LessonPlanView(props) {
                                             aria-label={t('lesson_plan.edit_closure') || 'Edit closure'}
                                             value={_lessonPlanText(generatedContent.data.closure)}
                                             onChange={(e) => handleLessonPlanChange('closure', e.target.value)}
-                                            className="w-full text-sm text-slate-700 bg-transparent border border-indigo-200 focus:border-indigo-500 focus:bg-indigo-50 focus:ring-2 focus:ring-indigo-200 rounded p-2 outline-none resize-y transition-all"
+                                            className="w-full text-sm text-slate-700 bg-transparent border border-indigo-200 focus:border-indigo-500 focus:bg-indigo-50 focus:ring-2 focus:ring-indigo-200 rounded p-2 outline-none resize-y transition-all motion-reduce:transition-none"
                                             rows={getRows(generatedContent?.data.closure)}
                                          />
                                      ) : (
@@ -1038,7 +1038,7 @@ function LessonPlanView(props) {
                                                                     onClick={() => handleGenerateExtensionGuide(idx)}
                                                                     disabled={isGeneratingExtensionGuide[idx] || lessonPlanAiOff}
                                                                     title={lessonPlanAiTitle}
-                                                                    className="min-h-11 flex items-center gap-2 text-xs font-bold text-indigo-600 hover:bg-indigo-100 px-3 py-2 rounded-lg transition-colors border border-indigo-200 bg-white disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                                                    className="min-h-11 flex items-center gap-2 text-xs font-bold text-indigo-600 hover:bg-indigo-100 px-3 py-2 rounded-lg transition-colors motion-reduce:transition-none border border-indigo-200 bg-white disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                                                  >
                                                                      {isGeneratingExtensionGuide[idx] ? <RefreshCw size={12} className="animate-spin motion-reduce:animate-none"/> : <ListChecks size={14}/>}
                                                                      {isGeneratingExtensionGuide[idx] ? t('brainstorm.creating_guide') : t('brainstorm.generate_guide')}
@@ -1056,7 +1056,7 @@ function LessonPlanView(props) {
                                                         aria-label={t('lesson_plan.edit_extensions') || 'Edit extensions'}
                                                         value={_lessonPlanText(generatedContent.data.extensions)}
                                                         onChange={(e) => handleLessonPlanChange('extensions', e.target.value)}
-                                                        className="w-full text-sm text-slate-700 bg-transparent border border-indigo-200 focus:border-indigo-500 focus:bg-indigo-50 focus:ring-2 focus:ring-indigo-200 rounded p-2 outline-none resize-y transition-all"
+                                                        className="w-full text-sm text-slate-700 bg-transparent border border-indigo-200 focus:border-indigo-500 focus:bg-indigo-50 focus:ring-2 focus:ring-indigo-200 rounded p-2 outline-none resize-y transition-all motion-reduce:transition-none"
                                                         rows={getRows(generatedContent?.data.extensions)}
                                                     />
                                                 ) : (
@@ -1127,7 +1127,7 @@ function LessonPlanView(props) {
                                             setActiveStation && setActiveStation(station);
                                             addToast && addToast(t('lesson_plan.stem_station_created'));
                                         }}
-                                        className="min-h-11 flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-full shadow-md hover:shadow-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2"
+                                        className="min-h-11 flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-full shadow-md hover:shadow-lg transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2"
                                     >
                                         <span aria-hidden="true">📌</span> {tl('lesson_plan.stem_create_station', 'Create Station')}
                                     </button>}
@@ -1158,7 +1158,7 @@ function LessonPlanView(props) {
                                                         setShowStemLab && setShowStemLab(true);
                                                         setStemLabTab && setStemLabTab('explore');
                                                     }}
-                                                    className="min-h-11 text-xs font-bold text-emerald-800 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-lg transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
+                                                    className="min-h-11 text-xs font-bold text-emerald-800 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-lg transition-all motion-reduce:transition-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
                                                 >
                                                     {openLabel} <span aria-hidden="true">→</span>
                                                 </button>
@@ -1170,7 +1170,7 @@ function LessonPlanView(props) {
                         )}
 
                         <div className="no-print flex justify-center pb-8">
-                             <button type="button" onClick={handleExportPDF} data-lesson-plan-print-bottom title={t('lesson_plan.print_pdf_tooltip') || 'Opens the print window. Choose Save as PDF there to keep a file.'} className="flex items-center gap-2 bg-indigo-600 text-white px-8 py-3 rounded-full font-bold hover:bg-indigo-700 transition-colors shadow-lg">
+                             <button type="button" onClick={handleExportPDF} data-lesson-plan-print-bottom title={t('lesson_plan.print_pdf_tooltip') || 'Opens the print window. Choose Save as PDF there to keep a file.'} className="flex items-center gap-2 bg-indigo-600 text-white px-8 py-3 rounded-full font-bold hover:bg-indigo-700 transition-colors motion-reduce:transition-none shadow-lg">
                                 <Printer size={18}/> {t('lesson_plan.print_pdf_button') || 'Print / PDF'}
                              </button>
                         </div>
@@ -1183,7 +1183,7 @@ function LessonPlanView(props) {
                                     onClick={handleGenerateProgression}
                                     disabled={isGeneratingProgression || lessonPlanAiOff}
                                     title={lessonPlanAiTitle}
-                                    className="w-full py-6 rounded-2xl border-2 border-dashed border-indigo-600 hover:border-indigo-400 hover:bg-indigo-50 transition-all group flex flex-col items-center justify-center gap-2 text-indigo-600 hover:text-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                                    className="w-full py-6 rounded-2xl border-2 border-dashed border-indigo-600 hover:border-indigo-400 hover:bg-indigo-50 transition-all motion-reduce:transition-none group flex flex-col items-center justify-center gap-2 text-indigo-600 hover:text-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
                                 >
                                     {isGeneratingProgression ? (
                                         <RefreshCw size={24} className="animate-spin motion-reduce:animate-none"/>
@@ -1205,7 +1205,7 @@ function LessonPlanView(props) {
                                              type="button"
                                              aria-label={t('common.close')}
                                             onClick={handleSetProgressionDataToNull}
-                                            className="min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-indigo-600 p-1 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                            className="min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-indigo-600 p-1 rounded-full transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                             title={t('common.close')}
                                          >
                                             <X size={20} />
@@ -1213,7 +1213,7 @@ function LessonPlanView(props) {
                                     </div>
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                         {(Array.isArray(progressionData) ? progressionData : [progressionData]).filter(option => option && typeof option === 'object').map((option, idx) => (
-                                            <div key={idx} className="bg-white border-2 border-indigo-100 rounded-xl p-4 shadow-sm hover:border-indigo-400 hover:shadow-md transition-all flex flex-col h-full">
+                                            <div key={idx} className="bg-white border-2 border-indigo-100 rounded-xl p-4 shadow-sm hover:border-indigo-400 hover:shadow-md transition-all motion-reduce:transition-none flex flex-col h-full">
                                                 <div className="mb-3">
                                                     <span className={`text-xs font-black uppercase px-2 py-1 rounded-full border ${
                                                         option.type === 'Deep Dive' ? 'bg-purple-100 text-purple-700 border-purple-200' :
@@ -1235,7 +1235,7 @@ function LessonPlanView(props) {
                                                     onClick={() => handleActivateNextLesson(option)}
                                                     disabled={lessonPlanAiOff}
                                                     title={lessonPlanAiTitle}
-                                                    className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-lg transition-colors flex items-center justify-center gap-2 mt-auto active:scale-95 motion-reduce:transform-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                                                    className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-lg transition-colors motion-reduce:transition-none flex items-center justify-center gap-2 mt-auto active:scale-95 motion-reduce:transform-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
                                                 >
                                                     <Sparkles size={14} className="text-yellow-300 fill-current" aria-hidden="true"/>
                                                     {t('progression.build_btn')}

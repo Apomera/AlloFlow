@@ -1986,13 +1986,13 @@ function HeaderBar(props) {
                             title={showReadThisPage ? (closeLabel + ': ' + readThisPageTitle) : readThisPageTitle}
                             aria-label={showReadThisPage ? (closeLabel + ': ' + readThisPagePanelLabel) : readThisPagePanelLabel}
                         >
-                            <Ear size={18} aria-hidden="true" className={showReadThisPage ? 'animate-pulse motion-reduce:animate-none' : ''} />
+                            <Ear size={18} aria-hidden="true" />
                         </button>
                         <div className="relative">
                             <button type="button"
                                 onClick={() => { setShowVoiceSettings(!showVoiceSettings); setShowTextSettings(false); }}
                                 data-help-key="header_settings_voice"
-                                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl transition-colors ${theme === 'contrast' ? 'bg-black border-2 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-black font-bold' : 'allo-expanded-soft-btn'}`}
+                                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl transition-colors motion-reduce:transition-none ${theme === 'contrast' ? (showVoiceSettings ? 'bg-yellow-400 border-2 border-yellow-400 text-black font-bold' : 'bg-black border-2 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-black font-bold') : (showVoiceSettings ? 'allo-expanded-soft-btn ring-2 ring-indigo-300 !bg-indigo-600 !text-white shadow-sm' : 'allo-expanded-soft-btn')}`}
                                 title={t('settings.voice.label')}
                                 aria-label={t('settings.voice.label')}
                                 aria-haspopup="dialog"
@@ -2008,7 +2008,7 @@ function HeaderBar(props) {
                             <button type="button"
                                 onClick={() => { setShowTextSettings(!showTextSettings); setShowVoiceSettings(false); }}
                                 data-help-key="header_settings_text"
-                                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl transition-colors ${theme === 'contrast' ? 'bg-black border-2 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-black font-bold' : 'allo-expanded-soft-btn'}`}
+                                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl transition-colors motion-reduce:transition-none ${theme === 'contrast' ? (showTextSettings ? 'bg-yellow-400 border-2 border-yellow-400 text-black font-bold' : 'bg-black border-2 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-black font-bold') : (showTextSettings ? 'allo-expanded-soft-btn ring-2 ring-indigo-300 !bg-indigo-600 !text-white shadow-sm' : 'allo-expanded-soft-btn')}`}
                                 title={t('immersive.settings_label')}
                                 aria-label={t('immersive.settings_label')}
                                 aria-haspopup="dialog"

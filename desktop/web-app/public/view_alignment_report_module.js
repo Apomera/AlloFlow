@@ -2444,14 +2444,14 @@ function ExecutiveSummary(p) {
     type: "button",
     "data-alignment-copy-summary": "true",
     onClick: handleCopyAdminSummary,
-    className: "flex-shrink-0 min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold shadow-sm transition-colors flex items-center gap-1.5 print:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 focus-visible:ring-offset-2"
+    className: "flex-shrink-0 min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold shadow-sm transition-colors motion-reduce:transition-none flex items-center gap-1.5 print:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 focus-visible:ring-offset-2"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
   }, "📋"), " ", atr('copy_admin_summary', 'Copy admin summary')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-alignment-print-report": "true",
     onClick: handlePrintAuditSummary,
-    className: "flex-shrink-0 min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold shadow-sm transition-colors flex items-center gap-1.5 print:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 focus-visible:ring-offset-2"
+    className: "flex-shrink-0 min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold shadow-sm transition-colors motion-reduce:transition-none flex items-center gap-1.5 print:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 focus-visible:ring-offset-2"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
   }, "🖨️"), " ", atr('print_summary', 'Print summary')), copyStatus && /*#__PURE__*/React.createElement("span", {

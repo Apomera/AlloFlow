@@ -1727,7 +1727,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     const selected = ratingValue === value;
     return /*#__PURE__*/React.createElement("label", {
       key: value,
-      className: `flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-lg border-2 px-2 py-2 text-center transition-colors focus-within:ring-2 focus-within:ring-violet-600 focus-within:ring-offset-1 ${selected ? 'border-violet-600 bg-violet-50 text-violet-950' : 'border-slate-200 bg-white text-slate-700 hover:border-violet-300'}`
+      className: `flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-lg border-2 px-2 py-2 text-center transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-violet-600 focus-within:ring-offset-1 ${selected ? 'border-violet-600 bg-violet-50 text-violet-950' : 'border-slate-200 bg-white text-slate-700 hover:border-violet-300'}`
     }, /*#__PURE__*/React.createElement("input", {
       type: "radio",
       name: `shared-rating-${activityId}`,

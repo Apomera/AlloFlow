@@ -14310,7 +14310,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                       </div>
                     )}
                     <div className="relative group">
-                      <button className="px-4 py-3 bg-indigo-50 text-indigo-700 rounded-xl font-bold text-sm hover:bg-indigo-100 transition-colors flex items-center gap-1.5" title={t('pdf_audit.report.download_title') || 'Download audit report'}>
+                      <button type="button" aria-haspopup="menu" className="px-4 py-3 bg-indigo-50 text-indigo-700 rounded-xl font-bold text-sm hover:bg-indigo-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5" title={t('pdf_audit.report.download_title') || 'Download audit report'}>
                         <FileDown size={14} /> {__t("pdf_audit.ui.report", "Report ▾")}</button>
                       <div className="hidden group-hover:block group-focus-within:block absolute top-full left-0 mt-1 bg-white border border-indigo-200 rounded-xl shadow-xl z-10 min-w-[180px] overflow-hidden">
                         <button type="button" onClick={() => {
@@ -17342,7 +17342,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                           📄 HTML
                         </button>
                         <div className="relative group">
-                          <button data-help-key="pdf_audit_view_report_menu_btn" className="px-4 py-2.5 bg-slate-100 text-slate-600 rounded-xl font-bold text-sm hover:bg-slate-200 transition-colors flex items-center gap-1.5">{__t("pdf_audit.ui.report_2", "📊 Report ▾")}</button>
+                          <button type="button" aria-haspopup="menu" data-help-key="pdf_audit_view_report_menu_btn" className="px-4 py-2.5 bg-slate-100 text-slate-600 rounded-xl font-bold text-sm hover:bg-slate-200 transition-colors motion-reduce:transition-none flex items-center gap-1.5">{__t("pdf_audit.ui.report_2", "📊 Report ▾")}</button>
                           <div className="hidden group-hover:block group-focus-within:block absolute bottom-full left-0 mb-1 bg-white border border-slate-400 rounded-xl shadow-xl z-10 min-w-[220px] overflow-hidden">
                             {/* Tier A #2: Adobe-style PDF/UA-1 conformance report.
                                 Generates a category-by-category rule report matching
@@ -19753,7 +19753,7 @@ Return ONLY the plain-language summary.`, false));
                   <span className="text-[11px] text-slate-600 hidden group-open:inline">▾</span>
                 </summary>
                 <div className="bg-gradient-to-br from-amber-50 to-rose-50 rounded-lg border border-amber-600 p-2 space-y-2 mt-2">
-                  <input type="text" id="pdf-wordart-text-input" placeholder={t('pdf_audit.wordart.text_placeholder') || 'Your word art text...'} defaultValue="" className="w-full text-xs border border-amber-300 rounded px-2 py-1.5 bg-white focus:border-amber-500 outline-none" aria-label={t('pdf_audit.wordart.text_aria') || 'Word art text'} />
+                  <input type="text" id="pdf-wordart-text-input" placeholder={t('pdf_audit.wordart.text_placeholder') || 'Your word art text...'} defaultValue="" className="w-full text-xs border border-amber-300 rounded px-2 py-1.5 bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500 outline-none" aria-label={t('pdf_audit.wordart.text_aria') || 'Word art text'} />
                   <div>
                     <div className="text-[10px] font-bold text-slate-600 uppercase mb-1">{__t("pdf_audit.ui.style", "Style")}</div>
                     <div className="grid grid-cols-3 gap-1" role="radiogroup">

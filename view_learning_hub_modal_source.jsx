@@ -384,7 +384,7 @@ function LearningHubModal(props) { if (props && typeof props.t === 'function') _
                 <h2 id="learning-hub-title" className="text-xl font-bold text-slate-800 flex items-center gap-2"><span aria-hidden="true">{'\uD83E\uDDE9'}</span> {t('learning_hub.title') || 'Learning Tools'}</h2>
                 <p id="learning-hub-subtitle" className="text-sm text-slate-600 mt-1">{t('learning_hub.subtitle') || 'Choose a tool to explore'}</p>
               </div>
-              <button type="button" onClick={() => setShowLearningHub(false)} className="min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors text-xl" aria-label={t('learning_hub.close_aria') || 'Close learning hub'}>{'\u2715'}</button>
+              <button type="button" onClick={() => setShowLearningHub(false)} className="min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none text-xl" aria-label={t('learning_hub.close_aria') || 'Close learning hub'}>{'\u2715'}</button>
             </div>
 
             {hubAiHidden && (

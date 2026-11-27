@@ -1463,7 +1463,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                     const label = ratingLabel(value);
                     const selected = ratingValue === value;
                     return (
-                      <label key={value} className={`flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-lg border-2 px-2 py-2 text-center transition-colors focus-within:ring-2 focus-within:ring-violet-600 focus-within:ring-offset-1 ${selected ? 'border-violet-600 bg-violet-50 text-violet-950' : 'border-slate-200 bg-white text-slate-700 hover:border-violet-300'}`}>
+                      <label key={value} className={`flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-lg border-2 px-2 py-2 text-center transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-violet-600 focus-within:ring-offset-1 ${selected ? 'border-violet-600 bg-violet-50 text-violet-950' : 'border-slate-200 bg-white text-slate-700 hover:border-violet-300'}`}>
                         <input type="radio" name={`shared-rating-${activityId}`} value={value} checked={selected} onChange={() => { setRatingValue(value); setError(''); }} className="sr-only" />
                         <span className="text-base font-black">{value}</span>
                         {label !== String(value) && <span className="mt-0.5 text-xs font-bold leading-tight">{label}</span>}

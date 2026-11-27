@@ -287,7 +287,7 @@ function SocraticChat({
           type: "button",
           onClick: handleToggleSocraticAutoRead,
           "data-help-key": "socratic_auto_read",
-          className: `min-w-11 min-h-11 inline-flex items-center justify-center rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 ${socraticAutoRead ? _button : _secondaryButton}`,
+          className: `min-w-11 min-h-11 inline-flex items-center justify-center rounded transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 ${socraticAutoRead ? _button : _secondaryButton}`,
           title: t("socratic.auto_read"),
           "aria-label": t("socratic.auto_read"),
           "aria-pressed": socraticAutoRead
@@ -300,7 +300,7 @@ function SocraticChat({
           onClick: handleToggleSocraticAutoSend,
           disabled: !canDictate,
           "data-help-key": "socratic_auto_send",
-          className: `min-w-11 min-h-11 inline-flex items-center justify-center rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 ${socraticAutoSend && canDictate ? _button : _secondaryButton}`,
+          className: `min-w-11 min-h-11 inline-flex items-center justify-center rounded transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 ${socraticAutoSend && canDictate ? _button : _secondaryButton}`,
           title: canDictate ? t("socratic.auto_send") : socraticLabel("socratic.mic_unavailable", "Voice input is not supported in this browser"),
           "aria-label": t("socratic.auto_send"),
           "aria-pressed": socraticAutoSend && canDictate
@@ -312,13 +312,13 @@ function SocraticChat({
           type: "button",
           onClick: handleToggleIsSocraticExpanded,
           "data-help-key": "socratic_expand",
-          className: `min-w-11 min-h-11 inline-flex items-center justify-center rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 ${_secondaryButton}`,
+          className: `min-w-11 min-h-11 inline-flex items-center justify-center rounded transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 ${_secondaryButton}`,
           title: isSocraticExpanded ? t("socratic.collapse_tooltip") : t("socratic.expand_tooltip"),
           "aria-label": isSocraticExpanded ? t("socratic.collapse_tooltip") : t("socratic.expand_tooltip"),
           "aria-expanded": isSocraticExpanded
         },
         isSocraticExpanded ? /* @__PURE__ */ React.createElement(Minimize2, { size: 14, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(Maximize2, { size: 14, "aria-hidden": "true" })
-      ), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "socratic_close", "data-help-ignore": true, onClick: handleSetShowSocraticChatToFalse, className: `min-w-11 min-h-11 inline-flex items-center justify-center rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 ${_secondaryButton}`, "aria-label": t("common.close") }, /* @__PURE__ */ React.createElement(X, { size: 14, "aria-hidden": "true" })))
+      ), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "socratic_close", "data-help-ignore": true, onClick: handleSetShowSocraticChatToFalse, className: `min-w-11 min-h-11 inline-flex items-center justify-center rounded transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 ${_secondaryButton}`, "aria-label": t("common.close") }, /* @__PURE__ */ React.createElement(X, { size: 14, "aria-hidden": "true" })))
     ),
     /* @__PURE__ */ React.createElement(
       "div",
@@ -368,7 +368,7 @@ function SocraticChat({
       ))))),
       isSocraticThinking && /* @__PURE__ */ React.createElement("div", { className: "flex items-start", role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("div", { className: `${_thinkingBubble} p-2 rounded-xl rounded-bl-none text-xs italic flex items-center gap-1 shadow-sm` }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 10, className: "animate-spin motion-reduce:animate-none", "aria-hidden": "true" }), " ", t("socratic.thinking")))
     ),
-    /* @__PURE__ */ React.createElement("form", { className: `p-3 ${_inputArea} flex gap-2 shrink-0`, onSubmit: handleSubmitForm }, /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("form", { hidden: !socraticAiAvailable, className: `p-3 ${_inputArea} ${socraticAiAvailable ? "flex" : "hidden"} gap-2 shrink-0`, onSubmit: handleSubmitForm }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -392,7 +392,7 @@ function SocraticChat({
           }
         },
         disabled: isSocraticThinking || !canDictate || !socraticAiAvailable,
-        className: `min-w-11 min-h-11 p-2 rounded-lg transition-colors shadow-sm flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 ${isSocraticDictating ? "bg-red-700 text-white animate-pulse motion-reduce:animate-none" : _inputMicButton}`,
+        className: `min-w-11 min-h-11 p-2 rounded-lg transition-colors motion-reduce:transition-none shadow-sm flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 ${isSocraticDictating ? "bg-red-700 text-white animate-pulse motion-reduce:animate-none" : _inputMicButton}`,
         title: canDictate ? t("socratic.mic_tooltip") : socraticLabel("socratic.mic_unavailable", "Voice input is not supported in this browser"),
         "aria-label": canDictate ? t("socratic.mic_tooltip") : socraticLabel("socratic.mic_unavailable", "Voice input is not supported in this browser"),
         "aria-pressed": isSocraticDictating
@@ -423,7 +423,7 @@ function SocraticChat({
           }
         },
         placeholder: isSocraticDictating ? t("socratic.listening") : t("socratic.placeholder"),
-        className: `flex-grow min-h-11 text-xs p-2 border ${_input} rounded-lg focus-visible:ring-2 focus-visible:outline-none transition-all`,
+        className: `flex-grow min-h-11 text-xs p-2 border ${_input} rounded-lg focus-visible:ring-2 focus-visible:outline-none transition-all motion-reduce:transition-none`,
         autoFocus: true,
         disabled: isSocraticThinking || !socraticAiAvailable,
         "aria-controls": logId
@@ -434,7 +434,7 @@ function SocraticChat({
         type: "submit",
         "aria-label": t("common.socratic_submit"),
         disabled: !socraticAiAvailable || !String(socraticInput || "").trim() || isSocraticThinking,
-        className: `min-w-11 min-h-11 p-2 rounded-lg disabled:opacity-60 disabled:cursor-not-allowed transition-colors shadow-sm flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 ${_button}`
+        className: `min-w-11 min-h-11 p-2 rounded-lg disabled:opacity-60 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none shadow-sm flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 ${_button}`
       },
       isSocraticThinking ? /* @__PURE__ */ React.createElement(RefreshCw, { size: 16, className: "animate-spin motion-reduce:animate-none", "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(Send, { size: 16, "aria-hidden": "true" })
     ))

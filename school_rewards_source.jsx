@@ -231,7 +231,7 @@ function srMakeTt(t) {
   };
 }
 
-const SR_BTN = 'inline-flex items-center justify-center min-h-11 rounded-xl px-4 py-2 text-sm font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed';
+const SR_BTN = 'inline-flex items-center justify-center min-h-11 rounded-xl px-4 py-2 text-sm font-bold transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed';
 const SR_BTN_PRIMARY = SR_BTN + ' bg-emerald-700 text-white hover:bg-emerald-800 focus:ring-emerald-600';
 const SR_BTN_SECONDARY = SR_BTN + ' border border-emerald-700 bg-white text-emerald-900 hover:bg-emerald-50 focus:ring-emerald-600';
 const SR_BTN_QUIET = SR_BTN + ' border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 focus:ring-emerald-600';

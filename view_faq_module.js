@@ -785,7 +785,7 @@ function FaqView(props) {
       if (typeof setIsPlaying === 'function') setIsPlaying(false);
       if (typeof setPlayingContentId === 'function') setPlayingContentId(null);
     },
-    className: "min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 hover:bg-rose-100 text-rose-800 rounded-md transition-colors",
+    className: "min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 hover:bg-rose-100 text-rose-800 rounded-md transition-colors motion-reduce:transition-none",
     title: t('common.stop') || 'Stop'
   }, /*#__PURE__*/React.createElement("span", {
     className: "font-bold text-xs uppercase px-1"
@@ -809,7 +809,7 @@ function FaqView(props) {
     },
     disabled: !!regenAudioKey,
     "aria-busy": prepState.busy,
-    className: "min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-cyan-700 border border-cyan-200 hover:bg-cyan-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 transition-all shadow-sm",
+    className: "min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-cyan-700 border border-cyan-200 hover:bg-cyan-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 transition-all motion-reduce:transition-none shadow-sm",
     title: prepState.busy ? label('common.stop', 'Stop') : label('faq.save_audio', 'Save audio'),
     "aria-label": prepState.busy ? label('faq.stop_saving_audio', 'Stop saving audio') : label('faq.save_audio', 'Save audio')
   }, prepState.busy ? /*#__PURE__*/React.createElement(RefreshCw, {
@@ -823,7 +823,7 @@ function FaqView(props) {
     type: "button",
     "data-faq-add": true,
     onClick: handleAddFaqItem,
-    className: "min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-cyan-800 border border-cyan-300 hover:bg-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 transition-colors shadow-sm"
+    className: "min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-cyan-800 border border-cyan-300 hover:bg-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 transition-colors motion-reduce:transition-none shadow-sm"
   }, /*#__PURE__*/React.createElement(Plus, {
     size: 14,
     "aria-hidden": "true"
@@ -831,7 +831,7 @@ function FaqView(props) {
     type: "button",
     "data-faq-undo": true,
     onClick: handleUndoRemoveFaq,
-    className: "min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 transition-colors shadow-sm"
+    className: "min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 transition-colors motion-reduce:transition-none shadow-sm"
   }, /*#__PURE__*/React.createElement(Undo2, {
     size: 14,
     "aria-hidden": "true"
@@ -841,7 +841,7 @@ function FaqView(props) {
       if (typeof handleToggleIsEditingFaq === 'function') handleToggleIsEditingFaq();
     },
     "data-help-key": "faq_edit_toggle",
-    className: `min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 ${isEditingFaq ? 'bg-cyan-700 text-white hover:bg-cyan-700' : 'bg-white text-cyan-700 border border-cyan-200 hover:bg-cyan-50'}`
+    className: `min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold transition-all motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 ${isEditingFaq ? 'bg-cyan-700 text-white hover:bg-cyan-700' : 'bg-white text-cyan-700 border border-cyan-200 hover:bg-cyan-50'}`
   }, isEditingFaq ? /*#__PURE__*/React.createElement(CheckCircle2, {
     size: 14,
     "aria-hidden": "true"
@@ -1005,7 +1005,7 @@ function FaqView(props) {
         onChange: e => {
           if (typeof handleFaqChange === 'function') handleFaqChange(idx, 'question', e.target.value);
         },
-        className: "w-full min-h-11 font-bold text-slate-800 text-lg bg-transparent border border-transparent hover:border-slate-300 focus:border-indigo-500 focus:bg-slate-50 focus:ring-2 focus:ring-indigo-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-700 rounded px-2 py-1 outline-none resize-none transition-all",
+        className: "w-full min-h-11 font-bold text-slate-800 text-lg bg-transparent border border-transparent hover:border-slate-300 focus:border-indigo-500 focus:bg-slate-50 focus:ring-2 focus:ring-indigo-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-700 rounded px-2 py-1 outline-none resize-none transition-all motion-reduce:transition-none",
         rows: getRows(faq.question),
         placeholder: t('faq.question_placeholder')
       }), renderFaqEditAudioTools(idx, 'question'), (faq.question_en !== undefined || leveledTextLanguage !== 'English') && /*#__PURE__*/React.createElement("textarea", _extends({}, _faqTranslationAttributes(generatedContent), {
@@ -1014,7 +1014,7 @@ function FaqView(props) {
         onChange: e => {
           if (typeof handleFaqChange === 'function') handleFaqChange(idx, 'question_en', e.target.value);
         },
-        className: "w-full min-h-11 text-sm text-slate-600 italic bg-transparent border border-transparent hover:border-slate-300 focus:border-indigo-500 focus:bg-slate-50 focus:ring-2 focus:ring-indigo-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-700 rounded px-2 py-1 outline-none resize-none transition-all",
+        className: "w-full min-h-11 text-sm text-slate-600 italic bg-transparent border border-transparent hover:border-slate-300 focus:border-indigo-500 focus:bg-slate-50 focus:ring-2 focus:ring-indigo-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-700 rounded px-2 py-1 outline-none resize-none transition-all motion-reduce:transition-none",
         rows: getRows(faq.question_en || ''),
         placeholder: t('common.placeholder_question_trans')
       })), /*#__PURE__*/React.createElement("div", {
@@ -1025,7 +1025,7 @@ function FaqView(props) {
         onChange: e => {
           if (typeof handleFaqChange === 'function') handleFaqChange(idx, 'answer', e.target.value);
         },
-        className: "w-full min-h-11 bg-transparent border border-transparent hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-700 rounded px-2 py-1 outline-none resize-none transition-all",
+        className: "w-full min-h-11 bg-transparent border border-transparent hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-700 rounded px-2 py-1 outline-none resize-none transition-all motion-reduce:transition-none",
         rows: getRows(faq.answer),
         placeholder: t('faq.answer_placeholder')
       }), renderFaqEditAudioTools(idx, 'answer'), /*#__PURE__*/React.createElement("input", {
@@ -1044,7 +1044,7 @@ function FaqView(props) {
         onChange: e => {
           if (typeof handleFaqChange === 'function') handleFaqChange(idx, 'answer_en', e.target.value);
         },
-        className: "w-full min-h-11 text-xs text-slate-600 italic bg-transparent border border-transparent hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-700 rounded px-2 py-1 outline-none resize-none transition-all pt-2 border-t border-slate-200",
+        className: "w-full min-h-11 text-xs text-slate-600 italic bg-transparent border border-transparent hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-700 rounded px-2 py-1 outline-none resize-none transition-all motion-reduce:transition-none pt-2 border-t border-slate-200",
         rows: getRows(faq.answer_en || ''),
         placeholder: t('common.placeholder_answer_trans')
       })))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {

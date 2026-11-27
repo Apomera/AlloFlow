@@ -276,7 +276,7 @@ function ResourceImagesPanel({ resource, onUpdateResource, disabled = false, ins
   React.useEffect(() => (typeof window !== 'undefined' && typeof window.AlloImageGeneration?.subscribe === 'function') ? window.AlloImageGeneration.subscribe(setEnabled) : undefined, []);
   if (!slots.length) return null;
   return <div className="no-print mb-4 rounded-xl border border-slate-300 bg-slate-50 p-3 text-slate-900" data-resource-images>
-    <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="min-h-11 rounded px-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{tr('resource_images.panel_toggle', 'Resource images ({count}) — upload or draw', { count: slots.length })}</button>
+    <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${open ? 'bg-indigo-50 text-indigo-900 hover:bg-indigo-100' : 'text-slate-900 hover:bg-slate-200/70'}`}><span aria-hidden="true">{open ? '▾' : '▸'}</span>{tr('resource_images.panel_toggle', 'Resource images ({count}) — upload or draw', { count: slots.length })}</button>
     {!enabled && <p className="px-2 text-sm text-slate-600">{tr('resource_images.ai_off_note', 'AI image generation is off. Add your own images below.')}</p>}
     {open && <div className="mt-3 grid gap-3 sm:grid-cols-2">
       {slots.map(slot => {

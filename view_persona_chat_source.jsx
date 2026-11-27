@@ -1657,7 +1657,7 @@ function PersonaChatView(props) {
                                 data-help-key="persona_auto_read"
                                 aria-pressed={personaAutoRead}
                             >
-                                {personaAutoRead ? <Volume2 size={16} aria-hidden="true" className="animate-pulse motion-reduce:animate-none"/> : <VolumeX size={16} aria-hidden="true"/>}
+                                {personaAutoRead ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true"/>}
                                 <span className="text-xs font-bold">{t('persona.auto_read_label') || 'Auto-read'}</span>
                             </button>
                             {!showRoleSwap && (
