@@ -361,12 +361,12 @@ function DirectionsResultView({
     "aria-pressed": isSpeaking,
     onClick: speakDirections,
     "aria-label": isSpeaking ? text('stopListening', 'Stop listening') : text('listenDirections', 'Listen to directions'),
-    className: "min-h-11 text-xs font-bold text-amber-900 bg-amber-50 border border-amber-300 hover:bg-amber-100 rounded-lg px-2.5 py-1 transition-all motion-reduce:transition-none flex-shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"
+    className: `min-h-11 text-xs font-bold border rounded-lg px-2.5 py-1 transition-all motion-reduce:transition-none flex-shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 ${isSpeaking ? 'text-rose-900 bg-rose-100 border-rose-300 hover:bg-rose-200' : 'text-amber-900 bg-amber-50 border-amber-300 hover:bg-amber-100'}`
   }, isSpeaking ? '⏹️ ' + text('stopListening', 'Stop') : '🔊 ' + text('listen', 'Listen')), stations.length > 0 && /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: onToggleMap,
     "aria-pressed": showMap,
-    className: "min-h-11 text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 hover:border-indigo-400 rounded-lg px-2 py-1 transition-all motion-reduce:transition-none flex-shrink-0"
+    className: `min-h-11 text-xs font-bold border rounded-lg px-2 py-1 transition-all motion-reduce:transition-none flex-shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 ${showMap ? 'text-white bg-indigo-600 border-indigo-600 hover:bg-indigo-700' : 'text-indigo-700 bg-indigo-50 border-indigo-200 hover:border-indigo-400'}`
   }, "\uD83D\uDDFA\uFE0F ", showMap ? text('mapHide', 'Hide map') : text('mapShow', 'Quest map'))), showMap && stations.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "mb-4 overflow-x-auto rounded-xl border border-indigo-100 bg-gradient-to-br from-indigo-50/60 to-amber-50/40 p-2"
   }, /*#__PURE__*/React.createElement("svg", {

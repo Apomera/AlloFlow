@@ -17778,7 +17778,7 @@ function QuizViewContent(props) {
     type: "button",
     onClick: () => setPresentationAllQuestions(all => !all),
     "aria-pressed": presentationAllQuestions,
-    className: "min-h-9 rounded-lg border border-indigo-400 bg-indigo-950/60 px-2.5 py-1 font-bold text-indigo-100 hover:bg-indigo-900"
+    className: 'min-h-9 rounded-lg border px-2.5 py-1 font-bold transition-colors motion-reduce:transition-none ' + (presentationAllQuestions ? 'border-teal-300 bg-teal-400 text-slate-950 hover:bg-teal-300' : 'border-indigo-400 bg-indigo-950/60 text-indigo-100 hover:bg-indigo-900')
   }, presentationAllQuestions ? _quizGradedCopy("quiz.ui.show_one_question", "Show one question") : _quizGradedCopy("quiz.ui.show_all_questions", "Show all questions")), /*#__PURE__*/React.createElement("span", {
     role: "status",
     "aria-live": "polite",

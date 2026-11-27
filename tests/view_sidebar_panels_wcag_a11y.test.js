@@ -19,7 +19,7 @@ describe('Sidebar Panels WCAG 2.2 controls', () => {
   it('exposes the selected state of visual mode controls', () => {
     expect(source).toContain("aria-pressed={standardMode === 'ai'}");
     expect(source).toContain("aria-pressed={standardMode === 'manual'}");
-    expect(source).toContain("aria-pressed={(window._dbqMode || 'standard') === mode}");
+    expect(source).toMatch(/aria-pressed=\{(?:\(window\._dbqMode \|\| 'standard'\)|activeDbqMode) === mode\}/);
     expect(source).toContain('aria-pressed={!isUrlSearchMode}');
     expect(source).toContain('aria-pressed={isUrlSearchMode}');
   });
@@ -38,15 +38,14 @@ describe('Sidebar Panels WCAG 2.2 controls', () => {
   // still disables rather than silently ignoring a locked student.
   it('keeps the relocated adventure resource-mode control accessible', () => {
     const adventureSettings = readFileSync('view_adventure_settings_source.jsx', 'utf8');
-    const line = adventureSettings
-      .split(/\r?\n/)
-      .find((text) => text.includes("id={id + '-resource-mode'}"));
+    const selectMatch = adventureSettings.match(/<select\b[^>]*id=\{id \+ '-resource-mode'\}[^>]*>/s);
+    const selectTag = selectMatch ? selectMatch[0] : '';
 
-    expect(line, 'the resource-mode control should still exist').toBeTruthy();
-    expect(line).toMatch(/aria-label=\{label\('resource_setup'/);
-    expect(line).toMatch(/value=\{resourceMode\}/);
+    expect(selectTag, 'the resource-mode control should still exist').toBeTruthy();
+    expect(selectTag).toMatch(/aria-label=\{label\('resource_setup'/);
+    expect(selectTag).toMatch(/value=\{[^}]*resourceMode\}/);
     // The lock is now shared with the resource editors and also covers non-teachers.
-    expect(line).toMatch(/disabled=\{resourceConfigLocked \|\| /);
+    expect(selectTag).toMatch(/disabled=\{resourceConfigLocked \|\| /);
     expect(adventureSettings).toContain('const resourceConfigLocked = !props.isTeacherMode || locked();');
   });
 

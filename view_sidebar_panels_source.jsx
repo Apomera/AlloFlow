@@ -1412,7 +1412,7 @@ function UniversalSettingsPanel(props) {
                                 </span>
                                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
                                     <span>{targetStandards.length > 0 ? `${targetStandards.length} ${t('universal.summary_selected') || 'selected'}` : (t('common.none') || 'None')}</span>
-                                    <ChevronDown size={13} className="text-slate-400 transition-transform group-open/uset:rotate-180" aria-hidden="true" />
+                                    <ChevronDown size={13} className="text-slate-400 transition-transform motion-reduce:transition-none group-open/uset:rotate-180" aria-hidden="true" />
                                 </span>
                             </summary>
                             <div className="pt-2 space-y-2.5">
@@ -1618,7 +1618,7 @@ function UniversalSettingsPanel(props) {
                                 </span>
                                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
                                     <span>{[studentInterests.length > 0 ? `${studentInterests.length} ${t('universal.summary_interests') || 'interests'}` : null, useEmojis ? (t('universal.emojis_on_short') || 'Emojis on') : (t('universal.emojis_off_short') || 'No emojis')].filter(Boolean).join(' · ')}</span>
-                                    <ChevronDown size={13} className="text-slate-400 transition-transform group-open/uset:rotate-180" aria-hidden="true" />
+                                    <ChevronDown size={13} className="text-slate-400 transition-transform motion-reduce:transition-none group-open/uset:rotate-180" aria-hidden="true" />
                                 </span>
                             </summary>
                         <div className="pt-2 space-y-2.5">
@@ -1676,7 +1676,7 @@ function UniversalSettingsPanel(props) {
                                 </span>
                                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
                                     <span>{differentiationRange === 'None' ? (t('common.none') || 'None') : differentiationRange === 'Custom' ? `${(differentiationCustomGrades || []).length + 1} ${t('universal.grades_short') || 'grades'}` : differentiationRange === 'Both' ? '±1–2' : `±${differentiationRange}`}</span>
-                                    <ChevronDown size={13} className="text-slate-400 transition-transform group-open/uset:rotate-180" aria-hidden="true" />
+                                    <ChevronDown size={13} className="text-slate-400 transition-transform motion-reduce:transition-none group-open/uset:rotate-180" aria-hidden="true" />
                                 </span>
                             </summary>
                         <div className="pt-2">
@@ -1749,7 +1749,7 @@ function UniversalSettingsPanel(props) {
                                 </span>
                                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500 max-w-[9rem]">
                                     <span className="truncate">{String(universalImageStyle || '').trim() || (t('common.default') || 'Default')}</span>
-                                    <ChevronDown size={13} className="text-slate-400 shrink-0 transition-transform group-open/uset:rotate-180" aria-hidden="true" />
+                                    <ChevronDown size={13} className="text-slate-400 shrink-0 transition-transform motion-reduce:transition-none group-open/uset:rotate-180" aria-hidden="true" />
                                 </span>
                             </summary>
                         <div className="pt-2 space-y-2">
@@ -2886,8 +2886,8 @@ function SourceView(props) {
           <div className="flex flex-wrap items-center gap-2.5">
             {status === 'draft' && <button type="button" data-source-use data-help-key="source_view_use" onClick={useSource} className="min-h-11 rounded-lg bg-indigo-700 px-4 text-sm font-bold text-white hover:bg-indigo-800">{inUse ? say('source_view.use_version', 'Use this version') : say('source_view.use', 'Use this source')}</button>}
             {status === 'in-use' && <button type="button" data-source-make-resources data-help-key="source_view_make_resources" onClick={() => { if (typeof onShowResources === 'function') onShowResources(); }} className="min-h-11 rounded-lg bg-indigo-700 px-4 text-sm font-bold text-white hover:bg-indigo-800">{say('source_view.make_resources', 'Make resources')}</button>}
-            {typeof handleSpeak === 'function' && !!text.trim() && <button type="button" data-source-read-aloud data-help-key="source_view_read_aloud" aria-pressed={reading} onClick={readAloud} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-800 hover:bg-slate-50">{reading ? say('source_view.stop_reading', 'Stop reading') : say('source_view.read_aloud', 'Read aloud')}</button>}
-            <button type="button" data-source-dictate data-help-key="source_view_dictate" aria-expanded={dictateOpen} onClick={() => { if (status === 'in-use' && !editing) setEditing(true); setDictationMode('append'); setDictateOpen((v) => !v); }} className="min-h-11 rounded-lg border border-emerald-600 bg-emerald-50 px-3 text-sm font-bold text-emerald-900 hover:bg-emerald-100">{dictateOpen ? say('source_view.close_dictate', 'Close dictation') : say('source_view.dictate', 'Dictate')}</button>
+            {typeof handleSpeak === 'function' && !!text.trim() && <button type="button" data-source-read-aloud data-help-key="source_view_read_aloud" aria-pressed={reading} onClick={readAloud} className={`min-h-11 rounded-lg border px-3 text-sm font-bold transition-colors motion-reduce:transition-none ${reading ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'}`}>{reading ? say('source_view.stop_reading', 'Stop reading') : say('source_view.read_aloud', 'Read aloud')}</button>}
+            <button type="button" data-source-dictate data-help-key="source_view_dictate" aria-expanded={dictateOpen} onClick={() => { if (status === 'in-use' && !editing) setEditing(true); setDictationMode('append'); setDictateOpen((v) => !v); }} className={`min-h-11 rounded-lg border px-3 text-sm font-bold transition-colors motion-reduce:transition-none ${dictateOpen ? 'border-emerald-700 bg-emerald-700 text-white hover:bg-emerald-800' : 'border-emerald-600 bg-emerald-50 text-emerald-900 hover:bg-emerald-100'}`}>{dictateOpen ? say('source_view.close_dictate', 'Close dictation') : say('source_view.dictate', 'Dictate')}</button>
           </div>
           {((status === 'draft' && (aiReady || (inUse && !(replacement && replacement.status === 'replaced' && replacement.previous === inUse.text)))) || (typeof sendToReadAlong === 'function' && !!text.trim())) && (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-700">
