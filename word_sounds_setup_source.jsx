@@ -8278,7 +8278,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                             const selected = shownPlanChoice === row.id;
                                             return <button type="button" key={row.id} data-ws-starting-point={row.id} aria-pressed={selected} aria-disabled={row.status.disabled ? 'true' : undefined}
                                                 onClick={() => pickStartingPoint(row)}
-                                                className={`min-h-11 rounded-lg border-2 px-2 py-1.5 text-start text-sm font-bold leading-tight transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-2 ${row.status.disabled ? 'cursor-not-allowed border-dashed border-slate-300 bg-slate-50 text-slate-600' : selected ? 'border-violet-700 bg-violet-700 text-white' : 'border-slate-300 bg-white text-slate-800 hover:border-violet-400'}`}>
+                                                className={`min-h-11 rounded-lg border-2 px-2 py-1.5 text-start text-sm font-bold leading-tight transition-colors motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-2 ${row.status.disabled ? 'cursor-not-allowed border-dashed border-slate-300 bg-slate-50 text-slate-600' : selected ? 'border-violet-700 bg-violet-700 text-white' : 'border-slate-300 bg-white text-slate-800 hover:border-violet-400'}`}>
                                                 <span className="block">{row.label}</span>
                                                 {selected && planFollowsSuggestion && <span className="block text-xs font-semibold" data-ws-plan-suggested="true">{tf('word_sounds.plan_suggested', 'Suggested for your words')}</span>}
                                                 {row.status.disabled && <span className="block text-xs font-normal" data-ws-starting-point-off={row.status.reason}>{row.status.reason === 'language'
@@ -8566,7 +8566,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                             </button>
                                         </div>}
                                     </div>
-                                    <div className={`p-3 rounded-xl border-2 transition-all ${includeAI ? 'bg-violet-50 border-violet-500' : 'bg-white border-slate-200'}`}>
+                                    <div className={`p-3 rounded-xl border-2 transition-all motion-reduce:transition-none ${includeAI ? 'bg-violet-50 border-violet-500' : 'bg-white border-slate-200'}`}>
                                         <label className="min-h-11 flex items-center gap-3 cursor-pointer rounded-lg focus-within:ring-2 focus-within:ring-violet-600 focus-within:ring-offset-2"><input type="checkbox" checked={includeAI} disabled={typeof textAiHere !== 'undefined' && !textAiHere && !includeAI} aria-describedby={typeof textAiHere !== 'undefined' && !textAiHere ? 'ws-source-ai-off' : undefined} onChange={(e) => { aiSuggestions.cancel(); setIncludeAI(e.target.checked); }} className="sr-only" />
                                             <span aria-hidden="true" className={`w-5 h-5 rounded border flex items-center justify-center ${includeAI ? 'bg-violet-600 border-violet-600' : 'border-slate-300'}`}>
                                                 {includeAI && <Check size={14} className="text-white" aria-hidden="true" />}

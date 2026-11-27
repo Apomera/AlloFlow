@@ -1296,7 +1296,7 @@ function HeaderBar(props) {
     setShowHelpMenu((open) => !open);
   };
   const helpDot = helpHasHistory && !isHelpMode ? /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", "data-help-dot": "", className: "absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border border-white/50" }) : null;
-  const helpMenuRow = "flex w-full min-h-11 flex-col items-start justify-center gap-0.5 rounded-lg px-3 py-2 text-start transition-colors " + (theme === "contrast" ? "text-yellow-400 hover:bg-yellow-400/15" : theme === "dark" ? "text-slate-100 hover:bg-slate-800" : "text-slate-900 hover:bg-slate-100");
+  const helpMenuRow = "flex w-full min-h-11 flex-col items-start justify-center gap-0.5 rounded-lg px-3 py-2 text-start transition-colors motion-reduce:transition-none " + (theme === "contrast" ? "text-yellow-400 hover:bg-yellow-400/15" : theme === "dark" ? "text-slate-100 hover:bg-slate-800" : "text-slate-900 hover:bg-slate-100");
   const helpMenuDescClass = "text-xs font-medium leading-snug " + (theme === "contrast" ? "text-yellow-200" : theme === "dark" ? "text-slate-300" : "text-slate-600");
   const helpMenu = showHelpMenu && helpMenuAvailable ? /* @__PURE__ */ React.createElement(
     "div",
@@ -1348,7 +1348,7 @@ function HeaderBar(props) {
       type: "button",
       onClick: startGuidedModeFromHeader,
       "data-help-key": "header_guided_resume_chip",
-      className: "inline-flex shrink-0 items-center justify-center gap-1.5 min-h-[2.5rem] rounded-xl border border-emerald-300/50 bg-emerald-500/20 px-3 text-xs font-black text-white hover:bg-emerald-500/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 transition-colors",
+      className: "inline-flex shrink-0 items-center justify-center gap-1.5 min-h-[2.5rem] rounded-xl border border-emerald-300/50 bg-emerald-500/20 px-3 text-xs font-black text-white hover:bg-emerald-500/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 transition-colors motion-reduce:transition-none",
       title: t("toolbar.guided_mode_resume_desc") || "Continue your lesson from your saved step."
     },
     /* @__PURE__ */ React.createElement(MapIcon, { size: 16, "aria-hidden": "true" }),
@@ -1359,7 +1359,7 @@ function HeaderBar(props) {
     _joinOpenAfterExpandRef.current = true;
     setHeaderCollapsed(false);
   };
-  return /* @__PURE__ */ React.createElement("header", { "aria-label": t("common.main_application_header"), "data-header-theme": theme, "data-header-expanded": !headerCollapsed ? "true" : "false", className: `allo-premium-header ${headerCollapsed ? "px-3 sm:px-5 md:px-6 py-px" : "p-4 md:py-4 md:px-8"} no-print relative z-50 transition-all duration-500 w-full min-w-0 overflow-x-clip ${theme === "contrast" ? "bg-black border-b-4 border-yellow-400" : "bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-900 via-indigo-950 to-slate-900 text-white"}` }, /* @__PURE__ */ React.createElement("style", null, `
+  return /* @__PURE__ */ React.createElement("header", { "aria-label": t("common.main_application_header"), "data-header-theme": theme, "data-header-expanded": !headerCollapsed ? "true" : "false", className: `allo-premium-header ${headerCollapsed ? "px-3 sm:px-5 md:px-6 py-px" : "p-4 md:py-4 md:px-8"} no-print relative z-50 transition-all motion-reduce:transition-none duration-500 w-full min-w-0 overflow-x-clip ${theme === "contrast" ? "bg-black border-b-4 border-yellow-400" : "bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-900 via-indigo-950 to-slate-900 text-white"}` }, /* @__PURE__ */ React.createElement("style", null, `
           .allo-premium-header { border-bottom: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 12px 32px rgba(2,6,23,.18); }
           .allo-premium-header[data-header-expanded="true"]:not([data-header-theme="contrast"])::before { content: ''; position: absolute; inset: 0; background: radial-gradient(460px 150px at 8% 0%, rgba(251,191,36,.09), transparent 72%), radial-gradient(520px 180px at 92% 0%, rgba(129,140,248,.12), transparent 74%); pointer-events: none; }
           .allo-premium-header::after { content: ''; position: absolute; left: 3%; right: 3%; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(165,180,252,.55), transparent); pointer-events: none; }
@@ -1461,7 +1461,7 @@ function HeaderBar(props) {
       "aria-haspopup": "dialog",
       onClick: () => setShowEngineStatus((open) => !open),
       title: t("header.engine_summary_title", { ai: engineSummary.ai.label, voice: engineSummary.tts.label, mic: engineSummary.stt.label }) || `AI: ${engineSummary.ai.label} \xB7 Voice: ${engineSummary.tts.label} \xB7 Mic: ${engineSummary.stt.label}`,
-      className: `inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-normal normal-case transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${theme === "contrast" ? "border-yellow-400 bg-black text-yellow-300 hover:bg-yellow-400/15" : "border-white/25 bg-white/10 text-white/95 hover:bg-white/20"}`
+      className: `inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-normal normal-case transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${theme === "contrast" ? "border-yellow-400 bg-black text-yellow-300 hover:bg-yellow-400/15" : "border-white/25 bg-white/10 text-white/95 hover:bg-white/20"}`
     },
     /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F50A}"),
     /* @__PURE__ */ React.createElement("span", null, engineSummary.tts.label),
@@ -1501,7 +1501,7 @@ function HeaderBar(props) {
     /* @__PURE__ */ React.createElement("div", { className: "allo-expanded-xp-meta" }, /* @__PURE__ */ React.createElement("div", { className: "allo-expanded-xp-row" }, /* @__PURE__ */ React.createElement("span", { className: "allo-expanded-xp-label" }, t("header.next_level")), /* @__PURE__ */ React.createElement("span", { className: "allo-expanded-xp-nums" }, /* @__PURE__ */ React.createElement(AnimatedNumber, { value: currentLevelXP }), "/", globalXPNext)), /* @__PURE__ */ React.createElement("div", { className: "w-full h-1.5 bg-black/20 rounded-full overflow-hidden border border-white/10" }, /* @__PURE__ */ React.createElement(
       "div",
       {
-        className: "h-full bg-gradient-to-r from-yellow-300 to-yellow-500 transition-all duration-1000 ease-out",
+        className: "h-full bg-gradient-to-r from-yellow-300 to-yellow-500 transition-all motion-reduce:transition-none duration-1000 ease-out",
         style: { width: `${globalProgress}%` }
       }
     )))
@@ -1512,7 +1512,7 @@ function HeaderBar(props) {
       onClick: toggleHeaderCollapsed,
       "data-help-key": "header_settings_toggle",
       "aria-expanded": !headerCollapsed,
-      className: `inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors ${theme === "contrast" ? "border-yellow-400 bg-black text-yellow-400 hover:bg-yellow-400 hover:text-black" : "border-white/25 bg-white/10 text-white hover:bg-white/20"}`
+      className: `inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors motion-reduce:transition-none ${theme === "contrast" ? "border-yellow-400 bg-black text-yellow-400 hover:bg-yellow-400 hover:text-black" : "border-white/25 bg-white/10 text-white hover:bg-white/20"}`
     },
     /* @__PURE__ */ React.createElement(ChevronUp, { size: 14, "aria-hidden": "true" }),
     /* @__PURE__ */ React.createElement("span", null, headerCollapsed ? t("common.more_information") || "More" : t("common.collapse") || "Less")
@@ -1524,7 +1524,7 @@ function HeaderBar(props) {
         "aria-label": t("header.open_doc_builder_pdf_aria") || "Open Document Builder for PDF",
         onClick: () => openExportPreview("print"),
         "data-help-key": "export_pdf",
-        className: `w-full px-3 py-2 rounded-xl text-xs font-bold transition-all shadow-md hover:shadow-lg flex flex-col items-center justify-center gap-0.5 mb-1 ${theme === "contrast" ? "bg-yellow-400 text-black border-2 border-yellow-400 hover:bg-yellow-300" : "bg-indigo-600 bg-gradient-to-r from-indigo-700 to-violet-700 hover:from-indigo-800 hover:to-violet-800 text-white"}`
+        className: `w-full px-3 py-2 rounded-xl text-xs font-bold transition-all motion-reduce:transition-none shadow-md hover:shadow-lg flex flex-col items-center justify-center gap-0.5 mb-1 ${theme === "contrast" ? "bg-yellow-400 text-black border-2 border-yellow-400 hover:bg-yellow-300" : "bg-indigo-600 bg-gradient-to-r from-indigo-700 to-violet-700 hover:from-indigo-800 hover:to-violet-800 text-white"}`
       },
       /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1.5" }, "\u{1F6E0}\uFE0F", " ", t("export_menu.document_builder") || "Document Builder"),
       /* @__PURE__ */ React.createElement("span", { className: `text-xs font-medium ${theme === "contrast" ? "text-black" : "text-indigo-100"}` }, t("export_menu.pdf_slash_print", { print: t("export_menu.print") }) || `PDF / ${t("export_menu.print")}`, " \xB7 ", t("export_menu.document_builder_subtitle") || "Edit, style & preview all formats")
@@ -1536,7 +1536,7 @@ function HeaderBar(props) {
           if (typeof createHomeworkAssignmentLink === "function") createHomeworkAssignmentLink();
           setShowExportMenu(false);
         },
-        className: `flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors ${theme === "light" ? "hover:bg-cyan-50 text-cyan-700" : _skin.ghost}`,
+        className: `flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === "light" ? "hover:bg-cyan-50 text-cyan-700" : _skin.ghost}`,
         "data-help-key": "homework_qr"
       },
       /* @__PURE__ */ React.createElement(Share2, { size: 14, "aria-hidden": "true" }),
@@ -1545,12 +1545,12 @@ function HeaderBar(props) {
     ), /* @__PURE__ */ React.createElement("div", { className: "px-3 pb-2" }, /* @__PURE__ */ React.createElement("label", { className: `block text-xs font-bold ${_skin.label}`, htmlFor: "homework-qr-expiry" }, t("export_menu.homework_link_length") || "Homework link length"), /* @__PURE__ */ React.createElement("select", { id: "homework-qr-expiry", value: homeworkExpiryDays || 14, onChange: (event) => setHomeworkExpiryDays(Number(event.target.value) || 14), className: `mt-1 w-full rounded-md border px-2 py-1.5 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cyan-500 ${_skin.field}` }, /* @__PURE__ */ React.createElement("option", { value: 1 }, t("export_menu.expiry_1_day") || "1 day"), /* @__PURE__ */ React.createElement("option", { value: 7 }, t("export_menu.expiry_1_week") || "1 week"), /* @__PURE__ */ React.createElement("option", { value: 14 }, t("export_menu.expiry_2_weeks") || "2 weeks"), /* @__PURE__ */ React.createElement("option", { value: 30 }, t("export_menu.expiry_30_days") || "30 days"), /* @__PURE__ */ React.createElement("option", { value: 90 }, t("export_menu.expiry_90_days") || "90 days (quarter)"), /* @__PURE__ */ React.createElement("option", { value: 180 }, t("export_menu.expiry_180_days") || "180 days (semester)"), /* @__PURE__ */ React.createElement("option", { value: 365 }, t("export_menu.expiry_365_days") || "365 days (school year)")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
       if (typeof openRecentQrShares === "function") openRecentQrShares();
       setShowExportMenu(false);
-    }, title: t("export_menu.setup_activity") || "Set up a poll, sign-up sheet or class activity", className: `mt-2 flex w-full items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold ${theme === "light" ? "border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100" : _skin.surface}` }, /* @__PURE__ */ React.createElement(History, { size: 14, "aria-hidden": "true" }), " ", t("export_menu.shared_links") || "Polls, sign-ups & shared links", recentQrShareCount ? ` (${recentQrShareCount})` : "")), /* @__PURE__ */ React.createElement("p", { className: `px-3 pb-2 text-xs leading-snug ${theme === "light" ? "text-slate-600" : _skin.muted}` }, studentAiPolicyForShare === "student-byok" ? t("export_menu.share_policy_byok") || "Teacher-prepared resources open with optional personal AI. Students supply and test their own provider." : t("export_menu.share_policy_ai_off") || "Teacher-prepared resources open for students with AI generation off.")), !isIndependentMode && /* @__PURE__ */ React.createElement("div", { className: `border-t mt-1 pt-1 ${_skin.divider}` }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-documents-more-formats": "", "aria-expanded": showMoreDocFormats, onClick: () => setShowMoreDocFormats((open) => !open), className: `flex items-center justify-between gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors ${theme === "light" ? "hover:bg-slate-50 text-slate-700" : _skin.ghost}` }, /* @__PURE__ */ React.createElement("span", null, t("export_preview.additional_export_formats") || "Additional export formats"), showMoreDocFormats ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 14, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(ChevronDown, { size: 14, "aria-hidden": "true" }))), (showMoreDocFormats || isIndependentMode) && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: `text-xs font-bold uppercase tracking-widest px-2 pt-2 pb-1 border-t mt-1 ${_skin.divider} ${_skin.muted}` }, "\u{1F4C4}", " ", t("export_menu.section_print") || "Print & PDF"), /* @__PURE__ */ React.createElement(
+    }, title: t("export_menu.setup_activity") || "Set up a poll, sign-up sheet or class activity", className: `mt-2 flex w-full items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold ${theme === "light" ? "border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100" : _skin.surface}` }, /* @__PURE__ */ React.createElement(History, { size: 14, "aria-hidden": "true" }), " ", t("export_menu.shared_links") || "Polls, sign-ups & shared links", recentQrShareCount ? ` (${recentQrShareCount})` : "")), /* @__PURE__ */ React.createElement("p", { className: `px-3 pb-2 text-xs leading-snug ${theme === "light" ? "text-slate-600" : _skin.muted}` }, studentAiPolicyForShare === "student-byok" ? t("export_menu.share_policy_byok") || "Teacher-prepared resources open with optional personal AI. Students supply and test their own provider." : t("export_menu.share_policy_ai_off") || "Teacher-prepared resources open for students with AI generation off.")), !isIndependentMode && /* @__PURE__ */ React.createElement("div", { className: `border-t mt-1 pt-1 ${_skin.divider}` }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-documents-more-formats": "", "aria-expanded": showMoreDocFormats, onClick: () => setShowMoreDocFormats((open) => !open), className: `flex items-center justify-between gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === "light" ? "hover:bg-slate-50 text-slate-700" : _skin.ghost}` }, /* @__PURE__ */ React.createElement("span", null, t("export_preview.additional_export_formats") || "Additional export formats"), showMoreDocFormats ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 14, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(ChevronDown, { size: 14, "aria-hidden": "true" }))), (showMoreDocFormats || isIndependentMode) && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: `text-xs font-bold uppercase tracking-widest px-2 pt-2 pb-1 border-t mt-1 ${_skin.divider} ${_skin.muted}` }, "\u{1F4C4}", " ", t("export_menu.section_print") || "Print & PDF"), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
         onClick: () => openExportPreview("worksheet"),
-        className: `flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors ${theme === "light" ? "hover:bg-slate-50 text-slate-700" : _skin.ghost}`,
+        className: `flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === "light" ? "hover:bg-slate-50 text-slate-700" : _skin.ghost}`,
         "data-help-key": "export_worksheet"
       },
       /* @__PURE__ */ React.createElement(FileText, { size: 14, "aria-hidden": "true" }),
@@ -1561,7 +1561,7 @@ function HeaderBar(props) {
       {
         type: "button",
         onClick: () => openExportPreview("html"),
-        className: `flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors ${theme === "light" ? "hover:bg-indigo-50 text-indigo-700" : _skin.ghost}`,
+        className: `flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === "light" ? "hover:bg-indigo-50 text-indigo-700" : _skin.ghost}`,
         "data-help-key": "export_html"
       },
       /* @__PURE__ */ React.createElement(Code, { size: 14, "aria-hidden": "true" }),
@@ -1574,7 +1574,7 @@ function HeaderBar(props) {
         onClick: () => openExportPreview("slides"),
         disabled: !pptxLoaded,
         title: t("header.export_slides_tooltip") || "Opens Document Builder in Slides mode",
-        className: `flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${theme === "light" ? "hover:bg-orange-50 text-orange-700" : _skin.ghost}`,
+        className: `flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed ${theme === "light" ? "hover:bg-orange-50 text-orange-700" : _skin.ghost}`,
         "data-help-key": "export_slides"
       },
       !pptxLoaded ? /* @__PURE__ */ React.createElement(RefreshCw, { size: 14, className: "animate-spin motion-reduce:animate-none", "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(MonitorPlay, { size: 14, "aria-hidden": "true" }),
@@ -1587,7 +1587,7 @@ function HeaderBar(props) {
           handleExportQTI();
           setShowExportMenu(false);
         },
-        className: `flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors ${theme === "light" ? "hover:bg-teal-50 text-teal-700" : _skin.ghost}`,
+        className: `flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === "light" ? "hover:bg-teal-50 text-teal-700" : _skin.ghost}`,
         "data-help-key": "export_qti"
       },
       /* @__PURE__ */ React.createElement(FolderDown, { size: 14, "aria-hidden": "true" }),
@@ -1601,7 +1601,7 @@ function HeaderBar(props) {
           handleExportIMS();
           setShowExportMenu(false);
         },
-        className: `flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors ${theme === "light" ? "hover:bg-yellow-50 text-yellow-800" : _skin.ghost}`,
+        className: `flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === "light" ? "hover:bg-yellow-50 text-yellow-800" : _skin.ghost}`,
         "data-help-key": "export_ims"
       },
       /* @__PURE__ */ React.createElement(FolderDown, { size: 14, "aria-hidden": "true" }),
@@ -1615,7 +1615,7 @@ function HeaderBar(props) {
       onClick: () => handleRestoreView(latestLessonPlan),
       "data-help-key": "header_jump_lesson_collapsed",
       "aria-current": generatedContent?.id === latestLessonPlan.id ? "page" : void 0,
-      className: `shrink-0 inline-flex items-center justify-center gap-2 rounded-xl px-3 transition-colors ${generatedContent?.id === latestLessonPlan.id ? "bg-cyan-100 text-cyan-800 shadow-lg ring-2 ring-cyan-500" : "text-white/85 hover:bg-white/10 hover:text-white"}`,
+      className: `shrink-0 inline-flex items-center justify-center gap-2 rounded-xl px-3 transition-colors motion-reduce:transition-none ${generatedContent?.id === latestLessonPlan.id ? "bg-cyan-100 text-cyan-800 shadow-lg ring-2 ring-cyan-500" : "text-white/85 hover:bg-white/10 hover:text-white"}`,
       title: t("header.jump_to_lesson"),
       "aria-label": t("header.jump_to_lesson")
     },
@@ -1628,7 +1628,7 @@ function HeaderBar(props) {
       onClick: handleSetActiveViewToDashboard,
       "data-help-key": "header_dashboard",
       "aria-current": activeView === "dashboard" ? "page" : void 0,
-      className: `inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 transition-colors ${activeView === "dashboard" ? "bg-white text-indigo-900 shadow-lg" : "text-white/85 hover:bg-white/10 hover:text-white"}`,
+      className: `inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 transition-colors motion-reduce:transition-none ${activeView === "dashboard" ? "bg-white text-indigo-900 shadow-lg" : "text-white/85 hover:bg-white/10 hover:text-white"}`,
       title: dashboardNavLabel,
       "aria-label": dashboardNavLabel
     },
@@ -1640,7 +1640,7 @@ function HeaderBar(props) {
       type: "button",
       onClick: () => setShowLearningHub(true),
       "data-help-key": "header_learning_hub",
-      className: "hidden xl:inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-white/85 hover:bg-white/10 hover:text-white transition-colors",
+      className: "hidden xl:inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-white/85 hover:bg-white/10 hover:text-white transition-colors motion-reduce:transition-none",
       title: t("header.learning_tools_tooltip") || "Learning Tools (STEAM Lab, SEL Hub, Research Hub, LitLab, PoetTree, StoryForge)",
       "aria-label": t("header.learning_tools_aria") || "Learning Tools"
     },
@@ -1652,7 +1652,7 @@ function HeaderBar(props) {
       type: "button",
       onClick: openHomeBehaviorTools,
       "data-help-key": "header_home_behavior_tools",
-      className: "hidden xl:inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-white/85 hover:bg-white/10 hover:text-white transition-colors",
+      className: "hidden xl:inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-white/85 hover:bg-white/10 hover:text-white transition-colors motion-reduce:transition-none",
       title: homeBehaviorToolsTooltip,
       "aria-label": homeBehaviorToolsLabel
     },
@@ -1670,7 +1670,7 @@ function HeaderBar(props) {
         } else setShowEducatorHub(true);
       },
       "data-help-key": "header_educator_hub",
-      className: "hidden xl:inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-white/85 hover:bg-white/10 hover:text-white transition-colors",
+      className: "hidden xl:inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-white/85 hover:bg-white/10 hover:text-white transition-colors motion-reduce:transition-none",
       title: t("header.educator_tools_aria") || "Educator Tools",
       "aria-label": t("header.educator_tools_aria") || "Educator Tools"
     },
@@ -1687,7 +1687,7 @@ function HeaderBar(props) {
         }
       },
       "data-help-key": "header_student_actions",
-      className: "hidden sm:inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-700 px-3 text-white shadow-lg shadow-teal-900/20 hover:bg-teal-800 transition-colors",
+      className: "hidden sm:inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-700 px-3 text-white shadow-lg shadow-teal-900/20 hover:bg-teal-800 transition-colors motion-reduce:transition-none",
       title: t("student.actions") || "Student actions",
       "aria-label": t("student.actions") || "Open student actions"
     },
@@ -1698,7 +1698,7 @@ function HeaderBar(props) {
     {
       type: "button",
       onClick: () => activeSessionCode ? setShowSessionModal(true) : startClassSession(),
-      className: `inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-xs font-black border transition-colors ${activeSessionCode ? "bg-emerald-700 text-white border-emerald-300 hover:bg-emerald-800" : "bg-white/10 text-white border-white/60 hover:bg-white/20"}`,
+      className: `inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-xs font-black border transition-colors motion-reduce:transition-none ${activeSessionCode ? "bg-emerald-700 text-white border-emerald-300 hover:bg-emerald-800" : "bg-white/10 text-white border-white/60 hover:bg-white/20"}`,
       "data-help-key": "header_session_start",
       title: t("session.start_tooltip"),
       "aria-label": activeSessionCode ? t("header.live_session_code", { code: activeSessionCode }) || `Live: ${activeSessionCode}` : t("session.start") || t("common.connect")
@@ -1712,7 +1712,7 @@ function HeaderBar(props) {
       type: "button",
       ref: _joinTriggerRef,
       onClick: openJoinFromCompactHeader,
-      className: "inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-black text-white hover:bg-white/20 transition-colors",
+      className: "inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-black text-white hover:bg-white/20 transition-colors motion-reduce:transition-none",
       "data-help-key": "header_session_join",
       title: t("session.join_tooltip"),
       "aria-haspopup": "dialog",
@@ -1731,7 +1731,7 @@ function HeaderBar(props) {
       "data-live-status-trigger": "",
       "data-live-status-mode": _isHomeworkStatus ? "homework" : "live",
       title: _isHomeworkStatus ? t("header.homework_status") || "Homework status" : t("header.live_session_status") || "Live session status",
-      className: `inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-3 text-xs font-black text-white transition-colors ${_isHomeworkStatus ? theme === "contrast" ? "bg-black border-yellow-400 !text-yellow-400" : "bg-violet-700 border-violet-300/60" : _liveTone}`
+      className: `inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-3 text-xs font-black text-white transition-colors motion-reduce:transition-none ${_isHomeworkStatus ? theme === "contrast" ? "bg-black border-yellow-400 !text-yellow-400" : "bg-violet-700 border-violet-300/60" : _liveTone}`
     },
     _isHomeworkStatus ? /* @__PURE__ */ React.createElement(BookOpen, { size: 16, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(Wifi, { size: 16, className: _liveConnected ? "animate-pulse motion-reduce:animate-none" : "", "aria-hidden": "true" }),
     /* @__PURE__ */ React.createElement("span", null, _isHomeworkStatus ? t("header.homework") || "Homework" : (t("header.live_session") || "Live:") + " " + activeSessionCode),
@@ -1757,7 +1757,7 @@ function HeaderBar(props) {
       onClick: toggleViewMode,
       "data-help-key": isTeacherMode ? "header_view_student" : "header_view_teacher",
       "data-compact-view-toggle": "",
-      className: "inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-black text-white hover:bg-white/20 transition-colors",
+      className: "inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-black text-white hover:bg-white/20 transition-colors motion-reduce:transition-none",
       title: isTeacherMode ? t("header.view_student") : t("header.view_teacher"),
       "aria-label": isTeacherMode ? t("header.view_student") : t("header.view_teacher")
     },
@@ -1771,7 +1771,7 @@ function HeaderBar(props) {
       "aria-haspopup": "dialog",
       "aria-expanded": showSetupPathMenu,
       "data-help-key": "header_rerun_wizard",
-      className: "inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-black text-white hover:bg-white/20 transition-colors",
+      className: "inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-black text-white hover:bg-white/20 transition-colors motion-reduce:transition-none",
       title: t("toolbar.start_setup") || "Start & setup",
       "aria-label": t("toolbar.start_setup") || "Start & setup"
     },
@@ -1789,7 +1789,7 @@ function HeaderBar(props) {
       "aria-pressed": !helpMenuAvailable || isHelpMode ? isHelpMode : void 0,
       "aria-haspopup": helpMenuAvailable && !isHelpMode ? "true" : void 0,
       "aria-expanded": helpMenuAvailable && !isHelpMode ? showHelpMenu : void 0,
-      className: `relative inline-flex h-full min-h-9 items-center justify-center rounded-xl border px-2.5 transition-colors ${isHelpMode ? "border-yellow-300 bg-yellow-400 text-slate-900" : "border-white/20 bg-white/10 text-white hover:bg-white/20"}`,
+      className: `relative inline-flex h-full min-h-9 items-center justify-center rounded-xl border px-2.5 transition-colors motion-reduce:transition-none ${isHelpMode ? "border-yellow-300 bg-yellow-400 text-slate-900" : "border-white/20 bg-white/10 text-white hover:bg-white/20"}`,
       title: helpButtonLabel,
       "aria-label": helpButtonLabel
     },
@@ -1814,14 +1814,14 @@ function HeaderBar(props) {
       onClick: toggleHeaderCollapsed,
       "data-help-key": "header_settings_toggle",
       "aria-expanded": !headerCollapsed,
-      className: "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3 text-xs font-black text-white hover:bg-white/20 transition-colors"
+      className: "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3 text-xs font-black text-white hover:bg-white/20 transition-colors motion-reduce:transition-none"
     },
     /* @__PURE__ */ React.createElement("span", null, t("header.more_settings") || "Settings & more"),
     /* @__PURE__ */ React.createElement(ChevronDown, { size: 14, "aria-hidden": "true" })
-  ))), !headerCollapsed && /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-stretch allo-expanded-deck w-full min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "allo-expanded-utility-strip w-full flex items-center gap-2 flex-wrap justify-start sm:justify-end relative min-w-0" }, /* @__PURE__ */ React.createElement("div", { id: "tour-header-settings", className: `relative z-[60] w-full sm:w-auto flex flex-wrap items-center justify-start gap-1.5 rounded-xl transition-all allo-expanded-subbar ${theme === "contrast" ? "border border-yellow-400 bg-black p-1" : ""}` }, /* @__PURE__ */ React.createElement(
+  ))), !headerCollapsed && /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-stretch allo-expanded-deck w-full min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "allo-expanded-utility-strip w-full flex items-center gap-2 flex-wrap justify-start sm:justify-end relative min-w-0" }, /* @__PURE__ */ React.createElement("div", { id: "tour-header-settings", className: `relative z-[60] w-full sm:w-auto flex flex-wrap items-center justify-start gap-1.5 rounded-xl transition-all motion-reduce:transition-none allo-expanded-subbar ${theme === "contrast" ? "border border-yellow-400 bg-black p-1" : ""}` }, /* @__PURE__ */ React.createElement(
     GlobalMuteButton,
     {
-      className: `px-2.5 py-1.5 rounded-xl transition-colors ${theme === "contrast" ? "bg-black border-2 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-black font-bold" : "allo-expanded-soft-btn"}`,
+      className: `px-2.5 py-1.5 rounded-xl transition-colors motion-reduce:transition-none ${theme === "contrast" ? "bg-black border-2 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-black font-bold" : "allo-expanded-soft-btn"}`,
       muteLabel: t("a11y.mute_all_audio") || "Mute all audio",
       unmuteLabel: t("a11y.unmute_all_audio") || "Unmute all audio",
       muteTitle: t("a11y.mute_all_audio_title") || "Mute all audio",
@@ -1834,7 +1834,7 @@ function HeaderBar(props) {
       onClick: () => setShowReadThisPage((prev) => !prev),
       "data-help-key": "read_this_page_toggle",
       "aria-pressed": !!showReadThisPage,
-      className: `flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl transition-colors ${showReadThisPage || focusNarrationEnabled ? "ring-2 ring-purple-400 !bg-purple-600 !text-white shadow-[0_0_10px_rgba(147,51,234,0.5)]" : ""} ${theme === "contrast" ? "bg-black border-2 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-black font-bold" : "allo-expanded-soft-btn"}`,
+      className: `flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl transition-colors motion-reduce:transition-none ${showReadThisPage || focusNarrationEnabled ? "ring-2 ring-purple-400 !bg-purple-600 !text-white shadow-[0_0_10px_rgba(147,51,234,0.5)]" : ""} ${theme === "contrast" ? "bg-black border-2 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-black font-bold" : "allo-expanded-soft-btn"}`,
       title: showReadThisPage ? closeLabel + ": " + readThisPageTitle : readThisPageTitle,
       "aria-label": showReadThisPage ? closeLabel + ": " + readThisPagePanelLabel : readThisPagePanelLabel
     },
@@ -1881,7 +1881,7 @@ function HeaderBar(props) {
       type: "button",
       onClick: toggleTheme,
       "data-help-key": "header_settings_theme",
-      className: `p-2 rounded-xl transition-all flex items-center gap-1.5 ${theme === "light" ? "allo-expanded-ghost-btn" : theme === "dark" ? "bg-indigo-600 hover:bg-indigo-500 text-yellow-300 shadow-sm" : "bg-yellow-400 text-black hover:bg-yellow-300"}`,
+      className: `p-2 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 ${theme === "light" ? "allo-expanded-ghost-btn" : theme === "dark" ? "bg-indigo-600 hover:bg-indigo-500 text-yellow-300 shadow-sm" : "bg-yellow-400 text-black hover:bg-yellow-300"}`,
       title: `${t("settings.theme")}: ${selectedAppThemeLabel}`,
       "aria-label": `${t("a11y.theme_toggle")}: ${selectedAppThemeLabel}`
     },
@@ -1895,7 +1895,7 @@ function HeaderBar(props) {
       onClick: toggleOverlay,
       "data-help-key": "header_settings_overlay",
       "aria-pressed": colorOverlay !== "none",
-      className: `p-2 rounded-xl transition-all flex items-center gap-1.5 ${colorOverlay !== "none" ? "bg-white text-indigo-900 shadow-sm" : "allo-expanded-ghost-btn"}`,
+      className: `p-2 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 ${colorOverlay !== "none" ? "bg-white text-indigo-900 shadow-sm" : "allo-expanded-ghost-btn"}`,
       title: `${t("settings.overlay")}: ${selectedOverlayLabel}`,
       "aria-label": `${t("a11y.overlay_toggle")}: ${selectedOverlayLabel}`
     },
@@ -1908,18 +1908,18 @@ function HeaderBar(props) {
       "data-help-key": "header_settings_anim",
       "aria-pressed": disableAnimations,
       "aria-describedby": "header-motion-scope",
-      className: `p-2 rounded-xl transition-all flex items-center gap-1.5 ${disableAnimations ? "bg-red-700 text-white shadow-sm" : "allo-expanded-ghost-btn"}`,
+      className: `p-2 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 ${disableAnimations ? "bg-red-700 text-white shadow-sm" : "allo-expanded-ghost-btn"}`,
       title: disableAnimations ? t("a11y.anim_enable") : t("a11y.anim_disable"),
       "aria-label": t("header.reduce_animations") || "Reduce animations"
     },
     disableAnimations ? /* @__PURE__ */ React.createElement(ZapOff, { size: 18, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(Zap, { size: 18, "aria-hidden": "true" })
-  ), /* @__PURE__ */ React.createElement("span", { id: "header-motion-scope", className: "sr-only" }, t("header.motion_scope") || "Your device\u2019s reduced-motion preference also applies.")), /* @__PURE__ */ React.createElement("div", { className: "allo-expanded-utility-right" }, /* @__PURE__ */ React.createElement("div", { id: "tour-header-tools", className: `relative z-40 flex items-center gap-1.5 rounded-xl transition-all allo-expanded-subbar ${theme === "contrast" ? "border border-yellow-400 bg-black p-1" : ""}` }, viewModeAvailable && /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("span", { id: "header-motion-scope", className: "sr-only" }, t("header.motion_scope") || "Your device\u2019s reduced-motion preference also applies.")), /* @__PURE__ */ React.createElement("div", { className: "allo-expanded-utility-right" }, /* @__PURE__ */ React.createElement("div", { id: "tour-header-tools", className: `relative z-40 flex items-center gap-1.5 rounded-xl transition-all motion-reduce:transition-none allo-expanded-subbar ${theme === "contrast" ? "border border-yellow-400 bg-black p-1" : ""}` }, viewModeAvailable && /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
       onClick: toggleViewMode,
       "data-help-key": isTeacherMode ? "header_view_student" : "header_view_teacher",
-      className: `px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 ${isTeacherMode ? "allo-expanded-soft-btn" : "bg-teal-700 hover:bg-teal-800 text-white shadow-sm border border-teal-400"}`,
+      className: `px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 ${isTeacherMode ? "allo-expanded-soft-btn" : "bg-teal-700 hover:bg-teal-800 text-white shadow-sm border border-teal-400"}`,
       title: isTeacherMode ? t("header.view_student") : t("header.view_teacher"),
       "aria-label": isTeacherMode ? t("header.view_student") : t("header.view_teacher")
     },
@@ -1932,7 +1932,7 @@ function HeaderBar(props) {
       onClick: handleSetActiveViewToDashboard,
       "data-help-key": "header_dashboard",
       "aria-current": activeView === "dashboard" ? "page" : void 0,
-      className: `px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 ${activeView === "dashboard" ? "bg-white text-indigo-900 shadow-lg" : "allo-expanded-soft-btn"}`,
+      className: `px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 ${activeView === "dashboard" ? "bg-white text-indigo-900 shadow-lg" : "allo-expanded-soft-btn"}`,
       title: dashboardNavLabel,
       "aria-label": dashboardNavLabel
     },
@@ -1949,7 +1949,7 @@ function HeaderBar(props) {
         }
       },
       "data-help-key": "header_student_actions",
-      className: "px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 bg-teal-700 hover:bg-teal-800 text-white shadow-sm",
+      className: "px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 bg-teal-700 hover:bg-teal-800 text-white shadow-sm",
       title: t("student.actions") || "Student actions",
       "aria-label": t("student.actions") || "Open student actions"
     },
@@ -1962,7 +1962,7 @@ function HeaderBar(props) {
       onClick: () => handleRestoreView(latestLessonPlan),
       "data-help-key": "header_jump_lesson",
       "aria-current": generatedContent?.id === latestLessonPlan.id ? "page" : void 0,
-      className: `px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 ${generatedContent?.id === latestLessonPlan.id ? "bg-cyan-100 text-cyan-800 shadow-lg ring-2 ring-cyan-500" : "allo-expanded-soft-btn"}`,
+      className: `px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 ${generatedContent?.id === latestLessonPlan.id ? "bg-cyan-100 text-cyan-800 shadow-lg ring-2 ring-cyan-500" : "allo-expanded-soft-btn"}`,
       title: t("header.jump_to_lesson"),
       "aria-label": t("header.jump_to_lesson")
     },
@@ -1973,19 +1973,19 @@ function HeaderBar(props) {
       type: "button",
       onClick: () => setShowNotebook(true),
       "data-help-key": "header_open_notebook",
-      className: "px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 allo-expanded-soft-btn",
+      className: "px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 allo-expanded-soft-btn",
       title: `${notebookLabel} (${notebookEntryCount})`,
       "aria-label": `${notebookLabel} (${notebookEntryCount})`
     },
     /* @__PURE__ */ React.createElement(BookOpen, { size: 17, "aria-hidden": "true" }),
     /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold leading-none bg-white/20 rounded-full px-1.5 py-0.5 min-w-[18px] text-center" }, notebookEntryCount)
-  ))), /* @__PURE__ */ React.createElement("div", { className: "allo-expanded-divider hidden sm:block", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { id: "tour-header-utils", className: `relative z-[100] w-full sm:w-auto flex flex-wrap items-center justify-start sm:justify-end gap-1 rounded-xl transition-all allo-expanded-subbar ${theme === "contrast" ? "border border-yellow-400 bg-black p-1" : ""}` }, !isTeacherMode && !hardAiBlocked && win?.__alloStudentAiSetupAllowed && /* @__PURE__ */ React.createElement(
+  ))), /* @__PURE__ */ React.createElement("div", { className: "allo-expanded-divider hidden sm:block", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { id: "tour-header-utils", className: `relative z-[100] w-full sm:w-auto flex flex-wrap items-center justify-start sm:justify-end gap-1 rounded-xl transition-all motion-reduce:transition-none allo-expanded-subbar ${theme === "contrast" ? "border border-yellow-400 bg-black p-1" : ""}` }, !isTeacherMode && !hardAiBlocked && win?.__alloStudentAiSetupAllowed && /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
       onClick: () => setShowAIBackendModal(true),
       "data-help-key": "header_student_ai_setup",
-      className: `px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 font-semibold text-xs border ${win?.__alloStudentAiConfigured ? "bg-emerald-700 text-white border-emerald-300" : "bg-amber-100 text-amber-950 border-amber-300 hover:bg-amber-50"}`,
+      className: `px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 font-semibold text-xs border ${win?.__alloStudentAiConfigured ? "bg-emerald-700 text-white border-emerald-300" : "bg-amber-100 text-amber-950 border-amber-300 hover:bg-amber-50"}`,
       title: win?.__alloStudentAiConfigured ? personalAIConnectedLabel : personalAIConnectLabel,
       "aria-label": win?.__alloStudentAiConfigured ? personalAIConnectedLabel : personalAIConnectLabel
     },
@@ -1999,7 +1999,7 @@ function HeaderBar(props) {
         if (typeof win?.__alloDisconnectStudentAi === "function") win.__alloDisconnectStudentAi();
       },
       "data-help-key": "header_student_ai_disconnect",
-      className: "px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 font-semibold text-xs border bg-slate-900/40 text-white border-white/30 hover:bg-rose-700",
+      className: "px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 font-semibold text-xs border bg-slate-900/40 text-white border-white/30 hover:bg-rose-700",
       title: personalAIDisconnectDetail,
       "aria-label": personalAIDisconnectLabel
     },
@@ -2012,7 +2012,7 @@ function HeaderBar(props) {
       onClick: handleToggleIsBotVisible,
       "data-help-key": "header_bot_toggle",
       "aria-pressed": isBotVisible,
-      className: `p-2 rounded-xl transition-colors ${isBotVisible ? "bg-indigo-600 text-white shadow-md" : "allo-expanded-ghost-btn"}`,
+      className: `p-2 rounded-xl transition-colors motion-reduce:transition-none ${isBotVisible ? "bg-indigo-600 text-white shadow-md" : "allo-expanded-ghost-btn"}`,
       title: isBotVisible ? t("toolbar.hide_bot") : t("toolbar.show_bot"),
       "aria-label": isBotVisible ? t("toolbar.hide_bot") : t("toolbar.show_bot")
     },
@@ -2027,7 +2027,7 @@ function HeaderBar(props) {
       "aria-pressed": !helpMenuAvailable || isHelpMode ? isHelpMode : void 0,
       "aria-haspopup": helpMenuAvailable && !isHelpMode ? "true" : void 0,
       "aria-expanded": helpMenuAvailable && !isHelpMode ? showHelpMenu : void 0,
-      className: `relative p-2 rounded-xl transition-colors ${isHelpMode ? "bg-yellow-400 text-slate-900 shadow-md" : "allo-expanded-ghost-btn"}`,
+      className: `relative p-2 rounded-xl transition-colors motion-reduce:transition-none ${isHelpMode ? "bg-yellow-400 text-slate-900 shadow-md" : "allo-expanded-ghost-btn"}`,
       title: helpButtonLabel,
       "aria-label": helpButtonLabel
     },
@@ -2050,7 +2050,7 @@ function HeaderBar(props) {
       onClick: handleCloudToggleClick,
       "data-help-key": "header_cloud_sync",
       "aria-pressed": !!isCloudSyncEnabled,
-      className: `p-2 rounded-xl transition-colors ${isCloudSyncEnabled ? "bg-green-700 text-white shadow-sm" : "allo-expanded-ghost-btn"}`,
+      className: `p-2 rounded-xl transition-colors motion-reduce:transition-none ${isCloudSyncEnabled ? "bg-green-700 text-white shadow-sm" : "allo-expanded-ghost-btn"}`,
       title: isCloudSyncEnabled ? t("header.cloud_sync_active") : t("header.cloud_sync_enable"),
       "aria-label": t("header.cloud_sync_toggle")
     },
@@ -2061,7 +2061,7 @@ function HeaderBar(props) {
       type: "button",
       onClick: () => setShowSetupPathMenu(true),
       "data-help-key": "header_rerun_wizard",
-      className: "p-2 rounded-xl allo-expanded-ghost-btn transition-colors",
+      className: "p-2 rounded-xl allo-expanded-ghost-btn transition-colors motion-reduce:transition-none",
       title: t("toolbar.start_setup") || "Start & setup",
       "aria-label": t("toolbar.start_setup_aria") || "Open Start and setup options"
     },
@@ -2072,12 +2072,12 @@ function HeaderBar(props) {
       type: "button",
       onClick: handleSetShowInfoModalToTrue,
       "data-help-key": "header_about",
-      className: "p-2 rounded-xl allo-expanded-ghost-btn transition-colors",
+      className: "p-2 rounded-xl allo-expanded-ghost-btn transition-colors motion-reduce:transition-none",
       title: t("toolbar.about_label"),
       "aria-label": t("toolbar.about_aria")
     },
     /* @__PURE__ */ React.createElement(Info, { size: 18, "aria-hidden": "true" })
-  )))), /* @__PURE__ */ React.createElement("div", { className: "w-full flex flex-wrap items-center gap-2 relative z-10 min-w-0" }, /* @__PURE__ */ React.createElement("div", { id: "tour-header-actions", className: `w-full sm:w-auto sm:ml-auto flex flex-wrap items-center justify-start sm:justify-end gap-2 p-1.5 rounded-xl backdrop-blur-xl border shadow-inner transition-all allo-expanded-actions ${theme === "contrast" ? "border-yellow-400 bg-black" : "bg-white/10 border-white/20"}` }, /* @__PURE__ */ React.createElement("div", { className: "w-full sm:w-auto allo-expanded-lang-wrap px-0.5" }, /* @__PURE__ */ React.createElement("span", { className: "allo-expanded-lang-label hidden md:block leading-tight" }, t("header.app_language")), /* @__PURE__ */ React.createElement("div", { className: "max-w-full scale-90 origin-left sm:origin-center allo-expanded-lang", "data-help-key": "header_language" }, /* @__PURE__ */ React.createElement(UiLanguageSelector, { setConfirmDialog }))), /* @__PURE__ */ React.createElement("div", { className: "allo-expanded-actions-right flex-1 min-w-0 w-full sm:w-auto" }, isTeacherMode && /* @__PURE__ */ React.createElement(
+  )))), /* @__PURE__ */ React.createElement("div", { className: "w-full flex flex-wrap items-center gap-2 relative z-10 min-w-0" }, /* @__PURE__ */ React.createElement("div", { id: "tour-header-actions", className: `w-full sm:w-auto sm:ml-auto flex flex-wrap items-center justify-start sm:justify-end gap-2 p-1.5 rounded-xl backdrop-blur-xl border shadow-inner transition-all motion-reduce:transition-none allo-expanded-actions ${theme === "contrast" ? "border-yellow-400 bg-black" : "bg-white/10 border-white/20"}` }, /* @__PURE__ */ React.createElement("div", { className: "w-full sm:w-auto allo-expanded-lang-wrap px-0.5" }, /* @__PURE__ */ React.createElement("span", { className: "allo-expanded-lang-label hidden md:block leading-tight" }, t("header.app_language")), /* @__PURE__ */ React.createElement("div", { className: "max-w-full scale-90 origin-left sm:origin-center allo-expanded-lang", "data-help-key": "header_language" }, /* @__PURE__ */ React.createElement(UiLanguageSelector, { setConfirmDialog }))), /* @__PURE__ */ React.createElement("div", { className: "allo-expanded-actions-right flex-1 min-w-0 w-full sm:w-auto" }, isTeacherMode && /* @__PURE__ */ React.createElement(
     "div",
     {
       "data-header-utility-cluster": "teacher",
@@ -2138,7 +2138,7 @@ function HeaderBar(props) {
       type: "button",
       onClick: () => setShowAIBackendModal(true),
       "data-help-key": "header_ai_backend",
-      className: `px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 font-semibold text-xs ${(() => {
+      className: `px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 font-semibold text-xs ${(() => {
         try {
           return JSON.parse(localStorage.getItem("alloflow_ai_config") || "{}").backend && JSON.parse(localStorage.getItem("alloflow_ai_config") || "{}").backend !== "gemini";
         } catch {
@@ -2212,14 +2212,14 @@ function HeaderBar(props) {
       type: "button",
       "aria-label": activeSessionCode ? t("header.live_session_code", { code: activeSessionCode }) || `Live: ${activeSessionCode}` : t("session.start") || "Start session",
       onClick: () => activeSessionCode ? setShowSessionModal(true) : startClassSession(),
-      className: `px-3 py-1.5 rounded-xl font-bold shadow-sm flex items-center gap-2 transition-colors text-xs border ${activeSessionCode ? "allo-expanded-live-active animate-pulse motion-reduce:animate-none" : "allo-expanded-live-idle"}`,
+      className: `px-3 py-1.5 rounded-xl font-bold shadow-sm flex items-center gap-2 transition-colors motion-reduce:transition-none text-xs border ${activeSessionCode ? "allo-expanded-live-active animate-pulse motion-reduce:animate-none" : "allo-expanded-live-idle"}`,
       "data-help-key": "header_session_start",
       title: t("session.start_tooltip")
     },
     /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: `h-2 w-2 shrink-0 rounded-full ${activeSessionCode ? "bg-white animate-pulse motion-reduce:animate-none" : "border border-emerald-200"}` }),
     /* @__PURE__ */ React.createElement(Wifi, { size: 14, "aria-hidden": "true" }),
     activeSessionCode ? t("header.live_session_code", { code: activeSessionCode }) || `Live: ${activeSessionCode}` : /* @__PURE__ */ React.createElement("span", { className: "hidden lg:inline" }, t("session.start"))
-  )) : /* @__PURE__ */ React.createElement("div", { className: "flex items-center" }, activeSessionCode ? /* @__PURE__ */ React.createElement("div", { className: `flex items-center gap-2 text-white px-3 py-1.5 rounded-lg text-xs font-bold border shadow-sm transition-colors ${sessionData ? "bg-green-700 border-green-600" : "bg-yellow-700 border-yellow-400"}` }, sessionData ? /* @__PURE__ */ React.createElement(Wifi, { size: 14, className: "animate-pulse motion-reduce:animate-none", "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(RefreshCw, { size: 14, className: "animate-spin motion-reduce:animate-none", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", null, sessionData ? t("header.synced_session_code", { code: activeSessionCode }) || `Synced: ${activeSessionCode}` : t("header.connecting_session_code", { code: activeSessionCode }) || `Connecting: ${activeSessionCode}`), /* @__PURE__ */ React.createElement(
+  )) : /* @__PURE__ */ React.createElement("div", { className: "flex items-center" }, activeSessionCode ? /* @__PURE__ */ React.createElement("div", { className: `flex items-center gap-2 text-white px-3 py-1.5 rounded-lg text-xs font-bold border shadow-sm transition-colors motion-reduce:transition-none ${sessionData ? "bg-green-700 border-green-600" : "bg-yellow-700 border-yellow-400"}` }, sessionData ? /* @__PURE__ */ React.createElement(Wifi, { size: 14, className: "animate-pulse motion-reduce:animate-none", "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(RefreshCw, { size: 14, className: "animate-spin motion-reduce:animate-none", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", null, sessionData ? t("header.synced_session_code", { code: activeSessionCode }) || `Synced: ${activeSessionCode}` : t("header.connecting_session_code", { code: activeSessionCode }) || `Connecting: ${activeSessionCode}`), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -2249,7 +2249,7 @@ function HeaderBar(props) {
       type: "button",
       ref: _joinTriggerRef,
       onClick: handleToggleIsJoinPopoverOpen,
-      className: "bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg font-bold shadow-sm flex items-center gap-2 transition-colors text-xs border border-white/10 hover:border-white/30",
+      className: "bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg font-bold shadow-sm flex items-center gap-2 transition-colors motion-reduce:transition-none text-xs border border-white/10 hover:border-white/30",
       "data-help-key": "header_session_join",
       title: t("session.join_tooltip"),
       "aria-haspopup": "dialog",
@@ -2297,7 +2297,7 @@ function HeaderBar(props) {
         "data-header-join-submit": true,
         disabled: String(joinCodeInput || "").replace(/[^A-Z0-9]/gi, "").length !== 5,
         onClick: () => joinClassSession(joinCodeInput),
-        className: "min-w-11 min-h-11 inline-flex items-center justify-center bg-indigo-600 text-white p-2 rounded hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        className: "min-w-11 min-h-11 inline-flex items-center justify-center bg-indigo-600 text-white p-2 rounded hover:bg-indigo-700 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed"
       },
       /* @__PURE__ */ React.createElement(ArrowRight, { size: 16 })
     ))))))
@@ -2326,7 +2326,7 @@ function HeaderBar(props) {
           {
             type: "button",
             onClick: () => setShowSetupPathMenu(false),
-            className: "min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400",
+            className: "min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400",
             "aria-label": t("common.close") || "Close"
           },
           /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2715")
@@ -2337,7 +2337,7 @@ function HeaderBar(props) {
             type: "button",
             onClick: returnToStartFromHeader,
             "data-help-key": "header_return_to_start",
-            className: "w-full text-start rounded-xl border border-sky-300/30 bg-sky-500/15 hover:bg-sky-500/25 px-4 py-3 transition-colors"
+            className: "w-full text-start rounded-xl border border-sky-300/30 bg-sky-500/15 hover:bg-sky-500/25 px-4 py-3 transition-colors motion-reduce:transition-none"
           },
           /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2 text-sm font-black" }, /* @__PURE__ */ React.createElement(Layout, { size: 16 }), t("toolbar.back_to_start") || "Back to Start"),
           /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-sky-100 mt-1 leading-relaxed" }, t("toolbar.back_to_start_desc") || "Choose another pathway from the Start page. Your current workspace stays saved.")
@@ -2347,7 +2347,7 @@ function HeaderBar(props) {
             type: "button",
             onClick: openQuickStartSetup,
             "data-help-key": "header_quickstart_setup",
-            className: "w-full text-start rounded-xl border border-indigo-300/30 bg-indigo-500/15 hover:bg-indigo-500/25 px-4 py-3 transition-colors"
+            className: "w-full text-start rounded-xl border border-indigo-300/30 bg-indigo-500/15 hover:bg-indigo-500/25 px-4 py-3 transition-colors motion-reduce:transition-none"
           },
           /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2 text-sm font-black" }, /* @__PURE__ */ React.createElement(Sparkles, { size: 16 }), t("toolbar.rerun_wizard") || "Re-run Setup Wizard"),
           /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-indigo-100 mt-1 leading-relaxed" }, t("toolbar.quickstart_setup_desc") || "Set grade, source material, standards, languages, and personalization.")
@@ -2357,7 +2357,7 @@ function HeaderBar(props) {
             type: "button",
             onClick: startGuidedModeFromHeader,
             "data-help-key": "header_guided_mode_start",
-            className: "w-full text-start rounded-xl border border-emerald-300/30 bg-emerald-500/15 hover:bg-emerald-500/25 px-4 py-3 transition-colors"
+            className: "w-full text-start rounded-xl border border-emerald-300/30 bg-emerald-500/15 hover:bg-emerald-500/25 px-4 py-3 transition-colors motion-reduce:transition-none"
           },
           /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2 text-sm font-black" }, /* @__PURE__ */ React.createElement(MapIcon, { size: 16 }), _guidedHasProgress ? t("toolbar.guided_mode_resume") || "Resume Guided Mode" : t("launch_pad.guided_title") || "Guided Mode"),
           /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-emerald-100 mt-1 leading-relaxed" }, _guidedHasProgress ? t("toolbar.guided_mode_resume_desc") || "Continue your lesson from your saved step." : t("toolbar.guided_mode_setup_desc") || "Highlight one tool at a time and build a resource pack with prompts, examples, and progress checks.")
@@ -2366,7 +2366,7 @@ function HeaderBar(props) {
           {
             type: "button",
             onClick: restartGuidedModeFromHeader,
-            className: "w-full text-start rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 px-4 py-2 transition-colors"
+            className: "w-full text-start rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 px-4 py-2 transition-colors motion-reduce:transition-none"
           },
           /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-slate-200" }, t("toolbar.guided_mode_start_over") || "Restart Guided Mode from step 1")
         )))
@@ -2380,7 +2380,7 @@ function HeaderBar(props) {
         value: selectedFont,
         onChange: (e) => setSelectedFont(e.target.value),
         "data-help-key": "header_settings_text_font",
-        className: `w-full text-sm p-2.5 rounded-lg border ${_skin.field} focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all`
+        className: `w-full text-sm p-2.5 rounded-lg border ${_skin.field} focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all motion-reduce:transition-none`
       },
       FONT_OPTIONS.map((font) => /* @__PURE__ */ React.createElement("option", { key: font.id, value: font.id }, font.label))
     ), /* @__PURE__ */ React.createElement("p", { className: `text-xs p-2 rounded ${_skin.surface} ${FONT_OPTIONS.find((f) => f.id === selectedFont)?.cssClass || ""}` }, t("settings.text.font_preview"), " ", t("settings.text.font_preview_sample"))), /* @__PURE__ */ React.createElement(
@@ -2391,10 +2391,10 @@ function HeaderBar(props) {
         "data-help-key": "header_settings_text_bionic",
         "aria-pressed": focusMode,
         "aria-describedby": "header-reading-aids-scope",
-        className: `w-full flex items-center justify-between p-2.5 rounded-lg border-2 transition-all group ${focusMode ? _skin.accent : `${_skin.surface} border-transparent hover:border-slate-300`}`
+        className: `w-full flex items-center justify-between p-2.5 rounded-lg border-2 transition-all motion-reduce:transition-none group ${focusMode ? _skin.accent : `${_skin.surface} border-transparent hover:border-slate-300`}`
       },
       /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("div", { className: `p-1.5 rounded-md ${focusMode ? "bg-indigo-600 text-white" : _skin.chip}` }, /* @__PURE__ */ React.createElement(Eye, { size: 16 })), /* @__PURE__ */ React.createElement("div", { className: "text-left" }, /* @__PURE__ */ React.createElement("span", { className: "block text-xs font-bold" }, t("settings.text.bionic")), /* @__PURE__ */ React.createElement("span", { className: "block text-xs" }, t("settings.text.bionic_sub")))),
-      /* @__PURE__ */ React.createElement("div", { className: `shrink-0 w-10 h-5 rounded-full relative transition-colors ${focusMode ? "bg-indigo-500" : theme === "contrast" ? "bg-yellow-400" : "bg-slate-500"}` }, /* @__PURE__ */ React.createElement("div", { className: `absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all duration-300 ${focusMode ? "left-6" : "left-1"}` }))
+      /* @__PURE__ */ React.createElement("div", { className: `shrink-0 w-10 h-5 rounded-full relative transition-colors motion-reduce:transition-none ${focusMode ? "bg-indigo-500" : theme === "contrast" ? "bg-yellow-400" : "bg-slate-500"}` }, /* @__PURE__ */ React.createElement("div", { className: `absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all motion-reduce:transition-none duration-300 ${focusMode ? "left-6" : "left-1"}` }))
     ), /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -2403,15 +2403,15 @@ function HeaderBar(props) {
         "data-help-key": "header_settings_text_syllables",
         "aria-pressed": syllablesOn,
         "aria-describedby": "header-reading-aids-scope",
-        className: `w-full flex items-center justify-between p-2.5 rounded-lg border-2 transition-all group ${syllablesOn ? _skin.accent : `${_skin.surface} border-transparent hover:border-slate-300`}`
+        className: `w-full flex items-center justify-between p-2.5 rounded-lg border-2 transition-all motion-reduce:transition-none group ${syllablesOn ? _skin.accent : `${_skin.surface} border-transparent hover:border-slate-300`}`
       },
       /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("div", { className: `p-1.5 rounded-md min-w-[28px] text-center ${syllablesOn ? "bg-indigo-600 text-white" : _skin.chip}` }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "text-[11px] font-extrabold leading-none" }, "a\xB7b")), /* @__PURE__ */ React.createElement("div", { className: "text-left" }, /* @__PURE__ */ React.createElement("span", { className: "block text-xs font-bold" }, t("settings.text.syllables") || "Syllable Breaks (a\xB7b\xB7c)"), /* @__PURE__ */ React.createElement("span", { className: "block text-xs" }, t("settings.text.syllables_sub") || "Splits multi-syllable words offline (no AI needed)"))),
-      /* @__PURE__ */ React.createElement("div", { className: `shrink-0 w-10 h-5 rounded-full relative transition-colors ${syllablesOn ? "bg-indigo-500" : theme === "contrast" ? "bg-yellow-400" : "bg-slate-500"}` }, /* @__PURE__ */ React.createElement("div", { className: `absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all duration-300 ${syllablesOn ? "left-6" : "left-1"}` }))
+      /* @__PURE__ */ React.createElement("div", { className: `shrink-0 w-10 h-5 rounded-full relative transition-colors motion-reduce:transition-none ${syllablesOn ? "bg-indigo-500" : theme === "contrast" ? "bg-yellow-400" : "bg-slate-500"}` }, /* @__PURE__ */ React.createElement("div", { className: `absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all motion-reduce:transition-none duration-300 ${syllablesOn ? "left-6" : "left-1"}` }))
     ), /* @__PURE__ */ React.createElement(
       "div",
       {
         "data-help-key": "header_settings_text_ruler",
-        className: `w-full rounded-lg border-2 p-2.5 space-y-2 transition-all ${readingRulerOn ? _skin.accent : `${_skin.surface} border-transparent`}`
+        className: `w-full rounded-lg border-2 p-2.5 space-y-2 transition-all motion-reduce:transition-none ${readingRulerOn ? _skin.accent : `${_skin.surface} border-transparent`}`
       },
       /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("div", { className: `p-1.5 rounded-md min-w-[28px] text-center ${readingRulerOn ? "bg-indigo-600 text-white" : _skin.chip}` }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "text-xs font-extrabold leading-none" }, "\u2550")), /* @__PURE__ */ React.createElement("div", { className: "text-left min-w-0" }, /* @__PURE__ */ React.createElement("span", { id: "header-ruler-label", className: "block text-xs font-bold" }, t("reading_settings.ruler") || "Reading ruler"), /* @__PURE__ */ React.createElement("span", { className: "block text-xs" }, t("header.reading_ruler_sub") || "Highlights the line you are reading across any view"))),
       /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-4 gap-1", "data-help-key": "header_settings_text_ruler_lines", role: "group", "aria-labelledby": "header-ruler-label" }, [
@@ -2428,12 +2428,12 @@ function HeaderBar(props) {
             type: "button",
             onClick: () => handleSelectHeaderRuler(n),
             "aria-pressed": active,
-            className: `min-h-8 px-1.5 py-1 rounded-md text-xs font-bold border transition-colors ${active ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : `${_skin.ghost} border-slate-200/70`}`
+            className: `min-h-8 px-1.5 py-1 rounded-md text-xs font-bold border transition-colors motion-reduce:transition-none ${active ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : `${_skin.ghost} border-slate-200/70`}`
           },
           lbl
         );
       }))
-    ), /* @__PURE__ */ React.createElement("p", { id: "header-reading-aids-scope", className: `text-[11px] leading-snug px-1 ${theme === "light" ? "text-slate-500" : "text-slate-400"}` }, t("header.bionic_scope") || "Applies across reading passages, quizzes, glossaries, study guides, lessons, library books, and activities."), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center mb-2" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "header-text-font-size", className: `text-xs font-bold flex items-center gap-1 ${_skin.label}` }, t("settings.text.size")), /* @__PURE__ */ React.createElement("span", { className: `text-xs font-mono ${_skin.chip} px-1.5 py-0.5 rounded` }, baseFontSize, "px")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3", "data-help-key": "header_settings_text_size" }, /* @__PURE__ */ React.createElement("button", { type: "button", "aria-label": t("settings.text.decrease_size") || "Decrease text size", onClick: () => setSliderFontSize(Math.max(10, baseFontSize - 1)), className: `p-2.5 rounded-lg transition-colors ${_skin.ghost}` }, /* @__PURE__ */ React.createElement(Minimize, { size: 16, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("p", { id: "header-reading-aids-scope", className: `text-[11px] leading-snug px-1 ${theme === "light" ? "text-slate-500" : "text-slate-400"}` }, t("header.bionic_scope") || "Applies across reading passages, quizzes, glossaries, study guides, lessons, library books, and activities."), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center mb-2" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "header-text-font-size", className: `text-xs font-bold flex items-center gap-1 ${_skin.label}` }, t("settings.text.size")), /* @__PURE__ */ React.createElement("span", { className: `text-xs font-mono ${_skin.chip} px-1.5 py-0.5 rounded` }, baseFontSize, "px")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3", "data-help-key": "header_settings_text_size" }, /* @__PURE__ */ React.createElement("button", { type: "button", "aria-label": t("settings.text.decrease_size") || "Decrease text size", onClick: () => setSliderFontSize(Math.max(10, baseFontSize - 1)), className: `p-2.5 rounded-lg transition-colors motion-reduce:transition-none ${_skin.ghost}` }, /* @__PURE__ */ React.createElement(Minimize, { size: 16, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement(
       "input",
       {
         id: "header-text-font-size",
@@ -2445,7 +2445,7 @@ function HeaderBar(props) {
         onChange: (e) => setSliderFontSize(parseInt(e.target.value)),
         className: "flex-grow h-1.5 bg-indigo-100 rounded-lg appearance-none cursor-pointer accent-indigo-600"
       }
-    ), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-label": t("settings.text.increase_size") || "Increase text size", onClick: () => setSliderFontSize(Math.min(48, baseFontSize + 1)), className: `p-2.5 rounded-lg transition-colors ${_skin.ghost}` }, /* @__PURE__ */ React.createElement(Maximize, { size: 16, "aria-hidden": "true" })))), /* @__PURE__ */ React.createElement("div", { className: `border-t ${_skin.divider} pt-3 mt-3` }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center mb-2" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "header-text-line-height", className: `text-xs font-bold flex items-center gap-1 ${_skin.label}` }, t("settings.text.line_height")), /* @__PURE__ */ React.createElement("span", { className: `text-xs font-mono ${_skin.chip} px-1.5 py-0.5 rounded` }, lineHeight)), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-label": t("settings.text.increase_size") || "Increase text size", onClick: () => setSliderFontSize(Math.min(48, baseFontSize + 1)), className: `p-2.5 rounded-lg transition-colors motion-reduce:transition-none ${_skin.ghost}` }, /* @__PURE__ */ React.createElement(Maximize, { size: 16, "aria-hidden": "true" })))), /* @__PURE__ */ React.createElement("div", { className: `border-t ${_skin.divider} pt-3 mt-3` }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center mb-2" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "header-text-line-height", className: `text-xs font-bold flex items-center gap-1 ${_skin.label}` }, t("settings.text.line_height")), /* @__PURE__ */ React.createElement("span", { className: `text-xs font-mono ${_skin.chip} px-1.5 py-0.5 rounded` }, lineHeight)), /* @__PURE__ */ React.createElement(
       "input",
       {
         id: "header-text-line-height",
@@ -2501,7 +2501,7 @@ function HeaderBar(props) {
           onClick: () => setReadingTheme(th.id),
           onKeyDown: (event) => handleReadingThemeKeyDown(event, th.id),
           title: th.label,
-          className: `allo-reading-theme-swatch flex flex-col items-center gap-0.5 p-1.5 rounded-lg transition-all border-2 cursor-pointer ${isActive ? "scale-105" : "hover:scale-105"}`,
+          className: `allo-reading-theme-swatch flex flex-col items-center gap-0.5 p-1.5 rounded-lg transition-all motion-reduce:transition-none border-2 cursor-pointer ${isActive ? "scale-105" : "hover:scale-105"}`,
           style: {
             "--allo-reading-swatch-bg": th.bg,
             "--allo-reading-swatch-fg": th.fg,
@@ -2544,10 +2544,10 @@ function HeaderBar(props) {
         "aria-checked": singleKeyShortcuts,
         "aria-describedby": "header-single-key-shortcuts-desc",
         "data-single-key-shortcuts-toggle": "true",
-        className: `w-full flex items-center justify-between gap-3 p-3 rounded-lg border-2 transition-all ${singleKeyShortcuts ? _skin.accent : `${_skin.surface} border-transparent hover:border-slate-300`}`
+        className: `w-full flex items-center justify-between gap-3 p-3 rounded-lg border-2 transition-all motion-reduce:transition-none ${singleKeyShortcuts ? _skin.accent : `${_skin.surface} border-transparent hover:border-slate-300`}`
       },
       /* @__PURE__ */ React.createElement("span", { className: "text-left" }, /* @__PURE__ */ React.createElement("span", { className: "block text-xs font-bold" }, t("settings.text.single_key_shortcuts") || "Single-key shortcuts"), /* @__PURE__ */ React.createElement("span", { id: "header-single-key-shortcuts-desc", className: "block text-xs mt-0.5" }, t("settings.text.single_key_shortcuts_sub") || "Press ? to turn Help Mode on or off. Turn this off if you use speech input or often press keys by accident. The Help Mode button in the toolbar still works.")),
-      /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: `shrink-0 w-10 h-5 rounded-full relative transition-colors ${singleKeyShortcuts ? "bg-indigo-500" : theme === "contrast" ? "bg-yellow-400" : "bg-slate-500"}` }, /* @__PURE__ */ React.createElement("span", { className: `absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all duration-300 ${singleKeyShortcuts ? "left-6" : "left-1"}` }))
+      /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: `shrink-0 w-10 h-5 rounded-full relative transition-colors motion-reduce:transition-none ${singleKeyShortcuts ? "bg-indigo-500" : theme === "contrast" ? "bg-yellow-400" : "bg-slate-500"}` }, /* @__PURE__ */ React.createElement("span", { className: `absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all motion-reduce:transition-none duration-300 ${singleKeyShortcuts ? "left-6" : "left-1"}` }))
     )))))
   ), showVoiceSettings && _headerPortal(
     /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: "fixed inset-0 z-[10000]", onClick: handleSetShowVoiceSettingsToFalse }), /* @__PURE__ */ React.createElement("div", { ref: _voiceSettingsRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "header-voice-settings-title", className: `allo-header-settings-dialog fixed top-28 right-4 w-64 p-5 rounded-xl shadow-2xl border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none duration-200 ${_skin.panel}` }, /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, /* @__PURE__ */ React.createElement("div", { className: `flex justify-between items-center border-b ${_skin.divider} pb-2` }, /* @__PURE__ */ React.createElement("h4", { id: "header-voice-settings-title", className: "font-bold text-sm" }, t("settings.voice.label")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSetShowVoiceSettingsToFalse, className: `min-w-11 min-h-11 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`, "aria-label": t("common.close") || "Close voice and audio settings" }, "\xD7")), /* @__PURE__ */ React.createElement("div", { className: `rounded-lg border p-2 ${_skin.surface}` }, /* @__PURE__ */ React.createElement("label", { htmlFor: "header-voice-input-engine", className: `text-xs uppercase font-bold ${_skin.label} block mb-1` }, t("header.voice_input") || "Voice input"), /* @__PURE__ */ React.createElement(
@@ -2614,7 +2614,7 @@ function HeaderBar(props) {
         },
         "aria-label": t("header.browser_tts_fallback_aria") || "Use browser voice as fallback when Gemini TTS refuses or fails"
       }
-    ), /* @__PURE__ */ React.createElement("span", { className: "text-xs leading-tight" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold block" }, t("header.browser_tts_fallback_label") || "Browser-voice fallback"), /* @__PURE__ */ React.createElement("span", { className: "opacity-80" }, t("header.browser_tts_fallback_desc") || "Read refused/failed sentences with the system voice instead of skipping.")))), !studentDeviceVoiceOnly && leveledTextLanguage && leveledTextLanguage !== "English" && /* @__PURE__ */ React.createElement("div", { className: `mt-2 p-2 rounded-lg border ${_skin.note}`, "data-piper-lang-status": !piperSupportsActiveLang ? "unsupported" : piperDownloadingLang === activeNonEnLangCode ? "downloading" : piperActiveLangReady ? "ready" : "available" }, /* @__PURE__ */ React.createElement("div", { className: `text-xs uppercase font-bold ${_skin.noteHead}` }, t("header.voice_active_language") || "Reading language", ": ", leveledTextLanguage), /* @__PURE__ */ React.createElement("div", { className: `text-xs ${_skin.noteBody} mt-0.5` }, !piperSupportsActiveLang ? t("header.voice_lang_no_offline") || "Cloud voice, then the device voice. There is no offline voice for this language yet." : piperDownloadingLang === activeNonEnLangCode ? t("header.piper_downloading_progress", { lang: leveledTextLanguage, pct: piperDownloadPct > 0 ? `${piperDownloadPct}%` : "" }) || `Downloading offline ${leveledTextLanguage} voice\u2026 ${piperDownloadPct > 0 ? `${piperDownloadPct}%` : ""}` : piperActiveLangReady ? t("header.voice_lang_offline_ready") || "An offline voice for this language is saved on this device." : t("header.voice_lang_offline_on_demand") || "Cloud voice first. An offline voice for this language downloads the first time it is needed."), piperDownloadingLang === activeNonEnLangCode && /* @__PURE__ */ React.createElement("div", { role: "progressbar", "aria-label": t("header.piper_downloading_aria", { lang: leveledTextLanguage }) || `Downloading offline ${leveledTextLanguage} voice`, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": piperDownloadPct, className: "mt-1.5 h-1.5 w-full rounded-full overflow-hidden bg-slate-200 dark:bg-slate-700" }, /* @__PURE__ */ React.createElement("div", { className: "h-full bg-indigo-600 transition-all duration-200", style: { width: `${Math.max(5, piperDownloadPct)}%` } })), piperSupportsActiveLang && !piperActiveLangReady && piperDownloadingLang !== activeNonEnLangCode && kokoroCapability.ok && (typeof window !== "undefined" && (window._piperTTS || typeof window.__loadPiperTTS === "function")) && /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("span", { className: "text-xs leading-tight" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold block" }, t("header.browser_tts_fallback_label") || "Browser-voice fallback"), /* @__PURE__ */ React.createElement("span", { className: "opacity-80" }, t("header.browser_tts_fallback_desc") || "Read refused/failed sentences with the system voice instead of skipping.")))), !studentDeviceVoiceOnly && leveledTextLanguage && leveledTextLanguage !== "English" && /* @__PURE__ */ React.createElement("div", { className: `mt-2 p-2 rounded-lg border ${_skin.note}`, "data-piper-lang-status": !piperSupportsActiveLang ? "unsupported" : piperDownloadingLang === activeNonEnLangCode ? "downloading" : piperActiveLangReady ? "ready" : "available" }, /* @__PURE__ */ React.createElement("div", { className: `text-xs uppercase font-bold ${_skin.noteHead}` }, t("header.voice_active_language") || "Reading language", ": ", leveledTextLanguage), /* @__PURE__ */ React.createElement("div", { className: `text-xs ${_skin.noteBody} mt-0.5` }, !piperSupportsActiveLang ? t("header.voice_lang_no_offline") || "Cloud voice, then the device voice. There is no offline voice for this language yet." : piperDownloadingLang === activeNonEnLangCode ? t("header.piper_downloading_progress", { lang: leveledTextLanguage, pct: piperDownloadPct > 0 ? `${piperDownloadPct}%` : "" }) || `Downloading offline ${leveledTextLanguage} voice\u2026 ${piperDownloadPct > 0 ? `${piperDownloadPct}%` : ""}` : piperActiveLangReady ? t("header.voice_lang_offline_ready") || "An offline voice for this language is saved on this device." : t("header.voice_lang_offline_on_demand") || "Cloud voice first. An offline voice for this language downloads the first time it is needed."), piperDownloadingLang === activeNonEnLangCode && /* @__PURE__ */ React.createElement("div", { role: "progressbar", "aria-label": t("header.piper_downloading_aria", { lang: leveledTextLanguage }) || `Downloading offline ${leveledTextLanguage} voice`, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": piperDownloadPct, className: "mt-1.5 h-1.5 w-full rounded-full overflow-hidden bg-slate-200 dark:bg-slate-700" }, /* @__PURE__ */ React.createElement("div", { className: "h-full bg-indigo-600 transition-all motion-reduce:transition-none duration-200", style: { width: `${Math.max(5, piperDownloadPct)}%` } })), piperSupportsActiveLang && !piperActiveLangReady && piperDownloadingLang !== activeNonEnLangCode && kokoroCapability.ok && (typeof window !== "undefined" && (window._piperTTS || typeof window.__loadPiperTTS === "function")) && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",

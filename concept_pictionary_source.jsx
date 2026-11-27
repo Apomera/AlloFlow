@@ -2923,15 +2923,16 @@ const PictionaryHostView = React.memo((props) => { if (typeof props?.t === 'func
                         <span className="text-xs font-bold text-amber-700 bg-amber-100 border border-amber-300 rounded px-1.5 py-0.5 flex-shrink-0" title={_alloW2DT("pictionary.ui.looks_like_the_concept_your_call", "Looks like the concept — your call")}>{_alloW2DT("pictionary.ui.match", "≈ match?")}</span>
                       )}
                       {roundActive && g.marked == null ? (
-                        <button type="button" onClick={() => handleMarkCorrect(g.id)} className="px-2 py-0.5 text-xs font-bold rounded bg-emerald-700 text-white hover:bg-emerald-800">{_alloW2DT("pictionary.ui.correct", "✓ correct")}</button>
+                        <button type="button" onClick={() => handleMarkCorrect(g.id)} className="min-h-9 px-2.5 py-1 text-xs font-bold rounded bg-emerald-700 text-white hover:bg-emerald-800 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-1">{_alloW2DT("pictionary.ui.correct", "✓ correct")}</button>
                       ) : g.marked === 'correct' ? (
                         <span className="text-xs font-bold text-emerald-700">✓</span>
                       ) : null}
                       <button type="button"
                         onClick={() => toggleMuteGuesser(g.uid)}
+                        aria-pressed={!!mutedGuessers[g.uid]}
                         title={mutedGuessers[g.uid] ? _alloW2DT("pictionary.ui.unmute_this_guesser", "Unmute this guesser") : _alloW2DT("pictionary.ui.mute_this_guesser_their_guesses_stop", "Mute this guesser (their guesses stop appearing here)")}
                         aria-label={(mutedGuessers[g.uid] ? (_alloW2DT("pictionary.ui.unmute", "Unmute") + " ") : (_alloW2DT("pictionary.ui.mute", "Mute") + " ")) + g.codename}
-                        className={`px-1.5 py-0.5 text-xs rounded border ${mutedGuessers[g.uid] ? 'bg-slate-700 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}`}
+                        className={`min-h-9 min-w-9 inline-flex items-center justify-center px-2 py-1 text-xs rounded border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ${mutedGuessers[g.uid] ? 'bg-slate-700 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}`}
                       >{mutedGuessers[g.uid] ? '🔇' : '🔊'}</button>
                     </li>
                     );
@@ -3009,14 +3010,14 @@ const PictionaryHostView = React.memo((props) => { if (typeof props?.t === 'func
                     </label>
                   ) : null}
                   {_cpAiUsable('text', callGemini) ? (
-                    <button type="button" onClick={handleAISuggestConcepts} disabled={isLoadingIdeas} className="mt-2 w-full px-2 py-1 text-xs font-bold rounded bg-rose-50 border border-rose-200 text-rose-800 hover:bg-rose-100 disabled:opacity-50">
+                    <button type="button" onClick={handleAISuggestConcepts} disabled={isLoadingIdeas} className="mt-2 min-h-9 w-full px-3 py-1.5 text-xs font-bold rounded bg-rose-50 border border-rose-200 text-rose-800 hover:bg-rose-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-1">
                       {isLoadingIdeas ? _alloW2DT("pictionary.ui.thinking", "Thinking…") : _alloW2DT("pictionary.ui.suggest_from_lesson", "✨ Suggest from lesson")}
                     </button>
                   ) : null}
                   {conceptIdeas.length > 0 ? (
-                    <div className="flex flex-wrap gap-1 mt-2">
+                    <div className="flex flex-wrap gap-1.5 mt-2">
                       {conceptIdeas.map((idea, i) => (
-                        <button type="button" key={i} onClick={() => setConcept(idea)} className="px-2 py-0.5 text-xs font-medium rounded-full bg-amber-50 border border-amber-200 text-amber-900 hover:bg-amber-100">
+                        <button type="button" key={i} onClick={() => setConcept(idea)} className="min-h-9 px-3 py-1 text-xs font-medium rounded-full bg-amber-50 border border-amber-200 text-amber-900 hover:bg-amber-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-1">
                           {idea}
                         </button>
                       ))}
@@ -3659,7 +3660,7 @@ const PictionaryGuestOverlay = React.memo((props) => { if (typeof props?.t === '
               <div className="text-xs font-black uppercase tracking-wider text-amber-800">{_alloW2DT("pictionary.ui.teacher_feedback", "Teacher feedback")}</div>
               <p className="m-0 mt-1 whitespace-pre-wrap">{sketchFeedback.text}</p>
               {activeRound && sketchFeedback.allowRevision && sketchAttempt < 2 && sketchSubmitted ? (
-                <button type="button" onClick={handleSketchRevision} disabled={connState !== 'connected' || !!activeRound?.isPaused} className="mt-2 min-h-11 w-full rounded-lg border border-amber-400 bg-white px-3 py-2 text-xs font-black text-amber-900 hover:bg-amber-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2">{_alloW2DT("pictionary.ui.revise_with_feedback", "Revise with feedback")}</button>
+                <button type="button" onClick={handleSketchRevision} disabled={connState !== 'connected' || !!activeRound?.isPaused} className="mt-2 min-h-11 w-full rounded-lg border border-amber-400 bg-white px-3 py-2 text-xs font-black text-amber-900 hover:bg-amber-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2">{_alloW2DT("pictionary.ui.revise_with_feedback", "Revise with feedback")}</button>
               ) : null}
             </div>
           ) : null}
@@ -3685,7 +3686,7 @@ const PictionaryGuestOverlay = React.memo((props) => { if (typeof props?.t === '
             <div className="mt-3">
               {sketchSubmitted ? (
                 <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-sm text-emerald-900">
-                  <strong>{sketchAttempt > 1 ? _alloW2DT("pictionary.ui.revision_submitted_2", "Revision submitted.") : _alloW2DT("pictionary.ui.drawing_submitted", "Drawing submitted.")}</strong> {_alloW2DT("pictionary.ui.it_remains_private_until_the_teacher", "It remains private until the teacher approves and reveals it.")}{!sketchFeedback && sketchAttempt < 2 ? <button type="button" onClick={handleSketchEdit} disabled={connState !== 'connected' || !!activeRound?.isPaused} className="block min-h-11 w-full mt-2 px-3 py-2 text-xs font-bold rounded-lg border border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2">{_alloW2DT("pictionary.ui.edit_drawing", "Edit drawing")}</button> : null}
+                  <strong>{sketchAttempt > 1 ? _alloW2DT("pictionary.ui.revision_submitted_2", "Revision submitted.") : _alloW2DT("pictionary.ui.drawing_submitted", "Drawing submitted.")}</strong> {_alloW2DT("pictionary.ui.it_remains_private_until_the_teacher", "It remains private until the teacher approves and reveals it.")}{!sketchFeedback && sketchAttempt < 2 ? <button type="button" onClick={handleSketchEdit} disabled={connState !== 'connected' || !!activeRound?.isPaused} className="block min-h-11 w-full mt-2 px-3 py-2 text-xs font-bold rounded-lg border border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2">{_alloW2DT("pictionary.ui.edit_drawing", "Edit drawing")}</button> : null}
                 </div>
               ) : (
                 <button type="button" onClick={handleSketchSubmit} disabled={strokes.length === 0 || connState !== 'connected'} className="min-h-11 w-full px-4 py-2 text-sm font-bold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">{_alloW2DT("pictionary.ui.submit_drawing", "Submit drawing")}</button>

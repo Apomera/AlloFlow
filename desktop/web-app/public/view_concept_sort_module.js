@@ -624,7 +624,7 @@ function ConceptSortView(props) {
         setCsAddingCatId(cat.id);
         setCsAddingText('');
       },
-      className: "min-h-11 px-3 py-1 rounded-full bg-white/70 text-xs font-bold hover:bg-white border border-current/20",
+      className: "min-h-11 px-3 py-1 rounded-full bg-white/70 text-xs font-bold hover:bg-white border border-current/20 disabled:opacity-50 disabled:cursor-not-allowed",
       title: t('concept_sort.add_item_to_category') || 'Add item to this category',
       "aria-label": `${t('concept_sort.add_item_to') || 'Add item to'} ${cat.label}`,
       disabled: csBusyId === '__adding__'

@@ -1745,7 +1745,7 @@ const AdventureAudioControls = React.memo(({ soundEnabled = true, t = key => key
                 ref={triggerRef}
                 type="button"
                 onClick={() => setOpen(true)}
-                className="min-w-11 min-h-11 shrink-0 flex items-center justify-center gap-2 px-3 py-2 rounded-full text-xs font-bold transition-colors border shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:ring-offset-2 focus-visible:ring-offset-indigo-900 bg-indigo-800 text-indigo-200 border-indigo-600 hover:bg-indigo-700 hover:text-white"
+                className="min-w-11 min-h-11 shrink-0 flex items-center justify-center gap-2 px-3 py-2 rounded-full text-xs font-bold transition-colors motion-reduce:transition-none border shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:ring-offset-2 focus-visible:ring-offset-indigo-900 bg-indigo-800 text-indigo-200 border-indigo-600 hover:bg-indigo-700 hover:text-white"
                 aria-label={label}
                 aria-haspopup="dialog"
                 aria-expanded={open}
@@ -1827,7 +1827,7 @@ const AdventureAudioControls = React.memo(({ soundEnabled = true, t = key => key
                         </div>
                     </div>
                 </details>
-                <button type="button" onClick={() => update(ADVENTURE_AUDIO_PREFS_DEFAULTS)} className="mt-3 min-h-11 w-full rounded-xl border border-indigo-300 px-3 py-2 text-xs font-bold text-indigo-800 transition-colors hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700">{translate('adventure.audio_reset', 'Reset sound settings')}</button>
+                <button type="button" onClick={() => update(ADVENTURE_AUDIO_PREFS_DEFAULTS)} className="mt-3 min-h-11 w-full rounded-xl border border-indigo-300 px-3 py-2 text-xs font-bold text-indigo-800 transition-colors motion-reduce:transition-none hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700">{translate('adventure.audio_reset', 'Reset sound settings')}</button>
             </div>
             </div>}
         </>
@@ -1941,7 +1941,7 @@ const InventoryGrid = React.memo(({ inventory, onSelect }) => {
                   setDismissedTooltip(idx);
                 }
               }}
-              className="w-11 h-11 rounded-lg bg-indigo-950 border-2 border-indigo-300 flex items-center justify-center overflow-hidden shadow-sm relative transition-transform hover:scale-105 motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:ring-offset-2 focus-visible:ring-offset-indigo-900"
+              className="w-11 h-11 rounded-lg bg-indigo-950 border-2 border-indigo-300 flex items-center justify-center overflow-hidden shadow-sm relative transition-transform motion-reduce:transition-none hover:scale-105 motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:ring-offset-2 focus-visible:ring-offset-indigo-900"
               aria-label={item.name}
               aria-describedby={item.effectType && item.description ? 'inventory-item-description-' + idx : undefined}
               aria-busy={item.isLoading || undefined}
@@ -2043,7 +2043,7 @@ const DiceOverlay = React.memo(({ result, onComplete }) => {
       <button
         type="button"
         onClick={(e) => { e.stopPropagation(); onCompleteRef.current(); }}
-        className="absolute top-6 right-6 min-w-11 min-h-11 text-white hover:text-white bg-black/50 hover:bg-black/70 p-2 rounded-full transition-colors z-[202] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+        className="absolute top-6 right-6 min-w-11 min-h-11 text-white hover:text-white bg-black/50 hover:bg-black/70 p-2 rounded-full transition-colors motion-reduce:transition-none z-[202] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
         title={t('common.skip_animation')}
         aria-label={t('common.skip_animation')}
         data-alloflow-close-on-escape="true"
@@ -2117,7 +2117,7 @@ const AdventureShop = React.memo(({ gold, globalXP, energy = 100, inventory = []
                 </h2>
                 <p className="text-white text-sm font-bold mt-1 ml-1">{t('adventure.shop_desc')}</p>
             </div>
-            <button ref={closeBtnRef} type="button" onClick={onClose} className="min-w-11 min-h-11 bg-indigo-800 hover:bg-indigo-700 text-white p-2 rounded-full transition-colors border-2 border-indigo-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white" autoFocus aria-label={t('adventure.close_shop_aria')}>
+            <button ref={closeBtnRef} type="button" onClick={onClose} className="min-w-11 min-h-11 bg-indigo-800 hover:bg-indigo-700 text-white p-2 rounded-full transition-colors motion-reduce:transition-none border-2 border-indigo-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white" autoFocus aria-label={t('adventure.close_shop_aria')}>
                 <X size={24} aria-hidden="true"/>
             </button>
         </div>
@@ -2162,7 +2162,7 @@ const AdventureShop = React.memo(({ gold, globalXP, energy = 100, inventory = []
                             ? (t('adventure.shop_boost_active') || 'Boost active')
                             : (t('adventure.need_more_gold', { amount: item.cost - gold }) || `Need ${item.cost - gold}G more`);
                 return (
-                <div key={item.id} className="bg-slate-800 border-2 border-slate-700 rounded-2xl p-3 sm:p-4 flex flex-col hover:border-indigo-500 transition-colors group relative overflow-hidden">
+                <div key={item.id} className="bg-slate-800 border-2 border-slate-700 rounded-2xl p-3 sm:p-4 flex flex-col hover:border-indigo-500 transition-colors motion-reduce:transition-none group relative overflow-hidden">
                     <div className="flex justify-between items-start mb-2 relative z-10">
                         <div className="text-2xl sm:text-4xl bg-slate-700 w-10 h-10 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center shadow-inner border border-slate-600" aria-hidden="true">
                             {item.icon}
@@ -2180,7 +2180,7 @@ const AdventureShop = React.memo(({ gold, globalXP, energy = 100, inventory = []
                         </div>
                     </div>
                     <div className="relative z-10 flex flex-col flex-1">
-                        <h3 className="text-white font-bold text-lg mb-1 group-hover:text-indigo-300 transition-colors">
+                        <h3 className="text-white font-bold text-lg mb-1 group-hover:text-indigo-300 transition-colors motion-reduce:transition-none">
                             {t(`adventure.shop_items.${item.id}_name`) || item.name}
                         </h3>
                         <p className="text-slate-300 text-xs leading-relaxed mb-2 sm:mb-4 min-h-[2em] flex-1 overflow-y-auto custom-scrollbar">
@@ -2190,7 +2190,7 @@ const AdventureShop = React.memo(({ gold, globalXP, energy = 100, inventory = []
                             type="button"
                             onClick={() => { lastPurchasedIdRef.current = item.id; onPurchase(item); }}
                             disabled={isDisabled}
-                            className={`w-full py-2 sm:py-2.5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-all active:scale-95 motion-reduce:transform-none shrink-0 min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-800 ${
+                            className={`w-full py-2 sm:py-2.5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-all motion-reduce:transition-none active:scale-95 motion-reduce:transform-none shrink-0 min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-800 ${
                                 !isDisabled
                                 ? 'bg-yellow-500 hover:bg-yellow-400 text-indigo-900 shadow-lg shadow-yellow-500/30 border-2 border-yellow-300 ring-1 ring-yellow-400/50'
                                 : 'bg-slate-700 text-slate-300 cursor-not-allowed'
@@ -2199,7 +2199,7 @@ const AdventureShop = React.memo(({ gold, globalXP, energy = 100, inventory = []
                             {!isDisabled ? t('adventure.buy_now') : disabledLabel}
                         </button>
                     </div>
-                    <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+                    <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity motion-reduce:transition-none pointer-events-none"></div>
                 </div>
                 );
             })}
@@ -2442,8 +2442,8 @@ const CastLobby = React.memo(({ characters, onUpdateCharacter, onConfirm, onGene
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
                     {characters.map((char, i) => (
-                        <div key={char.id || i} className="bg-gradient-to-br from-slate-50 to-violet-50 rounded-2xl border border-violet-100 p-4 flex flex-col items-center text-center transition-all hover:shadow-lg hover:border-violet-300 relative group/card">
-                            <button type="button" disabled={isPortraitSanitizing || isPortraitQueueBusy} onClick={() => { setPortraitUploadError(null); clearPendingPortraitUpload(); onRemoveCharacter(i); }} className="absolute top-2 right-2 w-6 h-6 rounded-full bg-red-100 text-red-700 hover:bg-red-200 hover:text-red-700 text-xs font-bold opacity-85 sm:opacity-0 sm:group-hover/card:opacity-100 sm:group-focus-within/card:opacity-100 focus:opacity-100 transition-opacity flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2" title={t('adventure.remove_character')} aria-label={(t('adventure.remove_character') || 'Remove character') + ': ' + (char.name || (i + 1))}>✕</button>
+                        <div key={char.id || i} className="bg-gradient-to-br from-slate-50 to-violet-50 rounded-2xl border border-violet-100 p-4 flex flex-col items-center text-center transition-all motion-reduce:transition-none hover:shadow-lg hover:border-violet-300 relative group/card">
+                            <button type="button" disabled={isPortraitSanitizing || isPortraitQueueBusy} onClick={() => { setPortraitUploadError(null); clearPendingPortraitUpload(); onRemoveCharacter(i); }} className="absolute top-2 right-2 w-6 h-6 rounded-full bg-red-100 text-red-700 hover:bg-red-200 hover:text-red-700 text-xs font-bold opacity-85 sm:opacity-0 sm:group-hover/card:opacity-100 sm:group-focus-within/card:opacity-100 focus:opacity-100 transition-opacity motion-reduce:transition-none flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2" title={t('adventure.remove_character')} aria-label={(t('adventure.remove_character') || 'Remove character') + ': ' + (char.name || (i + 1))}>✕</button>
                             <div role="group" className="w-24 h-24 rounded-full bg-violet-100 border-2 border-violet-200 flex items-center justify-center overflow-hidden mb-3 shadow-inner" aria-busy={!!char.isGenerating} aria-label={char.isGenerating ? (t('adventure.generating_portrait_aria') || ('Generating portrait for ' + (char.name || 'character'))) : undefined}>
                                 {char.isGenerating ? (
                                     <div className="animate-spin motion-reduce:animate-none w-6 h-6 border-2 border-violet-400 border-t-transparent rounded-full" aria-hidden="true"></div>
@@ -2456,17 +2456,17 @@ const CastLobby = React.memo(({ characters, onUpdateCharacter, onConfirm, onGene
                             {editingField?.idx === i && editingField?.field === 'name' ? (
                                 <input type="text" aria-label={t('adventure.edit_name') || 'Edit character name'} value={editFieldValue} onChange={(e) => setEditFieldValue(e.target.value)} onBlur={saveFieldEdit} onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') saveFieldEdit(); if (e.key === 'Escape') { e.stopPropagation(); setEditingField(null); setEditFieldValue(''); }}} autoFocus className="font-bold text-slate-800 text-sm text-center w-full px-2 py-0.5 border border-violet-300 rounded-lg focus:ring-2 focus:ring-violet-600 focus:outline-none bg-white"/>
                             ) : (
-                                <h3><button type="button" onClick={() => startFieldEdit(i, 'name')} className="min-w-11 min-h-11 px-2 font-bold text-slate-800 text-sm cursor-pointer hover:text-violet-700 hover:underline decoration-dashed underline-offset-2 transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2" title={t('adventure.edit_name')} aria-label={(t('adventure.edit_name') || 'Edit character name') + ': ' + char.name}>{char.name}</button></h3>
+                                <h3><button type="button" onClick={() => startFieldEdit(i, 'name')} className="min-w-11 min-h-11 px-2 font-bold text-slate-800 text-sm cursor-pointer hover:text-violet-700 hover:underline decoration-dashed underline-offset-2 transition-colors motion-reduce:transition-none rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2" title={t('adventure.edit_name')} aria-label={(t('adventure.edit_name') || 'Edit character name') + ': ' + char.name}>{char.name}</button></h3>
                             )}
                             {editingField?.idx === i && editingField?.field === 'role' ? (
                                 <input type="text" aria-label={t('adventure.edit_role') || 'Edit character role'} value={editFieldValue} onChange={(e) => setEditFieldValue(e.target.value)} onBlur={saveFieldEdit} onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') saveFieldEdit(); if (e.key === 'Escape') { e.stopPropagation(); setEditingField(null); setEditFieldValue(''); }}} autoFocus className="text-xs text-violet-600 font-medium text-center w-full px-2 py-0.5 border border-violet-300 rounded-lg focus:ring-2 focus:ring-violet-600 focus:outline-none bg-white mt-0.5"/>
                             ) : (
-                                <button type="button" onClick={() => startFieldEdit(i, 'role')} className="min-w-11 min-h-11 px-2 text-xs text-violet-700 font-medium cursor-pointer hover:text-violet-800 hover:underline decoration-dashed underline-offset-2 transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2" title={t('adventure.edit_role')} aria-label={(t('adventure.edit_role') || 'Edit character role') + ': ' + char.role}>{char.role}</button>
+                                <button type="button" onClick={() => startFieldEdit(i, 'role')} className="min-w-11 min-h-11 px-2 text-xs text-violet-700 font-medium cursor-pointer hover:text-violet-800 hover:underline decoration-dashed underline-offset-2 transition-colors motion-reduce:transition-none rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2" title={t('adventure.edit_role')} aria-label={(t('adventure.edit_role') || 'Edit character role') + ': ' + char.role}>{char.role}</button>
                             )}
                             {editingField?.idx === i && editingField?.field === 'appearance' ? (
                                 <textarea aria-label={t('adventure.edit_appearance') || 'Edit character appearance'} value={editFieldValue} onChange={(e) => setEditFieldValue(e.target.value)} onBlur={saveFieldEdit} onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveFieldEdit(); } if (e.key === 'Escape') { e.stopPropagation(); setEditingField(null); setEditFieldValue(''); }}} autoFocus rows={3} className="text-xs text-slate-600 mt-1 leading-relaxed w-full px-2 py-1 border border-violet-300 rounded-lg focus:ring-2 focus:ring-violet-600 focus:outline-none bg-white resize-none"/>
                             ) : (
-                                <button type="button" onClick={() => startFieldEdit(i, 'appearance')} className="min-w-11 min-h-11 px-2 text-xs text-slate-700 mt-1 leading-relaxed cursor-pointer hover:text-slate-800 hover:underline decoration-dashed underline-offset-2 transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2" title={t('adventure.edit_appearance')} aria-label={(t('adventure.edit_appearance') || 'Edit character appearance') + ': ' + char.appearance}>{char.appearance}</button>
+                                <button type="button" onClick={() => startFieldEdit(i, 'appearance')} className="min-w-11 min-h-11 px-2 text-xs text-slate-700 mt-1 leading-relaxed cursor-pointer hover:text-slate-800 hover:underline decoration-dashed underline-offset-2 transition-colors motion-reduce:transition-none rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2" title={t('adventure.edit_appearance')} aria-label={(t('adventure.edit_appearance') || 'Edit character appearance') + ': ' + char.appearance}>{char.appearance}</button>
                             )}
                             {char.portrait && !char.isGenerating && (
                                 <div className="mt-2 flex flex-wrap gap-1.5 justify-center">

@@ -1293,7 +1293,7 @@ function HeaderBar(props) {
     setShowHelpMenu(open => !open);
   };
   const helpDot = (helpHasHistory && !isHelpMode) ? <span aria-hidden="true" data-help-dot="" className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border border-white/50"></span> : null;
-  const helpMenuRow = 'flex w-full min-h-11 flex-col items-start justify-center gap-0.5 rounded-lg px-3 py-2 text-start transition-colors ' + (theme === 'contrast' ? 'text-yellow-400 hover:bg-yellow-400/15' : theme === 'dark' ? 'text-slate-100 hover:bg-slate-800' : 'text-slate-900 hover:bg-slate-100');
+  const helpMenuRow = 'flex w-full min-h-11 flex-col items-start justify-center gap-0.5 rounded-lg px-3 py-2 text-start transition-colors motion-reduce:transition-none ' + (theme === 'contrast' ? 'text-yellow-400 hover:bg-yellow-400/15' : theme === 'dark' ? 'text-slate-100 hover:bg-slate-800' : 'text-slate-900 hover:bg-slate-100');
   const helpMenuDescClass = 'text-xs font-medium leading-snug ' + (theme === 'contrast' ? 'text-yellow-200' : theme === 'dark' ? 'text-slate-300' : 'text-slate-600');
   const helpMenu = (showHelpMenu && helpMenuAvailable) ? (
     <div ref={_helpMenuRef} data-help-menu="" data-help-ignore="true" data-help-menu-theme={theme || 'light'} role="group" aria-label={helpMenuTitle}
@@ -1336,7 +1336,7 @@ function HeaderBar(props) {
     <button type="button"
       onClick={startGuidedModeFromHeader}
       data-help-key="header_guided_resume_chip"
-      className="inline-flex shrink-0 items-center justify-center gap-1.5 min-h-[2.5rem] rounded-xl border border-emerald-300/50 bg-emerald-500/20 px-3 text-xs font-black text-white hover:bg-emerald-500/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 transition-colors"
+      className="inline-flex shrink-0 items-center justify-center gap-1.5 min-h-[2.5rem] rounded-xl border border-emerald-300/50 bg-emerald-500/20 px-3 text-xs font-black text-white hover:bg-emerald-500/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 transition-colors motion-reduce:transition-none"
       title={t('toolbar.guided_mode_resume_desc') || 'Continue your lesson from your saved step.'}
     >
       <MapIcon size={16} aria-hidden="true" />
@@ -1355,7 +1355,7 @@ function HeaderBar(props) {
   };
 
   return (
-      <header aria-label={t('common.main_application_header')} data-header-theme={theme} data-header-expanded={!headerCollapsed ? 'true' : 'false'} className={`allo-premium-header ${headerCollapsed ? 'px-3 sm:px-5 md:px-6 py-px' : 'p-4 md:py-4 md:px-8'} no-print relative z-50 transition-all duration-500 w-full min-w-0 overflow-x-clip ${theme === 'contrast' ? 'bg-black border-b-4 border-yellow-400' : 'bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-900 via-indigo-950 to-slate-900 text-white'}`}>
+      <header aria-label={t('common.main_application_header')} data-header-theme={theme} data-header-expanded={!headerCollapsed ? 'true' : 'false'} className={`allo-premium-header ${headerCollapsed ? 'px-3 sm:px-5 md:px-6 py-px' : 'p-4 md:py-4 md:px-8'} no-print relative z-50 transition-all motion-reduce:transition-none duration-500 w-full min-w-0 overflow-x-clip ${theme === 'contrast' ? 'bg-black border-b-4 border-yellow-400' : 'bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-900 via-indigo-950 to-slate-900 text-white'}`}>
         <style>{`
           .allo-premium-header { border-bottom: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 12px 32px rgba(2,6,23,.18); }
           .allo-premium-header[data-header-expanded="true"]:not([data-header-theme="contrast"])::before { content: ''; position: absolute; inset: 0; background: radial-gradient(460px 150px at 8% 0%, rgba(251,191,36,.09), transparent 72%), radial-gradient(520px 180px at 92% 0%, rgba(129,140,248,.12), transparent 74%); pointer-events: none; }
@@ -1497,7 +1497,7 @@ function HeaderBar(props) {
                         aria-haspopup="dialog"
                         onClick={() => setShowEngineStatus(open => !open)}
                         title={t('header.engine_summary_title', { ai: engineSummary.ai.label, voice: engineSummary.tts.label, mic: engineSummary.stt.label }) || `AI: ${engineSummary.ai.label} · Voice: ${engineSummary.tts.label} · Mic: ${engineSummary.stt.label}`}
-                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-normal normal-case transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${theme === 'contrast' ? 'border-yellow-400 bg-black text-yellow-300 hover:bg-yellow-400/15' : 'border-white/25 bg-white/10 text-white/95 hover:bg-white/20'}`}
+                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-normal normal-case transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${theme === 'contrast' ? 'border-yellow-400 bg-black text-yellow-300 hover:bg-yellow-400/15' : 'border-white/25 bg-white/10 text-white/95 hover:bg-white/20'}`}
                       >
                         <span aria-hidden="true">🔊</span>
                         <span>{engineSummary.tts.label}</span>
@@ -1579,7 +1579,7 @@ function HeaderBar(props) {
                            </div>
                            <div className="w-full h-1.5 bg-black/20 rounded-full overflow-hidden border border-white/10">
                               <div
-                                  className="h-full bg-gradient-to-r from-yellow-300 to-yellow-500 transition-all duration-1000 ease-out"
+                                  className="h-full bg-gradient-to-r from-yellow-300 to-yellow-500 transition-all motion-reduce:transition-none duration-1000 ease-out"
                                   style={{ width: `${globalProgress}%` }}
                               ></div>
                            </div>
@@ -1593,7 +1593,7 @@ function HeaderBar(props) {
                     onClick={toggleHeaderCollapsed}
                     data-help-key="header_settings_toggle"
                     aria-expanded={!headerCollapsed}
-                    className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors ${theme === 'contrast' ? 'border-yellow-400 bg-black text-yellow-400 hover:bg-yellow-400 hover:text-black' : 'border-white/25 bg-white/10 text-white hover:bg-white/20'}`}
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'contrast' ? 'border-yellow-400 bg-black text-yellow-400 hover:bg-yellow-400 hover:text-black' : 'border-white/25 bg-white/10 text-white hover:bg-white/20'}`}
                   >
                     <ChevronUp size={14} aria-hidden="true" />
                     <span>{headerCollapsed ? (t('common.more_information') || 'More') : (t('common.collapse') || 'Less')}</span>
@@ -1613,7 +1613,7 @@ function HeaderBar(props) {
                                         aria-label={t('header.open_doc_builder_pdf_aria') || 'Open Document Builder for PDF'}
                                         onClick={() => openExportPreview('print')}
                                         data-help-key="export_pdf"
-                                        className={`w-full px-3 py-2 rounded-xl text-xs font-bold transition-all shadow-md hover:shadow-lg flex flex-col items-center justify-center gap-0.5 mb-1 ${theme === 'contrast' ? 'bg-yellow-400 text-black border-2 border-yellow-400 hover:bg-yellow-300' : 'bg-indigo-600 bg-gradient-to-r from-indigo-700 to-violet-700 hover:from-indigo-800 hover:to-violet-800 text-white'}`}
+                                        className={`w-full px-3 py-2 rounded-xl text-xs font-bold transition-all motion-reduce:transition-none shadow-md hover:shadow-lg flex flex-col items-center justify-center gap-0.5 mb-1 ${theme === 'contrast' ? 'bg-yellow-400 text-black border-2 border-yellow-400 hover:bg-yellow-300' : 'bg-indigo-600 bg-gradient-to-r from-indigo-700 to-violet-700 hover:from-indigo-800 hover:to-violet-800 text-white'}`}
                                     >
                                         <span className="flex items-center gap-1.5">{"\ud83d\udee0\ufe0f"} {t('export_menu.document_builder') || 'Document Builder'}</span>
                                         <span className={`text-xs font-medium ${theme === 'contrast' ? 'text-black' : 'text-indigo-100'}`}>{t('export_menu.pdf_slash_print', { print: t('export_menu.print') }) || `PDF / ${t('export_menu.print')}`} · {t('export_menu.document_builder_subtitle') || 'Edit, style & preview all formats'}</span>
@@ -1624,7 +1624,7 @@ function HeaderBar(props) {
                                     <div className={`text-xs font-bold uppercase tracking-widest px-2 pt-2 pb-1 border-t mt-1 ${_skin.divider} ${_skin.muted}`}>{t('export_menu.section_student_qr') || 'Student QR'}</div>
                                     <button type="button"
                                         onClick={() => { if (typeof createHomeworkAssignmentLink === 'function') createHomeworkAssignmentLink(); setShowExportMenu(false); }}
-                                        className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors ${theme === 'light' ? 'hover:bg-cyan-50 text-cyan-700' : _skin.ghost}`}
+                                        className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-cyan-50 text-cyan-700' : _skin.ghost}`}
                                         data-help-key="homework_qr"
                                     >
                                         <Share2 size={14} aria-hidden="true" /> {t('export_menu.homework_qr') || 'Homework QR'}
@@ -1650,7 +1650,7 @@ function HeaderBar(props) {
                                     </>)}
                                     {/* Independent learners have only three more rows, so they show without the fold. */}
                                     {!isIndependentMode && <div className={`border-t mt-1 pt-1 ${_skin.divider}`}>
-                                    <button type="button" data-documents-more-formats="" aria-expanded={showMoreDocFormats} onClick={() => setShowMoreDocFormats(open => !open)} className={`flex items-center justify-between gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors ${theme === 'light' ? 'hover:bg-slate-50 text-slate-700' : _skin.ghost}`}>
+                                    <button type="button" data-documents-more-formats="" aria-expanded={showMoreDocFormats} onClick={() => setShowMoreDocFormats(open => !open)} className={`flex items-center justify-between gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-slate-50 text-slate-700' : _skin.ghost}`}>
                                         <span>{t('export_preview.additional_export_formats') || 'Additional export formats'}</span>
                                         {showMoreDocFormats ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}
                                     </button>
@@ -1659,7 +1659,7 @@ function HeaderBar(props) {
                                     <div className={`text-xs font-bold uppercase tracking-widest px-2 pt-2 pb-1 border-t mt-1 ${_skin.divider} ${_skin.muted}`}>{"\ud83d\udcc4"} {t('export_menu.section_print') || 'Print & PDF'}</div>
                                     <button type="button"
                                         onClick={() => openExportPreview('worksheet')}
-                                        className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors ${theme === 'light' ? 'hover:bg-slate-50 text-slate-700' : _skin.ghost}`}
+                                        className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-slate-50 text-slate-700' : _skin.ghost}`}
                                         data-help-key="export_worksheet"
                                     >
                                         <FileText size={14} aria-hidden="true" /> {t('export_menu.worksheet')}
@@ -1667,7 +1667,7 @@ function HeaderBar(props) {
                                     <div className={`text-xs font-bold uppercase tracking-widest px-2 pt-2 pb-1 border-t mt-1 ${_skin.divider} ${_skin.muted}`}>{"\ud83d\udcbb"} {t('export_menu.section_digital') || 'Digital Formats'}</div>
                                     <button type="button"
                                         onClick={() => openExportPreview('html')}
-                                        className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors ${theme === 'light' ? 'hover:bg-indigo-50 text-indigo-700' : _skin.ghost}`}
+                                        className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-indigo-50 text-indigo-700' : _skin.ghost}`}
                                         data-help-key="export_html"
                                     >
                                         <Code size={14} aria-hidden="true" /> {t('export_menu.html')}
@@ -1675,7 +1675,7 @@ function HeaderBar(props) {
                                     <button type="button"
                                         onClick={() => openExportPreview('slides')}
                                         disabled={!pptxLoaded} title={t('header.export_slides_tooltip') || 'Opens Document Builder in Slides mode'}
-                                        className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${theme === 'light' ? 'hover:bg-orange-50 text-orange-700' : _skin.ghost}`}
+                                        className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed ${theme === 'light' ? 'hover:bg-orange-50 text-orange-700' : _skin.ghost}`}
                                         data-help-key="export_slides"
                                     >
                                         {!pptxLoaded ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true"/> : <MonitorPlay size={14} aria-hidden="true" />}
@@ -1690,7 +1690,7 @@ function HeaderBar(props) {
                                     {activeView === 'quiz' && !isIndependentMode && !isParentMode && (
                                         <button type="button"
                                             onClick={() => { handleExportQTI(); setShowExportMenu(false); }}
-                                            className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors ${theme === 'light' ? 'hover:bg-teal-50 text-teal-700' : _skin.ghost}`}
+                                            className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-teal-50 text-teal-700' : _skin.ghost}`}
                                             data-help-key="export_qti"
                                         >
                                             <FolderDown size={14} aria-hidden="true" /> {t('export_menu.qti')}
@@ -1699,7 +1699,7 @@ function HeaderBar(props) {
                                     {!isIndependentMode && !isParentMode && (
                                     <button type="button"
                                         onClick={() => { handleExportIMS(); setShowExportMenu(false); }}
-                                        className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors ${theme === 'light' ? 'hover:bg-yellow-50 text-yellow-800' : _skin.ghost}`}
+                                        className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-yellow-50 text-yellow-800' : _skin.ghost}`}
                                         data-help-key="export_ims"
                                     >
                                         <FolderDown size={14} aria-hidden="true" /> {t('export_menu.ims')}
@@ -1726,7 +1726,7 @@ function HeaderBar(props) {
                       onClick={() => handleRestoreView(latestLessonPlan)}
                       data-help-key="header_jump_lesson_collapsed"
                       aria-current={generatedContent?.id === latestLessonPlan.id ? 'page' : undefined}
-                      className={`shrink-0 inline-flex items-center justify-center gap-2 rounded-xl px-3 transition-colors ${generatedContent?.id === latestLessonPlan.id ? 'bg-cyan-100 text-cyan-800 shadow-lg ring-2 ring-cyan-500' : 'text-white/85 hover:bg-white/10 hover:text-white'}`}
+                      className={`shrink-0 inline-flex items-center justify-center gap-2 rounded-xl px-3 transition-colors motion-reduce:transition-none ${generatedContent?.id === latestLessonPlan.id ? 'bg-cyan-100 text-cyan-800 shadow-lg ring-2 ring-cyan-500' : 'text-white/85 hover:bg-white/10 hover:text-white'}`}
                       title={t('header.jump_to_lesson')}
                       aria-label={t('header.jump_to_lesson')}
                     >
@@ -1738,7 +1738,7 @@ function HeaderBar(props) {
                     onClick={handleSetActiveViewToDashboard}
                     data-help-key="header_dashboard"
                     aria-current={activeView === 'dashboard' ? 'page' : undefined}
-                    className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 transition-colors ${activeView === 'dashboard' ? 'bg-white text-indigo-900 shadow-lg' : 'text-white/85 hover:bg-white/10 hover:text-white'}`}
+                    className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 transition-colors motion-reduce:transition-none ${activeView === 'dashboard' ? 'bg-white text-indigo-900 shadow-lg' : 'text-white/85 hover:bg-white/10 hover:text-white'}`}
                     title={dashboardNavLabel}
                     aria-label={dashboardNavLabel}
                   >
@@ -1755,7 +1755,7 @@ function HeaderBar(props) {
                     <button type="button"
                       onClick={() => setShowLearningHub(true)}
                       data-help-key="header_learning_hub"
-                      className="hidden xl:inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-white/85 hover:bg-white/10 hover:text-white transition-colors"
+                      className="hidden xl:inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-white/85 hover:bg-white/10 hover:text-white transition-colors motion-reduce:transition-none"
                       title={t('header.learning_tools_tooltip') || 'Learning Tools (STEAM Lab, SEL Hub, Research Hub, LitLab, PoetTree, StoryForge)'}
                       aria-label={t('header.learning_tools_aria') || 'Learning Tools'}
                     >
@@ -1770,7 +1770,7 @@ function HeaderBar(props) {
                     <button type="button"
                       onClick={openHomeBehaviorTools}
                       data-help-key="header_home_behavior_tools"
-                      className="hidden xl:inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-white/85 hover:bg-white/10 hover:text-white transition-colors"
+                      className="hidden xl:inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-white/85 hover:bg-white/10 hover:text-white transition-colors motion-reduce:transition-none"
                       title={homeBehaviorToolsTooltip}
                       aria-label={homeBehaviorToolsLabel}
                     >
@@ -1788,7 +1788,7 @@ function HeaderBar(props) {
                         else setShowEducatorHub(true);
                       }}
                       data-help-key="header_educator_hub"
-                      className="hidden xl:inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-white/85 hover:bg-white/10 hover:text-white transition-colors"
+                      className="hidden xl:inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-white/85 hover:bg-white/10 hover:text-white transition-colors motion-reduce:transition-none"
                       title={t('header.educator_tools_aria') || 'Educator Tools'}
                       aria-label={t('header.educator_tools_aria') || 'Educator Tools'}
                     >
@@ -1800,7 +1800,7 @@ function HeaderBar(props) {
                     <button type="button"
                       onClick={() => { try { window.dispatchEvent(new window.CustomEvent('alloflow:open-command-palette')); } catch (_) {} }}
                       data-help-key="header_student_actions"
-                      className="hidden sm:inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-700 px-3 text-white shadow-lg shadow-teal-900/20 hover:bg-teal-800 transition-colors"
+                      className="hidden sm:inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-700 px-3 text-white shadow-lg shadow-teal-900/20 hover:bg-teal-800 transition-colors motion-reduce:transition-none"
                       title={t('student.actions') || 'Student actions'}
                       aria-label={t('student.actions') || 'Open student actions'}
                     >
@@ -1812,7 +1812,7 @@ function HeaderBar(props) {
                 {isTeacherMode && !isIndependentMode && !isParentMode && (
                   <button type="button"
                     onClick={() => activeSessionCode ? setShowSessionModal(true) : startClassSession()}
-                    className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-xs font-black border transition-colors ${activeSessionCode ? 'bg-emerald-700 text-white border-emerald-300 hover:bg-emerald-800' : 'bg-white/10 text-white border-white/60 hover:bg-white/20'}`}
+                    className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-xs font-black border transition-colors motion-reduce:transition-none ${activeSessionCode ? 'bg-emerald-700 text-white border-emerald-300 hover:bg-emerald-800' : 'bg-white/10 text-white border-white/60 hover:bg-white/20'}`}
                     data-help-key="header_session_start"
                     title={t('session.start_tooltip')}
                     aria-label={activeSessionCode ? (t('header.live_session_code', { code: activeSessionCode }) || `Live: ${activeSessionCode}`) : (t('session.start') || t('common.connect'))}
@@ -1826,7 +1826,7 @@ function HeaderBar(props) {
                   <button type="button"
                     ref={_joinTriggerRef}
                     onClick={openJoinFromCompactHeader}
-                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-black text-white hover:bg-white/20 transition-colors"
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-black text-white hover:bg-white/20 transition-colors motion-reduce:transition-none"
                     data-help-key="header_session_join"
                     title={t('session.join_tooltip')}
                     aria-haspopup="dialog"
@@ -1846,7 +1846,7 @@ function HeaderBar(props) {
                       data-live-status-trigger=""
                       data-live-status-mode={_isHomeworkStatus ? 'homework' : 'live'}
                       title={_isHomeworkStatus ? (t('header.homework_status') || 'Homework status') : (t('header.live_session_status') || 'Live session status')}
-                      className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-3 text-xs font-black text-white transition-colors ${_isHomeworkStatus ? (theme === 'contrast' ? 'bg-black border-yellow-400 !text-yellow-400' : 'bg-violet-700 border-violet-300/60') : _liveTone}`}
+                      className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-3 text-xs font-black text-white transition-colors motion-reduce:transition-none ${_isHomeworkStatus ? (theme === 'contrast' ? 'bg-black border-yellow-400 !text-yellow-400' : 'bg-violet-700 border-violet-300/60') : _liveTone}`}
                     >
                       {_isHomeworkStatus ? <BookOpen size={16} aria-hidden="true" /> : <Wifi size={16} className={_liveConnected ? 'animate-pulse motion-reduce:animate-none' : ''} aria-hidden="true" />}
                       <span>{_isHomeworkStatus ? (t('header.homework') || 'Homework') : ((t('header.live_session') || 'Live:') + ' ' + activeSessionCode)}</span>
@@ -1907,7 +1907,7 @@ function HeaderBar(props) {
                     onClick={toggleViewMode}
                     data-help-key={isTeacherMode ? "header_view_student" : "header_view_teacher"}
                     data-compact-view-toggle=""
-                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-black text-white hover:bg-white/20 transition-colors"
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-black text-white hover:bg-white/20 transition-colors motion-reduce:transition-none"
                     title={isTeacherMode ? t('header.view_student') : t('header.view_teacher')}
                     aria-label={isTeacherMode ? t('header.view_student') : t('header.view_teacher')}
                   >
@@ -1921,7 +1921,7 @@ function HeaderBar(props) {
                     aria-haspopup="dialog"
                     aria-expanded={showSetupPathMenu}
                     data-help-key="header_rerun_wizard"
-                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-black text-white hover:bg-white/20 transition-colors"
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-black text-white hover:bg-white/20 transition-colors motion-reduce:transition-none"
                     title={t('toolbar.start_setup') || 'Start & setup'}
                     aria-label={t('toolbar.start_setup') || 'Start & setup'}
                   >
@@ -1934,7 +1934,7 @@ function HeaderBar(props) {
                 {headerCollapsed && (
                   <div className="relative shrink-0">
                     <button type="button" ref={_compactHelpRef} data-help-ignore="true" data-compact-help-toggle="" data-help-menu-toggle="" onClick={handleHelpButton} aria-pressed={(!helpMenuAvailable || isHelpMode) ? isHelpMode : undefined} aria-haspopup={(helpMenuAvailable && !isHelpMode) ? 'true' : undefined} aria-expanded={(helpMenuAvailable && !isHelpMode) ? showHelpMenu : undefined}
-                      className={`relative inline-flex h-full min-h-9 items-center justify-center rounded-xl border px-2.5 transition-colors ${isHelpMode ? 'border-yellow-300 bg-yellow-400 text-slate-900' : 'border-white/20 bg-white/10 text-white hover:bg-white/20'}`}
+                      className={`relative inline-flex h-full min-h-9 items-center justify-center rounded-xl border px-2.5 transition-colors motion-reduce:transition-none ${isHelpMode ? 'border-yellow-300 bg-yellow-400 text-slate-900' : 'border-white/20 bg-white/10 text-white hover:bg-white/20'}`}
                       title={helpButtonLabel} aria-label={helpButtonLabel}>
                       <CircleHelp size={16} aria-hidden="true" />
                       {helpDot}
@@ -1955,7 +1955,7 @@ function HeaderBar(props) {
                   onClick={toggleHeaderCollapsed}
                   data-help-key="header_settings_toggle"
                   aria-expanded={!headerCollapsed}
-                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3 text-xs font-black text-white hover:bg-white/20 transition-colors"
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3 text-xs font-black text-white hover:bg-white/20 transition-colors motion-reduce:transition-none"
                 >
                   <span>{t('header.more_settings') || 'Settings & more'}</span>
                   <ChevronDown size={14} aria-hidden="true" />
@@ -1970,9 +1970,9 @@ function HeaderBar(props) {
             {!headerCollapsed && (
             <div className="flex flex-col items-stretch allo-expanded-deck w-full min-w-0">
                 <div className="allo-expanded-utility-strip w-full flex items-center gap-2 flex-wrap justify-start sm:justify-end relative min-w-0">
-                    <div id="tour-header-settings" className={`relative z-[60] w-full sm:w-auto flex flex-wrap items-center justify-start gap-1.5 rounded-xl transition-all allo-expanded-subbar ${theme === 'contrast' ? 'border border-yellow-400 bg-black p-1' : ''}`}>
+                    <div id="tour-header-settings" className={`relative z-[60] w-full sm:w-auto flex flex-wrap items-center justify-start gap-1.5 rounded-xl transition-all motion-reduce:transition-none allo-expanded-subbar ${theme === 'contrast' ? 'border border-yellow-400 bg-black p-1' : ''}`}>
                         <GlobalMuteButton
-                            className={`px-2.5 py-1.5 rounded-xl transition-colors ${theme === 'contrast' ? 'bg-black border-2 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-black font-bold' : 'allo-expanded-soft-btn'}`}
+                            className={`px-2.5 py-1.5 rounded-xl transition-colors motion-reduce:transition-none ${theme === 'contrast' ? 'bg-black border-2 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-black font-bold' : 'allo-expanded-soft-btn'}`}
                             muteLabel={t('a11y.mute_all_audio') || 'Mute all audio'}
                             unmuteLabel={t('a11y.unmute_all_audio') || 'Unmute all audio'}
                             muteTitle={t('a11y.mute_all_audio_title') || 'Mute all audio'}
@@ -1982,7 +1982,7 @@ function HeaderBar(props) {
                             onClick={() => setShowReadThisPage(prev => !prev)}
                             data-help-key="read_this_page_toggle"
                             aria-pressed={!!showReadThisPage}
-                            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl transition-colors ${showReadThisPage || focusNarrationEnabled ? 'ring-2 ring-purple-400 !bg-purple-600 !text-white shadow-[0_0_10px_rgba(147,51,234,0.5)]' : ''} ${theme === 'contrast' ? 'bg-black border-2 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-black font-bold' : 'allo-expanded-soft-btn'}`}
+                            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl transition-colors motion-reduce:transition-none ${showReadThisPage || focusNarrationEnabled ? 'ring-2 ring-purple-400 !bg-purple-600 !text-white shadow-[0_0_10px_rgba(147,51,234,0.5)]' : ''} ${theme === 'contrast' ? 'bg-black border-2 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-black font-bold' : 'allo-expanded-soft-btn'}`}
                             title={showReadThisPage ? (closeLabel + ': ' + readThisPageTitle) : readThisPageTitle}
                             aria-label={showReadThisPage ? (closeLabel + ': ' + readThisPagePanelLabel) : readThisPagePanelLabel}
                         >
@@ -2022,7 +2022,7 @@ function HeaderBar(props) {
                         <button type="button"
                           onClick={toggleTheme}
                           data-help-key="header_settings_theme"
-                          className={`p-2 rounded-xl transition-all flex items-center gap-1.5 ${
+                          className={`p-2 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 ${
                               theme === 'light' ? 'allo-expanded-ghost-btn' :
                               theme === 'dark' ? 'bg-indigo-600 hover:bg-indigo-500 text-yellow-300 shadow-sm' :
                               'bg-yellow-400 text-black hover:bg-yellow-300'
@@ -2038,7 +2038,7 @@ function HeaderBar(props) {
                           onClick={toggleOverlay}
                           data-help-key="header_settings_overlay"
                           aria-pressed={colorOverlay !== 'none'}
-                          className={`p-2 rounded-xl transition-all flex items-center gap-1.5 ${colorOverlay !== 'none' ? 'bg-white text-indigo-900 shadow-sm' : 'allo-expanded-ghost-btn'}`}
+                          className={`p-2 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 ${colorOverlay !== 'none' ? 'bg-white text-indigo-900 shadow-sm' : 'allo-expanded-ghost-btn'}`}
                           title={`${t('settings.overlay')}: ${selectedOverlayLabel}`}
                           aria-label={`${t('a11y.overlay_toggle')}: ${selectedOverlayLabel}`}
                         >
@@ -2049,7 +2049,7 @@ function HeaderBar(props) {
                           data-help-key="header_settings_anim"
                           aria-pressed={disableAnimations}
                           aria-describedby="header-motion-scope"
-                          className={`p-2 rounded-xl transition-all flex items-center gap-1.5 ${disableAnimations ? 'bg-red-700 text-white shadow-sm' : 'allo-expanded-ghost-btn'}`}
+                          className={`p-2 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 ${disableAnimations ? 'bg-red-700 text-white shadow-sm' : 'allo-expanded-ghost-btn'}`}
                           title={disableAnimations ? t('a11y.anim_enable') : t('a11y.anim_disable')}
                           aria-label={t('header.reduce_animations') || 'Reduce animations'}
                         >
@@ -2058,12 +2058,12 @@ function HeaderBar(props) {
                         <span id="header-motion-scope" className="sr-only">{t('header.motion_scope') || 'Your device’s reduced-motion preference also applies.'}</span>
                     </div>
                     <div className="allo-expanded-utility-right">
-                    <div id="tour-header-tools" className={`relative z-40 flex items-center gap-1.5 rounded-xl transition-all allo-expanded-subbar ${theme === 'contrast' ? 'border border-yellow-400 bg-black p-1' : ''}`}>
+                    <div id="tour-header-tools" className={`relative z-40 flex items-center gap-1.5 rounded-xl transition-all motion-reduce:transition-none allo-expanded-subbar ${theme === 'contrast' ? 'border border-yellow-400 bg-black p-1' : ''}`}>
                         {viewModeAvailable && (
                             <button type="button"
                               onClick={toggleViewMode}
                               data-help-key={isTeacherMode ? "header_view_student" : "header_view_teacher"}
-                              className={`px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 ${isTeacherMode ? 'allo-expanded-soft-btn' : 'bg-teal-700 hover:bg-teal-800 text-white shadow-sm border border-teal-400'}`}
+                              className={`px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 ${isTeacherMode ? 'allo-expanded-soft-btn' : 'bg-teal-700 hover:bg-teal-800 text-white shadow-sm border border-teal-400'}`}
                               title={isTeacherMode ? t('header.view_student') : t('header.view_teacher')}
                               aria-label={isTeacherMode ? t('header.view_student') : t('header.view_teacher')}
                             >
@@ -2077,7 +2077,7 @@ function HeaderBar(props) {
                                   onClick={handleSetActiveViewToDashboard}
                                   data-help-key="header_dashboard"
                                   aria-current={activeView === 'dashboard' ? 'page' : undefined}
-                                  className={`px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 ${activeView === 'dashboard' ? 'bg-white text-indigo-900 shadow-lg' : 'allo-expanded-soft-btn'}`}
+                                  className={`px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 ${activeView === 'dashboard' ? 'bg-white text-indigo-900 shadow-lg' : 'allo-expanded-soft-btn'}`}
                                   title={dashboardNavLabel}
                                   aria-label={dashboardNavLabel}
                                 >
@@ -2088,7 +2088,7 @@ function HeaderBar(props) {
                                     <button type="button"
                                         onClick={() => { try { window.dispatchEvent(new window.CustomEvent('alloflow:open-command-palette')); } catch (_) {} }}
                                         data-help-key="header_student_actions"
-                                        className="px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 bg-teal-700 hover:bg-teal-800 text-white shadow-sm"
+                                        className="px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 bg-teal-700 hover:bg-teal-800 text-white shadow-sm"
                                         title={t('student.actions') || 'Student actions'}
                                         aria-label={t('student.actions') || 'Open student actions'}
                                     >
@@ -2101,7 +2101,7 @@ function HeaderBar(props) {
                                         onClick={() => handleRestoreView(latestLessonPlan)}
                                         data-help-key="header_jump_lesson"
                                         aria-current={generatedContent?.id === latestLessonPlan.id ? 'page' : undefined}
-                                        className={`px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 ${generatedContent?.id === latestLessonPlan.id ? 'bg-cyan-100 text-cyan-800 shadow-lg ring-2 ring-cyan-500' : 'allo-expanded-soft-btn'}`}
+                                        className={`px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 ${generatedContent?.id === latestLessonPlan.id ? 'bg-cyan-100 text-cyan-800 shadow-lg ring-2 ring-cyan-500' : 'allo-expanded-soft-btn'}`}
                                         title={t('header.jump_to_lesson')}
                                         aria-label={t('header.jump_to_lesson')}
                                     >
@@ -2112,7 +2112,7 @@ function HeaderBar(props) {
                                     <button type="button"
                                         onClick={() => setShowNotebook(true)}
                                         data-help-key="header_open_notebook"
-                                        className="px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 allo-expanded-soft-btn"
+                                        className="px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 allo-expanded-soft-btn"
                                         title={`${notebookLabel} (${notebookEntryCount})`}
                                         aria-label={`${notebookLabel} (${notebookEntryCount})`}
                                     >
@@ -2124,12 +2124,12 @@ function HeaderBar(props) {
                         )}
                     </div>
                     <div className="allo-expanded-divider hidden sm:block" aria-hidden="true"></div>
-                    <div id="tour-header-utils" className={`relative z-[100] w-full sm:w-auto flex flex-wrap items-center justify-start sm:justify-end gap-1 rounded-xl transition-all allo-expanded-subbar ${theme === 'contrast' ? 'border border-yellow-400 bg-black p-1' : ''}`}>
+                    <div id="tour-header-utils" className={`relative z-[100] w-full sm:w-auto flex flex-wrap items-center justify-start sm:justify-end gap-1 rounded-xl transition-all motion-reduce:transition-none allo-expanded-subbar ${theme === 'contrast' ? 'border border-yellow-400 bg-black p-1' : ''}`}>
                         {!isTeacherMode && !hardAiBlocked && win?.__alloStudentAiSetupAllowed && (
                         <button type='button'
                           onClick={() => setShowAIBackendModal(true)}
                           data-help-key='header_student_ai_setup'
-                          className={`px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 font-semibold text-xs border ${win?.__alloStudentAiConfigured ? 'bg-emerald-700 text-white border-emerald-300' : 'bg-amber-100 text-amber-950 border-amber-300 hover:bg-amber-50'}`}
+                          className={`px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 font-semibold text-xs border ${win?.__alloStudentAiConfigured ? 'bg-emerald-700 text-white border-emerald-300' : 'bg-amber-100 text-amber-950 border-amber-300 hover:bg-amber-50'}`}
                           title={win?.__alloStudentAiConfigured ? personalAIConnectedLabel : personalAIConnectLabel}
                           aria-label={win?.__alloStudentAiConfigured ? personalAIConnectedLabel : personalAIConnectLabel}
                         >
@@ -2141,7 +2141,7 @@ function HeaderBar(props) {
                         <button type='button'
                           onClick={() => { if (typeof win?.__alloDisconnectStudentAi === 'function') win.__alloDisconnectStudentAi(); }}
                           data-help-key='header_student_ai_disconnect'
-                          className='px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 font-semibold text-xs border bg-slate-900/40 text-white border-white/30 hover:bg-rose-700'
+                          className='px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 font-semibold text-xs border bg-slate-900/40 text-white border-white/30 hover:bg-rose-700'
                           title={personalAIDisconnectDetail}
                           aria-label={personalAIDisconnectLabel}
                         >
@@ -2153,7 +2153,7 @@ function HeaderBar(props) {
                             onClick={handleToggleIsBotVisible}
                             data-help-key="header_bot_toggle"
                             aria-pressed={isBotVisible}
-                            className={`p-2 rounded-xl transition-colors ${isBotVisible ? 'bg-indigo-600 text-white shadow-md' : 'allo-expanded-ghost-btn'}`}
+                            className={`p-2 rounded-xl transition-colors motion-reduce:transition-none ${isBotVisible ? 'bg-indigo-600 text-white shadow-md' : 'allo-expanded-ghost-btn'}`}
                             title={isBotVisible ? t('toolbar.hide_bot') : t('toolbar.show_bot')}
                             aria-label={isBotVisible ? t('toolbar.hide_bot') : t('toolbar.show_bot')}
                         >
@@ -2170,7 +2170,7 @@ function HeaderBar(props) {
                             aria-pressed={(!helpMenuAvailable || isHelpMode) ? isHelpMode : undefined}
                             aria-haspopup={(helpMenuAvailable && !isHelpMode) ? 'true' : undefined}
                             aria-expanded={(helpMenuAvailable && !isHelpMode) ? showHelpMenu : undefined}
-                            className={`relative p-2 rounded-xl transition-colors ${isHelpMode ? 'bg-yellow-400 text-slate-900 shadow-md' : 'allo-expanded-ghost-btn'}`}
+                            className={`relative p-2 rounded-xl transition-colors motion-reduce:transition-none ${isHelpMode ? 'bg-yellow-400 text-slate-900 shadow-md' : 'allo-expanded-ghost-btn'}`}
                             title={helpButtonLabel}
                             aria-label={helpButtonLabel}
                         >
@@ -2195,7 +2195,7 @@ function HeaderBar(props) {
                                 onClick={handleCloudToggleClick}
                                 data-help-key="header_cloud_sync"
                                 aria-pressed={!!isCloudSyncEnabled}
-                                className={`p-2 rounded-xl transition-colors ${isCloudSyncEnabled ? 'bg-green-700 text-white shadow-sm' : 'allo-expanded-ghost-btn'}`}
+                                className={`p-2 rounded-xl transition-colors motion-reduce:transition-none ${isCloudSyncEnabled ? 'bg-green-700 text-white shadow-sm' : 'allo-expanded-ghost-btn'}`}
                                 title={isCloudSyncEnabled ? t('header.cloud_sync_active') : t('header.cloud_sync_enable')}
                                 aria-label={t('header.cloud_sync_toggle')}
                             >
@@ -2207,7 +2207,7 @@ function HeaderBar(props) {
                             <button type="button"
                               onClick={() => setShowSetupPathMenu(true)}
                               data-help-key="header_rerun_wizard"
-                              className="p-2 rounded-xl allo-expanded-ghost-btn transition-colors"
+                              className="p-2 rounded-xl allo-expanded-ghost-btn transition-colors motion-reduce:transition-none"
                               title={t('toolbar.start_setup') || 'Start & setup'}
                               aria-label={t('toolbar.start_setup_aria') || 'Open Start and setup options'}
                             >
@@ -2219,7 +2219,7 @@ function HeaderBar(props) {
                         <button type="button"
                           onClick={handleSetShowInfoModalToTrue}
                           data-help-key="header_about"
-                          className="p-2 rounded-xl allo-expanded-ghost-btn transition-colors"
+                          className="p-2 rounded-xl allo-expanded-ghost-btn transition-colors motion-reduce:transition-none"
                           title={t('toolbar.about_label')}
                           aria-label={t('toolbar.about_aria')}
                         >
@@ -2229,7 +2229,7 @@ function HeaderBar(props) {
                     </div>
                 </div>
                 <div className="w-full flex flex-wrap items-center gap-2 relative z-10 min-w-0">
-                    <div id="tour-header-actions" className={`w-full sm:w-auto sm:ml-auto flex flex-wrap items-center justify-start sm:justify-end gap-2 p-1.5 rounded-xl backdrop-blur-xl border shadow-inner transition-all allo-expanded-actions ${theme === 'contrast' ? 'border-yellow-400 bg-black' : 'bg-white/10 border-white/20'}`}>
+                    <div id="tour-header-actions" className={`w-full sm:w-auto sm:ml-auto flex flex-wrap items-center justify-start sm:justify-end gap-2 p-1.5 rounded-xl backdrop-blur-xl border shadow-inner transition-all motion-reduce:transition-none allo-expanded-actions ${theme === 'contrast' ? 'border-yellow-400 bg-black' : 'bg-white/10 border-white/20'}`}>
                         <div className="w-full sm:w-auto allo-expanded-lang-wrap px-0.5">
                             <span className="allo-expanded-lang-label hidden md:block leading-tight">
                                 {t('header.app_language')}
@@ -2316,7 +2316,7 @@ function HeaderBar(props) {
                         <button type="button"
                           onClick={() => setShowAIBackendModal(true)}
                           data-help-key="header_ai_backend"
-                          className={`px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 font-semibold text-xs ${
+                          className={`px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 font-semibold text-xs ${
                             (() => { try { return JSON.parse(localStorage.getItem('alloflow_ai_config') || '{}').backend && JSON.parse(localStorage.getItem('alloflow_ai_config') || '{}').backend !== 'gemini'; } catch { return false; } })()
                               ? 'bg-violet-600 text-white shadow-lg shadow-violet-500/50'
                               : 'allo-expanded-soft-btn'
@@ -2394,7 +2394,7 @@ function HeaderBar(props) {
                                 <button type="button"
                                     aria-label={activeSessionCode ? (t('header.live_session_code', { code: activeSessionCode }) || `Live: ${activeSessionCode}`) : (t('session.start') || 'Start session')}
                                     onClick={() => activeSessionCode ? setShowSessionModal(true) : startClassSession()}
-                                    className={`px-3 py-1.5 rounded-xl font-bold shadow-sm flex items-center gap-2 transition-colors text-xs border ${activeSessionCode ? 'allo-expanded-live-active animate-pulse motion-reduce:animate-none' : 'allo-expanded-live-idle'}`}
+                                    className={`px-3 py-1.5 rounded-xl font-bold shadow-sm flex items-center gap-2 transition-colors motion-reduce:transition-none text-xs border ${activeSessionCode ? 'allo-expanded-live-active animate-pulse motion-reduce:animate-none' : 'allo-expanded-live-idle'}`}
                                     data-help-key="header_session_start"
                                     title={t('session.start_tooltip')}
                                 >
@@ -2406,7 +2406,7 @@ function HeaderBar(props) {
                             ) : (
                                 <div className="flex items-center">
                                     {activeSessionCode ? (
-                                        <div className={`flex items-center gap-2 text-white px-3 py-1.5 rounded-lg text-xs font-bold border shadow-sm transition-colors ${sessionData ? 'bg-green-700 border-green-600' : 'bg-yellow-700 border-yellow-400'}`}>
+                                        <div className={`flex items-center gap-2 text-white px-3 py-1.5 rounded-lg text-xs font-bold border shadow-sm transition-colors motion-reduce:transition-none ${sessionData ? 'bg-green-700 border-green-600' : 'bg-yellow-700 border-yellow-400'}`}>
                                             {sessionData ? <Wifi size={14} className="animate-pulse motion-reduce:animate-none" aria-hidden="true"/> : <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true"/>}
                                             <span>{sessionData ? (t('header.synced_session_code', { code: activeSessionCode }) || `Synced: ${activeSessionCode}`) : (t('header.connecting_session_code', { code: activeSessionCode }) || `Connecting: ${activeSessionCode}`)}</span>
                                             <button type="button"
@@ -2437,7 +2437,7 @@ function HeaderBar(props) {
                                             <button type="button"
                                                 ref={_joinTriggerRef}
                                                 onClick={handleToggleIsJoinPopoverOpen}
-                                                className="bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg font-bold shadow-sm flex items-center gap-2 transition-colors text-xs border border-white/10 hover:border-white/30"
+                                                className="bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg font-bold shadow-sm flex items-center gap-2 transition-colors motion-reduce:transition-none text-xs border border-white/10 hover:border-white/30"
                                                 data-help-key="header_session_join"
                                                 title={t('session.join_tooltip')}
                                                 aria-haspopup="dialog"
@@ -2492,7 +2492,7 @@ function HeaderBar(props) {
                                                                     data-header-join-submit
                                                                     disabled={String(joinCodeInput || '').replace(/[^A-Z0-9]/gi, '').length !== 5}
                                                                     onClick={() => joinClassSession(joinCodeInput)}
-                                                                    className="min-w-11 min-h-11 inline-flex items-center justify-center bg-indigo-600 text-white p-2 rounded hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                                                    className="min-w-11 min-h-11 inline-flex items-center justify-center bg-indigo-600 text-white p-2 rounded hover:bg-indigo-700 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed"
                                                                 >
                                                                     <ArrowRight size={16}/>
                                                                 </button>
@@ -2538,7 +2538,7 @@ function HeaderBar(props) {
                 <button
                   type="button"
                   onClick={() => setShowSetupPathMenu(false)}
-                  className="min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                  className="min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
                   aria-label={t('common.close') || 'Close'}
                 >
                   <span aria-hidden="true">✕</span>
@@ -2549,7 +2549,7 @@ function HeaderBar(props) {
                   type="button"
                   onClick={returnToStartFromHeader}
                   data-help-key="header_return_to_start"
-                  className="w-full text-start rounded-xl border border-sky-300/30 bg-sky-500/15 hover:bg-sky-500/25 px-4 py-3 transition-colors"
+                  className="w-full text-start rounded-xl border border-sky-300/30 bg-sky-500/15 hover:bg-sky-500/25 px-4 py-3 transition-colors motion-reduce:transition-none"
                 >
                   <span className="flex items-center gap-2 text-sm font-black"><Layout size={16} />{t('toolbar.back_to_start') || 'Back to Start'}</span>
                   <span className="block text-xs text-sky-100 mt-1 leading-relaxed">{t('toolbar.back_to_start_desc') || 'Choose another pathway from the Start page. Your current workspace stays saved.'}</span>
@@ -2558,7 +2558,7 @@ function HeaderBar(props) {
                   type="button"
                   onClick={openQuickStartSetup}
                   data-help-key="header_quickstart_setup"
-                  className="w-full text-start rounded-xl border border-indigo-300/30 bg-indigo-500/15 hover:bg-indigo-500/25 px-4 py-3 transition-colors"
+                  className="w-full text-start rounded-xl border border-indigo-300/30 bg-indigo-500/15 hover:bg-indigo-500/25 px-4 py-3 transition-colors motion-reduce:transition-none"
                 >
                   <span className="flex items-center gap-2 text-sm font-black"><Sparkles size={16} />{t('toolbar.rerun_wizard') || 'Re-run Setup Wizard'}</span>
                   <span className="block text-xs text-indigo-100 mt-1 leading-relaxed">{t('toolbar.quickstart_setup_desc') || 'Set grade, source material, standards, languages, and personalization.'}</span>
@@ -2569,7 +2569,7 @@ function HeaderBar(props) {
                   type="button"
                   onClick={startGuidedModeFromHeader}
                   data-help-key="header_guided_mode_start"
-                  className="w-full text-start rounded-xl border border-emerald-300/30 bg-emerald-500/15 hover:bg-emerald-500/25 px-4 py-3 transition-colors"
+                  className="w-full text-start rounded-xl border border-emerald-300/30 bg-emerald-500/15 hover:bg-emerald-500/25 px-4 py-3 transition-colors motion-reduce:transition-none"
                 >
                   <span className="flex items-center gap-2 text-sm font-black"><MapIcon size={16} />{_guidedHasProgress ? (t('toolbar.guided_mode_resume') || 'Resume Guided Mode') : (t('launch_pad.guided_title') || 'Guided Mode')}</span>
                   <span className="block text-xs text-emerald-100 mt-1 leading-relaxed">{_guidedHasProgress ? (t('toolbar.guided_mode_resume_desc') || 'Continue your lesson from your saved step.') : (t('toolbar.guided_mode_setup_desc') || 'Highlight one tool at a time and build a resource pack with prompts, examples, and progress checks.')}</span>
@@ -2578,7 +2578,7 @@ function HeaderBar(props) {
                   <button
                     type="button"
                     onClick={restartGuidedModeFromHeader}
-                    className="w-full text-start rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 px-4 py-2 transition-colors"
+                    className="w-full text-start rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 px-4 py-2 transition-colors motion-reduce:transition-none"
                   >
                     <span className="text-xs font-bold text-slate-200">{t('toolbar.guided_mode_start_over') || 'Restart Guided Mode from step 1'}</span>
                   </button>
@@ -2607,7 +2607,7 @@ function HeaderBar(props) {
                                                     value={selectedFont}
                                                     onChange={(e) => setSelectedFont(e.target.value)}
                                                     data-help-key="header_settings_text_font"
-                                                    className={`w-full text-sm p-2.5 rounded-lg border ${_skin.field} focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all`}
+                                                    className={`w-full text-sm p-2.5 rounded-lg border ${_skin.field} focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all motion-reduce:transition-none`}
                                                 >
                                                     {FONT_OPTIONS.map((font) => (
                                                         <option key={font.id} value={font.id}>{font.label}</option>
@@ -2622,7 +2622,7 @@ function HeaderBar(props) {
                                                 data-help-key="header_settings_text_bionic"
                                                 aria-pressed={focusMode}
                                                 aria-describedby="header-reading-aids-scope"
-                                                className={`w-full flex items-center justify-between p-2.5 rounded-lg border-2 transition-all group ${focusMode ? _skin.accent : `${_skin.surface} border-transparent hover:border-slate-300`}`}
+                                                className={`w-full flex items-center justify-between p-2.5 rounded-lg border-2 transition-all motion-reduce:transition-none group ${focusMode ? _skin.accent : `${_skin.surface} border-transparent hover:border-slate-300`}`}
                                             >
                                                 <div className="flex items-center gap-3">
                                                     <div className={`p-1.5 rounded-md ${focusMode ? 'bg-indigo-600 text-white' : _skin.chip}`}>
@@ -2633,8 +2633,8 @@ function HeaderBar(props) {
                                                         <span className="block text-xs">{t('settings.text.bionic_sub')}</span>
                                                     </div>
                                                 </div>
-                                                <div className={`shrink-0 w-10 h-5 rounded-full relative transition-colors ${focusMode ? 'bg-indigo-500' : theme === 'contrast' ? 'bg-yellow-400' : 'bg-slate-500'}`}>
-                                                    <div className={`absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all duration-300 ${focusMode ? 'left-6' : 'left-1'}`}></div>
+                                                <div className={`shrink-0 w-10 h-5 rounded-full relative transition-colors motion-reduce:transition-none ${focusMode ? 'bg-indigo-500' : theme === 'contrast' ? 'bg-yellow-400' : 'bg-slate-500'}`}>
+                                                    <div className={`absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all motion-reduce:transition-none duration-300 ${focusMode ? 'left-6' : 'left-1'}`}></div>
                                                 </div>
                                             </button>
                                             <button type="button"
@@ -2642,7 +2642,7 @@ function HeaderBar(props) {
                                                 data-help-key="header_settings_text_syllables"
                                                 aria-pressed={syllablesOn}
                                                 aria-describedby="header-reading-aids-scope"
-                                                className={`w-full flex items-center justify-between p-2.5 rounded-lg border-2 transition-all group ${syllablesOn ? _skin.accent : `${_skin.surface} border-transparent hover:border-slate-300`}`}
+                                                className={`w-full flex items-center justify-between p-2.5 rounded-lg border-2 transition-all motion-reduce:transition-none group ${syllablesOn ? _skin.accent : `${_skin.surface} border-transparent hover:border-slate-300`}`}
                                             >
                                                 <div className="flex items-center gap-3">
                                                     <div className={`p-1.5 rounded-md min-w-[28px] text-center ${syllablesOn ? 'bg-indigo-600 text-white' : _skin.chip}`}>
@@ -2653,13 +2653,13 @@ function HeaderBar(props) {
                                                         <span className="block text-xs">{t('settings.text.syllables_sub') || 'Splits multi-syllable words offline (no AI needed)'}</span>
                                                     </div>
                                                 </div>
-                                                <div className={`shrink-0 w-10 h-5 rounded-full relative transition-colors ${syllablesOn ? 'bg-indigo-500' : theme === 'contrast' ? 'bg-yellow-400' : 'bg-slate-500'}`}>
-                                                    <div className={`absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all duration-300 ${syllablesOn ? 'left-6' : 'left-1'}`}></div>
+                                                <div className={`shrink-0 w-10 h-5 rounded-full relative transition-colors motion-reduce:transition-none ${syllablesOn ? 'bg-indigo-500' : theme === 'contrast' ? 'bg-yellow-400' : 'bg-slate-500'}`}>
+                                                    <div className={`absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all motion-reduce:transition-none duration-300 ${syllablesOn ? 'left-6' : 'left-1'}`}></div>
                                                 </div>
                                             </button>
                                             <div
                                                 data-help-key="header_settings_text_ruler"
-                                                className={`w-full rounded-lg border-2 p-2.5 space-y-2 transition-all ${readingRulerOn ? _skin.accent : `${_skin.surface} border-transparent`}`}
+                                                className={`w-full rounded-lg border-2 p-2.5 space-y-2 transition-all motion-reduce:transition-none ${readingRulerOn ? _skin.accent : `${_skin.surface} border-transparent`}`}
                                             >
                                                 <div className="flex items-center gap-3">
                                                     <div className={`p-1.5 rounded-md min-w-[28px] text-center ${readingRulerOn ? 'bg-indigo-600 text-white' : _skin.chip}`}>
@@ -2684,7 +2684,7 @@ function HeaderBar(props) {
                                                                 type="button"
                                                                 onClick={() => handleSelectHeaderRuler(n)}
                                                                 aria-pressed={active}
-                                                                className={`min-h-8 px-1.5 py-1 rounded-md text-xs font-bold border transition-colors ${active ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : `${_skin.ghost} border-slate-200/70`}`}
+                                                                className={`min-h-8 px-1.5 py-1 rounded-md text-xs font-bold border transition-colors motion-reduce:transition-none ${active ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : `${_skin.ghost} border-slate-200/70`}`}
                                                             >
                                                                 {lbl}
                                                             </button>
@@ -2701,14 +2701,14 @@ function HeaderBar(props) {
                                                     <span className={`text-xs font-mono ${_skin.chip} px-1.5 py-0.5 rounded`}>{baseFontSize}px</span>
                                                 </div>
                                             <div className="flex items-center gap-3" data-help-key="header_settings_text_size">
-                                                    <button type="button" aria-label={t('settings.text.decrease_size') || 'Decrease text size'} onClick={() => setSliderFontSize(Math.max(10, baseFontSize - 1))} className={`p-2.5 rounded-lg transition-colors ${_skin.ghost}`}><Minimize size={16} aria-hidden="true"/></button>
+                                                    <button type="button" aria-label={t('settings.text.decrease_size') || 'Decrease text size'} onClick={() => setSliderFontSize(Math.max(10, baseFontSize - 1))} className={`p-2.5 rounded-lg transition-colors motion-reduce:transition-none ${_skin.ghost}`}><Minimize size={16} aria-hidden="true"/></button>
                                                     <input id="header-text-font-size"
                                                         type="range" min="10" max="48" step="1"
                                                         value={sliderFontSize}
                                                         onChange={(e) => setSliderFontSize(parseInt(e.target.value))}
                                                         className="flex-grow h-1.5 bg-indigo-100 rounded-lg appearance-none cursor-pointer accent-indigo-600"
                                                     />
-                                                    <button type="button" aria-label={t('settings.text.increase_size') || 'Increase text size'} onClick={() => setSliderFontSize(Math.min(48, baseFontSize + 1))} className={`p-2.5 rounded-lg transition-colors ${_skin.ghost}`}><Maximize size={16} aria-hidden="true"/></button>
+                                                    <button type="button" aria-label={t('settings.text.increase_size') || 'Increase text size'} onClick={() => setSliderFontSize(Math.min(48, baseFontSize + 1))} className={`p-2.5 rounded-lg transition-colors motion-reduce:transition-none ${_skin.ghost}`}><Maximize size={16} aria-hidden="true"/></button>
                                                 </div>
                                             </div>
                                             <div className={`border-t ${_skin.divider} pt-3 mt-3`}>
@@ -2767,7 +2767,7 @@ function HeaderBar(props) {
                                                             onClick={() => setReadingTheme(th.id)}
                                                             onKeyDown={(event) => handleReadingThemeKeyDown(event, th.id)}
                                                             title={th.label}
-                                                            className={`allo-reading-theme-swatch flex flex-col items-center gap-0.5 p-1.5 rounded-lg transition-all border-2 cursor-pointer ${isActive ? 'scale-105' : 'hover:scale-105'}`}
+                                                            className={`allo-reading-theme-swatch flex flex-col items-center gap-0.5 p-1.5 rounded-lg transition-all motion-reduce:transition-none border-2 cursor-pointer ${isActive ? 'scale-105' : 'hover:scale-105'}`}
                                                             style={{
                                                                 '--allo-reading-swatch-bg': th.bg,
                                                                 '--allo-reading-swatch-fg': th.fg,
@@ -2824,14 +2824,14 @@ function HeaderBar(props) {
                                                     aria-checked={singleKeyShortcuts}
                                                     aria-describedby="header-single-key-shortcuts-desc"
                                                     data-single-key-shortcuts-toggle="true"
-                                                    className={`w-full flex items-center justify-between gap-3 p-3 rounded-lg border-2 transition-all ${singleKeyShortcuts ? _skin.accent : `${_skin.surface} border-transparent hover:border-slate-300`}`}
+                                                    className={`w-full flex items-center justify-between gap-3 p-3 rounded-lg border-2 transition-all motion-reduce:transition-none ${singleKeyShortcuts ? _skin.accent : `${_skin.surface} border-transparent hover:border-slate-300`}`}
                                                 >
                                                     <span className="text-left">
                                                         <span className="block text-xs font-bold">{t('settings.text.single_key_shortcuts') || 'Single-key shortcuts'}</span>
                                                         <span id="header-single-key-shortcuts-desc" className="block text-xs mt-0.5">{t('settings.text.single_key_shortcuts_sub') || 'Press ? to turn Help Mode on or off. Turn this off if you use speech input or often press keys by accident. The Help Mode button in the toolbar still works.'}</span>
                                                     </span>
-                                                    <span aria-hidden="true" className={`shrink-0 w-10 h-5 rounded-full relative transition-colors ${singleKeyShortcuts ? 'bg-indigo-500' : theme === 'contrast' ? 'bg-yellow-400' : 'bg-slate-500'}`}>
-                                                        <span className={`absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all duration-300 ${singleKeyShortcuts ? 'left-6' : 'left-1'}`}></span>
+                                                    <span aria-hidden="true" className={`shrink-0 w-10 h-5 rounded-full relative transition-colors motion-reduce:transition-none ${singleKeyShortcuts ? 'bg-indigo-500' : theme === 'contrast' ? 'bg-yellow-400' : 'bg-slate-500'}`}>
+                                                        <span className={`absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all motion-reduce:transition-none duration-300 ${singleKeyShortcuts ? 'left-6' : 'left-1'}`}></span>
                                                     </span>
                                                 </button>
                                             </div>
@@ -3030,7 +3030,7 @@ function HeaderBar(props) {
                                                         </div>
                                                         {piperDownloadingLang === activeNonEnLangCode && (
                                                             <div role="progressbar" aria-label={t('header.piper_downloading_aria', { lang: leveledTextLanguage }) || `Downloading offline ${leveledTextLanguage} voice`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={piperDownloadPct} className="mt-1.5 h-1.5 w-full rounded-full overflow-hidden bg-slate-200 dark:bg-slate-700">
-                                                                <div className="h-full bg-indigo-600 transition-all duration-200" style={{ width: `${Math.max(5, piperDownloadPct)}%` }} />
+                                                                <div className="h-full bg-indigo-600 transition-all motion-reduce:transition-none duration-200" style={{ width: `${Math.max(5, piperDownloadPct)}%` }} />
                                                             </div>
                                                         )}
                                                         {piperSupportsActiveLang && !piperActiveLangReady && piperDownloadingLang !== activeNonEnLangCode && kokoroCapability.ok && (typeof window !== 'undefined' && (window._piperTTS || typeof window.__loadPiperTTS === 'function')) && (
