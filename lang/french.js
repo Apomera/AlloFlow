@@ -33732,7 +33732,15 @@
       "mixed_recovery": "Rétablissement mitigé",
       "some_wins_some_gaps_real_watershed_wor": "Des réussites, des lacunes. Le vrai travail de bassin versant est rarement uniforme ; certaines parties se sont améliorées tandis que d'autres ont stagné.",
       "slipping_watershed": "Bassin versant en déclin",
-      "average_quality_is_low_and_few_compone": "La qualité moyenne est faible et peu de composantes ont atteint les seuils de rétablissement. C'est ainsi que les bassins versants se dégradent en silence quand la gestion ne peut pas suivre les pressions."
+      "average_quality_is_low_and_few_compone": "La qualité moyenne est faible et peu de composantes ont atteint les seuils de rétablissement. C'est ainsi que les bassins versants se dégradent en silence quand la gestion ne peut pas suivre les pressions.",
+      "steward_decision_after_actions": "Après vos actions",
+      "steward_decision_begin_year": "Commencez une année de campagne pour utiliser cette action.",
+      "steward_decision_choose_component": "Choisissez une composante admissible du bassin versant.",
+      "steward_decision_connected": "Effets reliés du bassin versant",
+      "steward_decision_difficulty": "Ajustement de difficulté",
+      "steward_decision_event": "Événement annuel",
+      "steward_decision_insufficient": "Pas assez d'heures d'intendance restantes.",
+      "steward_decision_routine": "Évolution annuelle courante"
     },
     "optics": {
       "optics_lab": "Labo d'Optique"

@@ -31785,7 +31785,15 @@
       "mixed_recovery": "Recuperação mista",
       "some_wins_some_gaps_real_watershed_wor": "Alguns ganhos, algumas lacunas. O trabalho real de bacia raramente é uniforme; algumas partes melhoraram enquanto outras estagnaram.",
       "slipping_watershed": "Bacia em declínio",
-      "average_quality_is_low_and_few_compone": "A qualidade média é baixa e poucos componentes atingiram os limiares de recuperação. É assim que as bacias se degradam silenciosamente quando a gestão não consegue acompanhar as pressões."
+      "average_quality_is_low_and_few_compone": "A qualidade média é baixa e poucos componentes atingiram os limiares de recuperação. É assim que as bacias se degradam silenciosamente quando a gestão não consegue acompanhar as pressões.",
+      "steward_decision_after_actions": "Após suas ações",
+      "steward_decision_begin_year": "Inicie um ano da campanha para usar esta ação.",
+      "steward_decision_choose_component": "Escolha um componente elegível da bacia.",
+      "steward_decision_connected": "Efeitos conectados da bacia",
+      "steward_decision_difficulty": "Ajuste de dificuldade",
+      "steward_decision_event": "Evento anual",
+      "steward_decision_insufficient": "Horas de manejo insuficientes restantes.",
+      "steward_decision_routine": "Mudança anual de rotina"
     },
     "optics": {
       "optics_lab": "Laboratório de Óptica"

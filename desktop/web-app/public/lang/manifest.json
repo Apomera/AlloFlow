@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-11-26T23:33:24.657Z",
+  "generated": "2026-11-27T18:21:39.101Z",
   "count": 63,
   "total_keys_expected": 9307,
   "stemShards": 3,
@@ -29,11 +29,11 @@
       "slug": "arabic",
       "display": "Arabic",
       "endonym": "العربية",
-      "keys": 136977,
-      "bytes": 5074982,
-      "updated": "2026-11-26",
+      "keys": 149887,
+      "bytes": 5075683,
+      "updated": "2026-11-27",
       "stemShards": 3,
-      "stemBytes": 9300752
+      "stemBytes": 10672217
     },
     {
       "slug": "bengali",
@@ -79,11 +79,11 @@
       "slug": "chinese_simplified",
       "display": "Chinese (Simplified)",
       "endonym": "简体中文",
-      "keys": 129464,
-      "bytes": 3695885,
-      "updated": "2026-11-26",
+      "keys": 142374,
+      "bytes": 3695370,
+      "updated": "2026-11-27",
       "stemShards": 3,
-      "stemBytes": 7391234
+      "stemBytes": 8370566
     },
     {
       "slug": "chinese_traditional",
@@ -139,11 +139,11 @@
       "slug": "french",
       "display": "French",
       "endonym": "Français",
-      "keys": 141144,
-      "bytes": 4721360,
-      "updated": "2026-11-26",
+      "keys": 167906,
+      "bytes": 4721968,
+      "updated": "2026-11-27",
       "stemShards": 3,
-      "stemBytes": 8624414
+      "stemBytes": 11208642
     },
     {
       "slug": "french_canadian",
@@ -189,11 +189,11 @@
       "slug": "haitian_creole",
       "display": "Haitian Creole",
       "endonym": "Kreyòl Ayisyen",
-      "keys": 133157,
-      "bytes": 4102110,
-      "updated": "2026-11-26",
+      "keys": 159304,
+      "bytes": 4102830,
+      "updated": "2026-11-27",
       "stemShards": 3,
-      "stemBytes": 7343993
+      "stemBytes": 9404048
     },
     {
       "slug": "hausa",
@@ -449,11 +449,11 @@
       "slug": "portuguese_brazil",
       "display": "Portuguese (Brazil)",
       "endonym": "Português (Brasil)",
-      "keys": 133796,
-      "bytes": 4497549,
-      "updated": "2026-11-26",
+      "keys": 159943,
+      "bytes": 4498110,
+      "updated": "2026-11-27",
       "stemShards": 3,
-      "stemBytes": 7642557
+      "stemBytes": 10019398
     },
     {
       "slug": "portuguese_portugal",
@@ -489,21 +489,21 @@
       "slug": "russian",
       "display": "Russian",
       "endonym": "Русский",
-      "keys": 127700,
-      "bytes": 5888141,
-      "updated": "2026-11-26",
+      "keys": 140610,
+      "bytes": 5888909,
+      "updated": "2026-11-27",
       "stemShards": 3,
-      "stemBytes": 8365067
+      "stemBytes": 9993403
     },
     {
       "slug": "somali",
       "display": "Somali",
       "endonym": "Soomaali",
-      "keys": 137023,
-      "bytes": 4224639,
-      "updated": "2026-11-26",
+      "keys": 149933,
+      "bytes": 4229144,
+      "updated": "2026-11-27",
       "stemShards": 3,
-      "stemBytes": 8591782
+      "stemBytes": 9741115
     },
     {
       "slug": "spanish_castilian",
@@ -519,11 +519,11 @@
       "slug": "spanish_latin_america",
       "display": "Spanish (Latin America)",
       "endonym": "Español (Latinoamérica)",
-      "keys": 145588,
-      "bytes": 4584380,
-      "updated": "2026-11-26",
+      "keys": 171611,
+      "bytes": 4584953,
+      "updated": "2026-11-27",
       "stemShards": 3,
-      "stemBytes": 8840923
+      "stemBytes": 11246999
     },
     {
       "slug": "swahili",
@@ -619,11 +619,11 @@
       "slug": "vietnamese",
       "display": "Vietnamese",
       "endonym": "Tiếng Việt",
-      "keys": 128532,
-      "bytes": 4751717,
-      "updated": "2026-11-26",
+      "keys": 141442,
+      "bytes": 4757507,
+      "updated": "2026-11-27",
       "stemShards": 3,
-      "stemBytes": 7794916
+      "stemBytes": 9052069
     },
     {
       "slug": "yoruba",

@@ -28693,7 +28693,15 @@
       "mixed_recovery": "تعافٍ مختلط",
       "some_wins_some_gaps_real_watershed_wor": "بعض المكاسب، بعض الفجوات. العمل الحقيقي للمستجمع نادرًا ما يكون موحدًا؛ تحسنت بعض الأجزاء بينما تعثرت أخرى.",
       "slipping_watershed": "مستجمع مياه متراجع",
-      "average_quality_is_low_and_few_compone": "متوسط الجودة منخفض وقليل من المكونات بلغ عتبات التعافي. هكذا تتدهور المستجمعات بصمت عندما لا تستطيع الإدارة مواكبة الضغوط."
+      "average_quality_is_low_and_few_compone": "متوسط الجودة منخفض وقليل من المكونات بلغ عتبات التعافي. هكذا تتدهور المستجمعات بصمت عندما لا تستطيع الإدارة مواكبة الضغوط.",
+      "steward_decision_after_actions": "بعد إجراءاتك",
+      "steward_decision_begin_year": "ابدأ سنة في الحملة لاستخدام هذا الإجراء.",
+      "steward_decision_choose_component": "اختر مكوناً مؤهلاً من الحوض المائي.",
+      "steward_decision_connected": "التأثيرات المترابطة للحوض المائي",
+      "steward_decision_difficulty": "تعديل الصعوبة",
+      "steward_decision_event": "الحدث السنوي",
+      "steward_decision_insufficient": "لا توجد ساعات رعاية متبقية كافية.",
+      "steward_decision_routine": "التغير السنوي الروتيني"
     },
     "optics": {
       "optics_lab": "مختبر البصريات"

@@ -28383,7 +28383,15 @@
       "mixed_recovery": "Recuperación mixta",
       "some_wins_some_gaps_real_watershed_wor": "Algunos logros, algunas carencias. El trabajo real de cuenca rara vez es uniforme; algunas partes mejoraron mientras otras se estancaron.",
       "slipping_watershed": "Cuenca en declive",
-      "average_quality_is_low_and_few_compone": "La calidad promedio es baja y pocos componentes alcanzaron los umbrales de recuperación. Así es como las cuencas se degradan silenciosamente cuando la gestión no puede seguir el ritmo de las presiones."
+      "average_quality_is_low_and_few_compone": "La calidad promedio es baja y pocos componentes alcanzaron los umbrales de recuperación. Así es como las cuencas se degradan silenciosamente cuando la gestión no puede seguir el ritmo de las presiones.",
+      "steward_decision_after_actions": "Después de tus acciones",
+      "steward_decision_begin_year": "Comienza un año de campaña para usar esta acción.",
+      "steward_decision_choose_component": "Elige un componente elegible de la cuenca.",
+      "steward_decision_connected": "Efectos conectados de la cuenca",
+      "steward_decision_difficulty": "Ajuste de dificultad",
+      "steward_decision_event": "Evento anual",
+      "steward_decision_insufficient": "No quedan suficientes horas de gestión.",
+      "steward_decision_routine": "Cambio anual rutinario"
     },
     "optics": {
       "optics_lab": "Laboratorio de Óptica"
