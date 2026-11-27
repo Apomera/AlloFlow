@@ -431,12 +431,12 @@ function LiveSessionDockView(props) { if (props && typeof props.t === 'function'
                 </div>
                 <div style={dockGroupLabel}>{t('live_dock.group_recognize') || 'Recognize'}</div>
                 <div style={{display:'grid',gridTemplateColumns:'1fr auto',gap:6,padding:'0.45rem',background:'#f0fdf4',border:'1px solid #bbf7d0',borderRadius:9}}>
-                  <div style={{gridColumn:'1 / -1',display:'grid',gridTemplateColumns:'1fr auto',gap:6,padding:'0.4rem',borderRadius:7,background:'white',border:'1px solid #86efac'}}>
+                  <div style={{gridColumn:'1 / -1',display:'grid',gridTemplateColumns:havenRecognitionConfig.enabled?'1fr auto':'1fr',gap:6,padding:'0.4rem',borderRadius:7,background:'white',border:'1px solid #86efac'}}>
                     <button type="button" role="switch" aria-checked={havenRecognitionConfig.enabled} disabled={havenConfigBusy || havenRewardBusy} onClick={() => handleUpdateHavenRecognitionConfig({ enabled: !havenRecognitionConfig.enabled })} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,border:'none',background:'transparent',padding:0,color:'#14532d',fontSize:'0.7rem',fontWeight:900,cursor:havenConfigBusy?'wait':'pointer'}}>
                       <span>{havenRecognitionConfig.enabled ? (t('allohaven.recognition_enabled') || 'Recognition enabled') : (t('allohaven.recognition_off') || 'Recognition off')}</span>
                       <span aria-hidden="true" style={{width:30,height:17,borderRadius:999,background:havenRecognitionConfig.enabled?'#16a34a':'#cbd5e1',padding:2,display:'flex',justifyContent:havenRecognitionConfig.enabled?'flex-end':'flex-start'}}><span style={{width:13,height:13,borderRadius:'50%',background:'white',display:'block'}}></span></span>
                     </button>
-                    <label style={{display:'flex',alignItems:'center',gap:4,fontSize:'0.66rem',fontWeight:800,color:'#166534'}}>
+                    <label hidden={!havenRecognitionConfig.enabled} style={{display:havenRecognitionConfig.enabled?'flex':'none',alignItems:'center',gap:4,fontSize:'0.66rem',fontWeight:800,color:'#166534'}}>
                       {t('allohaven.session_cap') || 'Session cap'}
                       <select value={havenRecognitionConfig.perStudentTokenCap} disabled={!havenRecognitionConfig.enabled || havenConfigBusy || havenRewardBusy} onChange={(event) => handleUpdateHavenRecognitionConfig({ perStudentTokenCap: Number(event.target.value) })} aria-label={t('allohaven.token_cap_aria') || 'AlloHaven per-student session token cap'} style={{border:'1px solid #86efac',borderRadius:6,background:'white',color:'#14532d',padding:'0.2rem',fontSize:'0.68rem'}}>
                         {ALLOHAVEN_RECOGNITION_CAPS.map(cap => <option key={cap} value={cap}>{cap}</option>)}
@@ -444,7 +444,7 @@ function LiveSessionDockView(props) { if (props && typeof props.t === 'function'
                     </label>
                     <p style={{gridColumn:'1 / -1',margin:0,fontSize:'0.61rem',lineHeight:1.35,color:'#4d7c0f'}}>{havenRecognitionConfig.enabled ? ((_alloW2T("live_dock.ui.each_student_can_receive_up_to", "Each student can receive up to") + " ") + havenRecognitionConfig.perStudentTokenCap + (" " + _alloW2T("live_dock.ui.tokens_in_this_session", "tokens in this session."))) : _alloW2T("live_dock.ui.opt_in_to_use_recognition_in", "Opt in to use recognition in this session. It remains off by default.")}</p>
                   </div>
-                  <label style={{display:'flex',flexDirection:'column',gap:3,fontSize:'0.68rem',fontWeight:800,color:'#166534'}}>
+                  <label hidden={!havenRecognitionConfig.enabled} style={{display:havenRecognitionConfig.enabled?'flex':'none',flexDirection:'column',gap:3,fontSize:'0.68rem',fontWeight:800,color:'#166534'}}>
                     {t('allohaven.positive_progress') || 'Positive progress'}
                     <select
                       value={havenRewardReasonId}
@@ -458,7 +458,7 @@ function LiveSessionDockView(props) { if (props && typeof props.t === 'function'
                       ))}
                     </select>
                   </label>
-                  <label style={{display:'flex',flexDirection:'column',gap:3,fontSize:'0.68rem',fontWeight:800,color:'#166534'}}>
+                  <label hidden={!havenRecognitionConfig.enabled} style={{display:havenRecognitionConfig.enabled?'flex':'none',flexDirection:'column',gap:3,fontSize:'0.68rem',fontWeight:800,color:'#166534'}}>
                     {t('allohaven.tokens_label') || 'Tokens'}
                     <select
                       value={havenRewardAmount}
@@ -471,14 +471,14 @@ function LiveSessionDockView(props) { if (props && typeof props.t === 'function'
                       <option value={2}>+2</option>
                     </select>
                   </label>
-                  <p style={{gridColumn:'1 / -1',margin:0,fontSize:'0.64rem',lineHeight:1.35,color:'#3f6212'}}>{_alloW2T("live_dock.ui.choose_a_reason_then_use_the", "Choose a reason, then use the leaf button beside a student. Awards are private; no behavior notes are synced.")}</p>
-                  <div style={{gridColumn:'1 / -1',display:'flex',flexWrap:'wrap',gap:5}}>
+                  <p hidden={!havenRecognitionConfig.enabled} style={{display:havenRecognitionConfig.enabled?'block':'none',gridColumn:'1 / -1',margin:0,fontSize:'0.64rem',lineHeight:1.35,color:'#3f6212'}}>{_alloW2T("live_dock.ui.choose_a_reason_then_use_the", "Choose a reason, then use the leaf button beside a student. Awards are private; no behavior notes are synced.")}</p>
+                  <div hidden={!havenRecognitionConfig.enabled} style={{gridColumn:'1 / -1',display:havenRecognitionConfig.enabled?'flex':'none',flexWrap:'wrap',gap:5}}>
                     <button
                       type="button"
                       disabled={!havenRecognitionConfig.enabled || havenConfigBusy || havenRewardBusy || Object.keys(rosterEntries).length === 0}
                       onClick={() => handleRecognizeStudents(Object.keys(rosterEntries), 'students')}
                       aria-label={(_alloW2T("live_dock.ui.recognize_all_connected_students_with", "Recognize all connected students with") + " ") + havenRewardAmount + (" " + _alloW2T("live_dock.ui.allohaven_token", "AlloHaven token")) + (havenRewardAmount === 1 ? '' : 's') + (" " + _alloW2T("live_dock.ui.each", "each"))}
-                      style={{border:'1px solid #15803d',borderRadius:7,background:'#166534',color:'white',padding:'0.3rem 0.48rem',fontSize:'0.68rem',fontWeight:800,cursor:havenRewardBusy?'wait':'pointer',opacity:havenRewardBusy?0.65:1}}
+                      style={{border:'1px solid #15803d',borderRadius:7,background:'#166534',color:'white',padding:'0.3rem 0.48rem',fontSize:'0.68rem',fontWeight:800,cursor:havenRewardBusy?'wait':(!havenRecognitionConfig.enabled||havenConfigBusy||Object.keys(rosterEntries).length===0?'not-allowed':'pointer'),opacity:(!havenRecognitionConfig.enabled||havenConfigBusy||havenRewardBusy||Object.keys(rosterEntries).length===0)?0.55:1}}
                     >
                       {havenRewardBusy ? (t('common.sending') || 'Sending…') : ('🌿 ' + (t('allohaven.recognize_class') || 'Recognize class'))}
                     </button>
@@ -493,7 +493,7 @@ function LiveSessionDockView(props) { if (props && typeof props.t === 'function'
                           disabled={!havenRecognitionConfig.enabled || havenConfigBusy || havenRewardBusy}
                           onClick={() => handleRecognizeStudents(groupUids, 'students in ' + groupLabel)}
                           aria-label={(_alloW2T("live_dock.ui.recognize", "Recognize") + " ") + groupLabel + (" " + _alloW2T("live_dock.ui.group", "group,") + " ") + groupUids.length + (" " + _alloW2T("live_dock.ui.students_with", "students, with") + " ") + havenRewardAmount + (" " + _alloW2T("live_dock.ui.allohaven_token", "AlloHaven token")) + (havenRewardAmount === 1 ? '' : 's') + (" " + _alloW2T("live_dock.ui.each", "each"))}
-                          style={{border:'1px solid #86efac',borderRadius:7,background:'white',color:'#166534',padding:'0.3rem 0.48rem',fontSize:'0.68rem',fontWeight:800,cursor:havenRewardBusy?'wait':'pointer',opacity:havenRewardBusy?0.65:1}}
+                          style={{border:'1px solid #86efac',borderRadius:7,background:'white',color:'#166534',padding:'0.3rem 0.48rem',fontSize:'0.68rem',fontWeight:800,cursor:havenRewardBusy?'wait':(!havenRecognitionConfig.enabled||havenConfigBusy?'not-allowed':'pointer'),opacity:(!havenRecognitionConfig.enabled||havenConfigBusy||havenRewardBusy)?0.55:1}}
                         >
                           {groupLabel + ' (' + groupUids.length + ')'}
                         </button>

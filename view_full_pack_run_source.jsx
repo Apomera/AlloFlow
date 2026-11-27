@@ -97,34 +97,30 @@ function FullPackRunView(props) {
                   <div className="rounded-xl bg-white p-3 text-slate-800">
                   <p className="mb-2 text-xs leading-relaxed text-slate-600">{t('fullpack.options_help') || 'Let AI choose resources for your source, or turn this off to use your current settings.'}</p>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                        <input
-                            data-help-key="fullpack_auto_config"
-                            type="checkbox"
-                            id="autoConfigToggle"
-                            checked={isAutoConfigEnabled}
-                            onChange={(e) => setIsAutoConfigEnabled(e.target.checked)}
-                            className="w-4 h-4 text-indigo-600 rounded cursor-pointer border-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-white focus-visible:ring-indigo-600"
-                        />
-                        <label htmlFor="autoConfigToggle" className="min-h-11 text-xs font-bold uppercase tracking-wider cursor-pointer select-none inline-flex items-center gap-1">
-                            <Sparkles size={10} aria-hidden="true" className="text-yellow-700 fill-current"/> {t('fullpack.auto_configure')}
-                        </label>
-                    </div>
-                    {isAutoConfigEnabled && (
+                    <label data-help-key="fullpack_auto_config" className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
+                        <span className="inline-flex items-center gap-1"><Sparkles size={10} aria-hidden="true" className="text-yellow-700 fill-current"/> {t('fullpack.pack_size') || 'Pack size'}</span>
                         <select aria-label={t('fullpack.pack_size') || 'Pack size'}
                             data-help-key="fullpack_resource_count"
-                            value={resourceCount}
-                            onChange={(e) => setResourceCount(e.target.value)}
-                            className="min-h-11 max-w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 cursor-pointer"
+                            value={isAutoConfigEnabled ? resourceCount : '__current__'}
+                            onChange={(e) => {
+                                if (e.target.value === '__current__') {
+                                    setIsAutoConfigEnabled(false);
+                                } else {
+                                    setIsAutoConfigEnabled(true);
+                                    setResourceCount(e.target.value);
+                                }
+                            }}
+                            className="min-h-11 max-w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold normal-case tracking-normal text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 cursor-pointer"
                             title={t('fullpack.limit_tooltip')}
                         >
+                            <option value="__current__">{t('fullpack.current_settings') || 'Current settings'}</option>
                             <option value="Auto">{t('fullpack.option_auto')}</option>
                             <option value="5">{t('fullpack.option_short')}</option>
                             <option value="8">{t('fullpack.option_standard')}</option>
                             <option value="12">{t('fullpack.option_deep')}</option>
                             <option value="All">{t('fullpack.option_all')}</option>
                         </select>
-                    )}
+                    </label>
                     {isTeacherMode && !isParentMode && rosterKey?.groups && Object.keys(rosterKey.groups).length > 0 && (
                         <select
                             value={fullPackTargetGroup}

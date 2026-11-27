@@ -12750,6 +12750,7 @@ const _downloadBRF = (brf) => {
                       (incl. OpenDyslexic/Lexend/Atkinson — the @font-face
                       plumbing ships with the export). Rides exportConfig so
                       presets save/restore it. */}
+                  <div hidden={usingReadingSettings}>
                   <label className="flex items-center gap-2 text-xs text-slate-700 mb-2">
                     <span className="text-[11px] text-slate-600 shrink-0">{builderText("export_preview.ui.font", "Font:")}</span>
                     <select
@@ -12766,6 +12767,7 @@ const _downloadBRF = (brf) => {
                       ))}
                     </select>
                   </label>
+                  </div>
                   {/* E3. The reader's own font picker inside the exported HTML
                       only ever offered system-stack fonts, on purpose: an export
                       has to keep working with no network. This opt-in adds the
@@ -12784,6 +12786,7 @@ const _downloadBRF = (brf) => {
                     </span>
                   </label>
                   )}
+                  <div hidden={usingReadingSettings}>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[11px] text-slate-600 shrink-0">{builderText("export_preview.ui.size", "Size:")}</span>
                     <input type="range" min={12} max={24} value={exportConfig.fontSize} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, fontSize: parseInt(e.target.value) }))}
@@ -12804,6 +12807,7 @@ const _downloadBRF = (brf) => {
                       disabled={usingReadingSettings}
                       className="flex-1 accent-indigo-600 disabled:opacity-60" data-export-letter-spacing aria-label={builderText("export_preview.ui.document_letter_spacing", "Document letter spacing")} />
                     <span className="text-xs font-mono text-slate-600 w-10">{(Number(exportConfig.letterSpacing) || 0).toFixed(2)}em</span>
+                  </div>
                   </div>
                   <label className="flex items-center gap-2 mt-2 text-[11px] text-slate-700 cursor-pointer" data-export-bionic-toggle>
                     <input type="checkbox" className="accent-indigo-600"
@@ -13293,6 +13297,7 @@ const _downloadBRF = (brf) => {
                 <div>
                   <div className="text-[11px] font-bold text-slate-600 uppercase mb-1.5">{builderText("export_preview.ui.ai_style_studio", "✨ AI Style Studio")}</div>
                   {!epTextAiReady && <p role="status" className="mb-1.5 rounded border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-900">{builderText("export_preview.ui.ai_is_off_connect_an_ai", "AI is off — connect an AI provider in Settings to generate custom styles.")}</p>}
+                  <div hidden={!epTextAiReady}>
                   {/* Quick restyle presets */}
                   <div className="flex flex-wrap gap-1 mb-1.5">
                     {[
@@ -13321,6 +13326,7 @@ const _downloadBRF = (brf) => {
                       disabled={!epTextAiReady || !exportStylePrompt.trim() || isGeneratingStyle}
                       className="px-2 py-1 bg-indigo-100 text-indigo-700 rounded-lg text-[11px] font-bold hover:bg-indigo-200 disabled:opacity-40 disabled:cursor-not-allowed"
                     >{isGeneratingStyle ? '...' : '✨'}</button>
+                  </div>
                   </div>
                   {customExportCSS && <div role="status" aria-live="polite" className="flex items-center gap-2 mt-1">
                     <div className="text-[11px] text-green-700 font-medium">{builderText("export_preview.ui.custom_style_active", "✓ Custom style active")}</div>

@@ -376,7 +376,9 @@ function AssignmentCenterModal({
   })), (activityType === 'availability' || activityType === 'signup') && (() => {
     const acTextAiReady = typeof window !== 'undefined' && !window._alloQrBlocked && !window.__alloStudentAiDisabled && !window.__alloAiSecretsLocked && (typeof window.__alloAiUsable === 'function' ? !!window.__alloAiUsable('text') : typeof window.__alloAiSetupDoorway === 'function' ? !(window.__alloAiSetupDoorway('text', t) && window.__alloAiSetupDoorway('text', t).disabled) : true);
     return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-      className: "mt-3 rounded-lg border border-sky-200 bg-white p-3"
+      className: acTextAiReady ? 'mt-3 rounded-lg border border-sky-200 bg-white p-3' : 'mt-3'
+    }, /*#__PURE__*/React.createElement("div", {
+      hidden: !acTextAiReady
     }, /*#__PURE__*/React.createElement("label", {
       className: "block text-xs font-black text-slate-700"
     }, tx('share_collect.window_label', 'Describe when it needs to happen (optional)'), /*#__PURE__*/React.createElement("input", {
@@ -392,8 +394,8 @@ function AssignmentCenterModal({
       disabled: !acTextAiReady || pollSuggestionBusy || !String(pollAsk || '').trim(),
       title: !acTextAiReady ? tx('share_collect.suggest_ai_off', 'AI setup is required to auto-suggest times. Type your own options below.') : undefined,
       className: `mt-2 min-h-11 rounded-md bg-sky-700 px-3 py-2 text-xs font-black text-white hover:bg-sky-800 disabled:opacity-50 disabled:cursor-not-allowed ${focusBtn}`
-    }, pollSuggestionBusy ? tx('share_collect.thinking', 'Thinking...') : tx('share_collect.suggest_options', 'Suggest options')), /*#__PURE__*/React.createElement("p", {
-      className: "mt-1 text-xs leading-relaxed text-slate-600"
+    }, pollSuggestionBusy ? tx('share_collect.thinking', 'Thinking...') : tx('share_collect.suggest_options', 'Suggest options'))), /*#__PURE__*/React.createElement("p", {
+      className: acTextAiReady ? 'mt-1 text-xs leading-relaxed text-slate-600' : 'text-xs leading-relaxed text-slate-600'
     }, acTextAiReady ? tx('share_collect.suggest_note', 'Suggestions land in the box below for you to edit. Nothing is shared until you create the link.') : tx('share_collect.suggest_ai_off', 'AI is currently off — type your options directly in the box below.'))));
   })(), (activityType === 'availability' || activityType === 'signup') && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("label", {
     className: "mt-3 block text-xs font-black text-slate-700"

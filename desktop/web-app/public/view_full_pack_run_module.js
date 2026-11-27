@@ -238,30 +238,32 @@ function FullPackRunView(props) {
     className: "mb-2 text-xs leading-relaxed text-slate-600"
   }, t('fullpack.options_help') || 'Let AI choose resources for your source, or turn this off to use your current settings.'), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center justify-between gap-2"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-2"
-  }, /*#__PURE__*/React.createElement("input", {
+  }, /*#__PURE__*/React.createElement("label", {
     "data-help-key": "fullpack_auto_config",
-    type: "checkbox",
-    id: "autoConfigToggle",
-    checked: isAutoConfigEnabled,
-    onChange: e => setIsAutoConfigEnabled(e.target.checked),
-    className: "w-4 h-4 text-indigo-600 rounded cursor-pointer border-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-white focus-visible:ring-indigo-600"
-  }), /*#__PURE__*/React.createElement("label", {
-    htmlFor: "autoConfigToggle",
-    className: "min-h-11 text-xs font-bold uppercase tracking-wider cursor-pointer select-none inline-flex items-center gap-1"
+    className: "inline-flex min-w-0 max-w-full flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "inline-flex items-center gap-1"
   }, /*#__PURE__*/React.createElement(Sparkles, {
     size: 10,
     "aria-hidden": "true",
     className: "text-yellow-700 fill-current"
-  }), " ", t('fullpack.auto_configure'))), isAutoConfigEnabled && /*#__PURE__*/React.createElement("select", {
+  }), " ", t('fullpack.pack_size') || 'Pack size'), /*#__PURE__*/React.createElement("select", {
     "aria-label": t('fullpack.pack_size') || 'Pack size',
     "data-help-key": "fullpack_resource_count",
-    value: resourceCount,
-    onChange: e => setResourceCount(e.target.value),
-    className: "min-h-11 max-w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 cursor-pointer",
+    value: isAutoConfigEnabled ? resourceCount : '__current__',
+    onChange: e => {
+      if (e.target.value === '__current__') {
+        setIsAutoConfigEnabled(false);
+      } else {
+        setIsAutoConfigEnabled(true);
+        setResourceCount(e.target.value);
+      }
+    },
+    className: "min-h-11 max-w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold normal-case tracking-normal text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 cursor-pointer",
     title: t('fullpack.limit_tooltip')
   }, /*#__PURE__*/React.createElement("option", {
+    value: "__current__"
+  }, t('fullpack.current_settings') || 'Current settings'), /*#__PURE__*/React.createElement("option", {
     value: "Auto"
   }, t('fullpack.option_auto')), /*#__PURE__*/React.createElement("option", {
     value: "5"
@@ -271,7 +273,7 @@ function FullPackRunView(props) {
     value: "12"
   }, t('fullpack.option_deep')), /*#__PURE__*/React.createElement("option", {
     value: "All"
-  }, t('fullpack.option_all'))), isTeacherMode && !isParentMode && rosterKey?.groups && Object.keys(rosterKey.groups).length > 0 && /*#__PURE__*/React.createElement("select", {
+  }, t('fullpack.option_all')))), isTeacherMode && !isParentMode && rosterKey?.groups && Object.keys(rosterKey.groups).length > 0 && /*#__PURE__*/React.createElement("select", {
     value: fullPackTargetGroup,
     onChange: e => setFullPackTargetGroup(e.target.value),
     "aria-label": t('fullpack.group_tooltip') || 'Target group for generation',

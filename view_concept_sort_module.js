@@ -166,11 +166,15 @@ function ConceptSortView(props) {
   var _reviewFilterState = React.useState('');
   var reviewFilter = _reviewFilterState[0],
     setReviewFilter = _reviewFilterState[1];
+  var _openRefineItemState = React.useState(null);
+  var openRefineItemId = _openRefineItemState[0],
+    setOpenRefineItemId = _openRefineItemState[1];
   var csResId = generatedContent && generatedContent.id;
   var spokeRef = React.useRef(false);
   var editFocusRafRef = React.useRef(null);
   React.useEffect(function () {
     setReviewFilter('');
+    setOpenRefineItemId(null);
   }, [csResId]);
   React.useEffect(function () {
     return function () {
@@ -505,11 +509,13 @@ function ConceptSortView(props) {
     title: t('concept_sort.image_size_reset_aria') || 'Reset image size to default',
     "aria-label": t('concept_sort.image_size_reset_aria') || 'Reset image size to default'
   }, t('common.reset') || 'Reset')), typeof setConceptSortAutoRemoveWords === 'function' && /*#__PURE__*/React.createElement("label", {
-    className: "min-h-11 flex items-center gap-1.5 bg-white/80 border border-amber-200 rounded-full px-2.5 py-1 cursor-pointer text-xs font-bold text-amber-800 uppercase tracking-wider",
+    hidden: !!csEditDoor?.disabled,
+    className: `min-h-11 ${csEditDoor?.disabled ? 'hidden' : 'flex'} items-center gap-1.5 bg-white/80 border border-amber-200 rounded-full px-2.5 py-1 cursor-pointer text-xs font-bold text-amber-800 uppercase tracking-wider`,
     title: t('concept_sort.auto_remove_tooltip') || 'Run an image-to-image edit after each generation to remove leftover text/labels'
   }, /*#__PURE__*/React.createElement("input", {
     type: "checkbox",
     checked: !!conceptSortAutoRemoveWords,
+    disabled: !!csEditDoor?.disabled,
     onChange: e => setConceptSortAutoRemoveWords(!!e.target.checked),
     className: "h-4 w-4 accent-amber-600",
     "aria-label": t('concept_sort.auto_remove_aria') || 'Auto-remove text from generated images'
@@ -777,6 +783,24 @@ function ConceptSortView(props) {
         "aria-hidden": "true"
       }, "🚫")), item.image && csRefineItemImage && /*#__PURE__*/React.createElement("button", {
         type: "button",
+        onClick: () => setOpenRefineItemId(prev => prev === item.id ? null : item.id),
+        disabled: isBusy || !!csEditDoor?.disabled,
+        hidden: !!csEditDoor?.disabled,
+        "aria-expanded": openRefineItemId === item.id || Boolean(refineInput.trim()),
+        "data-concept-sort-action": true,
+        "data-concept-sort-refine-toggle": item.id,
+        style: {
+          width: 44,
+          height: 44,
+          flexShrink: 0
+        },
+        className: `rounded text-sm disabled:opacity-30 ${csEditDoor?.disabled ? 'hidden' : 'flex'} items-center justify-center ${openRefineItemId === item.id || refineInput.trim() ? 'bg-amber-100 text-amber-900' : 'hover:bg-amber-50 text-amber-800'}`,
+        title: csEditDoor?.title || t('concept_sort.refine_prompt_for') || 'Edit image with AI prompt',
+        "aria-label": `${t('concept_sort.refine_prompt_for') || 'Image edit prompt for'} ${item.content}`
+      }, /*#__PURE__*/React.createElement("span", {
+        "aria-hidden": "true"
+      }, "✏️")), item.image && csRefineItemImage && /*#__PURE__*/React.createElement("button", {
+        type: "button",
         onClick: () => csRefineItemImage(item.id, "Remove all text, labels, letters, and words from the image. Keep the illustration clean."),
         disabled: isBusy || !!csEditDoor?.disabled,
         "data-concept-sort-action": true,
@@ -806,7 +830,8 @@ function ConceptSortView(props) {
       }, /*#__PURE__*/React.createElement("span", {
         "aria-hidden": "true"
       }, "🗑"))), item.image && csRefineItemImage && /*#__PURE__*/React.createElement("div", {
-        className: "flex items-center gap-1 pl-1 pr-1"
+        hidden: !!csEditDoor?.disabled || openRefineItemId !== item.id && !refineInput.trim(),
+        className: `${!!csEditDoor?.disabled || openRefineItemId !== item.id && !refineInput.trim() ? 'hidden' : 'flex'} items-center gap-1 pl-1 pr-1`
       }, /*#__PURE__*/React.createElement("input", {
         type: "text",
         value: refineInput,

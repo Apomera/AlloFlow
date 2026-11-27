@@ -222,6 +222,7 @@ function StudyTimerModal(props) {
                         </div>
                     )}
                 </div>
+                <div hidden={isStudyTimerRunning}>
                 <div className="flex gap-2 mb-4 justify-center flex-wrap">
                     {[5, 15, 25, 45].map(min => (
                         <button
@@ -237,7 +238,7 @@ function StudyTimerModal(props) {
                                 safeSetRunning(false);
                                 setTimerStatus(`${t('timer.title')}: ${min}m`);
                             }}
-                            className="min-h-11 px-3 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-bold transition-colors border border-indigo-200 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2"
+                            className={`min-h-11 px-3 py-1 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none border disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 ${studyDuration === min * 60 && !customTimerMinutes ? 'bg-indigo-600 text-white border-indigo-700 shadow-sm hover:bg-indigo-700' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200'}`}
                         >
                             {min}m
                         </button>
@@ -268,6 +269,7 @@ function StudyTimerModal(props) {
                     >
                         {t('timer.set_btn') || 'Set'}
                     </button>
+                </div>
                 </div>
                 <div className="text-center mb-6 relative">
                     <div className="text-5xl font-black text-slate-700 font-mono tracking-wider" role="timer" aria-live="off" aria-label={clockLabel}>

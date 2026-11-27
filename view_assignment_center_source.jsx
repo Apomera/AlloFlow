@@ -376,7 +376,8 @@ function AssignmentCenterModal({
                   );
                   return (
                   <>
-                    <div className="mt-3 rounded-lg border border-sky-200 bg-white p-3">
+                    <div className={acTextAiReady ? 'mt-3 rounded-lg border border-sky-200 bg-white p-3' : 'mt-3'}>
+                      <div hidden={!acTextAiReady}>
                       <label className="block text-xs font-black text-slate-700">
                         {tx('share_collect.window_label', 'Describe when it needs to happen (optional)')}
                         <input
@@ -397,7 +398,8 @@ function AssignmentCenterModal({
                       >
                         {pollSuggestionBusy ? tx('share_collect.thinking', 'Thinking...') : tx('share_collect.suggest_options', 'Suggest options')}
                       </button>
-                      <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                      </div>
+                      <p className={acTextAiReady ? 'mt-1 text-xs leading-relaxed text-slate-600' : 'text-xs leading-relaxed text-slate-600'}>
                         {acTextAiReady
                           ? tx('share_collect.suggest_note', 'Suggestions land in the box below for you to edit. Nothing is shared until you create the link.')
                           : tx('share_collect.suggest_ai_off', 'AI is currently off — type your options directly in the box below.')}

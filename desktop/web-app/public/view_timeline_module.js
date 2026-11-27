@@ -457,6 +457,9 @@ function TimelineView(props) {
   var timelineAllRevealed = timelineItems.length > 0 && timelineItems.every(function (_, idx) {
     return revealedSteps.has(idx);
   });
+  var hasTimelineImages = timelineItems.some(function (it) {
+    return Boolean(it && _safeTimelineImageSrc(it.image));
+  });
   return /*#__PURE__*/React.createElement("div", {
     ref: timelineEditorRef,
     "data-timeline-view": "true",
@@ -493,7 +496,8 @@ function TimelineView(props) {
     "aria-hidden": "true"
   }), isEditingTimeline ? t('timeline.done_editing') || 'Done Editing' : t('timeline.edit_sequence') || 'Edit Sequence'), /*#__PURE__*/React.createElement("div", {
     "data-help-key": "timeline_image_size",
-    className: "min-h-11 flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-indigo-200 shadow-sm",
+    hidden: !hasTimelineImages,
+    className: `min-h-11 ${hasTimelineImages ? 'flex' : 'hidden'} items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-indigo-200 shadow-sm`,
     title: t('timeline.image_size_tooltip') || 'Resize sequence images'
   }, /*#__PURE__*/React.createElement(ImageIcon, {
     size: 14,
@@ -566,7 +570,8 @@ function TimelineView(props) {
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
   }, speakingSequence ? '⏹️' : '🔊'), /*#__PURE__*/React.createElement("span", null, speakingSequence ? _timelineReviewLabel(t, 'common.stop', 'Stop') : _timelineReviewLabel(t, 'timeline.listen_sequence', 'Listen to sequence')))), isTeacherMode && generatedContent?.data && /*#__PURE__*/React.createElement("div", {
-    className: "bg-white p-3 rounded-lg border border-slate-400 shadow-sm flex flex-wrap gap-2 items-center"
+    hidden: !timelineTextAiUsable,
+    className: `bg-white p-3 rounded-lg border border-slate-400 shadow-sm ${timelineTextAiUsable ? 'flex' : 'hidden'} flex-wrap gap-2 items-center`
   }, /*#__PURE__*/React.createElement(Sparkles, {
     size: 14,
     className: "text-indigo-600",
@@ -575,6 +580,7 @@ function TimelineView(props) {
     "aria-label": t('common.timeline_revise_placeholder') || 'Describe changes to revise the timeline',
     type: "text",
     value: timelineRevisionInput || '',
+    disabled: isRevisingTimeline || !timelineTextAiUsable,
     onChange: e => {
       if (typeof setTimelineRevisionInput === 'function') setTimelineRevisionInput(e.target.value);
     },
@@ -589,7 +595,7 @@ function TimelineView(props) {
       }
     },
     placeholder: t('timeline.revise_placeholder'),
-    className: "flex-grow min-w-[200px] min-h-11 text-sm border border-slate-400 rounded-lg px-3 py-1.5 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus:ring-2 focus:ring-indigo-600"
+    className: "flex-grow min-w-[200px] min-h-11 text-sm border border-slate-400 rounded-lg px-3 py-1.5 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus:ring-2 focus:ring-indigo-600 disabled:bg-slate-50"
   }), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => {
@@ -948,7 +954,8 @@ function TimelineView(props) {
       "data-timeline-image-tools": true,
       className: "basis-full min-w-0 flex flex-col gap-2 border-t border-slate-200 pt-2 motion-safe:animate-in motion-safe:slide-in-from-top-2 motion-reduce:animate-none"
     }, /*#__PURE__*/React.createElement("div", {
-      className: "flex flex-wrap items-center gap-2"
+      hidden: !timelineImageAiUsable,
+      className: `${timelineImageAiUsable ? 'flex' : 'hidden'} flex-wrap items-center gap-2`
     }, /*#__PURE__*/React.createElement("button", {
       type: "button",
       "aria-label": t('timeline.visuals.remove_text_btn') || 'Remove text from image',
@@ -970,6 +977,7 @@ function TimelineView(props) {
     }, /*#__PURE__*/React.createElement("input", {
       "aria-label": t('timeline.visuals.refine_placeholder') || 'Describe image changes',
       type: "text",
+      disabled: isGeneratingTimelineImage[idx] || !timelineImageAiUsable,
       value: timelineRefinementInputs[idx] || '',
       onChange: e => {
         if (typeof setTimelineRefinementInputs === 'function') setTimelineRefinementInputs(prev => ({

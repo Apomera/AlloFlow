@@ -270,7 +270,7 @@ function OutlineView(props) {
                                             setIsInteractiveMap(!isInteractiveMap);
                                         }
                                     }}
-                                    className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-600 ${isInteractiveMap || isInteractiveVenn || isVennPlaying ? 'bg-orange-700 text-white hover:bg-orange-700' : 'bg-white text-orange-800 border border-orange-200 hover:bg-orange-50 motion-safe:animate-[pulse_3s_ease-in-out_infinite]'}`}
+                                    className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-600 ${isInteractiveMap || isInteractiveVenn || isVennPlaying ? 'bg-orange-700 text-white hover:bg-orange-700' : 'bg-white text-orange-800 border border-orange-200 hover:bg-orange-50'}`}
                                     title={isInteractiveMap || isInteractiveVenn || isVennPlaying ? tl('outline.view_diagram', 'View diagram') : tl('outline.edit_layout_hint', 'Arrange the concepts and connections in this organizer.')}
                                 >
                                     {(isInteractiveMap || isInteractiveVenn || isVennPlaying) ? <Layout size={14} aria-hidden="true"/> : <Share2 size={14} aria-hidden="true"/>}
@@ -356,10 +356,11 @@ function OutlineView(props) {
                             {isTeacherMode && !isInteractiveMap && !isInteractiveVenn && !isVennPlaying && (
                             <button
                                 type="button" style={controlSize} data-outline-regenerate
+                                hidden={outlineAiOff}
                                 onClick={() => { if (!outlineAiOff && typeof handleGenerate === 'function') handleGenerate('outline'); }}
                                 disabled={isProcessing || outlineAiOff} aria-busy={isProcessing}
                                 title={outlineAiTitle}
-                                className="flex items-center gap-2 bg-orange-100 text-orange-800 px-3 py-1.5 rounded-md text-xs font-bold hover:bg-orange-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-600"
+                                className={`${outlineAiOff ? 'hidden' : 'flex'} items-center gap-2 bg-orange-100 text-orange-800 px-3 py-1.5 rounded-md text-xs font-bold hover:bg-orange-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-600`}
                             >
                                 <RefreshCw size={14} aria-hidden="true" className={isProcessing ? "animate-spin motion-reduce:animate-none" : ""} /> {t('common.regenerate') || 'Regenerate'}
                             </button>

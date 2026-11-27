@@ -949,7 +949,7 @@ function LiveSessionDockView(props) {
     style: {
       gridColumn: '1 / -1',
       display: 'grid',
-      gridTemplateColumns: '1fr auto',
+      gridTemplateColumns: havenRecognitionConfig.enabled ? '1fr auto' : '1fr',
       gap: 6,
       padding: '0.4rem',
       borderRadius: 7,
@@ -997,8 +997,9 @@ function LiveSessionDockView(props) {
       display: 'block'
     }
   }))), /*#__PURE__*/React.createElement("label", {
+    hidden: !havenRecognitionConfig.enabled,
     style: {
-      display: 'flex',
+      display: havenRecognitionConfig.enabled ? 'flex' : 'none',
       alignItems: 'center',
       gap: 4,
       fontSize: '0.66rem',
@@ -1032,8 +1033,9 @@ function LiveSessionDockView(props) {
       color: '#4d7c0f'
     }
   }, havenRecognitionConfig.enabled ? _alloW2T("live_dock.ui.each_student_can_receive_up_to", "Each student can receive up to") + " " + havenRecognitionConfig.perStudentTokenCap + (" " + _alloW2T("live_dock.ui.tokens_in_this_session", "tokens in this session.")) : _alloW2T("live_dock.ui.opt_in_to_use_recognition_in", "Opt in to use recognition in this session. It remains off by default."))), /*#__PURE__*/React.createElement("label", {
+    hidden: !havenRecognitionConfig.enabled,
     style: {
-      display: 'flex',
+      display: havenRecognitionConfig.enabled ? 'flex' : 'none',
       flexDirection: 'column',
       gap: 3,
       fontSize: '0.68rem',
@@ -1059,8 +1061,9 @@ function LiveSessionDockView(props) {
     key: reason.id,
     value: reason.id
   }, reason.label)))), /*#__PURE__*/React.createElement("label", {
+    hidden: !havenRecognitionConfig.enabled,
     style: {
-      display: 'flex',
+      display: havenRecognitionConfig.enabled ? 'flex' : 'none',
       flexDirection: 'column',
       gap: 3,
       fontSize: '0.68rem',
@@ -1085,7 +1088,9 @@ function LiveSessionDockView(props) {
   }, "+1"), /*#__PURE__*/React.createElement("option", {
     value: 2
   }, "+2"))), /*#__PURE__*/React.createElement("p", {
+    hidden: !havenRecognitionConfig.enabled,
     style: {
+      display: havenRecognitionConfig.enabled ? 'block' : 'none',
       gridColumn: '1 / -1',
       margin: 0,
       fontSize: '0.64rem',
@@ -1093,9 +1098,10 @@ function LiveSessionDockView(props) {
       color: '#3f6212'
     }
   }, _alloW2T("live_dock.ui.choose_a_reason_then_use_the", "Choose a reason, then use the leaf button beside a student. Awards are private; no behavior notes are synced.")), /*#__PURE__*/React.createElement("div", {
+    hidden: !havenRecognitionConfig.enabled,
     style: {
       gridColumn: '1 / -1',
-      display: 'flex',
+      display: havenRecognitionConfig.enabled ? 'flex' : 'none',
       flexWrap: 'wrap',
       gap: 5
     }
@@ -1112,8 +1118,8 @@ function LiveSessionDockView(props) {
       padding: '0.3rem 0.48rem',
       fontSize: '0.68rem',
       fontWeight: 800,
-      cursor: havenRewardBusy ? 'wait' : 'pointer',
-      opacity: havenRewardBusy ? 0.65 : 1
+      cursor: havenRewardBusy ? 'wait' : !havenRecognitionConfig.enabled || havenConfigBusy || Object.keys(rosterEntries).length === 0 ? 'not-allowed' : 'pointer',
+      opacity: !havenRecognitionConfig.enabled || havenConfigBusy || havenRewardBusy || Object.keys(rosterEntries).length === 0 ? 0.55 : 1
     }
   }, havenRewardBusy ? t('common.sending') || 'Sending…' : '🌿 ' + (t('allohaven.recognize_class') || 'Recognize class')), Object.entries(sessionData && sessionData.groups || {}).map(([groupId, group]) => {
     const groupUids = Object.keys(rosterEntries).filter(uid => rosterEntries[uid] && rosterEntries[uid].groupId === groupId);
@@ -1133,8 +1139,8 @@ function LiveSessionDockView(props) {
         padding: '0.3rem 0.48rem',
         fontSize: '0.68rem',
         fontWeight: 800,
-        cursor: havenRewardBusy ? 'wait' : 'pointer',
-        opacity: havenRewardBusy ? 0.65 : 1
+        cursor: havenRewardBusy ? 'wait' : !havenRecognitionConfig.enabled || havenConfigBusy ? 'not-allowed' : 'pointer',
+        opacity: !havenRecognitionConfig.enabled || havenConfigBusy || havenRewardBusy ? 0.55 : 1
       }
     }, groupLabel + ' (' + groupUids.length + ')');
   })), havenRewardReceipt ? /*#__PURE__*/React.createElement("div", {

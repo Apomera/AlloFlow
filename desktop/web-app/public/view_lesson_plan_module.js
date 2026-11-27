@@ -1095,7 +1095,7 @@ function LessonPlanView(props) {
     className: "font-normal"
   }, [generatedContent.data.unitPath.title, generatedContent.data.unitPath.index && generatedContent.data.unitPath.count ? `node ${generatedContent.data.unitPath.index} of ${generatedContent.data.unitPath.count}` : '', generatedContent.data.unitPath.label].filter(Boolean).join(' · '))), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap gap-x-3 gap-y-1 break-words text-sm font-bold text-indigo-700"
-  }, /*#__PURE__*/React.createElement("span", null, t('lesson_plan.topic_label'), ": ", sourceTopic || tr('topic_general', 'General')), /*#__PURE__*/React.createElement("span", null, t('lesson_plan.grade_label'), ": ", gradeLevel))), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("span", null, t('lesson_plan.topic_label'), ": ", sourceTopic || tl('lesson_plan.topic_general', 'General')), /*#__PURE__*/React.createElement("span", null, t('lesson_plan.grade_label'), ": ", gradeLevel))), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap gap-2 no-print"
   }, !audienceView && /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -1732,7 +1732,7 @@ function LessonPlanView(props) {
     className: "mb-3"
   }, /*#__PURE__*/React.createElement("span", {
     className: `text-xs font-black uppercase px-2 py-1 rounded-full border ${option.type === 'Deep Dive' ? 'bg-purple-100 text-purple-700 border-purple-200' : option.type === 'Remediation' ? 'bg-orange-100 text-orange-700 border-orange-200' : 'bg-blue-100 text-blue-700 border-blue-200'}`
-  }, option.type || tr('progression_linear', 'Linear'))), /*#__PURE__*/React.createElement("h5", {
+  }, option.type || tl('lesson_plan.progression_linear', 'Linear'))), /*#__PURE__*/React.createElement("h5", {
     className: "font-bold text-slate-800 text-sm mb-2 leading-tight",
     title: option.nextTopic
   }, option.nextTopic), /*#__PURE__*/React.createElement("p", {

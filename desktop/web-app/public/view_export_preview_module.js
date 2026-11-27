@@ -12839,7 +12839,7 @@ ${pageCss}
           onChange: (e) => setExportConfigAndRefresh((p) => ({ ...p, useReadingSettings: e.target.checked })),
           "aria-describedby": "doc-builder-reading-settings-help"
         }
-      ), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, builderText("reading_settings.use_mine", "Use my reading settings")), /* @__PURE__ */ React.createElement("span", { id: "doc-builder-reading-settings-help", className: "block text-slate-600" }, builderText("reading_settings.use_mine_help", "Prints with your font, text size and spacing.")))), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 text-xs text-slate-700 mb-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-[11px] text-slate-600 shrink-0" }, builderText("export_preview.ui.font", "Font:")), /* @__PURE__ */ React.createElement(
+      ), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, builderText("reading_settings.use_mine", "Use my reading settings")), /* @__PURE__ */ React.createElement("span", { id: "doc-builder-reading-settings-help", className: "block text-slate-600" }, builderText("reading_settings.use_mine_help", "Prints with your font, text size and spacing.")))), /* @__PURE__ */ React.createElement("div", { hidden: usingReadingSettings }, /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 text-xs text-slate-700 mb-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-[11px] text-slate-600 shrink-0" }, builderText("export_preview.ui.font", "Font:")), /* @__PURE__ */ React.createElement(
         "select",
         {
           value: exportConfig.fontId || (exportConfig.useAppFont ? "app" : "theme"),
@@ -12855,7 +12855,7 @@ ${pageCss}
         /* @__PURE__ */ React.createElement("option", { value: "theme" }, builderText("export_preview.ui.theme_font_default", "Theme font (default)")),
         /* @__PURE__ */ React.createElement("option", { value: "app" }, builderText("export_preview.ui.my_app_font", "My app font ("), FONT_OPTIONS.find((f) => f.id === selectedFont)?.label || builderText("export_preview.ui.default", "Default"), ")"),
         FONT_OPTIONS.filter((f) => f.id !== "default").map((f) => /* @__PURE__ */ React.createElement("option", { key: f.id, value: f.id }, f.label, f.category === "accessibility" ? " \u267F" : ""))
-      )), exportPreviewMode === "html" && /* @__PURE__ */ React.createElement("label", { className: "flex items-start gap-2 text-[11px] text-slate-700 mb-2 cursor-pointer" }, /* @__PURE__ */ React.createElement(
+      ))), exportPreviewMode === "html" && /* @__PURE__ */ React.createElement("label", { className: "flex items-start gap-2 text-[11px] text-slate-700 mb-2 cursor-pointer" }, /* @__PURE__ */ React.createElement(
         "input",
         {
           type: "checkbox",
@@ -12864,7 +12864,7 @@ ${pageCss}
           onChange: (e) => setExportConfigAndRefresh((p) => ({ ...p, readerWebFonts: e.target.checked })),
           "aria-describedby": "doc-builder-readerfonts-help"
         }
-      ), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, builderText("export_preview.ui.let_readers_pick_additional_web_fonts", "Let readers pick additional web fonts")), /* @__PURE__ */ React.createElement("span", { id: "doc-builder-readerfonts-help", className: "block text-slate-600" }, builderText("export_preview.ui.adds_accessibility_multilingual_sans_serif_s", "Adds accessibility, multilingual, sans-serif, serif and monospace web fonts to the menu inside the exported page. They are downloaded when the page opens, so leave this off for offline use or if your district blocks outside requests. The nine built-in fonts always work offline.")))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-[11px] text-slate-600 shrink-0" }, builderText("export_preview.ui.size", "Size:")), /* @__PURE__ */ React.createElement(
+      ), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, builderText("export_preview.ui.let_readers_pick_additional_web_fonts", "Let readers pick additional web fonts")), /* @__PURE__ */ React.createElement("span", { id: "doc-builder-readerfonts-help", className: "block text-slate-600" }, builderText("export_preview.ui.adds_accessibility_multilingual_sans_serif_s", "Adds accessibility, multilingual, sans-serif, serif and monospace web fonts to the menu inside the exported page. They are downloaded when the page opens, so leave this off for offline use or if your district blocks outside requests. The nine built-in fonts always work offline.")))), /* @__PURE__ */ React.createElement("div", { hidden: usingReadingSettings }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-[11px] text-slate-600 shrink-0" }, builderText("export_preview.ui.size", "Size:")), /* @__PURE__ */ React.createElement(
         "input",
         {
           type: "range",
@@ -12905,7 +12905,7 @@ ${pageCss}
           "data-export-letter-spacing": true,
           "aria-label": builderText("export_preview.ui.document_letter_spacing", "Document letter spacing")
         }
-      ), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-mono text-slate-600 w-10" }, (Number(exportConfig.letterSpacing) || 0).toFixed(2), "em")), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 mt-2 text-[11px] text-slate-700 cursor-pointer", "data-export-bionic-toggle": true }, /* @__PURE__ */ React.createElement(
+      ), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-mono text-slate-600 w-10" }, (Number(exportConfig.letterSpacing) || 0).toFixed(2), "em"))), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 mt-2 text-[11px] text-slate-700 cursor-pointer", "data-export-bionic-toggle": true }, /* @__PURE__ */ React.createElement(
         "input",
         {
           type: "checkbox",
@@ -13270,7 +13270,7 @@ ${pageCss}
           }
           generateCustomExportStyle();
         };
-        return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-[11px] font-bold text-slate-600 uppercase mb-1.5" }, builderText("export_preview.ui.ai_style_studio", "\u2728 AI Style Studio")), !epTextAiReady && /* @__PURE__ */ React.createElement("p", { role: "status", className: "mb-1.5 rounded border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-900" }, builderText("export_preview.ui.ai_is_off_connect_an_ai", "AI is off \u2014 connect an AI provider in Settings to generate custom styles.")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1 mb-1.5" }, [
+        return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-[11px] font-bold text-slate-600 uppercase mb-1.5" }, builderText("export_preview.ui.ai_style_studio", "\u2728 AI Style Studio")), !epTextAiReady && /* @__PURE__ */ React.createElement("p", { role: "status", className: "mb-1.5 rounded border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-900" }, builderText("export_preview.ui.ai_is_off_connect_an_ai", "AI is off \u2014 connect an AI provider in Settings to generate custom styles.")), /* @__PURE__ */ React.createElement("div", { hidden: !epTextAiReady }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1 mb-1.5" }, [
           { label: builderText("export_preview.ui.auto_beautify", "\u{1F3A8} Auto-Beautify"), prompt: "Make this document visually stunning and professional with a modern color scheme, elegant typography, subtle gradients, well-spaced sections with rounded cards, and a cohesive design system. Use a sophisticated palette." },
           { label: builderText("export_preview.ui.academic", "\u{1F3EB} Academic"), prompt: "Professional academic style with serif headings (Georgia or similar), clean layout, navy/gold color scheme, formal table styling, proper margins, and a scholarly appearance suitable for university submissions." },
           { label: builderText("export_preview.ui.elementary", "\u{1F308} Elementary"), prompt: "Bright, playful, and colorful style for elementary students. Use rounded corners, fun colors (teal, coral, purple), larger friendly fonts, emoji-friendly, card-based layout with soft shadows." },
@@ -13316,7 +13316,7 @@ ${pageCss}
             className: "px-2 py-1 bg-indigo-100 text-indigo-700 rounded-lg text-[11px] font-bold hover:bg-indigo-200 disabled:opacity-40 disabled:cursor-not-allowed"
           },
           isGeneratingStyle ? "..." : "\u2728"
-        )), customExportCSS && /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", className: "flex items-center gap-2 mt-1" }, /* @__PURE__ */ React.createElement("div", { className: "text-[11px] text-green-700 font-medium" }, builderText("export_preview.ui.custom_style_active", "\u2713 Custom style active")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setCustomExportCSS(""), className: "text-[11px] text-slate-600 hover:text-red-500 font-bold" }, builderText("export_preview.ui.reset", "Reset"))));
+        ))), customExportCSS && /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", className: "flex items-center gap-2 mt-1" }, /* @__PURE__ */ React.createElement("div", { className: "text-[11px] text-green-700 font-medium" }, builderText("export_preview.ui.custom_style_active", "\u2713 Custom style active")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setCustomExportCSS(""), className: "text-[11px] text-slate-600 hover:text-red-500 font-bold" }, builderText("export_preview.ui.reset", "Reset"))));
       })(),
       (() => {
         const wc = writingCheck;
