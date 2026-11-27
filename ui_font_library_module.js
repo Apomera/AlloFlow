@@ -573,29 +573,27 @@ if (typeof window !== 'undefined') { window.FONT_OPTIONS = FONT_OPTIONS; }
       el('span', { id: uid + '-overlay-desc', 'class': 'rs-note', text: tx('reading_settings.overlay_desc', 'Tints the whole screen, like a colored reading sheet.') }),
       choices,
     ]));
-    // Ruler
-    var ruler = el('input', { type: 'checkbox', id: uid + '-ruler' });
-    ruler.checked = !!s.readingRuler;
-    panel.appendChild(el('div', { 'class': 'rs-row' }, [el('label', { 'class': 'rs-check', 'for': uid + '-ruler' }, [ruler, el('span', { text: tx('reading_settings.ruler', 'Reading ruler') })])]));
+    // Ruler (single 4-option selector: Off / 1 line / 3 lines / 5 lines)
     var rulerLinesChoices = el('div', { 'class': 'rs-choices' });
     var rulerLineRadios = {};
     var curRulerLines = [1, 3, 5].indexOf(Number(s.rulerLines)) >= 0 ? Number(s.rulerLines) : 3;
+    var curRulerChoice = s.readingRuler ? curRulerLines : 0;
     [
+      [0, tx('common.off', 'Off')],
       [1, tx('reading_settings.ruler_1', '1 line')],
       [3, tx('reading_settings.ruler_3', '3 lines')],
       [5, tx('reading_settings.ruler_5', '5 lines')]
     ].forEach(function (pair) {
       var n = pair[0];
       var r = el('input', { type: 'radio', name: uid + '-ruler-lines', value: String(n) });
-      r.checked = curRulerLines === n;
+      r.checked = curRulerChoice === n;
       rulerLineRadios[n] = r;
       rulerLinesChoices.appendChild(el('label', null, [r, el('span', { text: pair[1] })]));
     });
     var rulerLinesSet = el('fieldset', { 'data-rs-ruler-lines': '1' }, [
-      el('legend', { text: tx('reading_settings.ruler_lines', 'Ruler height') }),
+      el('legend', { text: tx('reading_settings.ruler', 'Reading ruler') }),
       rulerLinesChoices,
     ]);
-    rulerLinesSet.hidden = !s.readingRuler;
     panel.appendChild(rulerLinesSet);
     var reset = el('button', { type: 'button', text: tx('header.reset_size_spacing', 'Reset size & spacing') });
     panel.appendChild(reset);
@@ -607,12 +605,13 @@ if (typeof window !== 'undefined') { window.FONT_OPTIONS = FONT_OPTIONS; }
     lh.input.addEventListener('input', function () { api.set({ lineHeight: Number(lh.input.value) }); });
     ls.input.addEventListener('input', function () { api.set({ letterSpacing: Number(ls.input.value) }); });
     Object.keys(radios).forEach(function (k) { radios[k].addEventListener('change', function () { if (radios[k].checked) api.set({ colorOverlay: k }); }); });
-    ruler.addEventListener('change', function () {
-      rulerLinesSet.hidden = !ruler.checked;
-      api.set({ readingRuler: ruler.checked });
-    });
     Object.keys(rulerLineRadios).forEach(function (k) {
-      rulerLineRadios[k].addEventListener('change', function () { if (rulerLineRadios[k].checked) api.set({ rulerLines: Number(k) }); });
+      rulerLineRadios[k].addEventListener('change', function () {
+        if (!rulerLineRadios[k].checked) return;
+        var n = Number(k);
+        if (n === 0) api.set({ readingRuler: false });
+        else api.set({ readingRuler: true, rulerLines: n });
+      });
     });
     if (bionic) bionic.addEventListener('change', function () { api.set({ bionic: bionic.checked }); });
     if (sylls) sylls.addEventListener('change', function () { setSyllablesOn(sylls.checked); });
@@ -626,10 +625,9 @@ if (typeof window !== 'undefined') { window.FONT_OPTIONS = FONT_OPTIONS; }
         pair[0].out.textContent = pair[0].format(pair[1]);
       });
       Object.keys(radios).forEach(function (k) { radios[k].checked = n.colorOverlay === k; });
-      ruler.checked = !!n.readingRuler;
-      rulerLinesSet.hidden = !n.readingRuler;
       var rl = [1, 3, 5].indexOf(Number(n.rulerLines)) >= 0 ? Number(n.rulerLines) : 3;
-      Object.keys(rulerLineRadios).forEach(function (k) { rulerLineRadios[k].checked = Number(k) === rl; });
+      var activeRulerChoice = n.readingRuler ? rl : 0;
+      Object.keys(rulerLineRadios).forEach(function (k) { rulerLineRadios[k].checked = Number(k) === activeRulerChoice; });
       if (bionic) bionic.checked = !!n.bionic;
       if (sylls) sylls.checked = isSyllablesOn();
       if (themeSel && n.readingTheme && themeSel.value !== n.readingTheme) themeSel.value = n.readingTheme;

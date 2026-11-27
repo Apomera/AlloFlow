@@ -1624,12 +1624,20 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                       )}
                                   </div>
                                   {!isParentMode && (
-                                    <div className="bg-slate-50 p-2 rounded-lg border border-slate-400">
-                                        <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                                            <span id="quickstart-standard-mode-label" className="text-xs text-slate-600 font-bold flex items-center gap-1">
-                                                <CheckCircle size={12} className="text-green-600" aria-hidden="true"/> {isIndependentMode ? t('wizard.learning_goals') : t('wizard.target_standard')}
+                                    <details className="bg-slate-50 p-2.5 rounded-lg border border-slate-300 group/qsstd" open={localData.standards.length > 0 || undefined}>
+                                        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-bold text-slate-700 select-none [&::-webkit-details-marker]:hidden">
+                                            <span id="quickstart-standard-mode-label" className="flex items-center gap-1.5">
+                                                <CheckCircle size={12} className="text-green-600 shrink-0" aria-hidden="true"/> {isIndependentMode ? t('wizard.learning_goals') : t('wizard.target_standard')}
                                             </span>
+                                            <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                                                <span>{localData.standards.length > 0 ? `${localData.standards.length} ${wt('universal.summary_selected', 'selected')}` : (t('common.none') || 'None')}</span>
+                                                <span className="inline-block text-slate-400 transition-transform motion-reduce:transition-none group-open/qsstd:rotate-180" aria-hidden="true">▾</span>
+                                            </span>
+                                        </summary>
+                                        <div className="pt-2">
                                             {!isIndependentMode && (
+                                            <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                            <span className="text-xs text-slate-500">{t('standards.mode_label') || 'Selection mode'}</span>
                                             <div role="group" aria-labelledby="quickstart-standard-mode-label" className="flex self-start bg-white rounded-md border border-slate-400 p-0.5 shadow-sm sm:self-auto">
                                                 <button type="button"
                                                     data-help-key="wizard_std_mode_ai"
@@ -1648,8 +1656,8 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                                     {t('standards.manual')}
                                                 </button>
                                             </div>
+                                            </div>
                                             )}
-                                        </div>
                                         {standardMode === 'ai' ? (
                                             <div className="space-y-2 animate-in motion-reduce:animate-none fade-in slide-in-from-top-1 duration-200">
                                                 <div className="flex flex-col gap-2 sm:flex-row">
@@ -1739,27 +1747,28 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                                 </button>
                                             </div>
                                         )}
-                                    </div>
-                                  )}
-                                  {localData.standards.length > 0 && (
-                                      <div className="flex flex-wrap gap-2 mt-2 mb-2">
-                                          {localData.standards.map((std, idx) => (
-                                              <span key={idx} className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 border border-green-200 animate-in motion-reduce:animate-none slide-in-from-left-1 max-w-full">
-                                                  <span className="truncate" title={std}>
-                                                      {std.split(':')[0]}
-                                                  </span>
-                                                  <button type="button"
-                                                      onClick={() => handleRemoveStandard(idx)}
-                                                      className="hover:text-green-900 ms-1 shrink-0"
-                                                      data-help-key="wizard_std_remove_btn"
-                                                      title={t('standards.remove_standard')}
-                                                      aria-label={t('standards.remove_standard')}
-                                                  >
-                                                      <X size={10} />
-                                                  </button>
-                                              </span>
-                                          ))}
-                                      </div>
+                                        </div>
+                                        {localData.standards.length > 0 && (
+                                            <div className="flex flex-wrap gap-2 mt-2">
+                                                {localData.standards.map((std, idx) => (
+                                                    <span key={idx} className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 border border-green-200 animate-in motion-reduce:animate-none slide-in-from-left-1 max-w-full">
+                                                        <span className="truncate" title={std}>
+                                                            {std.split(':')[0]}
+                                                        </span>
+                                                        <button type="button"
+                                                            onClick={() => handleRemoveStandard(idx)}
+                                                            className="hover:text-green-900 ms-1 shrink-0"
+                                                            data-help-key="wizard_std_remove_btn"
+                                                            title={t('standards.remove_standard')}
+                                                            aria-label={t('standards.remove_standard')}
+                                                        >
+                                                            <X size={10} />
+                                                        </button>
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </details>
                                   )}
                                   <div>
                                     <label className="block text-xs font-medium text-indigo-900 mb-1">
@@ -1798,95 +1807,99 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                           />
                                       </div>
                                   </div>
-                                  <div className="flex items-center gap-2 bg-purple-50 p-3 rounded-xl border border-purple-100">
-                                      <input dir="auto" aria-label={t('common.toggle_verification')}
-                                          type="checkbox"
-                                          data-help-key="wizard_verify_checkbox" id="wiz-verify"
-                                          checked={localData.verification}
-                                          onChange={(e) => setLocalData(prev => ({ ...prev, verification: e.target.checked, documentsOnly: e.target.checked ? false : prev.documentsOnly }))}
-                                          className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500 border-gray-300 cursor-pointer"
-                                      />
-                                      <label htmlFor="wiz-verify" className="text-sm font-bold text-slate-700 cursor-pointer flex items-center gap-2">
-                                          <ShieldCheck size={16} className="text-purple-500"/> {t('wizard.verify_facts')}
-                                      </label>
-                                  </div>
-                                  {(localData.useOwnSources || (wizSourcesLoaded && wizOwnSourceList.length > 0)) && (
-                                  <div className="flex items-center gap-2 bg-purple-50 p-3 rounded-xl border border-purple-100">
-                                      <input dir="auto" aria-label={t('input.use_my_sources')}
-                                          type="checkbox"
-                                          id="wiz-own-sources"
-                                          checked={localData.useOwnSources}
-                                          onChange={(e) => setLocalData(prev => ({ ...prev, useOwnSources: e.target.checked, documentsOnly: e.target.checked ? prev.documentsOnly : false }))}
-                                          disabled={wizImporting || (wizOwnSourceCount === 0 && !localData.useOwnSources && !wizSourceLoading && !wizSourceReadError)}
-                                          className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500 border-gray-300 cursor-pointer"
-                                      />
-                                      <label htmlFor="wiz-own-sources" className="text-sm font-bold text-slate-700 cursor-pointer flex items-center gap-2">
-                                          <FileText size={16} className="text-purple-500" aria-hidden="true"/> {t('input.use_my_sources')}
-                                          {wizOwnSourceCount !== null && <span className="font-normal text-slate-600">({wizOwnSourceCount})</span>}
-                                      </label>
-                                  </div>
-                                  )}
-                                  {localData.useOwnSources && (
-                                    <div className="bg-purple-50 p-3 rounded-xl border border-purple-100 space-y-1">
-                                      <label className="flex min-h-11 items-center gap-2 text-sm font-bold text-slate-700">
-                                        <input id="wiz-documents-only" type="checkbox" checked={!!localData.documentsOnly} disabled={wizImporting}
-                                          onChange={(e) => setLocalData(prev => ({ ...prev, documentsOnly: e.target.checked, verification: e.target.checked ? false : prev.verification }))} />
-                                        {wt('input.documents_only', 'Documents only (quoted excerpts)')}
-                                      </label>
-                                      {localData.documentsOnly && <p className="text-xs text-slate-600">{wt('input.documents_only_desc', 'Uses exact passages from the selected documents, without adding outside information. Web search is off. Length, tone and reading level do not rewrite these excerpts.')}</p>}
-                                      {localData.documentsOnly && wizOwnSourceCount === 0 && !wizSourceLoading && !wizSourceReadError && <p role="status" className="text-xs text-amber-900">{wt('input.documents_only_select', 'Select at least one available document to continue.')}</p>}
-                                    </div>
-                                  )}
-                                  {/* The import control shows even at zero sources. The toggle
-                                      above hides when the corpus is empty, so without this a
-                                      teacher starting in Quick Start saw neither control and
-                                      had no way in at all. Extraction runs in this browser —
-                                      a document's bytes never leave the device. */}
-                                  <div className="bg-purple-50 p-3 rounded-xl border border-purple-100">
-                                      <label
-                                          htmlFor="wiz-own-sources-import"
-                                          className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-slate-700 cursor-pointer select-none rounded focus-within:ring-2 focus-within:ring-purple-500"
-                                      >
-                                          <Upload size={16} className="text-purple-500" aria-hidden="true"/>
-                                          {wizImporting ? t('input.my_sources_importing') : t('input.my_sources_add')}
-                                      </label>
-                                      <input
-                                          id="wiz-own-sources-import"
-                                          type="file"
-                                          multiple
-                                          className="sr-only"
-                                          accept={wizOwnSourcesApi ? wizOwnSourcesApi.acceptAttribute() : undefined}
-                                          disabled={wizImporting || wizSourceLoading || !!wizSourceReadError}
-                                          onChange={handleWizImportOwnSources}
-                                      />
-                                      {wizDuplicatePrompt && <QuickStartDuplicateChoice info={wizDuplicatePrompt} onChoose={chooseWizDuplicate} text={wt} />}
-                                      {wizSourceLoading && <p role="status" className="text-xs text-slate-600">{wt('input.my_sources_loading', 'Loading saved documents…')}</p>}
-                                      {wizSourceReadError && <div className="space-y-1">
-                                        <p role="alert" className="text-xs text-amber-900">{wt('input.my_sources_load_failed', 'Saved documents could not be loaded. Your selections have been kept. Retry loading, or continue with web search.')}</p>
-                                        {wizSourcesLoaded && <p className="text-xs text-slate-600">{wt('input.my_sources_last_loaded', 'Showing the last successfully loaded document list.')}</p>}
-                                        <button type="button" onClick={() => setWizSourceReadAttempt(value => value + 1)} disabled={wizImporting || wizSourceLoading} className="min-h-11 px-3 rounded border border-purple-400 bg-white text-sm font-bold text-purple-900 disabled:opacity-50">{wt('input.my_sources_retry_loading', 'Retry loading documents')}</button>
-                                      </div>}
-                                      {wizImportMsg && <p role="status" aria-live="polite" className="text-xs text-slate-600 leading-relaxed">{wizImportMsg}</p>}
-                                      {(wizOwnSourceList.length > 0 || (wizSourcesLoaded && !wizSourceLoading && !wizSourceReadError)) && <p role="status" aria-live="polite" className="text-xs text-slate-600 leading-relaxed">
-                                          {wizOwnSourceList.length > 0
-                                              ? `${t('input.my_sources_stored', { count: wizOwnSourceList.length })} ${t('input.my_sources_included', { count: wizOwnSourceCount })}`
-                                              : t('input.my_sources_empty')}
-                                      </p>}
-                                      {wizImportFailures.length > 0 && (
-                                          <ul className="text-xs text-amber-900 leading-relaxed list-disc ms-4">
-                                              {wizImportFailures.map((failure, index) => <li key={index}>{failure}</li>)}
-                                          </ul>
+                                  <div className="rounded-xl border border-purple-200 bg-purple-50/70 p-3.5 space-y-2.5">
+                                      <div className="flex items-center gap-2">
+                                          <input dir="auto" aria-label={t('common.toggle_verification')}
+                                              type="checkbox"
+                                              data-help-key="wizard_verify_checkbox" id="wiz-verify"
+                                              checked={localData.verification}
+                                              onChange={(e) => setLocalData(prev => ({ ...prev, verification: e.target.checked, documentsOnly: e.target.checked ? false : prev.documentsOnly }))}
+                                              className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500 border-gray-300 cursor-pointer"
+                                          />
+                                          <label htmlFor="wiz-verify" className="text-sm font-bold text-slate-700 cursor-pointer flex items-center gap-2">
+                                              <ShieldCheck size={16} className="text-purple-500"/> {t('wizard.verify_facts')}
+                                          </label>
+                                      </div>
+                                      {(localData.useOwnSources || (wizSourcesLoaded && wizOwnSourceList.length > 0)) && (
+                                      <div className="space-y-1.5 border-t border-purple-200/70 pt-2.5">
+                                          <div className="flex items-center gap-2">
+                                              <input dir="auto" aria-label={t('input.use_my_sources')}
+                                                  type="checkbox"
+                                                  id="wiz-own-sources"
+                                                  checked={localData.useOwnSources}
+                                                  onChange={(e) => setLocalData(prev => ({ ...prev, useOwnSources: e.target.checked, documentsOnly: e.target.checked ? prev.documentsOnly : false }))}
+                                                  disabled={wizImporting || (wizOwnSourceCount === 0 && !localData.useOwnSources && !wizSourceLoading && !wizSourceReadError)}
+                                                  className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500 border-gray-300 cursor-pointer"
+                                              />
+                                              <label htmlFor="wiz-own-sources" className="text-sm font-bold text-slate-700 cursor-pointer flex items-center gap-2">
+                                                  <FileText size={16} className="text-purple-500" aria-hidden="true"/> {t('input.use_my_sources')}
+                                                  {wizOwnSourceCount !== null && <span className="font-normal text-slate-600">({wizOwnSourceCount})</span>}
+                                              </label>
+                                          </div>
+                                          {localData.useOwnSources && (
+                                            <div className="ms-6 space-y-1">
+                                              <label className="flex min-h-9 items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                                                <input id="wiz-documents-only" type="checkbox" checked={!!localData.documentsOnly} disabled={wizImporting}
+                                                  onChange={(e) => setLocalData(prev => ({ ...prev, documentsOnly: e.target.checked, verification: e.target.checked ? false : prev.verification }))} />
+                                                {wt('input.documents_only', 'Documents only (quoted excerpts)')}
+                                              </label>
+                                              {localData.documentsOnly && <p className="text-xs text-slate-600">{wt('input.documents_only_desc', 'Uses exact passages from the selected documents, without adding outside information. Web search is off. Length, tone and reading level do not rewrite these excerpts.')}</p>}
+                                              {localData.documentsOnly && wizOwnSourceCount === 0 && !wizSourceLoading && !wizSourceReadError && <p role="status" className="text-xs text-amber-900">{wt('input.documents_only_select', 'Select at least one available document to continue.')}</p>}
+                                            </div>
+                                          )}
+                                      </div>
                                       )}
-                                      {wizOwnSourceList.length > 0 && <details className="mt-2">
-                                        <summary className="min-h-11 flex items-center cursor-pointer text-xs font-bold text-purple-900">{t('input.my_sources_manage', { count: wizOwnSourceList.length })}</summary>
-                                        <p className="text-xs text-slate-600">{wt('input.my_sources_lesson_selection', 'Include or exclude documents for this lesson. Saved documents remain available in other workspaces.')}</p>
-                                        <ul className="space-y-1 mt-1">
-                                          {wizOwnSourceList.map((source) => <li key={source.id} className="flex items-center justify-between gap-2 text-xs">
-                                            <span className="min-w-0 break-words">{source.title}{source.allowAI === false && <span className="block text-amber-900">{wt('input.my_sources_ai_disabled', 'Unavailable for AI: permission is off in the document library.')}</span>}</span>
-                                            <button type="button" onClick={() => handleWizToggleSource(source)} disabled={wizImporting || source.allowAI === false} aria-pressed={isWizSourceSelected(source)} className="min-h-11 px-2 rounded border border-purple-300 bg-white font-bold text-purple-800 disabled:opacity-50">{isWizSourceSelected(source) ? t('input.my_sources_exclude') : t('input.my_sources_include')}</button>
-                                          </li>)}
-                                        </ul>
-                                      </details>}
+                                      {/* The import control shows even at zero sources. The toggle
+                                          above hides when the corpus is empty, so without this a
+                                          teacher starting in Quick Start saw neither control and
+                                          had no way in at all. Extraction runs in this browser —
+                                          a document's bytes never leave the device. */}
+                                      <div className="border-t border-purple-200/70 pt-2">
+                                          <label
+                                              htmlFor="wiz-own-sources-import"
+                                              className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-slate-700 cursor-pointer select-none rounded focus-within:ring-2 focus-within:ring-purple-500"
+                                          >
+                                              <Upload size={16} className="text-purple-500" aria-hidden="true"/>
+                                              {wizImporting ? t('input.my_sources_importing') : t('input.my_sources_add')}
+                                          </label>
+                                          <input
+                                              id="wiz-own-sources-import"
+                                              type="file"
+                                              multiple
+                                              className="sr-only"
+                                              accept={wizOwnSourcesApi ? wizOwnSourcesApi.acceptAttribute() : undefined}
+                                              disabled={wizImporting || wizSourceLoading || !!wizSourceReadError}
+                                              onChange={handleWizImportOwnSources}
+                                          />
+                                          {wizDuplicatePrompt && <QuickStartDuplicateChoice info={wizDuplicatePrompt} onChoose={chooseWizDuplicate} text={wt} />}
+                                          {wizSourceLoading && <p role="status" className="text-xs text-slate-600">{wt('input.my_sources_loading', 'Loading saved documents…')}</p>}
+                                          {wizSourceReadError && <div className="space-y-1">
+                                            <p role="alert" className="text-xs text-amber-900">{wt('input.my_sources_load_failed', 'Saved documents could not be loaded. Your selections have been kept. Retry loading, or continue with web search.')}</p>
+                                            {wizSourcesLoaded && <p className="text-xs text-slate-600">{wt('input.my_sources_last_loaded', 'Showing the last successfully loaded document list.')}</p>}
+                                            <button type="button" onClick={() => setWizSourceReadAttempt(value => value + 1)} disabled={wizImporting || wizSourceLoading} className="min-h-11 px-3 rounded border border-purple-400 bg-white text-sm font-bold text-purple-900 disabled:opacity-50">{wt('input.my_sources_retry_loading', 'Retry loading documents')}</button>
+                                          </div>}
+                                          {wizImportMsg && <p role="status" aria-live="polite" className="text-xs text-slate-600 leading-relaxed">{wizImportMsg}</p>}
+                                          {(wizOwnSourceList.length > 0 || (wizSourcesLoaded && !wizSourceLoading && !wizSourceReadError)) && <p role="status" aria-live="polite" className="text-xs text-slate-600 leading-relaxed">
+                                              {wizOwnSourceList.length > 0
+                                                  ? `${t('input.my_sources_stored', { count: wizOwnSourceList.length })} ${t('input.my_sources_included', { count: wizOwnSourceCount })}`
+                                                  : t('input.my_sources_empty')}
+                                          </p>}
+                                          {wizImportFailures.length > 0 && (
+                                              <ul className="text-xs text-amber-900 leading-relaxed list-disc ms-4">
+                                                  {wizImportFailures.map((failure, index) => <li key={index}>{failure}</li>)}
+                                              </ul>
+                                          )}
+                                          {wizOwnSourceList.length > 0 && <details className="mt-2">
+                                            <summary className="min-h-11 flex items-center cursor-pointer text-xs font-bold text-purple-900">{t('input.my_sources_manage', { count: wizOwnSourceList.length })}</summary>
+                                            <p className="text-xs text-slate-600">{wt('input.my_sources_lesson_selection', 'Include or exclude documents for this lesson. Saved documents remain available in other workspaces.')}</p>
+                                            <ul className="space-y-1 mt-1">
+                                              {wizOwnSourceList.map((source) => <li key={source.id} className="flex items-center justify-between gap-2 text-xs">
+                                                <span className="min-w-0 break-words">{source.title}{source.allowAI === false && <span className="block text-amber-900">{wt('input.my_sources_ai_disabled', 'Unavailable for AI: permission is off in the document library.')}</span>}</span>
+                                                <button type="button" onClick={() => handleWizToggleSource(source)} disabled={wizImporting || source.allowAI === false} aria-pressed={isWizSourceSelected(source)} className="min-h-11 px-2 rounded border border-purple-300 bg-white font-bold text-purple-800 disabled:opacity-50">{isWizSourceSelected(source) ? t('input.my_sources_exclude') : t('input.my_sources_include')}</button>
+                                              </li>)}
+                                            </ul>
+                                          </details>}
+                                      </div>
                                   </div>
                                   <button type="button"
                                       aria-label={t('common.next')}

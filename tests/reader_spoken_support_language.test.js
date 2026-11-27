@@ -42,7 +42,7 @@ function mountReading(language, text, word, help) {
     onReadOriginal: vi.fn(), setInteractionMode: vi.fn(), setReadingTheme: vi.fn(), handleSpeak: vi.fn(), stopPlayback: vi.fn(), closeDefinition: noop, closePhonics: noop, closeRevision: noop, ...extraProps };
   host = document.createElement('div'); document.body.append(host); root = createRoot(host);
   act(() => root.render(React.createElement(View, props)));
-  act(() => host.querySelector('[data-reader-listen-supports]').click());
+  act(() => host.querySelector('[data-reader-listen]').click());
   return props.handleSpeak.mock.calls.at(-1)[0];
 }
 let extraProps = {};

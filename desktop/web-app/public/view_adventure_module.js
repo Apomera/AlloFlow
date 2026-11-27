@@ -227,52 +227,40 @@ function AdventureEpisodeSettings({
       } : {})
     }));
   };
+  const lengthSelection = limit === null ? 'open' : showCustomLength ? 'custom' : String(limit);
   return /*#__PURE__*/React.createElement(AdventureSettingsSurface, {
     theme: theme
-  }, /*#__PURE__*/React.createElement("fieldset", {
-    className: "as-episode-mode",
-    disabled: disabled,
-    "aria-describedby": id + '-hint'
-  }, /*#__PURE__*/React.createElement("legend", null, label('episode_format', 'Episode format')), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", {
     className: "as-grid"
   }, /*#__PURE__*/React.createElement("label", {
-    className: "as-option"
-  }, /*#__PURE__*/React.createElement("input", {
-    type: "radio",
-    name: id + '-format',
-    checked: limit !== null,
-    disabled: disabled,
-    onChange: () => update('episodeTurnLimit', previousLength)
-  }), label('set_length', 'Set-length episode')), /*#__PURE__*/React.createElement("label", {
-    className: "as-option"
-  }, /*#__PURE__*/React.createElement("input", {
-    type: "radio",
-    name: id + '-format',
-    checked: limit === null,
-    disabled: disabled,
-    onChange: () => update('episodeTurnLimit', null)
-  }), label('open', 'Open-ended')))), /*#__PURE__*/React.createElement("div", {
-    className: "as-grid"
-  }, limit !== null && /*#__PURE__*/React.createElement("label", {
     className: "as-field",
     htmlFor: id
   }, label('length', 'Episode length'), /*#__PURE__*/React.createElement("select", {
     className: "as-control",
     "aria-label": label('length', 'Episode length'),
+    "aria-describedby": id + '-hint',
     id: id,
-    value: showCustomLength ? 'custom' : String(limit),
+    value: lengthSelection,
     disabled: disabled,
     onChange: e => {
       if (disabled) return;
       const selected = e.target.value;
-      onChange(previous => ({
-        ...previous,
-        episodeLengthMode: selected === 'custom' ? 'custom' : 'preset',
-        ...(selected === 'custom' ? {} : {
+      if (selected === 'open') {
+        update('episodeTurnLimit', null);
+      } else if (selected === 'custom') {
+        onChange(previous => ({
+          ...previous,
+          episodeLengthMode: 'custom',
+          episodeTurnLimit: adventureSetupLimit(previous) ?? previousLength
+        }));
+      } else {
+        onChange(previous => ({
+          ...previous,
+          episodeLengthMode: 'preset',
           episodeTurnLimit: Number(selected),
           lastEpisodeTurnLimit: Number(selected)
-        })
-      }));
+        }));
+      }
     }
   }, /*#__PURE__*/React.createElement("option", {
     value: "6"
@@ -282,7 +270,9 @@ function AdventureEpisodeSettings({
     value: "20"
   }, label('long', 'Long · 20 decisions')), /*#__PURE__*/React.createElement("option", {
     value: "custom"
-  }, label('custom_length', 'Custom length')))), limit !== null && showCustomLength && /*#__PURE__*/React.createElement("label", {
+  }, label('custom_length', 'Custom length')), /*#__PURE__*/React.createElement("option", {
+    value: "open"
+  }, label('open', 'Open-ended')))), limit !== null && showCustomLength && /*#__PURE__*/React.createElement("label", {
     className: "as-field",
     htmlFor: id + '-custom'
   }, label('custom_decisions', 'Custom decision count'), /*#__PURE__*/React.createElement(AdventureDecisionInput, {
@@ -632,22 +622,38 @@ function AdventureSetupEditor(props) {
     disabled: locked('allowModeSwitch') || typeof props.setSocialStoryFocus !== 'function',
     onChange: e => change('setSocialStoryFocus', e.target.value, 'allowModeSwitch'),
     placeholder: label('adventure.social_story_focus_placeholder', 'e.g., Sharing toys, Dealing with frustration')
-  }), fixedHint('allowModeSwitch', 'social-focus')), props.adventureInputMode === 'system' && /*#__PURE__*/React.createElement("div", null, toggle('enableFactionResources', 'setEnableFactionResources', label('adventure.system_state_label', 'Track resources'), label('adventure.system_state_desc', 'Track how your decisions affect the system.'), 'allowModeSwitch'), props.enableFactionResources && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("label", {
+  }), fixedHint('allowModeSwitch', 'social-focus')), props.adventureInputMode === 'system' && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 12
+    }
+  }, /*#__PURE__*/React.createElement("label", {
     className: "as-field",
     htmlFor: id + '-resource-mode',
     "data-help-key": "adventure_setting_resource_mode"
-  }, label('resource_setup', 'Resource setup'), /*#__PURE__*/React.createElement("select", {
+  }, label('adventure.system_state_label', 'System resources'), /*#__PURE__*/React.createElement("select", {
     "aria-label": label('resource_setup', 'Resource setup'),
     className: "as-control",
     id: id + '-resource-mode',
-    value: resourceMode,
-    disabled: resourceConfigLocked || !(props.setFactionResourceMode || props.handleSetFactionResourceModeToManual),
-    onChange: e => setResourceMode(e.target.value)
+    value: !props.enableFactionResources ? 'off' : resourceMode,
+    disabled: resourceConfigLocked || typeof props.setEnableFactionResources !== 'function' && !(props.setFactionResourceMode || props.handleSetFactionResourceModeToManual),
+    onChange: e => {
+      const next = e.target.value;
+      if (next === 'off') {
+        change('setEnableFactionResources', false, 'allowModeSwitch');
+      } else {
+        change('setEnableFactionResources', true, 'allowModeSwitch');
+        setResourceMode(next);
+      }
+    }
   }, /*#__PURE__*/React.createElement("option", {
+    value: "off"
+  }, label('common.off', 'Off')), /*#__PURE__*/React.createElement("option", {
     value: "ai"
   }, label('resources_ai', 'AI-generated resources')), /*#__PURE__*/React.createElement("option", {
     value: "manual"
-  }, label('resources_manual', 'Teacher-defined resources')))), resourceMode === 'manual' && /*#__PURE__*/React.createElement("div", {
+  }, label('resources_manual', 'Teacher-defined resources'))), /*#__PURE__*/React.createElement("span", {
+    className: "as-help"
+  }, label('adventure.system_state_desc', 'Track how your decisions affect the system.'))), props.enableFactionResources && /*#__PURE__*/React.createElement(React.Fragment, null, resourceMode === 'manual' && /*#__PURE__*/React.createElement("div", {
     ref: resourceEditorRef,
     "data-help-key": "adventure_setting_resource_rows"
   }, /*#__PURE__*/React.createElement("p", {
@@ -856,7 +862,8 @@ function AdventureSetupEditor(props) {
   }, label('student_editing', 'Student editing')), permissionToggle('lockAllSettings', label('adventure.lock_settings_label', 'Lock student settings'), label('adventure.lock_settings_desc', 'Keep the adventure setup fixed for students.')), /*#__PURE__*/React.createElement("p", {
     className: "as-help"
   }, permissions.lockAllSettings ? label('permissions_paused_hint', 'Unlock student settings to use the permissions below. Your selections are kept while locked.') : label('permissions_scope_hint', 'Choose which additional settings students can change. Episode pacing, learning supports, and general story rules remain adjustable unless you lock student settings.')), /*#__PURE__*/React.createElement("div", {
-    className: "as-grid"
+    className: "as-grid",
+    hidden: permissions.lockAllSettings === true
   }, permissionToggle('allowModeSwitch', label('allow_mode_edit', 'Change interaction mode'), label('allow_mode_edit_hint', 'Choose standard adventure, debate, or systems simulation.')), permissionToggle('allowLanguageSwitch', label('allow_language_edit', 'Change adventure language'), label('allow_language_edit_hint', 'Choose from the available story languages.')), permissionToggle('allowDifficultySwitch', label('allow_energy_edit', 'Change energy & rewards'), label('allow_energy_edit_hint', 'Adjust energy loss and XP multipliers.')), permissionToggle('allowCustomInstructions', label('allow_guidance_edit', 'Edit story guidance'), label('allow_guidance_edit_hint', 'Add or change custom story instructions.')), permissionToggle('allowVisualsToggle', label('allow_visual_edit', 'Change visual settings'), label('allow_visual_edit_hint', 'Choose art style, protagonist age, character consistency, and faster visuals.'), true), permissionToggle('allowCloudImageStorage', label('adventure.allow_cloud_storage_label', 'Allow cloud image storage'), label('adventure.allow_cloud_storage_desc', 'Allow students to store generated images online.'))))));
 }
 function adventureSettingsText(t, key, fallback) {

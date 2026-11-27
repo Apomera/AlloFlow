@@ -610,7 +610,7 @@ describe('Universal Bionic Reading runtime and resource views', () => {
     expect(checkedHtml).toContain('2(4x+2)');
   });
 
-  it('exposes responsive 1/3/5-line Reading Ruler height only when Reading Ruler is enabled', () => {
+  it('exposes a unified Off/1/3/5-line Reading Ruler selector in the floating drawer and header', () => {
     const state = {
       fontId: 'default', fontFamily: '', fontClass: '',
       baseFontSize: 18, lineHeight: 1.8, letterSpacing: 0,
@@ -628,22 +628,22 @@ describe('Universal Bionic Reading runtime and resource views', () => {
     };
 
     const handle = window.AlloModules.UIFontLibrary.openReadingSettings({});
-    const rulerCheckbox = handle.element.querySelector('input[id$="-ruler"]');
     const rulerLinesFieldset = handle.element.querySelector('[data-rs-ruler-lines="1"]');
-    expect(rulerCheckbox).not.toBeNull();
     expect(rulerLinesFieldset).not.toBeNull();
-    // Hidden by default when Reading Ruler is OFF (zero clutter).
-    expect(rulerLinesFieldset.hidden).toBe(true);
-
-    // Turning Reading Ruler ON reveals the 1/3/5-line selector and persists changes.
-    rulerCheckbox.checked = true;
-    rulerCheckbox.dispatchEvent(new Event('change', { bubbles: true }));
-    expect(rulerLinesFieldset.hidden).toBe(false);
+    const offRadio = handle.element.querySelector('input[name$="-ruler-lines"][value="0"]');
     const fiveLines = handle.element.querySelector('input[name$="-ruler-lines"][value="5"]');
+    expect(offRadio?.checked).toBe(true);
     expect(fiveLines).not.toBeNull();
+
+    // Selecting 5 lines turns Reading Ruler ON and sets rulerLines to 5 in one click.
     fiveLines.checked = true;
     fiveLines.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(state.readingRuler).toBe(true);
     expect(state.rulerLines).toBe(5);
+    // Selecting Off turns Reading Ruler OFF.
+    offRadio.checked = true;
+    offRadio.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(state.readingRuler).toBe(false);
     handle.close(false);
 
     // Verify App.jsx uses font-size/line-height responsive formula and header exposes conditional controls.

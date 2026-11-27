@@ -188,7 +188,7 @@ describe('original support editing in Focus view', () => {
       expect(host.querySelector(selector), selector).not.toBeNull();
       expect(visible(host.querySelector(selector)), selector).toBe(false);
     }
-    for (const selector of ['[data-reader-listen]', '[data-reader-listen-supports]', '[data-original-support-settings] input', '[data-original-support-settings] select']) {
+    for (const selector of ['[data-reader-listen]', '[data-original-support-settings] select']) {
       expect(visible(host.querySelector(selector)), selector).toBe(true);
     }
     expect(host.querySelector('[data-reading-gloss] button[aria-label^="Edit explanation for"]')).toBeNull();

@@ -886,7 +886,7 @@ function HeaderBar(props) {
     if (!langCode || langCode === 'en' || piperDownloadingLang || !kokoroCapability.ok) return;
     setPiperDownloadingLang(langCode);
     setPiperDownloadPct(5);
-    addToast(`Downloading offline ${langLabel || langCode} voice (~30–60 MB, one time). You can keep working.`, 'info');
+    addToast(t('header.piper_downloading_toast', { lang: langLabel || langCode }) || `Downloading offline ${langLabel || langCode} voice (~30–60 MB, one time). You can keep working.`, 'info');
     try {
       if (!window._piperTTS && typeof window.__loadPiperTTS === 'function') {
         await Promise.resolve(window.__loadPiperTTS());
@@ -901,12 +901,12 @@ function HeaderBar(props) {
         : false;
       if (ok) {
         setPiperSavedByLang(prev => ({ ...prev, [langCode]: true }));
-        addToast(`Offline ${langLabel || langCode} voice is ready and saved on this device.`, 'success');
+        addToast(t('header.piper_ready_toast', { lang: langLabel || langCode }) || `Offline ${langLabel || langCode} voice is ready and saved on this device.`, 'success');
       } else {
-        addToast(`Could not download the offline ${langLabel || langCode} voice. Cloud or device voices remain available.`, 'error');
+        addToast(t('header.piper_download_failed_toast', { lang: langLabel || langCode }) || `Could not download the offline ${langLabel || langCode} voice. Cloud or device voices remain available.`, 'error');
       }
     } catch (_) {
-      addToast(`Could not download the offline ${langLabel || langCode} voice. Cloud or device voices remain available.`, 'error');
+      addToast(t('header.piper_download_failed_toast', { lang: langLabel || langCode }) || `Could not download the offline ${langLabel || langCode} voice. Cloud or device voices remain available.`, 'error');
     } finally {
       setPiperDownloadingLang('');
       setPiperDownloadPct(0);
@@ -921,9 +921,9 @@ function HeaderBar(props) {
         ? await window._piperTTS.removeLanguage(langCode)
         : false;
       setPiperSavedByLang(prev => ({ ...prev, [langCode]: false }));
-      if (removed) addToast(`Removed cached offline ${langLabel || langCode} voice from this device.`, 'info');
+      if (removed) addToast(t('header.piper_removed_toast', { lang: langLabel || langCode }) || `Removed cached offline ${langLabel || langCode} voice from this device.`, 'info');
     } catch (_) {
-      addToast(`Could not remove the cached ${langLabel || langCode} voice.`, 'error');
+      addToast(t('header.piper_remove_failed_toast', { lang: langLabel || langCode }) || `Could not remove the cached ${langLabel || langCode} voice.`, 'error');
     } finally {
       setPiperRemovingLang('');
     }
@@ -954,7 +954,7 @@ function HeaderBar(props) {
         ? await window._piperTTS.speak(SAMPLES[langCode] || (`${langLabel || langCode} offline voice preview.`), langCode, voiceSpeed)
         : null;
       if (!url) {
-        addToast(`Could not preview the offline ${langLabel || langCode} voice.`, 'error');
+        addToast(t('header.piper_preview_failed_toast', { lang: langLabel || langCode }) || `Could not preview the offline ${langLabel || langCode} voice.`, 'error');
         setPiperTestingLang('');
         return;
       }
@@ -1086,15 +1086,16 @@ function HeaderBar(props) {
     setSyllablesOnState(next);
     try { if (typeof window !== 'undefined' && typeof window.__alloSetSyllables === 'function') window.__alloSetSyllables(next); } catch (_) {}
   };
-  const handleToggleHeaderRuler = () => {
-    const next = !readingRulerOn;
-    setReadingRulerOnState(next);
-    try { if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.set === 'function') window.__alloReadingSettings.set({ readingRuler: next }); } catch (_) {}
-  };
-  const handleSetHeaderRulerLines = (lines) => {
-    const n = [1, 3, 5].includes(Number(lines)) ? Number(lines) : 3;
+  const handleSelectHeaderRuler = (lines) => {
+    const n = Number(lines);
+    if (![1, 3, 5].includes(n)) {
+      setReadingRulerOnState(false);
+      try { if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.set === 'function') window.__alloReadingSettings.set({ readingRuler: false }); } catch (_) {}
+      return;
+    }
+    setReadingRulerOnState(true);
     setRulerLinesState(n);
-    try { if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.set === 'function') window.__alloReadingSettings.set({ rulerLines: n }); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.set === 'function') window.__alloReadingSettings.set({ readingRuler: true, rulerLines: n }); } catch (_) {}
   };
   const overlayLabelMap = { none: t('header.overlay_none') || 'None', blue: t('header.reading_theme_blue') || 'Blue', peach: t('header.overlay_peach') || 'Peach', yellow: t('header.overlay_yellow') || 'Yellow' };
   const selectedOverlayLabel = Object.prototype.hasOwnProperty.call(overlayLabelMap, colorOverlay) ? overlayLabelMap[colorOverlay] : colorOverlay;
@@ -1244,12 +1245,14 @@ function HeaderBar(props) {
       'openai-compatible': 'Custom AI',
       custom: 'Custom AI',
     };
+    const localWord = t('header.engine_mode_local') || 'local';
+    const cloudWord = t('header.engine_mode_cloud') || 'cloud';
     const aiInfo = aiDisabled
-      ? { name: 'AI Off', mode: 'local', label: 'AI Off (local only)', detail: '' }
+      ? { name: t('header.engine_ai_off') || 'AI Off', mode: 'local', label: t('header.engine_ai_off_local') || 'AI Off (local only)', detail: '' }
       : {
           name: aiNames[rawBackend] || rawBackend.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
           mode: isLocalAi ? 'local' : 'cloud',
-          label: `${aiNames[rawBackend] || rawBackend.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase())} (${isLocalAi ? 'local' : 'cloud'})`,
+          label: `${aiNames[rawBackend] || rawBackend.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase())} (${isLocalAi ? localWord : cloudWord})`,
           detail: String((ai && (ai.model || ai._model)) || ''),
         };
 
@@ -1258,19 +1261,19 @@ function HeaderBar(props) {
     const isGeminiVoice = !isKokoro && Array.isArray(GEMINI_VOICES) && GEMINI_VOICES.some(v => v && (v.id === voiceId || v.name === voiceId));
     const isEdgeVoice = !isKokoro && !isGeminiVoice && Array.isArray(EDGE_TTS_VOICES) && EDGE_TTS_VOICES.some(v => v && (v.id === voiceId || v.name === voiceId));
     const ttsInfo = isKokoro
-      ? { name: 'Kokoro', mode: 'local', label: kokoroDownloading ? 'Kokoro (local, loading…)' : 'Kokoro (local)' }
+      ? { name: t('header.engine_kokoro_name') || 'Kokoro', mode: 'local', label: kokoroDownloading ? (t('header.engine_kokoro_loading') || 'Kokoro (local, loading…)') : (t('header.engine_kokoro_local') || 'Kokoro (local)') }
       : isGeminiVoice
-        ? { name: 'Gemini TTS', mode: 'cloud', label: 'Gemini TTS (cloud)' }
+        ? { name: t('header.engine_gemini_tts') || 'Gemini TTS', mode: 'cloud', label: t('header.engine_gemini_tts_cloud') || 'Gemini TTS (cloud)' }
         : isEdgeVoice
-          ? { name: 'Edge TTS', mode: 'cloud', label: 'Edge TTS (cloud)' }
-          : { name: 'Browser Speech', mode: 'local', label: 'Browser Speech (local)' };
+          ? { name: t('header.engine_edge_tts') || 'Edge TTS', mode: 'cloud', label: t('header.engine_edge_tts_cloud') || 'Edge TTS (cloud)' }
+          : { name: t('header.engine_browser_speech') || 'Browser Speech', mode: 'local', label: t('header.engine_browser_speech_local') || 'Browser Speech (local)' };
 
     const sttMap = {
-      whisper: { name: 'Whisper', mode: 'local', label: 'Whisper (local)' },
-      webspeech: { name: 'Browser Speech', mode: 'local', label: 'Browser Speech (local)' },
-      gemini: { name: 'Gemini Audio', mode: 'cloud', label: 'Gemini Audio (cloud)' },
-      off: { name: 'Mic Off', mode: 'local', label: 'Mic Off' },
-      auto: { name: 'Auto', mode: 'local', label: 'Auto (Whisper local / Browser)' },
+      whisper: { name: t('header.engine_whisper_name') || 'Whisper', mode: 'local', label: t('header.engine_whisper_local') || 'Whisper (local)' },
+      webspeech: { name: t('header.engine_browser_speech') || 'Browser Speech', mode: 'local', label: t('header.engine_browser_speech_local') || 'Browser Speech (local)' },
+      gemini: { name: t('header.engine_gemini_audio') || 'Gemini Audio', mode: 'cloud', label: t('header.engine_gemini_audio_cloud') || 'Gemini Audio (cloud)' },
+      off: { name: t('header.engine_mic_off') || 'Mic Off', mode: 'local', label: t('header.engine_mic_off') || 'Mic Off' },
+      auto: { name: t('header.engine_auto') || 'Auto', mode: 'local', label: t('header.engine_auto_stt') || 'Auto (Whisper local / Browser)' },
     };
     const sttInfo = sttMap[voiceInputEngine] || sttMap.auto;
     return { ai: aiInfo, tts: ttsInfo, stt: sttInfo };
@@ -1493,7 +1496,7 @@ function HeaderBar(props) {
                         aria-expanded={showEngineStatus}
                         aria-haspopup="dialog"
                         onClick={() => setShowEngineStatus(open => !open)}
-                        title={`AI: ${engineSummary.ai.label} · Voice: ${engineSummary.tts.label} · Mic: ${engineSummary.stt.label}`}
+                        title={t('header.engine_summary_title', { ai: engineSummary.ai.label, voice: engineSummary.tts.label, mic: engineSummary.stt.label }) || `AI: ${engineSummary.ai.label} · Voice: ${engineSummary.tts.label} · Mic: ${engineSummary.stt.label}`}
                         className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-normal normal-case transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${theme === 'contrast' ? 'border-yellow-400 bg-black text-yellow-300 hover:bg-yellow-400/15' : 'border-white/25 bg-white/10 text-white/95 hover:bg-white/20'}`}
                       >
                         <span aria-hidden="true">🔊</span>
@@ -1506,37 +1509,37 @@ function HeaderBar(props) {
                       {showEngineStatus && (
                         <div
                           role="dialog"
-                          aria-label="Active AI and speech engines"
+                          aria-label={t('header.active_engines_aria') || 'Active AI and speech engines'}
                           data-header-engine-popover
                           className="absolute left-0 top-full mt-1.5 z-[120] w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-3 text-left text-xs text-slate-800 shadow-xl normal-case tracking-normal"
                         >
-                          <div className="font-black text-[11px] uppercase tracking-wider text-slate-500 mb-2">Active Engines</div>
+                          <div className="font-black text-[11px] uppercase tracking-wider text-slate-500 mb-2">{t('header.active_engines_heading') || 'Active Engines'}</div>
                           <div className="space-y-2">
                             <div className="flex items-center justify-between gap-2">
                               <div className="min-w-0">
-                                <div className="text-[11px] font-semibold text-slate-500">AI Model</div>
+                                <div className="text-[11px] font-semibold text-slate-500">{t('header.engine_ai_model') || 'AI Model'}</div>
                                 <div className="font-bold text-slate-800 truncate">{engineSummary.ai.label}</div>
                               </div>
                               {typeof setShowAIBackendModal === 'function' && isTeacherMode && (
-                                <button type="button" onClick={() => { setShowEngineStatus(false); setShowAIBackendModal(true); }} className="shrink-0 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100">Change</button>
+                                <button type="button" onClick={() => { setShowEngineStatus(false); setShowAIBackendModal(true); }} className="shrink-0 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100">{t('header.engine_change_btn') || 'Change'}</button>
                               )}
                             </div>
                             <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
                               <div className="min-w-0">
-                                <div className="text-[11px] font-semibold text-slate-500">Read-aloud (TTS)</div>
+                                <div className="text-[11px] font-semibold text-slate-500">{t('header.engine_read_aloud_tts') || 'Read-aloud (TTS)'}</div>
                                 <div className="font-bold text-slate-800 truncate">{engineSummary.tts.label}</div>
                               </div>
                               {typeof setShowVoiceSettings === 'function' && (
-                                <button type="button" onClick={() => { setShowEngineStatus(false); setShowVoiceSettings(true); }} className="shrink-0 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100">Voice</button>
+                                <button type="button" onClick={() => { setShowEngineStatus(false); setShowVoiceSettings(true); }} className="shrink-0 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100">{t('header.engine_voice_btn') || 'Voice'}</button>
                               )}
                             </div>
                             <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
                               <div className="min-w-0">
-                                <div className="text-[11px] font-semibold text-slate-500">Speech-to-text (Mic)</div>
+                                <div className="text-[11px] font-semibold text-slate-500">{t('header.engine_stt_mic') || 'Speech-to-text (Mic)'}</div>
                                 <div className="font-bold text-slate-800 truncate">{engineSummary.stt.label}</div>
                               </div>
                               {typeof setShowVoiceSettings === 'function' && (
-                                <button type="button" onClick={() => { setShowEngineStatus(false); setShowVoiceSettings(true); }} className="shrink-0 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100">Mic</button>
+                                <button type="button" onClick={() => { setShowEngineStatus(false); setShowVoiceSettings(true); }} className="shrink-0 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100">{t('header.engine_mic_btn') || 'Mic'}</button>
                               )}
                             </div>
                           </div>
@@ -1842,29 +1845,29 @@ function HeaderBar(props) {
                       data-help-key="header_live_status"
                       data-live-status-trigger=""
                       data-live-status-mode={_isHomeworkStatus ? 'homework' : 'live'}
-                      title={_isHomeworkStatus ? 'Homework status' : 'Live session status'}
+                      title={_isHomeworkStatus ? (t('header.homework_status') || 'Homework status') : (t('header.live_session_status') || 'Live session status')}
                       className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-3 text-xs font-black text-white transition-colors ${_isHomeworkStatus ? (theme === 'contrast' ? 'bg-black border-yellow-400 !text-yellow-400' : 'bg-violet-700 border-violet-300/60') : _liveTone}`}
                     >
                       {_isHomeworkStatus ? <BookOpen size={16} aria-hidden="true" /> : <Wifi size={16} className={_liveConnected ? 'animate-pulse motion-reduce:animate-none' : ''} aria-hidden="true" />}
-                      <span>{_isHomeworkStatus ? 'Homework' : ((t('header.live_session') || 'Live:') + ' ' + activeSessionCode)}</span>
+                      <span>{_isHomeworkStatus ? (t('header.homework') || 'Homework') : ((t('header.live_session') || 'Live:') + ' ' + activeSessionCode)}</span>
                       {liveStatus && liveStatus.nickname ? <span data-live-status-codename="" aria-hidden="true" className="hidden max-w-[11rem] truncate font-bold sm:inline">{String.fromCharCode(183) + ' ' + liveStatus.nickname}</span> : null}
                       {_liveSignalCurrent && <span aria-hidden="true" title={_liveSignalCurrent.label}>{_liveSignalCurrent.emoji}</span>}
                       {theme === 'contrast' && !_isHomeworkStatus && <span className="font-bold">· {_liveConnectionLabel}</span>}
-                      <span className="sr-only">{_isHomeworkStatus ? ((liveStatus && liveStatus.nickname) || 'Student') : _liveConnectionLabel}{_liveSignalCurrent ? '. Signal sent: ' + _liveSignalCurrent.label : ''}</span>
+                      <span className="sr-only">{_isHomeworkStatus ? ((liveStatus && liveStatus.nickname) || (t('common.student') || 'Student')) : _liveConnectionLabel}{_liveSignalCurrent ? '. ' + (t('header.signal_sent_prefix') || 'Signal sent:') + ' ' + _liveSignalCurrent.label : ''}</span>
                     </button>
                     {isLiveStatusOpen && _headerPortal(
                       <>
                         <div aria-hidden="true" className="fixed inset-0 z-[10000]" onClick={handleCloseLiveStatus}></div>
                         <div ref={_liveStatusRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-live-status-title" data-live-status-dialog="" className={`fixed top-16 right-4 w-72 max-w-[calc(100vw-1.5rem)] rounded-xl shadow-2xl border p-3 z-[10001] text-left ${_livePanel}`}>
                           <div className={`flex items-center justify-between gap-2 border-b pb-2 mb-2 ${_liveDivider}`}>
-                            <h2 id="header-live-status-title" className="text-sm font-black">{_isHomeworkStatus ? 'Homework' : 'Live session'}</h2>
+                            <h2 id="header-live-status-title" className="text-sm font-black">{_isHomeworkStatus ? (t('header.homework') || 'Homework') : (t('header.live_session_title') || 'Live session')}</h2>
                             <button type="button" data-autofocus onClick={handleCloseLiveStatus} aria-label={t('common.close') || 'Close'} style={{ minWidth: '44px', minHeight: '44px' }} className={`min-w-6 min-h-6 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 ${_liveDark ? _skin.dismiss : 'text-slate-600 hover:text-red-700'}`}>✕</button>
                           </div>
                           <div className="space-y-1.5 text-xs">
                             {!_isHomeworkStatus && <div className="flex items-baseline justify-between gap-3"><span className={`font-bold ${_liveLabel}`}>{t('session.code') || 'Class code'}</span><span className="font-mono font-bold">{activeSessionCode}</span></div>}
-                            <div className="flex items-baseline justify-between gap-3"><span className={`font-bold ${_liveLabel}`}>{'Codename'}</span><span className="truncate">{(liveStatus && liveStatus.nickname) || ('Student')}</span></div>
+                            <div className="flex items-baseline justify-between gap-3"><span className={`font-bold ${_liveLabel}`}>{t('header.codename_label') || 'Codename'}</span><span className="truncate">{(liveStatus && liveStatus.nickname) || (t('common.student') || 'Student')}</span></div>
                             <div className="flex items-baseline justify-between gap-3"><span className={`font-bold ${_liveLabel}`}>{'AI'}</span><span>{_liveAiLabel}</span></div>
-                            {!_isHomeworkStatus && <div className="flex items-baseline justify-between gap-3"><span className={`font-bold ${_liveLabel}`}>{'Connection'}</span><span className={_liveDark ? 'font-bold' : (_liveConnected ? 'font-bold text-emerald-700' : 'font-bold text-amber-800')} role="status">{_liveConnectionLabel}</span></div>}
+                            {!_isHomeworkStatus && <div className="flex items-baseline justify-between gap-3"><span className={`font-bold ${_liveLabel}`}>{t('header.connection_label') || 'Connection'}</span><span className={_liveDark ? 'font-bold' : (_liveConnected ? 'font-bold text-emerald-700' : 'font-bold text-amber-800')} role="status">{_liveConnectionLabel}</span></div>}
                           </div>
                           {liveStatus && liveStatus.signals && Array.isArray(liveStatus.signals.options) && liveStatus.signals.options.length > 0 && (
                             <fieldset className={`mt-3 rounded-lg border p-2 ${_liveSurface}`} data-live-signals="">
@@ -1884,7 +1887,7 @@ function HeaderBar(props) {
                           )}
                           <div className="mt-3 flex flex-wrap gap-2">
                             {liveStatus && typeof liveStatus.changeCodename === 'function' && (
-                              <button type="button" onClick={() => { handleCloseLiveStatus(); liveStatus.changeCodename(); }} className={`rounded-lg border px-2.5 py-1.5 text-xs font-bold ${_liveDark ? _skin.surface : 'border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100'}`}>{liveStatus.nickname ? 'Change codename' : 'Set codename'}</button>
+                              <button type="button" onClick={() => { handleCloseLiveStatus(); liveStatus.changeCodename(); }} className={`rounded-lg border px-2.5 py-1.5 text-xs font-bold ${_liveDark ? _skin.surface : 'border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100'}`}>{liveStatus.nickname ? (t('header.change_codename') || 'Change codename') : (t('header.set_codename') || 'Set codename')}</button>
                             )}
                             {!_liveConnected && liveStatus && typeof liveStatus.retryConnection === 'function' && (
                               <button type="button" onClick={() => liveStatus.retryConnection()} className={`rounded-lg px-2.5 py-1.5 text-xs font-bold ${_liveDark ? _skin.accent : 'bg-amber-700 text-white hover:bg-amber-800'}`}>{t('mailbox.retry') || 'Retry'}</button>
@@ -2618,8 +2621,8 @@ function HeaderBar(props) {
                                                 onClick={handleToggleFocusMode}
                                                 data-help-key="header_settings_text_bionic"
                                                 aria-pressed={focusMode}
-                                                aria-describedby="header-bionic-scope"
-                                                className={`w-full flex items-center justify-between p-3 rounded-lg border-2 transition-all group ${focusMode ? _skin.accent : `${_skin.surface} border-transparent hover:border-slate-300`}`}
+                                                aria-describedby="header-reading-aids-scope"
+                                                className={`w-full flex items-center justify-between p-2.5 rounded-lg border-2 transition-all group ${focusMode ? _skin.accent : `${_skin.surface} border-transparent hover:border-slate-300`}`}
                                             >
                                                 <div className="flex items-center gap-3">
                                                     <div className={`p-1.5 rounded-md ${focusMode ? 'bg-indigo-600 text-white' : _skin.chip}`}>
@@ -2628,10 +2631,9 @@ function HeaderBar(props) {
                                                     <div className="text-left">
                                                         <span className="block text-xs font-bold">{t('settings.text.bionic')}</span>
                                                         <span className="block text-xs">{t('settings.text.bionic_sub')}</span>
-                                                        <span id="header-bionic-scope" className="block text-xs mt-1">{t('header.bionic_scope') || 'Applies across reading passages, quizzes, glossaries, study guides, lessons, library books, and activities.'}</span>
                                                     </div>
                                                 </div>
-                                                <div className={`w-10 h-5 rounded-full relative transition-colors ${focusMode ? 'bg-indigo-500' : theme === 'contrast' ? 'bg-yellow-400' : 'bg-slate-500'}`}>
+                                                <div className={`shrink-0 w-10 h-5 rounded-full relative transition-colors ${focusMode ? 'bg-indigo-500' : theme === 'contrast' ? 'bg-yellow-400' : 'bg-slate-500'}`}>
                                                     <div className={`absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all duration-300 ${focusMode ? 'left-6' : 'left-1'}`}></div>
                                                 </div>
                                             </button>
@@ -2639,8 +2641,8 @@ function HeaderBar(props) {
                                                 onClick={handleToggleSyllables}
                                                 data-help-key="header_settings_text_syllables"
                                                 aria-pressed={syllablesOn}
-                                                aria-describedby="header-syllables-scope"
-                                                className={`w-full flex items-center justify-between p-3 rounded-lg border-2 transition-all group ${syllablesOn ? _skin.accent : `${_skin.surface} border-transparent hover:border-slate-300`}`}
+                                                aria-describedby="header-reading-aids-scope"
+                                                className={`w-full flex items-center justify-between p-2.5 rounded-lg border-2 transition-all group ${syllablesOn ? _skin.accent : `${_skin.surface} border-transparent hover:border-slate-300`}`}
                                             >
                                                 <div className="flex items-center gap-3">
                                                     <div className={`p-1.5 rounded-md min-w-[28px] text-center ${syllablesOn ? 'bg-indigo-600 text-white' : _skin.chip}`}>
@@ -2649,54 +2651,50 @@ function HeaderBar(props) {
                                                     <div className="text-left">
                                                         <span className="block text-xs font-bold">{t('settings.text.syllables') || 'Syllable Breaks (a·b·c)'}</span>
                                                         <span className="block text-xs">{t('settings.text.syllables_sub') || 'Splits multi-syllable words offline (no AI needed)'}</span>
-                                                        <span id="header-syllables-scope" className="block text-xs mt-1">{t('header.syllables_scope') || 'Applies across reading passages, quizzes, glossaries, study guides, lessons, library books, and activities.'}</span>
                                                     </div>
                                                 </div>
                                                 <div className={`shrink-0 w-10 h-5 rounded-full relative transition-colors ${syllablesOn ? 'bg-indigo-500' : theme === 'contrast' ? 'bg-yellow-400' : 'bg-slate-500'}`}>
                                                     <div className={`absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all duration-300 ${syllablesOn ? 'left-6' : 'left-1'}`}></div>
                                                 </div>
                                             </button>
-                                            <button type="button"
-                                                onClick={handleToggleHeaderRuler}
+                                            <div
                                                 data-help-key="header_settings_text_ruler"
-                                                aria-pressed={readingRulerOn}
-                                                className={`w-full flex items-center justify-between p-3 rounded-lg border-2 transition-all group ${readingRulerOn ? _skin.accent : `${_skin.surface} border-transparent hover:border-slate-300`}`}
+                                                className={`w-full rounded-lg border-2 p-2.5 space-y-2 transition-all ${readingRulerOn ? _skin.accent : `${_skin.surface} border-transparent`}`}
                                             >
                                                 <div className="flex items-center gap-3">
                                                     <div className={`p-1.5 rounded-md min-w-[28px] text-center ${readingRulerOn ? 'bg-indigo-600 text-white' : _skin.chip}`}>
                                                         <span aria-hidden="true" className="text-xs font-extrabold leading-none">═</span>
                                                     </div>
-                                                    <div className="text-left">
-                                                        <span className="block text-xs font-bold">{t('reading_settings.ruler') || 'Reading ruler'}</span>
-                                                        <span className="block text-xs">{t('header.reading_ruler_sub') || 'Highlights the line you are reading across any view (no AI needed)'}</span>
+                                                    <div className="text-left min-w-0">
+                                                        <span id="header-ruler-label" className="block text-xs font-bold">{t('reading_settings.ruler') || 'Reading ruler'}</span>
+                                                        <span className="block text-xs">{t('header.reading_ruler_sub') || 'Highlights the line you are reading across any view'}</span>
                                                     </div>
                                                 </div>
-                                                <div className={`shrink-0 w-10 h-5 rounded-full relative transition-colors ${readingRulerOn ? 'bg-indigo-500' : theme === 'contrast' ? 'bg-yellow-400' : 'bg-slate-500'}`}>
-                                                    <div className={`absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all duration-300 ${readingRulerOn ? 'left-6' : 'left-1'}`}></div>
-                                                </div>
-                                            </button>
-                                            {readingRulerOn && (
-                                                <div className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg border ${_skin.surface}`} data-help-key="header_settings_text_ruler_lines" role="group" aria-label={t('reading_settings.ruler_lines') || 'Ruler height'}>
-                                                    <span className={`text-xs font-bold ${_skin.label}`}>{t('reading_settings.ruler_lines') || 'Ruler height'}</span>
-                                                    <div className="flex items-center gap-1">
-                                                        {[
-                                                            [1, t('reading_settings.ruler_1') || '1 line'],
-                                                            [3, t('reading_settings.ruler_3') || '3 lines'],
-                                                            [5, t('reading_settings.ruler_5') || '5 lines']
-                                                        ].map(([n, lbl]) => (
+                                                <div className="grid grid-cols-4 gap-1" data-help-key="header_settings_text_ruler_lines" role="group" aria-labelledby="header-ruler-label">
+                                                    {[
+                                                        [0, t('common.off') || 'Off'],
+                                                        [1, t('reading_settings.ruler_1') || '1 line'],
+                                                        [3, t('reading_settings.ruler_3') || '3 lines'],
+                                                        [5, t('reading_settings.ruler_5') || '5 lines']
+                                                    ].map(([n, lbl]) => {
+                                                        const active = n === 0 ? !readingRulerOn : (readingRulerOn && rulerLines === n);
+                                                        return (
                                                             <button
                                                                 key={n}
                                                                 type="button"
-                                                                onClick={() => handleSetHeaderRulerLines(n)}
-                                                                aria-pressed={rulerLines === n}
-                                                                className={`px-2 py-1 rounded-md text-xs font-bold border transition-colors ${rulerLines === n ? 'bg-indigo-600 text-white border-indigo-600' : `${_skin.ghost} border-transparent`}`}
+                                                                onClick={() => handleSelectHeaderRuler(n)}
+                                                                aria-pressed={active}
+                                                                className={`min-h-8 px-1.5 py-1 rounded-md text-xs font-bold border transition-colors ${active ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : `${_skin.ghost} border-slate-200/70`}`}
                                                             >
                                                                 {lbl}
                                                             </button>
-                                                        ))}
-                                                    </div>
+                                                        );
+                                                    })}
                                                 </div>
-                                            )}
+                                            </div>
+                                            <p id="header-reading-aids-scope" className={`text-[11px] leading-snug px-1 ${theme === 'light' ? 'text-slate-500' : 'text-slate-400'}`}>
+                                                {t('header.bionic_scope') || 'Applies across reading passages, quizzes, glossaries, study guides, lessons, library books, and activities.'}
+                                            </p>
                                             <div>
                                                 <div className="flex justify-between items-center mb-2">
                                                     <label htmlFor="header-text-font-size" className={`text-xs font-bold flex items-center gap-1 ${_skin.label}`}>{t('settings.text.size')}</label>
@@ -2789,12 +2787,18 @@ function HeaderBar(props) {
                                                             aria-pressed={selectedReadingThemeIsFavorite}
                                                             className={`min-h-9 rounded-lg border px-3 text-xs font-bold transition-colors motion-reduce:transition-none ${selectedReadingThemeIsFavorite ? (theme === 'contrast' ? 'border-yellow-400 bg-yellow-400 text-black' : theme === 'dark' ? 'border-amber-400 bg-amber-950 text-amber-100' : 'border-amber-500 bg-amber-100 text-amber-950') : (_skin.field + ' hover:border-amber-500')}`}
                                                         >
-                                                            {selectedReadingThemeIsFavorite ? '★ Favorite' : '☆ Favorite this theme'}
+                                                            {selectedReadingThemeIsFavorite
+                                                                ? (t('header.theme_favorite_active') || '★ Favorite')
+                                                                : (t('header.theme_favorite_add') || '☆ Favorite this theme')}
                                                         </button>
                                                         <span aria-live="polite" className={`text-xs ${theme === 'light' ? 'text-slate-600' : 'text-slate-300'}`}>
                                                             {readingThemePreferenceScope
-                                                                ? `Saved for ${readingThemePreferenceScope} when this live class syncs.`
-                                                                : (normalizedReadingThemeFavorites.length ? `${normalizedReadingThemeFavorites.length} favorite${normalizedReadingThemeFavorites.length === 1 ? '' : 's'} saved on this device.` : 'Favorites appear first in this picker.')}
+                                                                ? (t('header.theme_saved_for_scope', { scope: readingThemePreferenceScope }) || `Saved for ${readingThemePreferenceScope} when this live class syncs.`)
+                                                                : (normalizedReadingThemeFavorites.length
+                                                                    ? (normalizedReadingThemeFavorites.length === 1
+                                                                        ? (t('header.theme_favorites_saved_one', { count: 1 }) || '1 favorite saved on this device.')
+                                                                        : (t('header.theme_favorites_saved_many', { count: normalizedReadingThemeFavorites.length }) || `${normalizedReadingThemeFavorites.length} favorites saved on this device.`))
+                                                                    : (t('header.theme_favorites_first_hint') || 'Favorites appear first in this picker.'))}
                                                         </span>
                                                     </div>
                                                 )}
@@ -3019,13 +3023,13 @@ function HeaderBar(props) {
                                                             {!piperSupportsActiveLang
                                                                 ? (t('header.voice_lang_no_offline') || 'Cloud voice, then the device voice. There is no offline voice for this language yet.')
                                                                 : piperDownloadingLang === activeNonEnLangCode
-                                                                    ? `Downloading offline ${leveledTextLanguage} voice… ${piperDownloadPct > 0 ? `${piperDownloadPct}%` : ''}`
+                                                                    ? (t('header.piper_downloading_progress', { lang: leveledTextLanguage, pct: piperDownloadPct > 0 ? `${piperDownloadPct}%` : '' }) || `Downloading offline ${leveledTextLanguage} voice… ${piperDownloadPct > 0 ? `${piperDownloadPct}%` : ''}`)
                                                                     : piperActiveLangReady
                                                                         ? (t('header.voice_lang_offline_ready') || 'An offline voice for this language is saved on this device.')
                                                                         : (t('header.voice_lang_offline_on_demand') || 'Cloud voice first. An offline voice for this language downloads the first time it is needed.')}
                                                         </div>
                                                         {piperDownloadingLang === activeNonEnLangCode && (
-                                                            <div role="progressbar" aria-label={`Downloading offline ${leveledTextLanguage} voice`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={piperDownloadPct} className="mt-1.5 h-1.5 w-full rounded-full overflow-hidden bg-slate-200 dark:bg-slate-700">
+                                                            <div role="progressbar" aria-label={t('header.piper_downloading_aria', { lang: leveledTextLanguage }) || `Downloading offline ${leveledTextLanguage} voice`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={piperDownloadPct} className="mt-1.5 h-1.5 w-full rounded-full overflow-hidden bg-slate-200 dark:bg-slate-700">
                                                                 <div className="h-full bg-indigo-600 transition-all duration-200" style={{ width: `${Math.max(5, piperDownloadPct)}%` }} />
                                                             </div>
                                                         )}
@@ -3036,7 +3040,7 @@ function HeaderBar(props) {
                                                                 onClick={() => startPiperLangDownload(activeNonEnLangCode, leveledTextLanguage)}
                                                                 className={`mt-2 min-h-9 rounded-lg border px-3 text-xs font-bold ${_skin.ghost}`}
                                                             >
-                                                                Download offline {leveledTextLanguage} voice
+                                                                {t('header.piper_download_btn', { lang: leveledTextLanguage }) || `Download offline ${leveledTextLanguage} voice`}
                                                             </button>
                                                         )}
                                                         {piperSupportsActiveLang && piperActiveLangReady && kokoroCapability.ok && (
@@ -3048,7 +3052,9 @@ function HeaderBar(props) {
                                                                     onClick={() => testPiperOfflineVoice(activeNonEnLangCode, leveledTextLanguage)}
                                                                     className={`min-h-9 rounded-lg border px-3 text-xs font-bold disabled:opacity-60 ${_skin.ghost}`}
                                                                 >
-                                                                    {piperTestingLang === activeNonEnLangCode ? 'Playing preview…' : `Test offline ${leveledTextLanguage} voice`}
+                                                                    {piperTestingLang === activeNonEnLangCode
+                                                                        ? (t('header.piper_playing_preview') || 'Playing preview…')
+                                                                        : (t('header.piper_test_btn', { lang: leveledTextLanguage }) || `Test offline ${leveledTextLanguage} voice`)}
                                                                 </button>
                                                                 <button
                                                                     type="button"
@@ -3057,7 +3063,9 @@ function HeaderBar(props) {
                                                                     onClick={() => removePiperLangDownload(activeNonEnLangCode, leveledTextLanguage)}
                                                                     className={`min-h-9 rounded-lg border px-2.5 text-xs font-bold disabled:opacity-60 ${_skin.ghost}`}
                                                                 >
-                                                                    {piperRemovingLang === activeNonEnLangCode ? 'Removing…' : 'Remove'}
+                                                                    {piperRemovingLang === activeNonEnLangCode
+                                                                        ? (t('header.piper_removing') || 'Removing…')
+                                                                        : (t('common.remove') || 'Remove')}
                                                                 </button>
                                                                 {window._piperTTS?.voiceMap?.[activeNonEnLangCode]?.name && (
                                                                     <span className={`text-[11px] font-semibold opacity-80 ${_skin.noteBody}`}>
@@ -3088,11 +3096,11 @@ function HeaderBar(props) {
                                                                             addToast(t('header.audio_setting_save_failed') || 'This audio setting could not be saved. Your previous choice is still active.', 'error');
                                                                         }
                                                                     }}
-                                                                    aria-label={`Use offline voice (Piper) first for ${leveledTextLanguage}`}
+                                                                    aria-label={t('header.piper_prefer_offline_label', { lang: leveledTextLanguage }) || `Use offline voice (Piper) first for ${leveledTextLanguage}`}
                                                                 />
                                                                 <span className="text-xs leading-tight">
-                                                                    <span className="font-bold block">Use offline voice (Piper) first for {leveledTextLanguage}</span>
-                                                                    <span className="opacity-80">Keeps non-English read-aloud on-device. English still uses Gemini or Kokoro.</span>
+                                                                    <span className="font-bold block">{t('header.piper_prefer_offline_label', { lang: leveledTextLanguage }) || `Use offline voice (Piper) first for ${leveledTextLanguage}`}</span>
+                                                                    <span className="opacity-80">{t('header.piper_prefer_offline_desc') || 'Keeps non-English read-aloud on-device. English still uses Gemini or Kokoro.'}</span>
                                                                 </span>
                                                             </label>
                                                         )}

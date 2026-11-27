@@ -2608,7 +2608,7 @@ function AssessmentDeliveryPanel(p) {
     className: "mt-1 block w-full rounded border border-slate-300 px-2 py-1.5 text-sm font-normal"
   }), /*#__PURE__*/React.createElement("span", {
     className: "block text-xs font-normal text-slate-600 mt-1"
-  }, _quizGradedCopy("quiz.ui.0_means_untimed", "0 means untimed"))), /*#__PURE__*/React.createElement("label", {
+  }, _quizGradedCopy("quiz.ui.0_means_untimed", "0 means untimed"))), Number(settings.timeLimitMinutes) > 0 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("label", {
     className: "text-xs font-bold text-slate-700"
   }, _quizGradedCopy("quiz.ui.extension_step", "Extension step"), /*#__PURE__*/React.createElement("input", {
     type: "number",
@@ -2632,7 +2632,7 @@ function AssessmentDeliveryPanel(p) {
       patch('warningMinutes', Number(e.target.value));
     },
     className: "mt-1 block w-full rounded border border-slate-300 px-2 py-1.5 text-sm font-normal"
-  })), /*#__PURE__*/React.createElement("label", {
+  }))), /*#__PURE__*/React.createElement("label", {
     className: "sm:col-span-2 inline-flex items-center gap-2 text-xs font-semibold text-slate-700"
   }, /*#__PURE__*/React.createElement("input", {
     type: "checkbox",
@@ -2657,7 +2657,7 @@ function AssessmentDeliveryPanel(p) {
     onChange: function (e) {
       patch('quickCheckMode', e.target.checked);
     }
-  }), _quizGradedCopy("quiz.ui.quick_check_mode_one_tap_no", "Quick Check mode (one tap, no retries)")), /*#__PURE__*/React.createElement("p", {
+  }), _quizGradedCopy("quiz.ui.quick_check_mode_one_tap_no", "Quick Check mode (one tap, no retries)")), Number(settings.timeLimitMinutes) > 0 && /*#__PURE__*/React.createElement("p", {
     className: "sm:col-span-2 lg:col-span-4 text-xs text-slate-600"
   }, _quizGradedCopy("quiz.ui.timed_assessments_always_support_pause_and", "Timed assessments always support pause and extensions. Reaching zero opens the review screen; it never submits or deletes work automatically."))));
 }

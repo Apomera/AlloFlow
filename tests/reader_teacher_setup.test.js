@@ -97,7 +97,7 @@ describe('one teacher setup panel', () => {
       expect(panel().contains(find(selector)), selector).toBe(true);
       expect(shown(find(selector)), selector).toBe(false);
     }
-    for (const selector of ['[data-reader-listen]', '[data-reader-listen-supports]', '[data-original-support-settings] input', '[data-original-support-settings] select', '[data-reading-passage]']) {
+    for (const selector of ['[data-reader-listen]', '[data-original-support-settings] select', '[data-reading-passage]']) {
       expect(panel().contains(find(selector)), selector).toBe(false);
       expect(shown(find(selector)), selector).toBe(true);
     }

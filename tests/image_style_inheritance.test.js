@@ -20,11 +20,10 @@ const adventureSession = read('adventure_session_handlers_source.jsx');
 const adventureView = read('view_adventure_source.jsx');
 
 describe('Universal image-style inheritance', () => {
-  it('makes Visual Supports inherit by default and reveals presets only for an override', () => {
-    expect(sidebar).toContain("const visualStyleMode = !visualStyle || visualStyle === 'Default' ? 'inherit' : 'override';");
-    expect(sidebar).toContain('<option value="inherit">Use Universal style</option>');
-    expect(sidebar).toContain('<option value="override">Override for this resource</option>');
-    expect(sidebar).toContain("visualStyleMode === 'override'");
+  it('makes Visual Supports inherit by default in a single Art style selector', () => {
+    expect(sidebar).toContain('<option value="Default">');
+    expect(sidebar).toContain("t('visuals.use_universal_style') || 'Use Universal style'");
+    expect(sidebar).toContain('data-help-key="visuals_art_style"');
     expect(dispatcher).toContain("(!visualStyle || visualStyle === 'Default') && (universalImageStyle || '').trim()");
   });
 

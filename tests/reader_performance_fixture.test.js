@@ -316,10 +316,9 @@ describe('reader performance harness mounting', () => {
     expect(lighter.length).toBeGreaterThan(0); expect(lighter.length).toBeLessThan(200);
     expect(source().querySelectorAll('[data-reading-gloss]')).toHaveLength(lighter.length);
     expectOriginal();
-    const checkbox = host.querySelector('[data-original-support-settings] input[type="checkbox"]');
-    act(() => checkbox.click());
+    act(() => { select.value = 'off'; select.dispatchEvent(new Event('change', { bubbles: true })); });
     expect(source().querySelectorAll('[data-reading-gloss]')).toHaveLength(0); expectOriginal();
-    act(() => checkbox.click());
+    act(() => { select.value = 'light'; select.dispatchEvent(new Event('change', { bubbles: true })); });
     expect(source().querySelectorAll('[data-reading-gloss]')).toHaveLength(lighter.length); expectOriginal();
   });
   it('refreshes the protected snapshot and explanations without turning it into adapted text', () => {

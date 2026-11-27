@@ -13039,7 +13039,7 @@ const _downloadBRF = (brf) => {
 
                 {/* Display Modes — switches the rendered layout for specific resource types */}
                 {showDisplayModes && (
-                  <div>
+                  <div hidden={!((hasGlossary && exportConfig.includeGlossary) || (hasTimeline && exportConfig.includeTimeline) || (hasBrainstorm && exportConfig.includeBrainstorm) || (hasVennDiagram && exportConfig.includeOutline) || (hasConceptSort && exportConfig.includeConceptSort))}>
                     <div className="text-[11px] font-bold text-slate-600 uppercase mb-1.5">{builderText("export_preview.ui.display_modes", "Display modes")}</div>
 
                     {/* Glossary display: table / flash cards / language cards */}
@@ -13050,7 +13050,7 @@ const _downloadBRF = (brf) => {
                       const bilingualLangs = Array.isArray(exportConfig.glossaryBilingualLanguages) ? exportConfig.glossaryBilingualLanguages : glossaryLangs;
                       const glOption = 'flex min-h-11 items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5 focus-within:ring-2 focus-within:ring-emerald-600';
                       return (
-                      <div className={`mb-2 ${exportConfig.includeGlossary ? '' : 'opacity-50'}`}>
+                      <div className="mb-2" hidden={!exportConfig.includeGlossary}>
                         <div id="export-glossary-display-label" className="text-[11px] font-semibold text-slate-700 mb-1 px-1">{builderText("export_preview.ui.glossary", "Glossary")}</div>
                         {/* Named group: the three radios had no group label for screen readers. */}
                         <div className="space-y-0.5" role="radiogroup" aria-labelledby="export-glossary-display-label">
@@ -13154,7 +13154,7 @@ const _downloadBRF = (brf) => {
 
                     {/* Timeline display: list / cuttable strips */}
                     {hasTimeline && (
-                      <div className="mb-2">
+                      <div className="mb-2" hidden={!exportConfig.includeTimeline}>
                         <div className="text-[11px] font-semibold text-slate-700 mb-1 px-1">{builderText("export_preview.ui.timeline", "Timeline")}</div>
                         <div className="space-y-0.5">
                           <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5">
@@ -13197,7 +13197,7 @@ const _downloadBRF = (brf) => {
 
                     {/* Brainstorm display: grid / mind-map */}
                     {hasBrainstorm && (
-                      <div className={`mb-2 ${exportConfig.includeBrainstorm ? '' : 'opacity-50'}`}>
+                      <div className="mb-2" hidden={!exportConfig.includeBrainstorm}>
                         <div className="text-[11px] font-semibold text-slate-700 mb-1 px-1">{builderText("export_preview.ui.brainstorm", "Brainstorm")}</div>
                         <div className="space-y-0.5">
                           <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5">
@@ -13210,7 +13210,7 @@ const _downloadBRF = (brf) => {
 
                     {/* Venn diagram export: completed reference / student activity / both */}
                     {hasVennDiagram && (
-                      <div className={`mb-2 ${exportConfig.includeOutline ? '' : 'opacity-50'}`}>
+                      <div className="mb-2" hidden={!exportConfig.includeOutline}>
                         <div className="text-[11px] font-semibold text-slate-700 mb-1 px-1">{builderText("export_preview.ui.venn_diagram", "Venn diagram")}</div>
                         <div className="space-y-0.5">
                           {[['completed', '✅ Completed reference'], ['activity', '🧩 Student sorting activity'], ['both', '📄 Both (activity + completed key)']].map(([value, label]) => {
@@ -13225,7 +13225,7 @@ const _downloadBRF = (brf) => {
 
                     {/* Concept-sort interactive + image size */}
                     {hasConceptSort && (
-                      <div>
+                      <div hidden={!exportConfig.includeConceptSort}>
                         <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5">
                           <input type="checkbox" checked={exportConfig.conceptSortInteractive !== false} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, conceptSortInteractive: e.target.checked }))} className="rounded" />{builderText("export_preview.ui.concept_sort_interactive_tap_select_sorting", "🧩 Concept sort: interactive tap/select sorting")}</label>
                         <div className="mt-1 pl-1">

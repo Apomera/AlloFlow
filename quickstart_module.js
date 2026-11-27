@@ -2127,18 +2127,30 @@ const QuickStartWizard = React.memo(({
     value: "Level 3: Strategic Thinking"
   }, t('wizard.dok_levels.l3')), /*#__PURE__*/React.createElement("option", {
     value: "Level 4: Extended Thinking"
-  }, t('wizard.dok_levels.l4')))))), !isParentMode && /*#__PURE__*/React.createElement("div", {
-    className: "bg-slate-50 p-2 rounded-lg border border-slate-400"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+  }, t('wizard.dok_levels.l4')))))), !isParentMode && /*#__PURE__*/React.createElement("details", {
+    className: "bg-slate-50 p-2.5 rounded-lg border border-slate-300 group/qsstd",
+    open: localData.standards.length > 0 || undefined
+  }, /*#__PURE__*/React.createElement("summary", {
+    className: "flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-bold text-slate-700 select-none [&::-webkit-details-marker]:hidden"
   }, /*#__PURE__*/React.createElement("span", {
     id: "quickstart-standard-mode-label",
-    className: "text-xs text-slate-600 font-bold flex items-center gap-1"
+    className: "flex items-center gap-1.5"
   }, /*#__PURE__*/React.createElement(CheckCircle, {
     size: 12,
-    className: "text-green-600",
+    className: "text-green-600 shrink-0",
     "aria-hidden": "true"
-  }), " ", isIndependentMode ? t('wizard.learning_goals') : t('wizard.target_standard')), !isIndependentMode && /*#__PURE__*/React.createElement("div", {
+  }), " ", isIndependentMode ? t('wizard.learning_goals') : t('wizard.target_standard')), /*#__PURE__*/React.createElement("span", {
+    className: "flex items-center gap-1.5 text-xs font-medium text-slate-500"
+  }, /*#__PURE__*/React.createElement("span", null, localData.standards.length > 0 ? `${localData.standards.length} ${wt('universal.summary_selected', 'selected')}` : t('common.none') || 'None'), /*#__PURE__*/React.createElement("span", {
+    className: "inline-block text-slate-400 transition-transform motion-reduce:transition-none group-open/qsstd:rotate-180",
+    "aria-hidden": "true"
+  }, "▾"))), /*#__PURE__*/React.createElement("div", {
+    className: "pt-2"
+  }, !isIndependentMode && /*#__PURE__*/React.createElement("div", {
+    className: "mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "text-xs text-slate-500"
+  }, t('standards.mode_label') || 'Selection mode'), /*#__PURE__*/React.createElement("div", {
     role: "group",
     "aria-labelledby": "quickstart-standard-mode-label",
     className: "flex self-start bg-white rounded-md border border-slate-400 p-0.5 shadow-sm sm:self-auto"
@@ -2250,7 +2262,7 @@ const QuickStartWizard = React.memo(({
   }, /*#__PURE__*/React.createElement(Plus, {
     size: 16
   })))), localData.standards.length > 0 && /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-wrap gap-2 mt-2 mb-2"
+    className: "flex flex-wrap gap-2 mt-2"
   }, localData.standards.map((std, idx) => /*#__PURE__*/React.createElement("span", {
     key: idx,
     className: "inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 border border-green-200 animate-in motion-reduce:animate-none slide-in-from-left-1 max-w-full"
@@ -2266,7 +2278,7 @@ const QuickStartWizard = React.memo(({
     "aria-label": t('standards.remove_standard')
   }, /*#__PURE__*/React.createElement(X, {
     size: 10
-  }))))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+  })))))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
     className: "block text-xs font-medium text-indigo-900 mb-1"
   }, t('wizard.input_vocab_label'), " ", /*#__PURE__*/React.createElement("span", {
     className: "text-indigo-600 font-normal"
@@ -2312,7 +2324,9 @@ const QuickStartWizard = React.memo(({
     placeholder: t('wizard.instructions_placeholder'),
     className: "w-full ps-9 p-3 border-2 border-slate-200 rounded-xl focus:border-purple-500 focus:ring-4 focus:ring-purple-500/30 transition-all motion-reduce:transition-none h-20 resize-none"
   }))), /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-2 bg-purple-50 p-3 rounded-xl border border-purple-100"
+    className: "rounded-xl border border-purple-200 bg-purple-50/70 p-3.5 space-y-2.5"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex items-center gap-2"
   }, /*#__PURE__*/React.createElement("input", {
     dir: "auto",
     "aria-label": t('common.toggle_verification'),
@@ -2333,7 +2347,9 @@ const QuickStartWizard = React.memo(({
     size: 16,
     className: "text-purple-500"
   }), " ", t('wizard.verify_facts'))), (localData.useOwnSources || wizSourcesLoaded && wizOwnSourceList.length > 0) && /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-2 bg-purple-50 p-3 rounded-xl border border-purple-100"
+    className: "space-y-1.5 border-t border-purple-200/70 pt-2.5"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex items-center gap-2"
   }, /*#__PURE__*/React.createElement("input", {
     dir: "auto",
     "aria-label": t('input.use_my_sources'),
@@ -2357,9 +2373,9 @@ const QuickStartWizard = React.memo(({
   }), " ", t('input.use_my_sources'), wizOwnSourceCount !== null && /*#__PURE__*/React.createElement("span", {
     className: "font-normal text-slate-600"
   }, "(", wizOwnSourceCount, ")"))), localData.useOwnSources && /*#__PURE__*/React.createElement("div", {
-    className: "bg-purple-50 p-3 rounded-xl border border-purple-100 space-y-1"
+    className: "ms-6 space-y-1"
   }, /*#__PURE__*/React.createElement("label", {
-    className: "flex min-h-11 items-center gap-2 text-sm font-bold text-slate-700"
+    className: "flex min-h-9 items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer"
   }, /*#__PURE__*/React.createElement("input", {
     id: "wiz-documents-only",
     type: "checkbox",
@@ -2375,8 +2391,8 @@ const QuickStartWizard = React.memo(({
   }, wt('input.documents_only_desc', 'Uses exact passages from the selected documents, without adding outside information. Web search is off. Length, tone and reading level do not rewrite these excerpts.')), localData.documentsOnly && wizOwnSourceCount === 0 && !wizSourceLoading && !wizSourceReadError && /*#__PURE__*/React.createElement("p", {
     role: "status",
     className: "text-xs text-amber-900"
-  }, wt('input.documents_only_select', 'Select at least one available document to continue.'))), /*#__PURE__*/React.createElement("div", {
-    className: "bg-purple-50 p-3 rounded-xl border border-purple-100"
+  }, wt('input.documents_only_select', 'Select at least one available document to continue.')))), /*#__PURE__*/React.createElement("div", {
+    className: "border-t border-purple-200/70 pt-2"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "wiz-own-sources-import",
     className: "inline-flex min-h-11 items-center gap-2 text-sm font-bold text-slate-700 cursor-pointer select-none rounded focus-within:ring-2 focus-within:ring-purple-500"
@@ -2450,7 +2466,7 @@ const QuickStartWizard = React.memo(({
     disabled: wizImporting || source.allowAI === false,
     "aria-pressed": isWizSourceSelected(source),
     className: "min-h-11 px-2 rounded border border-purple-300 bg-white font-bold text-purple-800 disabled:opacity-50"
-  }, isWizSourceSelected(source) ? t('input.my_sources_exclude') : t('input.my_sources_include'))))))), /*#__PURE__*/React.createElement("button", {
+  }, isWizSourceSelected(source) ? t('input.my_sources_exclude') : t('input.my_sources_include')))))))), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "aria-label": t('common.next'),
     onClick: () => setStep(4),

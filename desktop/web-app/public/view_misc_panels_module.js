@@ -1606,15 +1606,15 @@ function FluencyModePanel(props) {
       /* @__PURE__ */ React.createElement("option", { value: 0 }, t("fluency.time_limit_none") || "No time limit"),
       [30, 60, 90, 120].map((sec) => /* @__PURE__ */ React.createElement("option", { key: sec, value: sec }, flText("time_limit_seconds", "{seconds} sec", { seconds: sec })))
     ), fluencyTimeLimit > 0 && /* @__PURE__ */ React.createElement(
-      "select",
+      "button",
       {
+        type: "button",
         "aria-label": t("common.timer_display") || "Timer display",
-        value: fluencyTimerVisibility,
-        onChange: (e) => setFluencyTimerVisibility(e.target.value),
-        className: "min-h-11 text-xs font-bold border border-slate-400 rounded-lg px-2 py-1 bg-white text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus:ring-2 focus:ring-rose-300 ml-1"
+        "aria-pressed": fluencyTimerVisibility === "hidden",
+        onClick: () => setFluencyTimerVisibility(fluencyTimerVisibility === "hidden" ? "visible" : "hidden"),
+        className: `min-h-11 inline-flex items-center gap-1.5 text-xs font-bold border rounded-lg px-3 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 ${fluencyTimerVisibility === "hidden" ? "border-amber-400 bg-amber-50 text-amber-900 hover:bg-amber-100" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`
       },
-      /* @__PURE__ */ React.createElement("option", { value: "visible" }, t("math.timer_visible") || "Visible"),
-      /* @__PURE__ */ React.createElement("option", { value: "hidden" }, t("math.timer_hidden") || "Hidden")
+      /* @__PURE__ */ React.createElement("span", null, (t("common.timer_display") || "Timer") + ": " + (fluencyTimerVisibility === "hidden" ? t("math.timer_hidden") || "Hidden" : t("math.timer_visible") || "Visible"))
     )), /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -3365,7 +3365,7 @@ function SourceGenPanel(props) {
       className: "shrink-0 rounded-md border border-slate-400 bg-white px-2.5 py-1.5 font-bold text-slate-900 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
     },
     gradeNote("input.grade_use_other", "Use {other}")
-  ))), /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 p-2 rounded-lg border border-slate-400" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center mb-2" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs text-slate-600 font-bold flex items-center gap-1" }, /* @__PURE__ */ React.createElement(CheckCircle, { size: 12, className: "text-green-600" }), " ", isIndependentMode ? t("wizard.learning_goal_header") : t("standards.target_standard")), !isIndependentMode && /* @__PURE__ */ React.createElement("div", { className: "flex bg-white rounded-md border border-slate-400 p-0.5 shadow-sm" }, /* @__PURE__ */ React.createElement(
+  ))), /* @__PURE__ */ React.createElement("details", { className: "bg-slate-50 p-2.5 rounded-lg border border-slate-300 group/sgstd", open: targetStandards.length > 0 || void 0 }, /* @__PURE__ */ React.createElement("summary", { className: "flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-bold text-slate-700 select-none [&::-webkit-details-marker]:hidden" }, /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(CheckCircle, { size: 12, className: "text-green-600 shrink-0" }), " ", isIndependentMode ? t("wizard.learning_goal_header") : t("standards.target_standard")), /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1.5 text-xs font-medium text-slate-500" }, /* @__PURE__ */ React.createElement("span", null, targetStandards.length > 0 ? `${targetStandards.length} ${t("universal.summary_selected") || "selected"}` : t("common.none") || "None"), /* @__PURE__ */ React.createElement("span", { className: "inline-block text-slate-400 transition-transform group-open/sgstd:rotate-180", "aria-hidden": "true" }, "\u25BE"))), /* @__PURE__ */ React.createElement("div", { className: "pt-2" }, !isIndependentMode && /* @__PURE__ */ React.createElement("div", { className: "flex justify-end items-center mb-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex bg-white rounded-md border border-slate-400 p-0.5 shadow-sm" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -3459,7 +3459,7 @@ function SourceGenPanel(props) {
       title: t("standards.add_button")
     },
     /* @__PURE__ */ React.createElement(Plus, { size: 16 })
-  ))), targetStandards.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 mt-2 mb-2" }, targetStandards.map((std, idx) => /* @__PURE__ */ React.createElement("span", { key: idx, className: "inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 border border-green-200 animate-in motion-reduce:animate-none slide-in-from-left-1 max-w-full" }, /* @__PURE__ */ React.createElement("span", { className: "truncate", title: std }, std), /* @__PURE__ */ React.createElement(
+  ))), targetStandards.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 mt-2" }, targetStandards.map((std, idx) => /* @__PURE__ */ React.createElement("span", { key: idx, className: "inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 border border-green-200 animate-in motion-reduce:animate-none slide-in-from-left-1 max-w-full" }, /* @__PURE__ */ React.createElement("span", { className: "truncate", title: std }, std), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -3469,7 +3469,7 @@ function SourceGenPanel(props) {
       title: t("standards.remove_button")
     },
     /* @__PURE__ */ React.createElement(X, { size: 10 })
-  )))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-medium text-indigo-900 mb-1" }, t("input.vocab"), " ", /* @__PURE__ */ React.createElement("span", { className: "text-indigo-600 font-normal" }, t("common.optional"))), /* @__PURE__ */ React.createElement(
+  ))))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-medium text-indigo-900 mb-1" }, t("input.vocab"), " ", /* @__PURE__ */ React.createElement("span", { className: "text-indigo-600 font-normal" }, t("common.optional"))), /* @__PURE__ */ React.createElement(
     "input",
     {
       type: "text",
@@ -3479,7 +3479,7 @@ function SourceGenPanel(props) {
       className: "w-full text-sm p-2 border border-indigo-200 rounded-md focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/30 outline-none transition-shadow duration-300",
       "aria-label": t("input.vocab")
     }
-  )), /* @__PURE__ */ React.createElement("div", { "data-help-key": "source_settings_length" }, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-medium text-indigo-900 mb-1" }, t("input.length"), " ", /* @__PURE__ */ React.createElement("span", { className: "text-indigo-600 font-normal" }, t("input.approx_words"))), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement(
+  )), /* @__PURE__ */ React.createElement("div", { "data-help-key": "source_settings_length" }, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-medium text-indigo-900 mb-1" }, t("input.length"), " ", /* @__PURE__ */ React.createElement("span", { className: "text-indigo-600 font-normal" }, t("input.approx_words"))), /* @__PURE__ */ React.createElement(
     "input",
     {
       type: "number",
@@ -3492,24 +3492,27 @@ function SourceGenPanel(props) {
       className: "w-full text-sm p-2 border border-indigo-200 rounded-md focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/30 outline-none transition-shadow duration-300",
       "aria-label": t("wizard.aria_length_label")
     }
-  ), /* @__PURE__ */ React.createElement(
-    "select",
-    {
-      "data-help-key": "source_settings_length_presets",
-      value: "",
-      onChange: (e) => {
-        if (e.target.value) setSourceLength(e.target.value);
+  ), /* @__PURE__ */ React.createElement("div", { "data-help-key": "source_settings_length_presets", role: "group", "aria-label": t("input.length_presets") || "Length presets", className: "mt-1.5 flex flex-wrap gap-1" }, [
+    ["200", t("wizard.lengths.short") || "200 words"],
+    ["500", t("wizard.lengths.medium") || "500 words"],
+    ["800", t("wizard.lengths.long") || "800 words"],
+    ["1200", t("wizard.lengths.extended") || "1200 words"],
+    ["2000", t("wizard.lengths.deep") || "2000 words"]
+  ].map(([val, title]) => {
+    const active = String(sourceLength || "").trim() === val;
+    return /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: val,
+        type: "button",
+        title,
+        "aria-pressed": active,
+        onClick: () => setSourceLength(val),
+        className: `min-h-8 rounded-md border px-2 py-0.5 text-xs font-bold transition-colors ${active ? "border-indigo-600 bg-indigo-600 text-white shadow-sm" : "border-indigo-200 bg-white text-indigo-900 hover:bg-indigo-50"}`
       },
-      "aria-label": t("input.length_presets") || "Length presets",
-      className: "shrink-0 text-sm p-2 border border-indigo-200 rounded-md bg-white text-slate-800 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/30 outline-none"
-    },
-    /* @__PURE__ */ React.createElement("option", { value: "" }, t("input.length_preset_choose") || "Presets\u2026"),
-    /* @__PURE__ */ React.createElement("option", { value: "200" }, t("wizard.lengths.short")),
-    /* @__PURE__ */ React.createElement("option", { value: "500" }, t("wizard.lengths.medium")),
-    /* @__PURE__ */ React.createElement("option", { value: "800" }, t("wizard.lengths.long")),
-    /* @__PURE__ */ React.createElement("option", { value: "1200" }, t("wizard.lengths.extended")),
-    /* @__PURE__ */ React.createElement("option", { value: "2000" }, t("wizard.lengths.deep"))
-  ))), /* @__PURE__ */ React.createElement("div", { "data-help-key": "source_settings_instructions" }, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-medium text-indigo-900 mb-1" }, t("input.custom_instructions"), " ", /* @__PURE__ */ React.createElement("span", { className: "text-indigo-600 font-normal" }, t("common.optional"))), /* @__PURE__ */ React.createElement(
+      val
+    );
+  }))), /* @__PURE__ */ React.createElement("div", { "data-help-key": "source_settings_instructions" }, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-medium text-indigo-900 mb-1" }, t("input.custom_instructions"), " ", /* @__PURE__ */ React.createElement("span", { className: "text-indigo-600 font-normal" }, t("common.optional"))), /* @__PURE__ */ React.createElement(
     "textarea",
     {
       value: sourceCustomInstructions,
@@ -3539,11 +3542,15 @@ function SourceGenPanel(props) {
       className: "w-11 h-11 shrink-0 flex items-center justify-center rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-50"
     },
     /* @__PURE__ */ React.createElement(Settings, { size: 18, "aria-hidden": "true" })
-  )), settingsOpen && draftConfig && /* @__PURE__ */ React.createElement(SourceResearchDialog, { title: sourceText("input.research_settings", "Research settings"), onClose: cancelSettings, sourceText, busy: ownSourceControlsBusy }, /* @__PURE__ */ React.createElement("label", { className: "flex min-h-11 items-center gap-2 font-medium text-sm" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: draftConfig.enabled, disabled: ownSourceControlsBusy, onChange: (event) => setDraftConfig({ ...draftConfig, enabled: event.target.checked }) }), sourceText("input.research_toggle", "Research")), /* @__PURE__ */ React.createElement("fieldset", { className: "space-y-2", disabled: ownSourceControlsBusy }, /* @__PURE__ */ React.createElement("legend", { className: "text-sm font-bold" }, sourceText("input.research_source_mode", "Sources")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-2" }, [
+  )), settingsOpen && draftConfig && /* @__PURE__ */ React.createElement(SourceResearchDialog, { title: sourceText("input.research_settings", "Research settings"), onClose: cancelSettings, sourceText, busy: ownSourceControlsBusy }, /* @__PURE__ */ React.createElement("fieldset", { className: "space-y-2", disabled: ownSourceControlsBusy }, /* @__PURE__ */ React.createElement("legend", { className: "text-sm font-bold" }, sourceText("input.research_source_mode", "Sources")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-4 gap-2" }, [
+    ["off", sourceText("input.research_off", "Off")],
     ["web", sourceText("input.research_web", "Web search")],
     ["sources", sourceText("input.research_sources", "My sources")],
     ["combined", sourceText("input.research_combined", "Web and my sources")]
-  ].map(([mode, label]) => /* @__PURE__ */ React.createElement("label", { key: mode, className: "flex min-h-11 items-center gap-2 border rounded p-2 text-sm cursor-pointer " + (draftConfig.mode === mode ? "border-indigo-500 bg-indigo-50 text-indigo-900" : "border-slate-300 text-slate-800") }, /* @__PURE__ */ React.createElement("input", { type: "radio", name: "source-research-mode", value: mode, checked: draftConfig.mode === mode, onChange: () => setDraftConfig({ ...draftConfig, mode, enabled: true }) }), label)))), /* @__PURE__ */ React.createElement("div", { className: "space-y-2 border-t border-slate-200 pt-3" }, /* @__PURE__ */ React.createElement("label", { className: "block text-sm font-bold", htmlFor: "source-research-urls" }, sourceText("input.research_urls", "Webpages to include")), /* @__PURE__ */ React.createElement(
+  ].map(([mode, label]) => {
+    const selected = mode === "off" ? !draftConfig.enabled : draftConfig.enabled && draftConfig.mode === mode;
+    return /* @__PURE__ */ React.createElement("label", { key: mode, className: "flex min-h-11 items-center gap-2 border rounded p-2 text-sm cursor-pointer " + (selected ? "border-indigo-500 bg-indigo-50 text-indigo-900 font-semibold" : "border-slate-300 text-slate-800") }, /* @__PURE__ */ React.createElement("input", { type: "radio", name: "source-research-mode", value: mode, checked: selected, onChange: () => setDraftConfig(mode === "off" ? { ...draftConfig, enabled: false } : { ...draftConfig, mode, enabled: true }) }), label);
+  }))), /* @__PURE__ */ React.createElement("div", { hidden: !draftConfig.enabled, className: "space-y-3" }, /* @__PURE__ */ React.createElement("div", { className: "space-y-2 border-t border-slate-200 pt-3" }, /* @__PURE__ */ React.createElement("label", { className: "block text-sm font-bold", htmlFor: "source-research-urls" }, sourceText("input.research_urls", "Webpages to include")), /* @__PURE__ */ React.createElement(
     "textarea",
     {
       ref: settingsUrlControl,
@@ -3619,7 +3626,7 @@ function SourceGenPanel(props) {
       className: "min-h-11 px-2 rounded border border-slate-300 bg-white font-bold text-slate-700 hover:bg-slate-50"
     },
     t("common.cancel")
-  )))))))), /* @__PURE__ */ React.createElement("fieldset", { className: "border-t border-slate-200 pt-3 space-y-1", disabled: ownSourceControlsBusy }, /* @__PURE__ */ React.createElement("legend", { className: "text-sm font-bold" }, sourceText("input.research_writing", "Writing")), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 min-h-11 text-sm font-medium" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: draftConfig.reviewBeforeWriting, onChange: (event) => setDraftConfig({ ...draftConfig, reviewBeforeWriting: event.target.checked }) }), sourceText("input.review_before_writing", "Review sources before writing")), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 min-h-11 text-sm font-medium" }, /* @__PURE__ */ React.createElement("input", { id: "documentsOnly", type: "checkbox", checked: draftConfig.exactQuotes, onChange: (event) => setDraftConfig({ ...draftConfig, exactQuotes: event.target.checked }) }), sourceText("input.research_exact_quotes", "Exact quotations only")), draftConfig.exactQuotes && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, sourceText("input.research_quotes_hint", "Keeps the wording of retrieved passages. Tone and reading level do not rewrite quotations."))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, sourceText("input.research_privacy", "Included source passages go to your configured AI provider. Web searches receive only the research topic.")), /* @__PURE__ */ React.createElement("footer", { className: "flex flex-wrap justify-end gap-2 border-t border-slate-200 pt-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: cancelSettings, disabled: ownSourceControlsBusy, className: "min-h-11 px-4 rounded border border-slate-300 text-sm disabled:opacity-50" }, sourceText("common.cancel", "Cancel")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: applySettings, disabled: ownSourceControlsBusy, className: "min-h-11 px-4 rounded bg-indigo-600 text-white text-sm disabled:opacity-50" }, sourceText("input.research_apply", "Apply settings")))), researchConfig.enabled && reviewOpen && /* @__PURE__ */ React.createElement(SourceResearchDialog, { title: sourceText("input.review_heading", "Review research sources"), onClose: () => setReviewOpen(false), sourceText, busy: isGeneratingSource, scrollBody: false }, /* @__PURE__ */ React.createElement(
+  )))))))), /* @__PURE__ */ React.createElement("fieldset", { className: "border-t border-slate-200 pt-3 space-y-1", disabled: ownSourceControlsBusy }, /* @__PURE__ */ React.createElement("legend", { className: "text-sm font-bold" }, sourceText("input.research_writing", "Writing")), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 min-h-11 text-sm font-medium" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: draftConfig.reviewBeforeWriting, onChange: (event) => setDraftConfig({ ...draftConfig, reviewBeforeWriting: event.target.checked }) }), sourceText("input.review_before_writing", "Review sources before writing")), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 min-h-11 text-sm font-medium" }, /* @__PURE__ */ React.createElement("input", { id: "documentsOnly", type: "checkbox", checked: draftConfig.exactQuotes, onChange: (event) => setDraftConfig({ ...draftConfig, exactQuotes: event.target.checked }) }), sourceText("input.research_exact_quotes", "Exact quotations only")), draftConfig.exactQuotes && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, sourceText("input.research_quotes_hint", "Keeps the wording of retrieved passages. Tone and reading level do not rewrite quotations.")))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, sourceText("input.research_privacy", "Included source passages go to your configured AI provider. Web searches receive only the research topic.")), /* @__PURE__ */ React.createElement("footer", { className: "flex flex-wrap justify-end gap-2 border-t border-slate-200 pt-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: cancelSettings, disabled: ownSourceControlsBusy, className: "min-h-11 px-4 rounded border border-slate-300 text-sm disabled:opacity-50" }, sourceText("common.cancel", "Cancel")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: applySettings, disabled: ownSourceControlsBusy, className: "min-h-11 px-4 rounded bg-indigo-600 text-white text-sm disabled:opacity-50" }, sourceText("input.research_apply", "Apply settings")))), researchConfig.enabled && reviewOpen && /* @__PURE__ */ React.createElement(SourceResearchDialog, { title: sourceText("input.review_heading", "Review research sources"), onClose: () => setReviewOpen(false), sourceText, busy: isGeneratingSource, scrollBody: false }, /* @__PURE__ */ React.createElement(
     SourceResearchReviewPanel,
     {
       topic: sourceTopic,

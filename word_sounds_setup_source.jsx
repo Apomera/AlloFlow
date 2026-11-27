@@ -5548,7 +5548,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
 
     // The lesson script's sound links open this editor on one sound.
     if (typeof window !== 'undefined' && typeof PhonemeVoicePackEditor !== 'undefined') { window.AlloModules = window.AlloModules || {}; window.AlloModules.WordSoundsVoicePackEditor = PhonemeVoicePackEditor; }
-    const WordSoundsGenerator = React.memo(({ glossaryTerms, onStartGame, onClose, callGemini, callImagen, callTTS, gradeLevel, t: tProp, currentUiLanguage, preloadedWords = [], preparedSessionConfig = {}, preparedLessonPlan = null, syllableReviewSession, onShowReview , onMinimize, onExpand, isTeacherMode = true, isProbeMode, probeActivity, probeGradeLevel, probeForm, selectedVoice: appVoice, isCanvasEnv, ttsSpeed, onRequestKokoroOffer, wordSoundsLanguage, probeStudentNames = [], universalImageStyle = '', initialCustomWords}) => { if (typeof t === 'function') _alloW2DTFn = t;
+    const WordSoundsGenerator = React.memo(({ glossaryTerms, onStartGame, onClose, callGemini, callImagen, callTTS, gradeLevel, t: tProp, currentUiLanguage, preloadedWords = [], preparedSessionConfig = {}, preparedLessonPlan = null, syllableReviewSession, onShowReview , onMinimize, onExpand, isTeacherMode = true, isProbeMode, probeActivity, probeGradeLevel, probeForm, selectedVoice: appVoice, isCanvasEnv, ttsSpeed, onRequestKokoroOffer, wordSoundsLanguage, probeStudentNames = [], universalImageStyle = '', initialCustomWords}) => { if (typeof tProp === 'function') _alloW2DTFn = tProp;
         const localReviewSession = React.useRef({});
         const reviewSession = syllableReviewSession || localReviewSession.current;
         // Keep the complete setup with the host's authoring session, alongside
@@ -8312,7 +8312,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                             <span className="block">{tf('word_sounds.lesson_length_' + length, { short: 'Short', regular: 'Regular', long: 'Long' }[length])}</span>
                                             <span className="block text-xs font-normal">{tf('word_sounds.lesson_length_minutes', 'about {minutes} min', { minutes: WS_CORE.LESSON_LENGTHS[length].minutes })}</span></button>)}
                                     </div>}
-                                    <label className="flex min-h-11 items-start gap-2 text-sm text-slate-800">
+                                    <label hidden={!includeLessonPlan} className="flex min-h-11 items-start gap-2 text-sm text-slate-800">
                                         <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-violet-700" checked={!!freeRoaming || !includeLessonPlan} disabled={!includeLessonPlan} onChange={event => setFreeRoaming(event.target.checked)} data-ws-free-roaming="true" />
                                         <span>{tf('word_sounds.plan_free_roaming', 'Let students choose from all activities (takes longer to prepare)')}</span>
                                     </label>
@@ -8680,6 +8680,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                         <Palette size={18} className="text-pink-700" />
                                     </div>
                                     {!imageAiHere && <p className="text-xs font-semibold text-amber-900 mb-2" data-ws-image-ai-off="true">{tf('word_sounds.image_ai_off_note', 'AI pictures are off here, so no new pictures will be made.')}</p>}
+                                    <div hidden={!imageAiHere}>
                                     <select
                                         aria-label={_alloW2DT("word_sounds.ui.image_style_source", "Image style source")}
                                         disabled={!imageAiHere}
@@ -8721,6 +8722,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                             {tf('word_sounds.aac_prep_hint', 'Pre-generates a picture for every answer choice so the AAC symbol overlay works on student devices without AI. Slower to prepare.')}
                                         </span>
                                     </label>
+                                    </div>
                                     <label className="min-h-11 flex items-start gap-2 mt-2 cursor-pointer">
                                         <input type="checkbox" checked={aacDefaultOn}
                                             onChange={(e) => { setAacDefaultOn(e.target.checked); if (e.target.checked && imageAiHere) setIncludeAacImages(true); }}

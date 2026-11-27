@@ -74,8 +74,8 @@ describe('Both view read-aloud in place', () => {
 
   it('reads the original pane without supports when glosses are hidden', () => {
     mount();
-    const glosses = Array.from(host.querySelectorAll('label')).find(label => label.textContent.includes('simplified.compare_show_glosses') || label.textContent.includes('Show word help')).querySelector('input');
-    act(() => glosses.click());
+    const glosses = host.querySelector('select[data-word-help-level]');
+    act(() => { glosses.value = 'off'; glosses.dispatchEvent(new Event('change', { bubbles: true })); });
     act(() => find('[data-comparison-listen="source"]').click());
     expect(props.handleSpeak.mock.calls.at(-1)[0]).toBe(SOURCE);
   });

@@ -18,7 +18,7 @@ const FONTS = [
 
 describe('host bridge (AlloFlowANTI.txt)', () => {
   const anti = readFileSync('AlloFlowANTI.txt', 'utf8');
-  const body = sliceBetween(anti, '  const readingSettingsRef = useRef(null);', '}, [selectedFont, baseFontSize, lineHeight, letterSpacing, colorOverlay, readingRuler, readingTheme, focusMode]);', { file: 'AlloFlowANTI.txt', includeEnd: true });
+  const body = sliceBetween(anti, '  const readingSettingsRef = useRef(null);', '}, [selectedFont, baseFontSize, lineHeight, letterSpacing, colorOverlay, readingRuler, rulerLines, readingTheme, focusMode]);', { file: 'AlloFlowANTI.txt', includeEnd: true });
   const refs = [];
   let refIndex = 0;
   const THEMES = ['default', 'warm', 'dark', 'dyslexia'];
@@ -29,7 +29,7 @@ describe('host bridge (AlloFlowANTI.txt)', () => {
     const names = Object.keys(state);
     new Function('useRef', 'useEffect', ...names, body)(useRef, (fn) => fn(), ...names.map((k) => state[k]));
   };
-  const setters = () => ({ setSelectedFont: vi.fn(), setBaseFontSize: vi.fn(), setLineHeight: vi.fn(), setLetterSpacing: vi.fn(), setColorOverlay: vi.fn(), setReadingRuler: vi.fn() });
+  const setters = () => ({ setSelectedFont: vi.fn(), setBaseFontSize: vi.fn(), setLineHeight: vi.fn(), setLetterSpacing: vi.fn(), setColorOverlay: vi.fn(), setReadingRuler: vi.fn(), rulerLines: 3, setRulerLines: vi.fn() });
   beforeEach(() => { refs.length = 0; delete window.__alloReadingSettings; window.FONT_OPTIONS = FONTS; document.body.className = 'font-sans'; });
 
   it('publishes the settings, puts the font class on <body> and sets CSS variables', () => {
@@ -134,9 +134,9 @@ describe('the reading-settings panel', () => {
     expect(setSpy).toHaveBeenLastCalledWith({ fontId: 'opendyslexic' });
     const peach = panel.querySelector('input[type="radio"][value="peach"]'); peach.checked = true; peach.dispatchEvent(new Event('change', { bubbles: true }));
     expect(setSpy).toHaveBeenLastCalledWith({ colorOverlay: 'peach' });
-    // The syllables checkbox now comes before the ruler, so pick the ruler by its id.
-    const ruler = panel.querySelector('input[type="checkbox"][id$="-ruler"]'); ruler.checked = true; ruler.dispatchEvent(new Event('change', { bubbles: true }));
-    expect(setSpy).toHaveBeenLastCalledWith({ readingRuler: true });
+    // Reading ruler is now a single 4-option radio group (Off / 1 / 3 / 5 lines).
+    const rulerThree = panel.querySelector('input[type="radio"][name$="-ruler-lines"][value="3"]'); rulerThree.checked = true; rulerThree.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(setSpy).toHaveBeenLastCalledWith({ readingRuler: true, rulerLines: 3 });
     [...panel.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === 'Larger text').click();
     expect(setSpy).toHaveBeenLastCalledWith({ baseFontSize: 23 });
     [...panel.querySelectorAll('button')].find((b) => b.textContent === 'Reset size & spacing').click();

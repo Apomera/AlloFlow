@@ -97,11 +97,12 @@ describe('listen plan for an exact passage', () => {
 describe('original reader read-aloud', () => {
   it('reads the original through the sentence player and highlights the current sentence', () => {
     mount();
+    const select = find('[data-original-support-settings] select[data-word-help-level]');
+    act(() => { select.value = 'off'; select.dispatchEvent(new Event('change', { bubbles: true })); });
     act(() => button('Listen to original').click());
     expect(lastSpeak()).toEqual([TEXT, 'simplified-main', 0, true, 'English']);
     rerender({ isPlaying: true, playingContentId: 'simplified-main', playbackState: { currentIdx: 2 } });
     expect(markedText()).toBe('Hail to thee, thane of Cawdor!');
-    expect(find('mark[data-reading-now] [data-reading-gloss]')?.getAttribute('aria-label')).toBe('Word help for thane');
     expect(button('Stop original')).toBeTruthy();
     rerender({ playbackState: { currentIdx: 4 } });
     expect(markedText()).toBe('So foul and fair a day I have not seen.');
@@ -129,7 +130,7 @@ describe('original reader read-aloud', () => {
     expect(find('[data-reading-now]')).toBeNull();
     rerender({ playbackState: { currentIdx: 2, sentences: ['A different passage.', 'It is read elsewhere.', 'By another reader.'] } });
     expect(find('[data-reading-now]')).toBeNull();
-    expect(button('Listen to original')).toBeTruthy();
+    expect(button('Listen with word help')).toBeTruthy();
   });
 
   it('knows its own playback after remounting, in either mode', () => {
@@ -154,8 +155,8 @@ describe('original reader read-aloud', () => {
     expect(latestKaraoke.sentenceList).toContain('Word help for "thane": A Scottish lord.');
     expect(latestKaraoke.sentenceList.indexOf('Word help for "thane": A Scottish lord.')).toBe(latestKaraoke.sentenceList.indexOf('Hail to thee, thane of Cawdor!') + 1);
     act(() => latestKaraoke.onClose());
-    const glosses = Array.from(host.querySelectorAll('label')).find(label => label.textContent.includes('Show word help')).querySelector('input');
-    act(() => glosses.click());
+    const glosses = find('[data-original-support-settings] select[data-word-help-level]');
+    act(() => { glosses.value = 'off'; glosses.dispatchEvent(new Event('change', { bubbles: true })); });
     act(() => find('[data-reader-listen-along]').click());
     expect(latestKaraoke.sentenceList.some(sentence => sentence.startsWith('Word help'))).toBe(false);
   });

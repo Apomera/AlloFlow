@@ -118,21 +118,28 @@ function AdventureEpisodeSettings({ state, onChange, t, locked = false, id = 'ad
       ...(key === 'episodeTurnLimit' ? { lastEpisodeTurnLimit: value === null ? adventureSetupLimit(previous) ?? previous.lastEpisodeTurnLimit ?? 12 : value } : {})
     }));
   };
+  const lengthSelection = limit === null ? 'open' : (showCustomLength ? 'custom' : String(limit));
   return <AdventureSettingsSurface theme={theme}>
-    <fieldset className="as-episode-mode" disabled={disabled} aria-describedby={id + '-hint'}>
-      <legend>{label('episode_format', 'Episode format')}</legend>
-      <div className="as-grid">
-        <label className="as-option"><input type="radio" name={id + '-format'} checked={limit !== null} disabled={disabled} onChange={() => update('episodeTurnLimit', previousLength)} />{label('set_length', 'Set-length episode')}</label>
-        <label className="as-option"><input type="radio" name={id + '-format'} checked={limit === null} disabled={disabled} onChange={() => update('episodeTurnLimit', null)} />{label('open', 'Open-ended')}</label>
-      </div>
-    </fieldset>
     <div className="as-grid">
-      {limit !== null && <label className="as-field" htmlFor={id}>{label('length', 'Episode length')}
-        <select className="as-control" aria-label={label('length', 'Episode length')} id={id} value={showCustomLength ? 'custom' : String(limit)} disabled={disabled} onChange={e => { if (disabled) return; const selected = e.target.value; onChange(previous => ({ ...previous, episodeLengthMode: selected === 'custom' ? 'custom' : 'preset', ...(selected === 'custom' ? {} : { episodeTurnLimit: Number(selected), lastEpisodeTurnLimit: Number(selected) }) })); }}>
-          <option value="6">{label('short', 'Short · 6 decisions')}</option><option value="12">{label('standard', 'Standard · 12 decisions')}</option><option value="20">{label('long', 'Long · 20 decisions')}</option>
+      <label className="as-field" htmlFor={id}>{label('length', 'Episode length')}
+        <select className="as-control" aria-label={label('length', 'Episode length')} aria-describedby={id + '-hint'} id={id} value={lengthSelection} disabled={disabled} onChange={e => {
+          if (disabled) return;
+          const selected = e.target.value;
+          if (selected === 'open') {
+            update('episodeTurnLimit', null);
+          } else if (selected === 'custom') {
+            onChange(previous => ({ ...previous, episodeLengthMode: 'custom', episodeTurnLimit: adventureSetupLimit(previous) ?? previousLength }));
+          } else {
+            onChange(previous => ({ ...previous, episodeLengthMode: 'preset', episodeTurnLimit: Number(selected), lastEpisodeTurnLimit: Number(selected) }));
+          }
+        }}>
+          <option value="6">{label('short', 'Short · 6 decisions')}</option>
+          <option value="12">{label('standard', 'Standard · 12 decisions')}</option>
+          <option value="20">{label('long', 'Long · 20 decisions')}</option>
           <option value="custom">{label('custom_length', 'Custom length')}</option>
+          <option value="open">{label('open', 'Open-ended')}</option>
         </select>
-      </label>}
+      </label>
       {limit !== null && showCustomLength && <label className="as-field" htmlFor={id + '-custom'}>{label('custom_decisions', 'Custom decision count')}
         <AdventureDecisionInput id={id + '-custom'} label={label('custom_decisions', 'Custom decision count')} describedBy={id + '-custom-help'} value={limit} disabled={disabled} onCommit={count => update('episodeTurnLimit', count)} />
         <span className="as-help" id={id + '-custom-help'}>{label('custom_length_hint', 'Choose 3–50 decisions. This changes episode length, not choices per decision.')}</span>
@@ -345,14 +352,31 @@ function AdventureSetupEditor(props) {
         <input id={id + '-social-focus'} className="as-control" type="text" maxLength={240} aria-describedby={describedBy('allowModeSwitch', 'social-focus')} value={props.socialStoryFocus || ''} disabled={locked('allowModeSwitch') || typeof props.setSocialStoryFocus !== 'function'} onChange={e => change('setSocialStoryFocus', e.target.value, 'allowModeSwitch')} placeholder={label('adventure.social_story_focus_placeholder', 'e.g., Sharing toys, Dealing with frustration')} />
         {fixedHint('allowModeSwitch', 'social-focus')}
       </label>}
-      {props.adventureInputMode === 'system' && <div>
-        {toggle('enableFactionResources', 'setEnableFactionResources', label('adventure.system_state_label', 'Track resources'), label('adventure.system_state_desc', 'Track how your decisions affect the system.'), 'allowModeSwitch')}
+      {props.adventureInputMode === 'system' && <div style={{ marginTop: 12 }}>
+        <label className="as-field" htmlFor={id + '-resource-mode'} data-help-key="adventure_setting_resource_mode">{label('adventure.system_state_label', 'System resources')}
+          <select
+            aria-label={label('resource_setup', 'Resource setup')}
+            className="as-control"
+            id={id + '-resource-mode'}
+            value={!props.enableFactionResources ? 'off' : resourceMode}
+            disabled={resourceConfigLocked || (typeof props.setEnableFactionResources !== 'function' && !(props.setFactionResourceMode || props.handleSetFactionResourceModeToManual))}
+            onChange={e => {
+              const next = e.target.value;
+              if (next === 'off') {
+                change('setEnableFactionResources', false, 'allowModeSwitch');
+              } else {
+                change('setEnableFactionResources', true, 'allowModeSwitch');
+                setResourceMode(next);
+              }
+            }}
+          >
+            <option value="off">{label('common.off', 'Off')}</option>
+            <option value="ai">{label('resources_ai', 'AI-generated resources')}</option>
+            <option value="manual">{label('resources_manual', 'Teacher-defined resources')}</option>
+          </select>
+          <span className="as-help">{label('adventure.system_state_desc', 'Track how your decisions affect the system.')}</span>
+        </label>
         {props.enableFactionResources && <>
-          <label className="as-field" htmlFor={id + '-resource-mode'} data-help-key="adventure_setting_resource_mode">{label('resource_setup', 'Resource setup')}
-            <select aria-label={label('resource_setup', 'Resource setup')} className="as-control" id={id + '-resource-mode'} value={resourceMode} disabled={resourceConfigLocked || !(props.setFactionResourceMode || props.handleSetFactionResourceModeToManual)} onChange={e => setResourceMode(e.target.value)}>
-              <option value="ai">{label('resources_ai', 'AI-generated resources')}</option><option value="manual">{label('resources_manual', 'Teacher-defined resources')}</option>
-            </select>
-          </label>
           {resourceMode === 'manual' && <div ref={resourceEditorRef} data-help-key="adventure_setting_resource_rows">
             <p className="as-help">{label('resources_manual_hint', 'Give each resource a distinct name and unit. Percentages stay between 0 and 100; other values can exceed 100 and include decimals.')}</p>
             {resources.length === 0 && <p className="as-notice">{label('resources_empty', 'No resources yet. Add a resource such as Budget (credits), Water (litres), or Trust (%).')}</p>}
@@ -412,7 +436,7 @@ function AdventureSetupEditor(props) {
         <legend className="as-title">{label('student_editing', 'Student editing')}</legend>
         {permissionToggle('lockAllSettings', label('adventure.lock_settings_label', 'Lock student settings'), label('adventure.lock_settings_desc', 'Keep the adventure setup fixed for students.'))}
         <p className="as-help">{permissions.lockAllSettings ? label('permissions_paused_hint', 'Unlock student settings to use the permissions below. Your selections are kept while locked.') : label('permissions_scope_hint', 'Choose which additional settings students can change. Episode pacing, learning supports, and general story rules remain adjustable unless you lock student settings.')}</p>
-        <div className="as-grid">
+        <div className="as-grid" hidden={permissions.lockAllSettings === true}>
           {permissionToggle('allowModeSwitch', label('allow_mode_edit', 'Change interaction mode'), label('allow_mode_edit_hint', 'Choose standard adventure, debate, or systems simulation.'))}
           {permissionToggle('allowLanguageSwitch', label('allow_language_edit', 'Change adventure language'), label('allow_language_edit_hint', 'Choose from the available story languages.'))}
           {permissionToggle('allowDifficultySwitch', label('allow_energy_edit', 'Change energy & rewards'), label('allow_energy_edit_hint', 'Adjust energy loss and XP multipliers.'))}

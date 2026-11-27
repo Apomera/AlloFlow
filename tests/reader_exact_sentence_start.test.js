@@ -79,10 +79,9 @@ describe('original reader sentence starts', () => {
 
   it('reads the plain original from the clicked sentence when glosses are hidden', () => {
     mount();
-    // The toggle reads "Show word help" (simplified.compare_show_glosses) since 2026-10-12.
-    const glosses = Array.from(host.querySelectorAll('[data-original-support-settings] label')).find(label => /show word help|show_glosses/i.test(label.textContent)).querySelector('input[type="checkbox"]');
-    expect(glosses.checked).toBe(true);
-    act(() => glosses.click());
+    const glosses = host.querySelector('[data-original-support-settings] select[data-word-help-level]');
+    expect(glosses.value).toBe('all');
+    act(() => { glosses.value = 'off'; glosses.dispatchEvent(new Event('change', { bubbles: true })); });
     act(() => stop('So foul').click());
     const [text, , index] = lastSpeak();
     expect(text).toBe(TEXT);
@@ -120,6 +119,8 @@ describe('original reader sentence starts', () => {
 
   it('keeps reading in the current mode when a sentence is chosen during playback', () => {
     mount();
+    const glosses = host.querySelector('[data-original-support-settings] select[data-word-help-level]');
+    act(() => { glosses.value = 'off'; glosses.dispatchEvent(new Event('change', { bubbles: true })); });
     act(() => host.querySelector('[data-reader-listen]').click());
     const plain = lastSpeak()[0];
     rerender({ isPlaying: true, playingContentId: 'simplified-main', playbackState: { currentIdx: 1, sentences: units(plain) } });

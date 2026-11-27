@@ -87,12 +87,12 @@ describe('Immersive Reader on a preserved original', () => {
     expect(words.replace(/\s+/g, '')).toBe(MACBETH.replace(/\s+/g, ''));
     expect(chips()[0].getAttribute('aria-label')).toBe('Word help for hurlyburly');
   });
-  it('follows the page: turning Show word help off removes them from Immersive Reader too', () => {
+  it('follows the page: turning Word help off removes them from Immersive Reader too', () => {
     mount(original());
-    const toggle = [...host.querySelectorAll('label')].find(label => /Show word help/.test(label.textContent)).querySelector('input');
-    act(() => { toggle.click(); });
+    const select = host.querySelector('[data-original-support-settings] select[data-word-help-level]');
+    act(() => { select.value = 'off'; select.dispatchEvent(new Event('change', { bubbles: true })); });
     expect(chips()).toHaveLength(0);
-    act(() => { toggle.click(); });
+    act(() => { select.value = 'all'; select.dispatchEvent(new Event('change', { bubbles: true })); });
     expect(chips()).toHaveLength(4);
   });
   it('an original with no supports, and an adapted text, show no support chips', () => {
