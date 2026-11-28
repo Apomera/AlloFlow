@@ -14,6 +14,12 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const acorn = require('acorn');
 const root = path.resolve(import.meta.dirname, '..');
+const { readFullLangPack } = require(path.join(root, 'dev-tools', 'i18n', 'lang_pack_io.cjs'));
+const packCache = new Map();
+const loadPack = (slug) => {
+  if (!packCache.has(slug)) packCache.set(slug, readFullLangPack(slug, { langDir: path.join(root, 'lang') }));
+  return packCache.get(slug);
+};
 // GEO_TEST_SOURCE lets a mutation check load a scratch copy instead of rewriting the shared file.
 const sourcePath = process.env.GEO_TEST_SOURCE || path.join(root, 'stem_lab', 'stem_tool_geologyexplorer.js');
 const source = fs.readFileSync(sourcePath, 'utf8');
@@ -278,7 +284,7 @@ describe('material, find and world names follow the language', () => {
 
   it('the five translated packs carry every name and world label', () => {
     for (const pack of ['spanish_latin_america', 'french', 'portuguese_angola', 'arabic', 'ukrainian']) {
-      const data = JSON.parse(fs.readFileSync(path.join(root, 'lang', pack + '.js'), 'utf8'));
+      const data = loadPack(pack);
       const missing = named().map((x) => P.geoNameKey(x.nameEn)).concat(P.scenes().map((id) => 'stem.geology.world.' + id)).filter((k) => typeof get(data, k) !== 'string');
       expect(missing, pack).toEqual([]);
     }
@@ -356,7 +362,7 @@ describe('scene text follows the language', () => {
 
   it('the five translated packs carry every string, and step labels keep their "N · " prefix', () => {
     for (const pack of ['spanish_latin_america', 'french', 'portuguese_angola', 'arabic', 'ukrainian']) {
-      const data = JSON.parse(fs.readFileSync(path.join(root, 'lang', pack + '.js'), 'utf8'));
+      const data = loadPack(pack);
       const missing = [], prefix = [];
       for (const en of collect()) {
         const tr = get(data, P.geoTextKey(en));
@@ -429,7 +435,7 @@ describe('spoken readouts and the walk card follow the language', () => {
 
   it('the five translated packs carry every spoken text', () => {
     for (const pack of ['spanish_latin_america', 'french', 'portuguese_angola', 'arabic', 'ukrainian']) {
-      const data = JSON.parse(fs.readFileSync(path.join(root, 'lang', pack + '.js'), 'utf8'));
+      const data = loadPack(pack);
       expect(P.geoSpokenTexts().filter((en) => typeof get(data, P.geoTextKey(en)) !== 'string'), pack).toEqual([]);
     }
   });
@@ -509,7 +515,7 @@ describe('quiz, lessons, panels and engine messages follow the language', () => 
     expect(strings.length).toBeGreaterThan(80);
     expect(strings.filter((en) => get(reg, P.geoTextKey(en)) !== en)).toEqual([]);
     for (const pack of PACKS) {
-      const data = JSON.parse(fs.readFileSync(path.join(root, 'lang', pack + '.js'), 'utf8'));
+      const data = loadPack(pack);
       expect(strings.filter((en) => typeof get(data, P.geoTextKey(en)) !== 'string'), pack).toEqual([]);
     }
   });
@@ -579,7 +585,7 @@ describe('quiz, lessons, panels and engine messages follow the language', () => 
     const wanted = keys.filter((k) => !(k.startsWith('stem.geology.rig.') && OLD_RIG.has(k.split('.').pop())));
     expect(wanted.length).toBeGreaterThan(450);
     for (const pack of PACKS) {
-      const data = JSON.parse(fs.readFileSync(path.join(root, 'lang', pack + '.js'), 'utf8'));
+      const data = loadPack(pack);
       expect(wanted.filter((k) => typeof get(data, k) !== 'string'), pack).toEqual([]);
     }
   });

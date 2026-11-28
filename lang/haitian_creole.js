@@ -31895,7 +31895,7 @@
       "ai_literacy_lab": "Labo Literasi IA"
     },
     "anatomy": {
-      "scale_more": "More ways to explore"
+      "scale_more": "Plis fason pou eksplore"
     },
     "allobotsage": {
       "space_explorer": "Eksploratè Espas",
@@ -31938,7 +31938,7 @@
       "fire_ecology_indigenous_stewardship": "Ekoloji Dife ak Jesyon Endijèn"
     },
     "firstresponse": {
-      "responder_mastery": "Responder Mastery"
+      "responder_mastery": "Metriz Sekouris"
     },
     "geo": {
       "geography_explorer": "Eksploratè Jewografi"
@@ -31962,10 +31962,10 @@
       "raptor_hunt_predator_physics_biology": "Lachas Zwazo Rapas: Fizik + Byoloji"
     },
     "renewables": {
-      "energy_mastery": "Energy Mastery"
+      "energy_mastery": "Metriz Enèji"
     },
     "roadready": {
-      "permit_mastery": "Permit Mastery"
+      "permit_mastery": "Metriz Pèmi"
     },
     "schoolbehaviortoolkit": {
       "school_behavior_toolkit": "Bwat Zouti Konpòtman Lekòl"

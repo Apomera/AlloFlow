@@ -11,6 +11,7 @@ import { React, ReactDOMClient, loadTool, makeCtx, resetStemLab } from './helper
 
 const require = createRequire(import.meta.url);
 const { act } = require(resolve(process.cwd(), 'desktop/web-app/node_modules/react-dom/test-utils'));
+const { readFullLangPack } = require(resolve(process.cwd(), 'dev-tools/i18n/lang_pack_io.cjs'));
 vi.setConfig({ testTimeout: 120000, hookTimeout: 120000 });
 
 const PACK_DIR = process.env.BRIDGELAB_PACK_DIR || 'lang';
@@ -26,7 +27,7 @@ const SCRIPT = { arabic: /[؀-ۿ]/g, chinese_simplified: /[一-鿿]/g };
 const RUNTIME_IDS = [...SOURCE.matchAll(/^\s*\{?\s*id:\s*'([a-z_]+)',\s*(?:name|icon):/gm)].map(m => m[1] + '_desc');
 const USED = [...new Set([...SOURCE.matchAll(/['"]stem\.bridgelab\.([A-Za-z0-9_.]+)['"]/g)].map(m => m[1]).concat(RUNTIME_IDS))].filter(k => k in UI);
 const packs = {};
-for (const slug of TRANSLATED) packs[slug] = JSON.parse(readFileSync(PACK_DIR + '/' + slug + '.js', 'utf8'));
+for (const slug of TRANSLATED) packs[slug] = readFullLangPack(slug, { langDir: resolve(process.cwd(), PACK_DIR) });
 // The host's strict dotted walk.
 function lookup(pack, key) { let n = pack; for (const part of key.split('.')) { if (n == null || typeof n !== 'object') return null; n = n[part]; } return typeof n === 'string' ? n : null; }
 const placeholders = s => (s.match(/\{[A-Za-z0-9_]+\}/g) || []).sort().join(' ');

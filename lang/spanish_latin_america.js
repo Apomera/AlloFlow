@@ -28455,7 +28455,7 @@
       "fire_ecology_indigenous_stewardship": "Ecología del fuego y cuidado indígena"
     },
     "firstresponse": {
-      "responder_mastery": "Responder Mastery"
+      "responder_mastery": "Dominio de respuesta"
     },
     "geo": {
       "geography_explorer": "Explorador de geografía"
@@ -28479,7 +28479,7 @@
       "raptor_hunt_predator_physics_biology": "Caza de rapaces: física y biología de depredadores"
     },
     "renewables": {
-      "energy_mastery": "Energy Mastery"
+      "energy_mastery": "Dominio energético"
     },
     "roadready": {
       "permit_mastery": "Dominio del permiso"

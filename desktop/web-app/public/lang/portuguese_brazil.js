@@ -31814,7 +31814,7 @@
       "ai_literacy_lab": "Laboratório de Letramento em IA"
     },
     "anatomy": {
-      "scale_more": "More ways to explore"
+      "scale_more": "Mais formas de explorar"
     },
     "allobotsage": {
       "space_explorer": "Explorador Espacial",
@@ -31857,7 +31857,7 @@
       "fire_ecology_indigenous_stewardship": "Ecologia do Fogo e Manejo Indígena"
     },
     "firstresponse": {
-      "responder_mastery": "Responder Mastery"
+      "responder_mastery": "Domínio do Socorrista"
     },
     "geo": {
       "geography_explorer": "Explorador de Geografia"
@@ -31881,10 +31881,10 @@
       "raptor_hunt_predator_physics_biology": "Caça de Aves de Rapina: Física + Biologia"
     },
     "renewables": {
-      "energy_mastery": "Energy Mastery"
+      "energy_mastery": "Domínio de Energia"
     },
     "roadready": {
-      "permit_mastery": "Permit Mastery"
+      "permit_mastery": "Domínio da Prova Teórica"
     },
     "schoolbehaviortoolkit": {
       "school_behavior_toolkit": "Kit de Comportamento Escolar"

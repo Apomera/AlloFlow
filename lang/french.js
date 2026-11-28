@@ -33804,7 +33804,7 @@
       "fire_ecology_indigenous_stewardship": "Écologie du feu et gestion autochtone"
     },
     "firstresponse": {
-      "responder_mastery": "Responder Mastery"
+      "responder_mastery": "Maîtrise du secouriste"
     },
     "geo": {
       "geography_explorer": "Explorateur de géographie"
@@ -33828,7 +33828,7 @@
       "raptor_hunt_predator_physics_biology": "Chasse des rapaces : physique et biologie des prédateurs"
     },
     "renewables": {
-      "energy_mastery": "Energy Mastery"
+      "energy_mastery": "Maîtrise énergétique"
     },
     "roadready": {
       "permit_mastery": "Maîtrise du permis"
