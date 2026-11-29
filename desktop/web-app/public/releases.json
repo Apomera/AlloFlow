@@ -1,5 +1,12 @@
 [
   {
+    "id": "rel_20261129T065321Z_v1_20",
+    "version": "1.20",
+    "canvas_url": "https://share.gemini.google/UifJNEWLafJn",
+    "released": "2026-11-29T06:53:21.296Z",
+    "notes": "Canvas build with the 11-29 deploy: Adaptive Word Reading Check (CAT) with 10 audio pools, Sealed QR return, bilingual RTL/LTR directions, and Classroom Batch ZIP; Adaptive Sound Skills Check parity; Word Sounds mobile scroll/focus polish; ACT/Digital SAT/PSAT foundation pilots; and cross-app mute, accessibility, STEM, and SEL updates."
+  },
+  {
     "id": "rel_20261119T230244Z_v1_19",
     "version": "1.19",
     "canvas_url": "https://share.gemini.google/Jdve7XySpYhT",
