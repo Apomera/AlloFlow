@@ -21,7 +21,7 @@
   var previewSession = null;
   var previewUrl = '';
   var activeBlankIdx = -1;
-  var activeBandFilter = 'all';
+  var activeBandFilter = '2-3';
   var state = null;
 
   function el(tag, cls, text) {
@@ -223,7 +223,7 @@
     var bar = $('passage-band-bar');
     if (!bar) return;
     bar.textContent = '';
-    var opts = [{ key: 'all', label: 'All (' + maze.passages().length + ')', aria: 'All readability bands (' + maze.passages().length + ' passages)' }];
+    var opts = [];
     if (typeof maze.benchmarkBands === 'function') {
       maze.benchmarkBands().forEach(function (b) {
         var forms = Array.isArray(b.forms) ? b.forms : [];
@@ -235,6 +235,7 @@
         opts.push({ key: b.bandKey, label: b.gradeBand, aria: b.gradeBand + formLabel });
       });
     }
+    opts.push({ key: 'all', label: 'All (' + maze.passages().length + ')', aria: 'All readability bands (' + maze.passages().length + ' passages)' });
     opts.forEach(function (opt) {
       var pill = el('button', 'band-pill', opt.label);
       pill.type = 'button';
@@ -618,7 +619,7 @@
       addRow('Maze blanks', res.itemCount + ' blanks (every ' + state.everyN + 'th eligible word; first sentence intact)');
       if (res.warmupCount) addRow('Warm-up', res.warmupCount + ' practice items before the clock');
       if (res.mode === 'probe' && state.discontinueAfter3Errors) {
-        addRow('Ceiling rule', 'Flag 3 consecutive errors (non-destructive; records ceiling item)');
+        addRow('3-error flag', 'Flag 3 consecutive errors (optional caution flag; non-destructive)');
       }
       addRow('Scoring', 'measure: maze_correct_3m | net = max(0, correct - incorrect) | early-finish proration (>=20s)');
       addRow('Home languages', state.homeLanguages.length ? state.homeLanguages.join(', ') : 'English only');
@@ -940,7 +941,7 @@
       tally.appendChild(el('span', '', 'Incorrect: ______'));
       tally.appendChild(el('span', '', 'Maze net (Correct \u2212 Incorrect, floor 0): ______'));
       tally.appendChild(el('span', '', 'Elapsed seconds (if finished early): ______'));
-      tally.appendChild(el('span', '', '3-consecutive-error ceiling item (if reached): ______'));
+      if (state.discontinueAfter3Errors) tally.appendChild(el('span', '', '3-in-a-row error point (if reached): ______'));
       page2.appendChild(tally);
       page2.appendChild(el('p', 'hint', 'Early-finish proration: if all blanks are completed before ' + (mins * 60) + 's and elapsed >= 20s, prorated net = round(net \u00d7 ' + (mins * 60) + ' \u00f7 seconds).'));
       var keyList = el('ol', gen.items.length > 60 ? 'paper-maze-key-list paper-maze-key-list-dense' : 'paper-maze-key-list');
@@ -1050,7 +1051,7 @@
     if (opts.includeKey || opts.keyOnly) {
       body.push('<section class="ws-key' + (opts.keyOnly ? '' : ' ws-key-break') + '">');
       body.push('<h2>Teacher scoring key: ' + wsEsc(title) + (formLabel ? ' (' + wsEsc(formLabel) + ')' : '') + '</h2>');
-      body.push('<div class="ws-tally"><span>Correct: ______</span><span>Incorrect: ______</span><span>Maze net (Correct \u2212 Incorrect, floor 0): ______</span><span>Elapsed seconds: ______</span><span>3-consecutive-error ceiling item: ______</span></div>');
+      body.push('<div class="ws-tally"><span>Correct: ______</span><span>Incorrect: ______</span><span>Maze net (Correct \u2212 Incorrect, floor 0): ______</span><span>Elapsed seconds: ______</span>' + (state.discontinueAfter3Errors ? '<span>3-in-a-row error point: ______</span>' : '') + '</div>');
       body.push('<p class="ws-note">Early-finish proration: if all blanks are completed before ' + (mins * 60) + 's and elapsed >= 20s, prorated net = round(net \u00d7 ' + (mins * 60) + ' \u00f7 seconds).</p>');
       body.push('<ol class="ws-key-list">');
       gen.items.forEach(function (it) {
@@ -1486,7 +1487,7 @@
       })[0] || null;
     }
     if (requestedBand && matched && matched.bandKey === requestedBand) activeBandFilter = requestedBand;
-    state.mode = 'practice';
+    state.mode = (draft.mode === 'probe' || draft.mode === 'check') ? 'probe' : 'practice';
     state.form = formLabel;
     if (matched) {
       state.passageId = matched.id;
@@ -1495,9 +1496,10 @@
       state.overrides = {};
       activeBlankIdx = -1;
     }
+    var isProbeFollowup = state.mode === 'probe';
     var cleanTitle = typeof draft.title === 'string' && draft.title.trim()
       ? draft.title.replace(/\s+/g, ' ').trim().slice(0, 80)
-      : ('Maze Practice — ' + formLabel);
+      : ((isProbeFollowup ? 'Maze Check — ' : 'Maze Practice — ') + formLabel);
     state.title = cleanTitle;
     if ($('f-title')) $('f-title').value = state.title;
     remember();
@@ -1513,7 +1515,7 @@
     }
     var lastFormLetter = extractMazeFormLetter(draft.lastForm);
     var focusSummary = typeof draft.focusSummary === 'string' ? draft.focusSummary.replace(/\s+/g, ' ').trim().slice(0, 240) : '';
-    var bannerLine = 'Follow-up ready: Maze Practice on parallel Form ' + formLetter + '.';
+    var bannerLine = 'Follow-up ready: Maze ' + (isProbeFollowup ? 'Check' : 'Practice') + ' on parallel Form ' + formLetter + '.';
     var notes = [];
     if (studentCodes.length) notes.push('Students: ' + studentCodes.join(', ') + '.');
     if (lastFormLetter) notes.push('Rotated from Form ' + lastFormLetter + ' to parallel Form ' + formLetter + '.');

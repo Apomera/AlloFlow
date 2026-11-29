@@ -387,11 +387,14 @@
     return m ? m[1] : '';
   }
 
+  // Forms A, B, C are seasonal check forms (Fall, Winter, Spring); Forms D..DD are weekly progress-monitoring forms.
+  // Follow-up monitoring rotates strictly through D..DD so it never consumes a future seasonal check form.
+  var MAZE_WEEKLY_FORMS = MAZE_FORMS.slice(3);
   function nextMazeParallelForm(lastForm) {
     var cleanForm = normalizeMazeForm(lastForm);
-    var idx = MAZE_FORMS.indexOf(cleanForm);
-    if (idx < 0) return 'B';
-    return MAZE_FORMS[(idx + 1) % MAZE_FORMS.length];
+    var wIdx = MAZE_WEEKLY_FORMS.indexOf(cleanForm);
+    if (wIdx >= 0) return MAZE_WEEKLY_FORMS[(wIdx + 1) % MAZE_WEEKLY_FORMS.length];
+    return MAZE_WEEKLY_FORMS[0]; // 'D'
   }
 
   function cbmKindOfSession(s) {
@@ -808,6 +811,8 @@
               }
             }
           } else if (cbmKind === 'maze') {
+            // Practice sessions do not consume a future progress-monitoring check form.
+            if (String(s.mode || '').toLowerCase() === 'practice') return;
             var mForm = normalizeMazeForm(s.form, s.title, s.packetId);
             var mBand = extractMazeBandKey(s.grade, s.packetId, s.title);
             if (isLaterChron(chron, mazeAcc.anySessionChron)) {
@@ -818,7 +823,7 @@
             var hasCeiling = !!(s.mazeCeiling || (Array.isArray(s.flags) && s.flags.indexOf('three_consecutive_errors') >= 0));
             var mazeTarget = customGoal !== null ? customGoal : MAZE_TARGET_ITEMS;
             var mazeNeeds = includeAllCbm
-              || metrics.errors > 0
+              || metrics.errors >= 3
               || hasCeiling
               || (metrics.accuracyPct !== null && metrics.accuracyPct < 90)
               || (metrics.value !== null && metrics.value < mazeTarget);
@@ -1307,37 +1312,37 @@
       var mazeLastDisplay = latestMazeForm ? ('Form ' + latestMazeForm) : 'unknown form';
       var mazeAvgScore = avgInt(mazeAcc.values);
       var mazeAvgAcc = avgInt(mazeAcc.accs);
-      var mazeDetailBits = ['Practice mode: Form ' + nextMazeForm + ' (next parallel form after ' + mazeLastDisplay + ')'];
+      var mazeDetailBits = ['Check mode: Form ' + nextMazeForm + ' (next weekly monitoring form after ' + mazeLastDisplay + ')'];
       if (mazeAcc.ceilingCount > 0) mazeDetailBits.push('3-consecutive-error caution noted');
-      var mazeFocus = 'CBM-Maze Practice on Form ' + nextMazeForm + ' (last administered: ' + mazeLastDisplay
+      var mazeFocus = 'Maze Check on Form ' + nextMazeForm + ' (last administered: ' + mazeLastDisplay
         + (mazeAcc.ceilingCount > 0 ? '; 3-consecutive-error caution noted' : '') + ')';
-      var mazeTitle = clipTitle((scope === 'group' ? 'Follow-up CBM-Maze Practice (Form ' + nextMazeForm + '): ' : 'Follow-up CBM-Maze Practice (Form ' + nextMazeForm + ') - ') + who);
+      var mazeTitle = clipTitle((scope === 'group' ? 'Follow-up Maze Check (Form ' + nextMazeForm + '): ' : 'Follow-up Maze Check (Form ' + nextMazeForm + ') - ') + who);
       targets.cbm_maze = {
         target: 'cbm_maze',
         name: 'CBM-Maze Reading',
         href: 'packets-maze.html',
         buttonLabel: scope === 'group'
-          ? ('Open group CBM-Maze Practice (Form ' + nextMazeForm + ')')
-          : ('Open CBM-Maze Practice (Form ' + nextMazeForm + ')'),
+          ? ('Open group Maze Check (Form ' + nextMazeForm + ')')
+          : ('Open Maze Check (Form ' + nextMazeForm + ')'),
         missedItems: mazeAcc.missedWords.length ? mazeAcc.missedWords.slice(0, maxMissed) : ['Form ' + nextMazeForm],
         reviewItems: [],
         items: mazeDetailBits,
         missedCount: Math.max(mazeAcc.errors, mazeAcc.sessions),
         reviewCount: 0,
-        mode: 'practice',
+        mode: 'probe',
         lastForm: latestMazeForm || 'unknown',
         recommendedForm: nextMazeForm,
-        pattern: 'Parallel Form ' + nextMazeForm + ' practice',
+        pattern: 'Weekly Form ' + nextMazeForm + ' check',
         studentCodes: mazeAcc.students.slice(),
         ceilingFlagged: mazeAcc.ceilingCount > 0,
         focusSummary: mazeFocus,
-        summaryLine: 'CBM-Maze Reading: recommend Practice mode on parallel Form ' + nextMazeForm
+        summaryLine: 'CBM-Maze Reading: recommend Check mode on weekly Form ' + nextMazeForm
           + ' (last administered: ' + mazeLastDisplay + '; ' + countWord(mazeAcc.students.length, 'student') + ').',
-        launchDetail: 'Practice Form ' + nextMazeForm,
+        launchDetail: 'Check Form ' + nextMazeForm,
         draft: {
           kind: 'cbm_maze',
           title: mazeTitle,
-          mode: 'practice',
+          mode: 'probe',
           lastForm: latestMazeForm || 'unknown',
           recommendedForm: nextMazeForm,
           form: 'Form ' + nextMazeForm,

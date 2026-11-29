@@ -182,6 +182,11 @@ describe('Wave 52 — CBM-Maze Form D, 3-Consecutive-Error Ceiling, Early-Finish
     w.eval(read('packets-maze.js'));
     if (d.readyState === 'loading') d.dispatchEvent(new w.Event('DOMContentLoaded'));
 
+    // Opens cleanly on one readability band (30 passages) instead of dumping all 150 at once; clicking All shows all 150.
+    expect(d.querySelectorAll('#passage-list .template-card')).toHaveLength(30);
+    const allPill = Array.from(d.querySelectorAll('#passage-band-bar .band-pill')).find((b) => /All \(150\)/.test(b.textContent));
+    expect(allPill).toBeTruthy();
+    allPill.click();
     expect(d.querySelectorAll('#passage-list .template-card')).toHaveLength(150);
     const formDCard = d.querySelector('[data-passage-id="g4_5_night_owls"]');
     expect(formDCard).toBeTruthy();
@@ -213,7 +218,7 @@ describe('Wave 52 — CBM-Maze Form D, 3-Consecutive-Error Ceiling, Early-Finish
     expect(sheet.getAttribute('data-form')).toBe('Form D');
     expect(sheet.textContent).toContain('Form D');
     expect(sheet.textContent).toContain('A4');
-    expect(sheet.textContent).toContain('3-consecutive-error ceiling item');
+    expect(sheet.textContent).toContain('3-in-a-row error point');
     expect(sheet.textContent).toContain('Early-finish proration');
     w.close();
   });

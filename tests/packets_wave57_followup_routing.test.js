@@ -314,32 +314,32 @@ describe('Wave 57: Closed-Loop Follow-Up Routing for Literacy CBM, CBM-Maze & Au
   });
 
   it('routes CBM-Maze to packets-maze.html in Practice mode recommending the deterministic next parallel form (A->B, ..., D->E, Z->AA, DD->A, unknown->B)', async () => {
-    expect(followup.nextMazeParallelForm('A')).toBe('B');
-    expect(followup.nextMazeParallelForm('Form B')).toBe('C');
+    expect(followup.nextMazeParallelForm('A')).toBe('D');
+    expect(followup.nextMazeParallelForm('Form B')).toBe('D');
     expect(followup.nextMazeParallelForm('C')).toBe('D');
     expect(followup.nextMazeParallelForm('D')).toBe('E');
     expect(followup.nextMazeParallelForm('Form Z')).toBe('AA');
-    expect(followup.nextMazeParallelForm('Form DD')).toBe('A');
-    expect(followup.nextMazeParallelForm('')).toBe('B');
-    expect(followup.nextMazeParallelForm('custom')).toBe('B');
+    expect(followup.nextMazeParallelForm('Form DD')).toBe('D');
+    expect(followup.nextMazeParallelForm('')).toBe('D');
+    expect(followup.nextMazeParallelForm('custom')).toBe('D');
 
     // Case 1: Form A -> recommends Form B (and preserves Vocabulary follow-up from missed Maze content words!)
     const mazeA = await readSession(makeMazeJson({ sid: 'mz-a', learner: 'CedarJay4', date: '2026-11-05', form: 'A' }), 'maze-a.json');
     const anaA = followup.analyzeFollowup({ scope: 'student', learner: reader.addUp([mazeA], {}).learners[0] }, { reader });
     expect(anaA.targets.cbm_maze).toBeTruthy();
     expect(anaA.targets.cbm_maze.href).toBe('packets-maze.html');
-    expect(anaA.targets.cbm_maze.mode).toBe('practice');
+    expect(anaA.targets.cbm_maze.mode).toBe('probe');
     expect(anaA.targets.cbm_maze.lastForm).toBe('A');
-    expect(anaA.targets.cbm_maze.recommendedForm).toBe('B');
+    expect(anaA.targets.cbm_maze.recommendedForm).toBe('D');
     expect(anaA.targets.cbm_maze.ceilingFlagged).toBe(true);
     expect(anaA.targets.cbm_maze.draft).toMatchObject({
       kind: 'cbm_maze',
-      mode: 'practice',
+      mode: 'probe',
       lastForm: 'A',
-      recommendedForm: 'B',
-      form: 'Form B',
+      recommendedForm: 'D',
+      form: 'Form D',
     });
-    expect(handoff.sanitizeDraft(anaA.targets.cbm_maze.draft).recommendedForm).toBe('B');
+    expect(handoff.sanitizeDraft(anaA.targets.cbm_maze.draft).recommendedForm).toBe('D');
     // Existing Maze -> Vocabulary handoff stays intact
     expect(anaA.targets.vocab).toBeTruthy();
     expect(anaA.targets.vocab.fromMaze).toBe(true);
@@ -355,14 +355,14 @@ describe('Wave 57: Closed-Loop Follow-Up Routing for Literacy CBM, CBM-Maze & Au
     const mazeDD = await readSession(makeMazeJson({ sid: 'mz-dd', learner: 'CedarJay4', date: '2026-11-25', form: 'DD' }), 'maze-dd.json');
     const anaDD = followup.analyzeFollowup({ scope: 'student', learner: reader.addUp([mazeA, mazeD, mazeDD], {}).learners[0] }, { reader });
     expect(anaDD.targets.cbm_maze.lastForm).toBe('DD');
-    expect(anaDD.targets.cbm_maze.recommendedForm).toBe('A');
-    expect(anaDD.targets.cbm_maze.draft.form).toBe('Form A');
+    expect(anaDD.targets.cbm_maze.recommendedForm).toBe('D');
+    expect(anaDD.targets.cbm_maze.draft.form).toBe('Form D');
 
-    // Case 3: Unknown/custom form -> recommends Form B
+    // Case 3: Unknown/custom form -> recommends Form D (first weekly monitoring form)
     const mazeUnknown = await readSession(makeMazeJson({ sid: 'mz-u', learner: 'OakLeaf9', date: '2026-11-19', form: 'custom', title: 'Teacher Passage' }), 'maze-u.json');
     const anaU = followup.analyzeFollowup({ scope: 'student', learner: reader.addUp([mazeUnknown], {}).learners[0] }, { reader });
     expect(anaU.targets.cbm_maze.lastForm).toBe('unknown');
-    expect(anaU.targets.cbm_maze.recommendedForm).toBe('B');
+    expect(anaU.targets.cbm_maze.recommendedForm).toBe('D');
   });
 
   it('routes Audio Companion missed phonological words (and activity hint) into packets-make.html reusing the Word Sounds draft contract', async () => {
@@ -519,8 +519,8 @@ describe('Wave 57: Closed-Loop Follow-Up Routing for Literacy CBM, CBM-Maze & Au
     expect(t2Targets).toContain('cbm_maze');
     const t2Maze = tierSpecs[t2Group.id].find((sp) => sp.target === 'cbm_maze');
     expect(t2Maze.href).toBe('packets-maze.html');
-    expect(t2Maze.recommendedForm).toBe('C');
-    expect(t2Maze.buttonLabel).toContain('Form C');
+    expect(t2Maze.recommendedForm).toBe('D');
+    expect(t2Maze.buttonLabel).toContain('Form D');
     expect(t2Maze.draft.studentCodes).toEqual(['MidWren2']);
   });
 
@@ -555,7 +555,7 @@ describe('Wave 57: Closed-Loop Follow-Up Routing for Literacy CBM, CBM-Maze & Au
     expect(card.textContent).toContain('Letter Naming Fluency (LNF)');
     expect(card.textContent).toContain('Oral Reading Fluency (ORF)');
     expect(card.textContent).toContain('Omissions (4)');
-    expect(card.textContent).toContain('Form B');
+    expect(card.textContent).toContain('Form D');
 
     const btns = [...card.querySelectorAll('button.followup-launch')];
     const targetIds = btns.map((b) => b.getAttribute('data-followup-target'));
@@ -576,8 +576,8 @@ describe('Wave 57: Closed-Loop Follow-Up Routing for Literacy CBM, CBM-Maze & Au
     expect(byKind.cbm_orf.href).toBe('packets-read-along.html');
     expect(byKind.cbm_orf.draft.topMiscuePattern).toBe('Omissions (4)');
     expect(byKind.cbm_maze.href).toBe('packets-maze.html');
-    expect(byKind.cbm_maze.draft.mode).toBe('practice');
-    expect(byKind.cbm_maze.draft.recommendedForm).toBe('B');
+    expect(byKind.cbm_maze.draft.mode).toBe('probe');
+    expect(byKind.cbm_maze.draft.recommendedForm).toBe('D');
 
     // Quick-links section also links to all makers cleanly
     const quickHrefs = [...d.querySelectorAll('#learner-body .next-practice a.nav-new-tab')].map((a) => a.getAttribute('href'));

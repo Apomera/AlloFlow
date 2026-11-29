@@ -345,7 +345,7 @@ describe('Wave 58: Follow-Up Draft Receivers (cbm_nwf, cbm_lnf_ran, cbm_orf, cbm
     const anaA = followup.analyzeFollowup({ scope: 'student', learner: reader.addUp([mazeA], {}).learners[0] }, { reader });
     const draftB = anaA.targets.cbm_maze.draft;
     expect(draftB.kind).toBe('cbm_maze');
-    expect(draftB.recommendedForm).toBe('B');
+    expect(draftB.recommendedForm).toBe('D');
 
     const bootB = bootMaker('packets-maze.html', {
       hash: handoff.DRAFT_HASH,
@@ -353,18 +353,18 @@ describe('Wave 58: Follow-Up Draft Receivers (cbm_nwf, cbm_lnf_ran, cbm_orf, cbm
     });
     await flush(6);
     expect(bootB.wasDraftConsumed()).toBe(true);
-    expect(bootB.d.querySelector('input[name="mode"][value="practice"]').checked).toBe(true);
-    expect(bootB.w.AlloMazePrint.getState().mode).toBe('practice');
-    expect(bootB.d.getElementById('f-form').value).toBe('Form B');
-    expect(bootB.d.getElementById('f-paper-form').value).toBe('Form B');
+    expect(bootB.d.querySelector('input[name="mode"][value="probe"]').checked).toBe(true);
+    expect(bootB.w.AlloMazePrint.getState().mode).toBe('probe');
+    expect(bootB.d.getElementById('f-form').value).toBe('Form D');
+    expect(bootB.d.getElementById('f-paper-form').value).toBe('Form D');
     const activeCardB = bootB.d.querySelector('#passage-list .template-card[aria-pressed="true"]');
     expect(activeCardB).not.toBeNull();
-    expect(activeCardB.textContent).toContain('Form B');
+    expect(activeCardB.textContent).toContain('Form D');
     expect(bootB.d.getElementById('f-title').value).toBe(draftB.title);
     const noteB = bootB.d.getElementById('reopen-note');
     expect(noteB.hidden).toBe(false);
     expect(bootB.d.getElementById('reopen-line').getAttribute('role')).toBe('status');
-    expect(bootB.d.getElementById('reopen-line').textContent).toContain('Maze Practice on parallel Form B');
+    expect(bootB.d.getElementById('reopen-line').textContent).toContain('Maze Check on parallel Form D');
     expect(noteB.textContent).toContain('CedarJay4');
     bootB.close();
 
@@ -379,11 +379,11 @@ describe('Wave 58: Follow-Up Draft Receivers (cbm_nwf, cbm_lnf_ran, cbm_orf, cbm
       draft: draftE,
     });
     await flush(6);
-    expect(bootE.d.querySelector('input[name="mode"][value="practice"]').checked).toBe(true);
+    expect(bootE.d.querySelector('input[name="mode"][value="probe"]').checked).toBe(true);
     expect(bootE.d.getElementById('f-paper-form').value).toBe('Form E');
     const activeCardE = bootE.d.querySelector('#passage-list .template-card[aria-pressed="true"]');
     expect(activeCardE && activeCardE.textContent).toContain('Form E');
-    expect(bootE.d.getElementById('reopen-line').textContent).toContain('Maze Practice on parallel Form E');
+    expect(bootE.d.getElementById('reopen-line').textContent).toContain('Maze Check on parallel Form E');
     bootE.close();
 
     // Form DD on hilo-6-12 -> wraps to Form A on hilo-6-12
@@ -391,7 +391,7 @@ describe('Wave 58: Follow-Up Draft Receivers (cbm_nwf, cbm_lnf_ran, cbm_orf, cbm
     mazeDD.packetId = 'maze-hilo-6-12';
     const anaDD = followup.analyzeFollowup({ scope: 'student', learner: reader.addUp([mazeDD], {}).learners[0] }, { reader });
     const draftA = anaDD.targets.cbm_maze.draft;
-    expect(draftA.recommendedForm).toBe('A');
+    expect(draftA.recommendedForm).toBe('D');
     expect(draftA.bandKey).toBe('hilo-6-12');
 
     const bootA = bootMaker('packets-maze.html', {
@@ -399,12 +399,12 @@ describe('Wave 58: Follow-Up Draft Receivers (cbm_nwf, cbm_lnf_ran, cbm_orf, cbm
       draft: draftA,
     });
     await flush(6);
-    expect(bootA.d.querySelector('input[name="mode"][value="practice"]').checked).toBe(true);
-    expect(bootA.d.getElementById('f-paper-form').value).toBe('Form A');
+    expect(bootA.d.querySelector('input[name="mode"][value="probe"]').checked).toBe(true);
+    expect(bootA.d.getElementById('f-paper-form').value).toBe('Form D');
     const activeCardA = bootA.d.querySelector('#passage-list .template-card[aria-pressed="true"]');
-    expect(activeCardA && activeCardA.textContent).toContain('Form A');
+    expect(activeCardA && activeCardA.textContent).toContain('Form D');
     expect(activeCardA && activeCardA.textContent).toContain('Grades 6-12, easier reading');
-    expect(bootA.d.getElementById('reopen-line').textContent).toContain('Maze Practice on parallel Form A');
+    expect(bootA.d.getElementById('reopen-line').textContent).toContain('Maze Check on parallel Form D');
     bootA.close();
   }, 20000);
 

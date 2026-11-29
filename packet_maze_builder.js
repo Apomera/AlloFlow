@@ -3802,6 +3802,11 @@
     }
     if (!wl || typeof wl.rows !== 'function') return null;
     if (!explicitWordlist && cachedWordlistIndex) return cachedWordlistIndex;
+    var EXCLUDE_DISTRACTORS = {
+      childs: 1, womans: 1, mans: 1, foots: 1, tooths: 1, mouses: 1, sheeps: 1, fishs: 1,
+      amino: 1, acids: 1, acid: 1, anxiety: 1, aspect: 1, aspects: 1, atlas: 1, algae: 1,
+      alkali: 1, allele: 1, alleles: 1, alloy: 1, alloys: 1, anode: 1, aorta: 1, apex: 1,
+    };
     var buckets = { ing: [], ed: [], ly: [], pl: [], func: [], base: [] };
     var rows = wl.rows();
     for (var i = 0; i < rows.length; i++) {
@@ -3809,11 +3814,19 @@
       if (!r || !r.word) continue;
       if (r.blocked || r.nearBlocked || r.dropBlocked || r.british || r.soft) continue;
       var w = String(r.word).toLowerCase();
-      if (!/^[a-z]{3,14}$/.test(w)) continue;
-      if (!((Number(r.books) || 0) >= 15 || (Number(r.rank) > 0 && Number(r.rank) <= 5000))) continue;
+      if (!/^[a-z]{3,12}$/.test(w)) continue;
+      if (EXCLUDE_DISTRACTORS[w]) continue;
+      if (!((Number(r.books) || 0) >= 25 || (Number(r.rank) > 0 && Number(r.rank) <= 3000))) continue;
       var cls = classifyWord(w);
-      if (buckets[cls].length < 400) buckets[cls].push(w);
+      buckets[cls].push(w);
     }
+    // Deterministically scatter each bucket across A-Z before capping so distractors are never biased toward "a".
+    Object.keys(buckets).forEach(function (k) {
+      buckets[k].sort(function (a, b) {
+        return hashNum('mzpool:' + a) - hashNum('mzpool:' + b);
+      });
+      if (buckets[k].length > 600) buckets[k] = buckets[k].slice(0, 600);
+    });
     if (!explicitWordlist) cachedWordlistIndex = buckets;
     return buckets;
   }
@@ -3826,6 +3839,18 @@
     ['quickly', 'briskly', 'swiftly', 'rapidly'], ['softly', 'quietly', 'gently', 'faintly', 'lightly', 'calmly'],
     ['slowly', 'gradually'], ['clearly', 'plainly'], ['firmly', 'tightly'], ['closely', 'carefully'], ['widely', 'broadly'],
     ['usually', 'nearly', 'often', 'mostly', 'rarely'],
+    ['big', 'large', 'huge', 'giant', 'tall', 'wide'],
+    ['small', 'little', 'tiny', 'short', 'thin'],
+    ['fast', 'quick', 'rapid', 'swift'],
+    ['happy', 'glad', 'joyful', 'cheerful'],
+    ['cold', 'cool', 'chilly', 'icy'],
+    ['warm', 'hot', 'sunny'],
+    ['many', 'several', 'some', 'most', 'few'],
+    ['every', 'each', 'all'],
+    ['good', 'nice', 'fine', 'great', 'kind'],
+    ['new', 'fresh', 'young'],
+    ['old', 'aged', 'ancient'],
+    ['look', 'watch', 'see', 'view'],
   ];
   var SYN_GROUP = Object.create(null);
   NEAR_SYNONYMS.forEach(function (g, gi) { g.forEach(function (w) { (SYN_GROUP[w] = SYN_GROUP[w] || []).push(gi); }); });
@@ -4405,7 +4430,7 @@
     var discontinueAfter3Errors = opts.discontinueAfter3Errors === true || sc.discontinueAfter3Errors === true || !!(r.check && r.check.discontinueAfter3Errors === true);
 
     var flags = [];
-    var threeConsecutiveErrors = ceilingItem !== null;
+    var threeConsecutiveErrors = discontinueAfter3Errors && ceilingItem !== null;
     if (threeConsecutiveErrors) flags.push('three_consecutive_errors');
 
     // Early-finish proration: when all blanks are completed before the timed window ends (default 180s).
@@ -4447,9 +4472,9 @@
       untimed: untimed,
       discontinueAfter3Errors: discontinueAfter3Errors,
       three_consecutive_errors: threeConsecutiveErrors,
-      ceilingItem: ceilingItem,
-      ceilingItemIndex: ceilingItemIndex,
-      ceilingItemId: ceilingItemId,
+      ceilingItem: threeConsecutiveErrors ? ceilingItem : null,
+      ceilingItemIndex: threeConsecutiveErrors ? ceilingItemIndex : null,
+      ceilingItemId: threeConsecutiveErrors ? ceilingItemId : null,
       maxConsecutiveErrors: maxConsecErrors,
       netBeforeCeiling: threeConsecutiveErrors ? computeMazeNetScore(correctBeforeCeiling, incorrectBeforeCeiling) : netScore,
       prorated: prorated,
