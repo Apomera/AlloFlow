@@ -604,7 +604,7 @@ site('voice: meanings handed over', '/packets-voice.html#meanings=' + encodeURIC
   site('sound skills guide: main', '/packets-sound-skills-guide.html', async (p) => { await p.waitForSelector('#main h1', { timeout: 15000 }); }, true);
   // 2026-11-28: Adaptive Word Reading Check (CAT) (Light + Dark).
   site('cat: setup', '/packets-cat.html', async (p) => { await p.waitForSelector('#cat-begin:not([disabled])', { timeout: 15000 }); }, true);
-  site('cat: active question', '/packets-cat.html', async (p) => { await p.waitForSelector('#cat-begin:not([disabled])', { timeout: 15000 }); await p.click('#cat-begin'); await p.waitForSelector('#cat-run:not([hidden])', { timeout: 8000 }); }, true);
+  site('cat: active question', '/packets-cat.html', async (p) => { await p.waitForSelector('#cat-begin:not([disabled])', { timeout: 15000 }); await p.selectOption('#cat-adj', 'Amber'); await p.selectOption('#cat-animal', 'Otter'); await p.click('#cat-begin'); await p.waitForSelector('#cat-run:not([hidden])', { timeout: 8000 }); }, true);
   return S;
 }
 

@@ -31,6 +31,10 @@
   var lastSummary = null;
   var activeAudio = null;
   var slowAudio = false;
+  var slowAudioUsed = false;
+  var replays = 0;
+  var audioFailures = 0;
+  var warmupResult = 'none';
   var loadSeq = 0;
   var autoQr = null;
   var biOn = true;
@@ -143,8 +147,8 @@
     if (!aSel || !bSel) return;
     aSel.textContent = '';
     bSel.textContent = '';
-    aSel.appendChild(el('option', '', 'Pick first word'));
-    bSel.appendChild(el('option', '', 'Pick second word'));
+    var oA = el('option', '', 'Pick first word'); oA.value = ''; aSel.appendChild(oA);
+    var oB = el('option', '', 'Pick second word'); oB.value = ''; bSel.appendChild(oB);
     ADJ.forEach(function (w) { var o = el('option', '', w); o.value = w; aSel.appendChild(o); });
     ANI.forEach(function (w) { var o = el('option', '', w); o.value = w; bSel.appendChild(o); });
   }
@@ -152,7 +156,7 @@
   function selectedCodeName() {
     var a = ($('cat-adj') && $('cat-adj').value) || '';
     var b = ($('cat-animal') && $('cat-animal').value) || '';
-    return [a, b].filter(Boolean).join(' ');
+    return (a && b) ? (a + ' ' + b) : '';
   }
 
   function stopAudio() {
@@ -181,8 +185,8 @@
       activeAudio.src = uri;
       applyAudioRate(activeAudio);
       var p = activeAudio.play();
-      if (p && typeof p.catch === 'function') p.catch(function () {});
-    } catch (_) {}
+      if (p && typeof p.catch === 'function') p.catch(function () { audioFailures++; });
+    } catch (_) { audioFailures++; }
   }
 
   function stopTimer() {
@@ -193,7 +197,11 @@
     stopTimer();
     itemStartedAt = Date.now();
     var out = $('cat-timer');
-    if (out) out.textContent = '0.0 s';
+    if (currentMode === 'student') {
+      if (out) out.hidden = true;
+      return;
+    }
+    if (out) { out.hidden = false; out.textContent = '0.0 s'; }
     timerId = window.setInterval(function () {
       if (!out) return;
       var s = (Date.now() - itemStartedAt) / 1000;
@@ -298,7 +306,7 @@
     var skipWarm = $('cat-skip-warm');
 
     if (inWarmup && warmupObj) {
-      $('cat-run-head').textContent = 'Sound check (practice — not scored)';
+      $('cat-run-head').textContent = 'Audio check (practice — not scored)';
       $('cat-run-meta').textContent = 'Make sure you can hear the word, then pick the matching spelling.';
       prompt.textContent = 'Listen and choose the matching word';
       if (note) { note.hidden = true; note.textContent = ''; }
@@ -313,6 +321,7 @@
         btn.addEventListener('click', function () {
           if (choice === warmupObj.item.word) {
             inWarmup = false;
+            warmupResult = 'passed';
             if (skipWarm) skipWarm.hidden = true;
             if (note) { note.hidden = true; note.textContent = ''; }
             startedAt = Date.now();
@@ -351,6 +360,7 @@
       adultRow.hidden = true;
       studentBox.hidden = false;
       studentBox.textContent = '';
+      var correctSlot = cur.choices.indexOf(cur.item.word) + 1;
       cur.choices.forEach(function (choice, idx) {
         var btn = el('button', 'btn sc-choice-btn', choice);
         btn.type = 'button';
@@ -362,6 +372,8 @@
             automatic: choice === cur.item.word && elapsed <= api.AUTO_MS,
             response: choice,
             ms: elapsed,
+            choicePositions: cur.choices,
+            correctSlot: correctSlot,
           });
           renderItem();
         });
@@ -375,6 +387,7 @@
   function statusLabel(st) {
     if (st === 'solid') return 'Solid and quick';
     if (st === 'accurate_slow') return 'Accurate, building speed';
+    if (st === 'too_few') return 'Too few items (< 3)';
     return 'Teach next';
   }
 
@@ -387,9 +400,17 @@
     lastFiles = api.buildResultsFiles(sum, {
       codeName: codeName,
       durationMs: Math.max(1000, Date.now() - startedAt),
+      replays: replays,
+      slowAudioUsed: slowAudioUsed,
+      audioFailures: audioFailures,
+      warmupResult: warmupResult,
+      homeLanguageOn: !!(currentBiPack() && biOn),
     });
 
     showScreen('cat-done');
+    if ($('cat-done-title')) $('cat-done-title').textContent = currentMode === 'student' ? 'All done!' : 'Check summary';
+    if ($('cat-student-done-msg')) $('cat-student-done-msg').hidden = currentMode !== 'student';
+    if ($('cat-teacher-summary')) $('cat-teacher-summary').open = currentMode !== 'student';
     $('cat-done-lead').textContent = codeName + ' · ' + sum.poolLabel + ' · ' + sum.totalRight + ' of ' + sum.itemsGiven + ' right (' + sum.totalAutomatic + ' quick) · Estimated step: Tier ' + sum.estimatedTier + ' (' + sum.estimatedTierInfo.name + ').';
 
     var list = $('cat-tiers-summary');
@@ -647,6 +668,17 @@
     }
     $('cat-begin').addEventListener('click', function () {
       if (!loadedPool) return;
+      if (!selectedCodeName()) {
+        if ($('cat-setup-said')) $('cat-setup-said').textContent = 'Pick both words of the student code name before starting.';
+        var targetSel = ($('cat-adj') && $('cat-adj').value) ? $('cat-animal') : $('cat-adj');
+        if (targetSel && typeof targetSel.focus === 'function') targetSel.focus();
+        return;
+      }
+      if ($('cat-setup-said')) $('cat-setup-said').textContent = '';
+      replays = 0;
+      audioFailures = 0;
+      slowAudioUsed = slowAudio;
+      warmupResult = 'none';
       var start = Number(($('cat-start') && $('cat-start').value) || 3);
       var modeEl = document.querySelector('input[name="cat-mode"]:checked');
       currentMode = modeEl ? modeEl.value : 'student';
@@ -661,6 +693,7 @@
     if ($('cat-skip-warm')) {
       $('cat-skip-warm').addEventListener('click', function () {
         inWarmup = false;
+        warmupResult = 'skipped';
         startedAt = Date.now();
         renderItem();
       });
@@ -716,6 +749,7 @@
       });
     }
     $('cat-play').addEventListener('click', function () {
+      replays++;
       if (inWarmup && warmupObj) { playClip(warmupObj.item.audio); return; }
       var cur = engine && engine.currentItem();
       if (cur) playClip(cur.item.audio);
@@ -723,6 +757,7 @@
     if ($('cat-slow')) {
       $('cat-slow').addEventListener('click', function () {
         slowAudio = !slowAudio;
+        if (slowAudio) slowAudioUsed = true;
         $('cat-slow').setAttribute('aria-pressed', slowAudio ? 'true' : 'false');
         applyAudioRate(activeAudio);
       });
@@ -753,12 +788,12 @@
     }
     $('cat-btn-quick').addEventListener('click', function () {
       if (!engine) return;
-      engine.record({ correct: true, automatic: true, ms: Math.min(2000, Date.now() - itemStartedAt) });
+      engine.record({ correct: true, automatic: true, ms: Date.now() - itemStartedAt });
       renderItem();
     });
     $('cat-btn-slow').addEventListener('click', function () {
       if (!engine) return;
-      engine.record({ correct: true, automatic: false, ms: Math.max(2600, Date.now() - itemStartedAt) });
+      engine.record({ correct: true, automatic: false, ms: Date.now() - itemStartedAt });
       renderItem();
     });
     $('cat-btn-missed').addEventListener('click', function () {

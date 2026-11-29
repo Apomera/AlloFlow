@@ -291,4 +291,39 @@ describe('Adaptive Word Reading Check (CAT) — Pre-Loaded Mixed-Tier Pools + Of
     expect(read('packets-results.js')).toContain('drawGroupAdaptiveSkillGroups');
     expect(read('packets-results.js')).toContain('data-group-cat-skills');
   });
+  it('Pilot review blockers: unifies teachNext with estimatedTier, hides <3-item tier badges, fixes just item, records full telemetry, and hides timer/summary in student mode', () => {
+    const p1 = JSON.parse(read('packets_cat_pools/pool-01.json'));
+    const justItem = p1.items.find((it) => it.id === 'P01-T3-01');
+    expect(justItem.choices).toEqual(['just', 'jug', 'jut', 'jump']);
+    const eng = cat.createCatEngine({ pool: p1, startTier: 3, mode: 'student' });
+    let idx = 0;
+    while (eng.currentItem()) {
+      const c = eng.currentItem();
+      const ok = idx % 2 === 0;
+      idx++;
+      eng.record({ correct: ok, automatic: ok, ms: 1650, choicePositions: c.choices, correctSlot: c.choices.indexOf(c.item.word) + 1 });
+    }
+    const sum = eng.summary();
+    for (const row of sum.tiersChecked) {
+      if (row.given < 3) expect(row.status).toBe('too_few');
+    }
+    if (sum.teachNext) expect(sum.teachNext.tier).toBeGreaterThanOrEqual(sum.estimatedTier);
+    const files = cat.buildResultsFiles(sum, {
+      codeName: 'Amber Otter', replays: 3, slowAudioUsed: true, audioFailures: 1, warmupResult: 'passed', homeLanguageOn: true,
+    });
+    expect(files.json.score.deliveryMode).toBe('student');
+    expect(files.json.score.startTier).toBe(3);
+    expect(files.json.score.poolId).toBe('pool-01');
+    expect(files.json.score.replays).toBe(3);
+    expect(files.json.score.slowAudioUsed).toBe(true);
+    expect(files.json.score.audioFailures).toBe(1);
+    expect(files.json.score.warmupResult).toBe('passed');
+    expect(files.json.score.homeLanguageOn).toBe(true);
+    expect(files.json.items[0].choicePositions.length).toBe(4);
+    expect(files.json.items[0].supports.correctSlot).toBeGreaterThanOrEqual(1);
+    expect(read('packets-cat.js')).not.toContain('Math.min(2000');
+    expect(read('packets-cat.js')).toContain('Audio check (practice — not scored)');
+    expect(read('packets-cat.html')).toContain('Adaptive Word Reading Check (uncalibrated)');
+    expect(read('packets.html')).toContain('class="goal-btn" href="packets-cat.html"');
+  });
 });

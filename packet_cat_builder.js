@@ -295,17 +295,28 @@
           b.missedWords.push(h.word);
         }
       });
+      var estTierInfo = nearestTierForTheta(est.theta);
       var tiersChecked = Object.keys(byTier).map(Number).sort(function (a, b) { return a - b; }).map(function (t) {
         var b = byTier[t];
+        if (b.given < 3) {
+          b.status = 'too_few';
+          return b;
+        }
         var acc = b.given ? (b.right / b.given) : 0;
         var autoRate = b.right ? (b.automatic / b.right) : 0;
         b.status = acc >= 0.67 ? (autoRate >= 0.5 ? 'solid' : 'accurate_slow') : 'teach_next';
         return b;
       });
       var solidTiers = tiersChecked.filter(function (x) { return x.status === 'solid' || x.status === 'accurate_slow'; });
-      var teachTiers = tiersChecked.filter(function (x) { return x.status === 'teach_next'; });
-      var slowTiers = tiersChecked.filter(function (x) { return x.status === 'accurate_slow'; });
-      var estTierInfo = nearestTierForTheta(est.theta);
+      var teachTiersAtOrAbove = tiersChecked.filter(function (x) { return x.tier >= estTierInfo.tier && x.status === 'teach_next'; });
+      var slowTiersAtOrAbove = tiersChecked.filter(function (x) { return x.tier >= estTierInfo.tier && x.status === 'accurate_slow'; });
+      var totalRight = history.filter(function (h) { return h.correct; }).length;
+      var totalAuto = history.filter(function (h) { return h.automatic; }).length;
+      var unifiedTeachNext = teachTiersAtOrAbove[0] || slowTiersAtOrAbove[0] || null;
+      if (!unifiedTeachNext && history.length > 0 && totalRight < history.length) {
+        var eb = byTier[estTierInfo.tier];
+        unifiedTeachNext = eb || { tier: estTierInfo.tier, info: estTierInfo, given: 0, right: 0, automatic: 0, missed: 0, status: 'teach_next', missedWords: [] };
+      }
       var missedWords = history.filter(function (h) { return !h.correct; }).map(function (h) { return h.word; });
 
       return {
@@ -322,11 +333,11 @@
         estimatedTier: estTierInfo.tier,
         estimatedTierInfo: estTierInfo,
         itemsGiven: history.length,
-        totalRight: history.filter(function (h) { return h.correct; }).length,
-        totalAutomatic: history.filter(function (h) { return h.automatic; }).length,
+        totalRight: totalRight,
+        totalAutomatic: totalAuto,
         tiersChecked: tiersChecked,
         solidFloor: solidTiers.length ? solidTiers[solidTiers.length - 1] : null,
-        teachNext: teachTiers[0] || slowTiers[0] || null,
+        teachNext: unifiedTeachNext,
         missedWords: missedWords,
         history: history.slice(),
       };
@@ -352,6 +363,8 @@
         automatic: auto,
         slow: ok && !auto,
         ms: ms,
+        choicePositions: Array.isArray(e.choicePositions) ? e.choicePositions.slice() : null,
+        correctSlot: Number(e.correctSlot) || 0,
       });
       est = estimateEap(history, priorMean, guessing);
       if (history.length >= maxItems) {
@@ -444,7 +457,8 @@
         correct: !!h.correct,
         done: true,
         ms: h.ms || 0,
-        supports: { tier: h.tier, b: h.b, automatic: h.automatic ? 1 : 0, slow: h.slow ? 1 : 0 },
+        supports: { tier: h.tier, b: h.b, automatic: h.automatic ? 1 : 0, slow: h.slow ? 1 : 0, correctSlot: h.correctSlot || 0 },
+        choicePositions: h.choicePositions || null,
         practice: null,
         flag: h.slow ? 'slow' : '',
       };
@@ -491,6 +505,15 @@
         teachNextTier: sum.teachNext ? sum.teachNext.tier : null,
         elapsedS: durS,
         completion: sum.stopReason === 'stopped_early' ? 'ended_early' : 'complete',
+        deliveryMode: sum.mode || 'student',
+        startTier: sum.startTier || 3,
+        poolId: poolId,
+        appVersion: VERSION,
+        replays: Number(o.replays) || 0,
+        slowAudioUsed: !!o.slowAudioUsed,
+        audioFailures: Number(o.audioFailures) || 0,
+        warmupResult: String(o.warmupResult || 'none'),
+        homeLanguageOn: !!o.homeLanguageOn,
       },
       items: items,
     };
@@ -500,7 +523,7 @@
       'digits_correct', 'digits_possible'];
     var rows = [header.map(csvCell).join(',')];
     items.forEach(function (it) {
-      var sup = 'tier=' + it.supports.tier + ';b=' + it.supports.b + (it.supports.automatic ? ';automatic=1' : (it.supports.slow ? ';slow=1' : ''));
+      var sup = 'tier=' + it.supports.tier + ';b=' + it.supports.b + (it.supports.automatic ? ';automatic=1' : (it.supports.slow ? ';slow=1' : '')) + (it.supports.correctSlot ? ';slot=' + it.supports.correctSlot : '');
       rows.push([
         'alloflow-packet-result/1', sid, packetId, 'v1', poolId, 'check', student, locStart, locNow, durS,
         it.n, it.itemId, 'word_reading_cat', it.activityTitle, '1', it.word, it.target, it.responses.join(' | '),
@@ -630,7 +653,7 @@
     var startTier = Math.max(1, Math.min(TIERS.length, Math.round(Number(o.startTier) || 3)));
     var maxItems = Math.max(12, Math.min(24, Math.round(Number(o.maxItems) || DEFAULT_MAX_ITEMS)));
     var mode = o.mode === 'adult' ? 'adult' : 'student';
-    var title = String(o.title || ('Adaptive Word Reading Check (' + poolLabel + ')')).trim().slice(0, 120);
+    var title = String(o.title || ('Adaptive Word Reading Check — uncalibrated (' + poolLabel + ')')).trim().slice(0, 120);
     var studentCode = String(o.studentCode || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 40);
     var biPack = bilingualPack(o.homeLang);
     var qrCrypto = o.qrCrypto || root.AlloPacketQrCrypto || null;
@@ -715,53 +738,54 @@
       'var dBi=CFG.bi?mk("p",{id:"d-bi","class":"bi-note",dir:CFG.bi.dir,text:CFG.bi.doneNote}):null;',
       'var whoFixed=CFG.studentCode?mk("p",{id:"c-fixed","class":"hint",text:"Student code name: "+CFG.studentCode}):null;',
       'var nameGrid=mk("div",{"class":"grid",hidden:!!CFG.studentCode},[mk("div",{},[mk("label",{"for":"c-adj",text:"Student code name (first word)"}),cAdj]),mk("div",{},[mk("label",{"for":"c-ani",text:"Student code name (second word)"}),cAni])]);',
-      'var sSetup=mk("section",{id:"s-setup","class":"card"},[mk("h2",{text:"Get ready"}),sBi,whoFixed,nameGrid,mk("p",{"class":"hint",text:CFG.poolLabel+" · Up to "+CFG.maxItems+" words · "+(CFG.mode==="adult"?"Adult-led reading mode":"Student listen-and-pick mode (1 sound check + scored words)")}),mk("div",{"class":"row"},[mk("button",{id:"b-start",type:"button","class":"primary",text:"Start check"})])]);',
-      'var sRun=mk("section",{id:"s-run","class":"card",hidden:true},[mk("h2",{id:"r-head",tabindex:"-1"}),mk("p",{id:"r-meta","class":"hint"}),rBi,mk("div",{"class":"prompt-box"},[mk("p",{id:"r-prompt","class":"prompt"}),mk("p",{id:"r-note","class":"hint",role:"status",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-play",type:"button",text:"Hear word again (R)"}),mk("button",{id:"b-slow-audio",type:"button","aria-pressed":"false",text:"0.75\u00d7 Slower"}),mk("span",{id:"r-timer","class":"hint",text:"0.0 s"})])]),mk("div",{id:"r-adult","class":"row",hidden:true},[mk("button",{id:"b-quick",type:"button","class":"primary",text:"Quick (< 2.5 s) [1]"}),mk("button",{id:"b-slow",type:"button",text:"Slow (2.5+ s) [2]"}),mk("button",{id:"b-miss",type:"button",text:"Missed [3]"})]),mk("div",{id:"r-choices","class":"choices",role:"group","aria-label":"Word choices",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-undo",type:"button",text:"Undo last word (Z)",hidden:true}),mk("button",{id:"b-skip-warm",type:"button",text:"Skip sound check",hidden:true}),mk("button",{id:"b-stop",type:"button",text:"Stop check now"})])]);',
+      'var sSetup=mk("section",{id:"s-setup","class":"card"},[mk("h2",{text:"Get ready"}),sBi,whoFixed,nameGrid,mk("p",{"class":"hint",text:CFG.poolLabel+" · Up to "+CFG.maxItems+" words · "+(CFG.mode==="adult"?"Adult-led reading mode":"Student listen-and-pick mode (1 audio check + scored words)")}),mk("p",{id:"s-note","class":"hint",role:"alert",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-start",type:"button","class":"primary",text:"Start check"})])]);',
+      'var sRun=mk("section",{id:"s-run","class":"card",hidden:true},[mk("h2",{id:"r-head",tabindex:"-1"}),mk("p",{id:"r-meta","class":"hint"}),rBi,mk("div",{"class":"prompt-box"},[mk("p",{id:"r-prompt","class":"prompt"}),mk("p",{id:"r-note","class":"hint",role:"status",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-play",type:"button",text:"Hear word again (R)"}),mk("button",{id:"b-slow-audio",type:"button","aria-pressed":"false",text:"0.75\u00d7 Slower"}),mk("span",{id:"r-timer","class":"hint",text:"0.0 s",hidden:CFG.mode==="student"})])]),mk("div",{id:"r-adult","class":"row",hidden:true},[mk("button",{id:"b-quick",type:"button","class":"primary",text:"Quick (< 2.5 s) [1]"}),mk("button",{id:"b-slow",type:"button",text:"Slow (2.5+ s) [2]"}),mk("button",{id:"b-miss",type:"button",text:"Missed [3]"})]),mk("div",{id:"r-choices","class":"choices",role:"group","aria-label":"Word choices",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-undo",type:"button",text:"Undo last word (Z)",hidden:true}),mk("button",{id:"b-skip-warm",type:"button",text:"Skip audio check",hidden:true}),mk("button",{id:"b-stop",type:"button",text:"Stop check now"})])]);',
       'var qrWrap=mk("div",{id:"d-qr-wrap","class":"qr-box",hidden:true},[mk("p",{id:"d-qr-head","class":"hint",text:"Sealed QR for teacher (key "+CFG.qrFp+")"}),mk("div",{id:"d-qr-img"}),mk("p",{id:"d-qr-note","class":"hint"})]);',
       'var bQr=CFG.qrPublicKey?mk("button",{id:"b-qr",type:"button","class":"primary",text:"Show sealed QR for teacher"}):null;',
-      'var sDone=mk("section",{id:"s-done","class":"card",hidden:true},[mk("h2",{id:"d-title",tabindex:"-1",text:"Check summary"}),dBi,mk("p",{id:"d-lead"}),mk("div",{id:"d-tiers"}),mk("p",{id:"d-next"}),qrWrap,mk("div",{"class":"row"},[bQr,mk("button",{id:"b-csv",type:"button","class":bQr?"":"primary",text:"Save results CSV"}),mk("button",{id:"b-json",type:"button",text:"Save results JSON"}),mk("button",{id:"b-print",type:"button",text:"Print summary"}),mk("button",{id:"b-again",type:"button",text:"Check another student"})]),mk("p",{id:"d-said","class":"hint",role:"status"})]);',
+      'var tDetails=mk("details",{id:"d-teacher-wrap",open:CFG.mode!=="student"},[mk("summary",{text:"Teacher summary"}),mk("p",{id:"d-lead"}),mk("div",{id:"d-tiers"}),mk("p",{id:"d-next"})]);',
+      'var sDone=mk("section",{id:"s-done","class":"card",hidden:true},[mk("h2",{id:"d-title",tabindex:"-1",text:CFG.mode==="student"?"All done!":"Check summary"}),dBi,mk("p",{id:"d-student-msg","class":"hint",hidden:CFG.mode!=="student",text:"Great work! Save your results file or show the QR code to your teacher."}),qrWrap,mk("div",{"class":"row"},[bQr,mk("button",{id:"b-csv",type:"button","class":bQr?"":"primary",text:"Save results CSV"}),mk("button",{id:"b-json",type:"button",text:"Save results JSON"}),mk("button",{id:"b-print",type:"button",text:"Print summary"}),mk("button",{id:"b-again",type:"button",text:"Check another student"})]),tDetails,mk("p",{id:"d-said","class":"hint",role:"status"})]);',
       'app.appendChild(sSetup);app.appendChild(sRun);app.appendChild(sDone);',
       'function syncBi(){if(!CFG.bi)return;if(sBi)sBi.hidden=!biOn;if(rBi){rBi.hidden=!biOn;rBi.textContent=inWarmup?CFG.bi.warmNote:CFG.bi.runNote;}if(dBi)dBi.hidden=!biOn;var bt=$("b-bi");if(bt){bt.setAttribute("aria-pressed",biOn?"true":"false");bt.textContent=biOn?(CFG.bi.nativeName+" ("+CFG.bi.engOnly+")"):CFG.bi.nativeName;}}',
       'if($("b-bi"))$("b-bi").onclick=function(){biOn=!biOn;syncBi();};',
       'function fill(sel,arr,ph){sel.textContent="";var o0=document.createElement("option");o0.value="";o0.textContent=ph;sel.appendChild(o0);arr.forEach(function(w){var o=document.createElement("option");o.value=w;o.textContent=w;sel.appendChild(o);});}',
       'fill(cAdj,ADJ,"Pick first word");fill(cAni,ANI,"Pick second word");',
-      'var state=null,inWarmup=false,warmupObj=null,timerId=0,startedAt=0,itemAt=0,lastFiles=null,activeAudio=null,slowAudio=false;',
+      'var state=null,inWarmup=false,warmupObj=null,timerId=0,startedAt=0,itemAt=0,lastFiles=null,activeAudio=null,slowAudio=false,slowAudioUsed=false,replays=0,audioFailures=0,warmupResult="none";',
       'function fNoScroll(n){if(!n||typeof n.focus!=="function")return;try{n.focus({preventScroll:true});}catch(_){try{n.focus();}catch(_){}}}',
       'function stopAudio(){if(activeAudio){try{activeAudio.pause();}catch(_){}}}',
       'function applyRate(a){if(!a)return;var r=slowAudio?0.75:1;try{if("preservesPitch" in a)a.preservesPitch=true;else if("mozPreservesPitch" in a)a.mozPreservesPitch=true;else if("webkitPreservesPitch" in a)a.webkitPreservesPitch=true;}catch(_){}try{a.defaultPlaybackRate=r;a.playbackRate=r;}catch(_){}}',
-      'function playClip(uri){stopAudio();if(!uri)return;try{if(!activeAudio)activeAudio=new Audio();activeAudio.src=uri;applyRate(activeAudio);var p=activeAudio.play();if(p&&p.catch)p.catch(function(){});}catch(_){}}',
+      'function playClip(uri){stopAudio();if(!uri){audioFailures++;return;}try{if(!activeAudio)activeAudio=new Audio();activeAudio.src=uri;applyRate(activeAudio);var p=activeAudio.play();if(p&&p.catch)p.catch(function(){audioFailures++;});}catch(_){audioFailures++;}}',
       'function stopT(){if(timerId){clearInterval(timerId);timerId=0;}}',
-      'function startT(){stopT();itemAt=Date.now();$("r-timer").textContent="0.0 s";timerId=setInterval(function(){var s=(Date.now()-itemAt)/1000;$("r-timer").textContent=s.toFixed(1)+" s";},100);}',
+      'function startT(){stopT();itemAt=Date.now();if(CFG.mode==="student"){$("r-timer").hidden=true;return;}$("r-timer").hidden=false;$("r-timer").textContent="0.0 s";timerId=setInterval(function(){var s=(Date.now()-itemAt)/1000;$("r-timer").textContent=s.toFixed(1)+" s"+(s>=2.5?" (2.5+ s)":"");},100);}',
       'function show(id){["s-setup","s-run","s-done"].forEach(function(k){$(k).hidden=k!==id;});}',
       'function mkEng(){var used={},tc={},hist=[],done=false,sr="",mu=tInfo(CFG.startTier).b,g=CFG.guessing||0,est={theta:mu,se:1.5},ci=null,wu=null;',
       'if(CFG.mode==="student"){for(var wi=0;wi<CFG.items.length;wi++){if(CFG.items[wi].tier===1){wu=CFG.items[wi];used[wu.id]=true;break;}}}',
       'function pick(){if(done||hist.length>=CFG.maxItems){done=true;if(!sr)sr="max_items";return null;}var best=null,bs=-1e9;for(var p=0;p<2&&!best;p++){for(var i=0;i<CFG.items.length;i++){var it=CFG.items[i];if(used[it.id])continue;if(!p&&(tc[it.tier]||0)>=CFG.maxPerTier)continue;if(!p&&hist.length===0&&it.tier!==CFG.startTier)continue;var sc=fInfo(est.theta,it.b,g)*Math.pow(0.88,tc[it.tier]||0);if(sc>bs){bs=sc;best=it;}}}if(!best){done=true;sr="pool_exhausted";}return best;}',
       'ci=pick();',
-      'function sum(){var by={};hist.forEach(function(h){if(!by[h.tier])by[h.tier]={tier:h.tier,info:tInfo(h.tier),given:0,right:0,automatic:0,missed:0};var b=by[h.tier];b.given++;if(h.correct){b.right++;if(h.automatic)b.automatic++;}else b.missed++;});var ts=Object.keys(by).map(Number).sort(function(a,b){return a-b;}).map(function(t){var b=by[t],acc=b.right/b.given;b.status=acc>=0.67?((b.automatic/Math.max(1,b.right))>=0.5?"solid":"accurate_slow"):"teach_next";return b;});var tn=ts.filter(function(x){return x.status==="teach_next";})[0]||ts.filter(function(x){return x.status==="accurate_slow";})[0]||null;var et=nearTier(est.theta);return{poolId:CFG.poolId,poolLabel:CFG.poolLabel,theta:est.theta,se:est.se,estimatedTier:et.tier,estimatedTierInfo:et,itemsGiven:hist.length,totalRight:hist.filter(function(h){return h.correct;}).length,totalAutomatic:hist.filter(function(h){return h.automatic;}).length,tiersChecked:ts,teachNext:tn,stopReason:sr,history:hist.slice()};}',
-      'function rec(e){if(done||!ci)return sum();var ok=!!e.correct,ms=Math.max(0,Number(e.ms)||0),au=ok&&(e.automatic!==undefined?!!e.automatic:ms<=CFG.autoMs);used[ci.id]=true;tc[ci.tier]=(tc[ci.tier]||0)+1;hist.push({n:hist.length+1,itemId:ci.id,word:ci.word,tier:ci.tier,b:ci.b,response:String(e.response!=null?e.response:(ok?ci.word:"missed")),correct:ok,automatic:au,slow:ok&&!au,ms:ms});est=eap(hist,mu,g);if(hist.length>=CFG.maxItems){done=true;sr="max_items";ci=null;}else if(hist.length>=CFG.minItems&&est.se<=CFG.seTarget){done=true;sr="precision_reached";ci=null;}else ci=pick();return sum();}',
+      'function sum(){var by={};hist.forEach(function(h){if(!by[h.tier])by[h.tier]={tier:h.tier,info:tInfo(h.tier),given:0,right:0,automatic:0,missed:0};var b=by[h.tier];b.given++;if(h.correct){b.right++;if(h.automatic)b.automatic++;}else b.missed++;});var et=nearTier(est.theta);var ts=Object.keys(by).map(Number).sort(function(a,b){return a-b;}).map(function(t){var b=by[t];if(b.given<3){b.status="too_few";return b;}var acc=b.right/b.given;b.status=acc>=0.67?((b.automatic/Math.max(1,b.right))>=0.5?"solid":"accurate_slow"):"teach_next";return b;});var tr=hist.filter(function(h){return h.correct;}).length;var tn=ts.filter(function(x){return x.tier>=et.tier&&x.status==="teach_next";})[0]||ts.filter(function(x){return x.tier>=et.tier&&x.status==="accurate_slow";})[0]||null;if(!tn&&hist.length>0&&tr<hist.length)tn=by[et.tier]||{tier:et.tier,info:et,given:0,right:0,automatic:0,missed:0,status:"teach_next"};return{poolId:CFG.poolId,poolLabel:CFG.poolLabel,theta:est.theta,se:est.se,estimatedTier:et.tier,estimatedTierInfo:et,itemsGiven:hist.length,totalRight:tr,totalAutomatic:hist.filter(function(h){return h.automatic;}).length,tiersChecked:ts,teachNext:tn,stopReason:sr,history:hist.slice()};}',
+      'function rec(e){if(done||!ci)return sum();var ok=!!e.correct,ms=Math.max(0,Number(e.ms)||0),au=ok&&(e.automatic!==undefined?!!e.automatic:ms<=CFG.autoMs);used[ci.id]=true;tc[ci.tier]=(tc[ci.tier]||0)+1;hist.push({n:hist.length+1,itemId:ci.id,word:ci.word,tier:ci.tier,b:ci.b,response:String(e.response!=null?e.response:(ok?ci.word:"missed")),correct:ok,automatic:au,slow:ok&&!au,ms:ms,choicePositions:Array.isArray(e.choicePositions)?e.choicePositions.slice():null,correctSlot:Number(e.correctSlot)||0});est=eap(hist,mu,g);if(hist.length>=CFG.maxItems){done=true;sr="max_items";ci=null;}else if(hist.length>=CFG.minItems&&est.se<=CFG.seTarget){done=true;sr="precision_reached";ci=null;}else ci=pick();return sum();}',
       'function undo(){if(!hist.length)return sum();var pr=hist.pop();delete used[pr.itemId];tc[pr.tier]=Math.max(0,(tc[pr.tier]||1)-1);done=false;sr="";est=hist.length?eap(hist,mu,g):{theta:mu,se:1.5};ci=CFG.items.filter(function(it){return it.id===pr.itemId;})[0]||pick();return sum();}',
       'return{wu:function(){return wu?{item:wu,choices:shuf(wu)}:null;},cur:function(){return done||!ci?null:{item:ci,choices:shuf(ci),n:hist.length+1,max:CFG.maxItems};},rec:rec,undo:undo,sum:sum,stop:function(){done=true;sr="stopped_early";ci=null;return sum();}};}',
       'function cell(v){var s=String(v==null?"":v);if(/^[=+\\-@\\t\\r]/.test(s))s="\'"+s;return \'"\'+s.replace(/"/g,\'""\')+\'"\';}',
       'function buildFiles(s,who){var now=new Date(),dur=Math.max(1,Math.round((Date.now()-startedAt)/1000)),st=new Date(now.getTime()-dur*1000),iso=now.toISOString(),isoS=st.toISOString(),loc=locIso(now),locS=locIso(st),sid="cat-"+Math.abs(now.getTime()).toString(36),pid="word-reading-cat",ttl="Adaptive Word Reading Check ("+CFG.poolLabel+")";',
-      'var items=s.history.map(function(h,i){return{n:i+1,itemId:h.itemId,activity:"word_reading_cat",activityTitle:"Word Reading CAT (T"+h.tier+" "+tInfo(h.tier).shortName+")",word:h.word,target:h.word,responses:[h.response],attempts:1,firstTry:!!h.correct,correct:!!h.correct,done:true,ms:h.ms||0,supports:{tier:h.tier,b:h.b,automatic:h.automatic?1:0,slow:h.slow?1:0},practice:null,flag:h.slow?"slow":""};});',
-      'var j={kind:"alloflow-take-home-result",schemaVersion:3,player:CFG.version,sessionId:sid,packet:{id:pid,version:"v1",engine:"alloflow-packet/1",form:CFG.poolId,mode:"check"},lessonId:pid,revision:"v1",lessonTitle:ttl,activityTitles:{word_reading_cat:"Adaptive Word Reading Check"},learner:who,learnerName:who,startedAt:isoS,finishedAt:iso,startedLocal:locS,finishedLocal:loc,durationMs:dur*1000,timesAreFromTheLearnerDevice:true,score:{measure:CFG.measure,score:s.estimatedTier,scoreUnit:CFG.scoreUnit,unit:CFG.scoreUnit,value:s.estimatedTier,itemsCorrect:s.totalRight,itemsAttempted:s.itemsGiven,correct:s.totalRight,attempted:s.itemsGiven,automatic:s.totalAutomatic,theta:s.theta,se:s.se,estimatedTier:s.estimatedTier,teachNextTier:s.teachNext?s.teachNext.tier:null,elapsedS:dur,completion:s.stopReason==="stopped_early"?"ended_early":"complete"},items:items};',
+      'var items=s.history.map(function(h,i){return{n:i+1,itemId:h.itemId,activity:"word_reading_cat",activityTitle:"Word Reading CAT (T"+h.tier+" "+tInfo(h.tier).shortName+")",word:h.word,target:h.word,responses:[h.response],attempts:1,firstTry:!!h.correct,correct:!!h.correct,done:true,ms:h.ms||0,supports:{tier:h.tier,b:h.b,automatic:h.automatic?1:0,slow:h.slow?1:0,correctSlot:h.correctSlot||0},choicePositions:h.choicePositions||null,practice:null,flag:h.slow?"slow":""};});',
+      'var j={kind:"alloflow-take-home-result",schemaVersion:3,player:CFG.version,sessionId:sid,packet:{id:pid,version:"v1",engine:"alloflow-packet/1",form:CFG.poolId,mode:"check"},lessonId:pid,revision:"v1",lessonTitle:ttl,activityTitles:{word_reading_cat:"Adaptive Word Reading Check"},learner:who,learnerName:who,startedAt:isoS,finishedAt:iso,startedLocal:locS,finishedLocal:loc,durationMs:dur*1000,timesAreFromTheLearnerDevice:true,score:{measure:CFG.measure,score:s.estimatedTier,scoreUnit:CFG.scoreUnit,unit:CFG.scoreUnit,value:s.estimatedTier,itemsCorrect:s.totalRight,itemsAttempted:s.itemsGiven,correct:s.totalRight,attempted:s.itemsGiven,automatic:s.totalAutomatic,theta:s.theta,se:s.se,estimatedTier:s.estimatedTier,teachNextTier:s.teachNext?s.teachNext.tier:null,elapsedS:dur,completion:s.stopReason==="stopped_early"?"ended_early":"complete",deliveryMode:CFG.mode,startTier:CFG.startTier,poolId:CFG.poolId,appVersion:CFG.version,replays:replays,slowAudioUsed:slowAudioUsed,audioFailures:audioFailures,warmupResult:warmupResult,homeLanguageOn:!!(CFG.bi&&biOn)},items:items};',
       'var hdr=["format","session_id","packet_id","packet_version","form","mode","learner","started_local","finished_local","duration_s","item_n","item_id","activity","activity_title","scored","word","target","responses","correct","first_try","tries","time_ms","supports","flag","digits_correct","digits_possible"];',
-      'var rows=[hdr.map(cell).join(",")];items.forEach(function(it){var sup="tier="+it.supports.tier+";b="+it.supports.b+(it.supports.automatic?";automatic=1":(it.supports.slow?";slow=1":""));rows.push(["alloflow-packet-result/1",sid,pid,"v1",CFG.poolId,"check",who,locS,loc,dur,it.n,it.itemId,"word_reading_cat",it.activityTitle,"1",it.word,it.target,it.responses.join(" | "),it.correct?"1":"0",it.firstTry?"1":"0","1",it.ms,sup,it.flag,"",""].map(cell).join(","));});',
+      'var rows=[hdr.map(cell).join(",")];items.forEach(function(it){var sup="tier="+it.supports.tier+";b="+it.supports.b+(it.supports.automatic?";automatic=1":(it.supports.slow?";slow=1":""))+(it.supports.correctSlot?";slot="+it.supports.correctSlot:"");rows.push(["alloflow-packet-result/1",sid,pid,"v1",CFG.poolId,"check",who,locS,loc,dur,it.n,it.itemId,"word_reading_cat",it.activityTitle,"1",it.word,it.target,it.responses.join(" | "),it.correct?"1":"0",it.firstTry?"1":"0","1",it.ms,sup,it.flag,"",""].map(cell).join(","));});',
       'rows.push(["summary","title",ttl].map(cell).join(","));rows.push(["summary","score",JSON.stringify(j.score)].map(cell).join(","));',
       'var slug=(who||"student").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"")||"student",d=loc.slice(0,10);',
       'return{csvName:"Word-Reading-CAT-"+CFG.poolId+"__"+slug+"__"+d+".csv",csvText:"\\uFEFF"+rows.join("\\r\\n")+"\\r\\n",jsonName:"Word-Reading-CAT-"+CFG.poolId+"__"+slug+"__"+d+".json",jsonText:JSON.stringify(j,null,2),jsonObj:j};}',
       'function dl(name,txt,type){var snap=document.getElementById(\'packet-store-snapshot\');if(snap&&win.parent!==win){try{var message={kind:"alloflow-packet-save",name:name,text:txt,type:type};win.parent.postMessage(message,\'*\');return;}catch(_){}}var b=new Blob([txt],{type:type}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){try{URL.revokeObjectURL(u);}catch(_){}},5000);}',
       'function renderQr(){if(!CFG.qrPublicKey||!qrLib||!lastFiles||!lastFiles.jsonObj)return;try{var sealed=qrLib.sealResult(lastFiles.jsonObj,CFG.qrPublicKey);var host=$("d-qr-img");host.textContent="";host.appendChild(qrLib.qrImgEl(document,sealed.code,"Sealed results QR code for teacher"));$("d-qr-note").textContent="Teacher scans this code on Collect by sealed QR (key "+CFG.qrFp+").";qrWrap.hidden=false;}catch(_){$("d-qr-note").textContent="Could not create a QR code on this browser — save the CSV or JSON file instead.";qrWrap.hidden=false;}}',
-      'function render(){syncBi();if(inWarmup&&warmupObj){$("r-head").textContent="Sound check (practice — not scored)";$("r-meta").textContent="Make sure you can hear the word, then pick the matching spelling.";$("r-prompt").textContent="Listen and choose the matching word";$("r-note").hidden=true;$("r-adult").hidden=true;$("r-choices").hidden=false;$("b-skip-warm").hidden=false;$("r-choices").textContent="";warmupObj.choices.forEach(function(opt,idx){var b=document.createElement("button");b.type="button";b.textContent=opt;b.setAttribute("data-key",String(idx+1));b.onclick=function(){if(opt===warmupObj.item.word){inWarmup=false;$("b-skip-warm").hidden=true;$("r-note").hidden=true;startedAt=Date.now();render();}else{$("r-note").hidden=false;$("r-note").textContent=biOn&&CFG.bi?("Listen again and tap the word you hear. ("+CFG.bi.retryNote+")"):"Listen again and tap the word you hear.";playClip(warmupObj.item.audio);}};$("r-choices").appendChild(b);});playClip(warmupObj.item.audio);return;}',
+      'function render(){syncBi();if(inWarmup&&warmupObj){$("r-head").textContent="Audio check (practice — not scored)";$("r-meta").textContent="Make sure you can hear the word, then pick the matching spelling.";$("r-prompt").textContent="Listen and choose the matching word";$("r-note").hidden=true;$("r-adult").hidden=true;$("r-choices").hidden=false;$("b-skip-warm").hidden=false;$("r-choices").textContent="";warmupObj.choices.forEach(function(opt,idx){var b=document.createElement("button");b.type="button";b.textContent=opt;b.setAttribute("data-key",String(idx+1));b.onclick=function(){if(opt===warmupObj.item.word){inWarmup=false;warmupResult="passed";$("b-skip-warm").hidden=true;$("r-note").hidden=true;startedAt=Date.now();render();}else{$("r-note").hidden=false;$("r-note").textContent=biOn&&CFG.bi?("Listen again and tap the word you hear. ("+CFG.bi.retryNote+")"):"Listen again and tap the word you hear.";playClip(warmupObj.item.audio);}};$("r-choices").appendChild(b);});playClip(warmupObj.item.audio);return;}',
       '$("b-skip-warm").hidden=true;$("r-note").hidden=true;var c=state&&state.cur();if(!c){finish();return;}$("r-head").textContent="Word "+c.n+" of up to "+c.max;$("r-meta").textContent=CFG.mode==="adult"?"Ask the student to read this word aloud.":"Listen to the word and pick the matching spelling.";',
-      '$("b-undo").hidden=!(CFG.mode==="adult"&&c.n>1);if(CFG.mode==="adult"){$("r-prompt").textContent=c.item.word;$("r-adult").hidden=false;$("r-choices").hidden=true;}else{$("r-prompt").textContent="Listen and choose the matching word";$("r-adult").hidden=true;$("r-choices").hidden=false;$("r-choices").textContent="";c.choices.forEach(function(opt,idx){var b=document.createElement("button");b.type="button";b.textContent=opt;b.setAttribute("data-key",String(idx+1));b.onclick=function(){var ms=Date.now()-itemAt;state.rec({correct:opt===c.item.word,automatic:opt===c.item.word&&ms<=CFG.autoMs,response:opt,ms:ms});render();};$("r-choices").appendChild(b);});playClip(c.item.audio);}startT();}',
-      'function finish(){stopT();stopAudio();var s=state.sum(),who=CFG.studentCode||[cAdj.value,cAni.value].filter(Boolean).join(" ")||"Student";lastFiles=buildFiles(s,who);qrWrap.hidden=true;show("s-done");syncBi();$("d-lead").textContent=who+" · "+s.totalRight+" of "+s.itemsGiven+" right · Estimated reading step: Tier "+s.estimatedTier+" ("+s.estimatedTierInfo.name+").";var box=$("d-tiers");box.textContent="";s.tiersChecked.forEach(function(r){var d=document.createElement("div");d.className="lvl";var st=r.status==="solid"?"Solid and quick":r.status==="accurate_slow"?"Accurate, building speed":"Teach next";var s1=document.createElement("strong");s1.textContent="Tier "+r.tier+": "+r.info.name;var s2=document.createElement("span");s2.className="badge";s2.textContent=st;var s3=document.createElement("span");s3.className="hint";s3.textContent=r.right+"/"+r.given+" right · "+r.automatic+" quick";d.append(s1,s2,s3);box.appendChild(d);});$("d-next").textContent=s.teachNext?("Suggested next step: Tier "+s.teachNext.info.tier+" — "+s.teachNext.info.name+". Recommended Word Sounds activities: "+s.teachNext.info.activityNames.join(", ")+"."):"All checked reading tiers were solid and quick.";if(CFG.qrPublicKey)renderQr();fNoScroll($("d-title"));}',
-      '$("b-start").onclick=function(){state=mkEng();warmupObj=state.wu();inWarmup=!!(CFG.mode==="student"&&warmupObj);startedAt=Date.now();show("s-run");render();fNoScroll($("r-head"));};',
-      '$("b-skip-warm").onclick=function(){inWarmup=false;startedAt=Date.now();render();};',
-      '$("b-play").onclick=function(){if(inWarmup&&warmupObj){playClip(warmupObj.item.audio);return;}var c=state&&state.cur();if(c)playClip(c.item.audio);};',
-      '$("b-slow-audio").onclick=function(){slowAudio=!slowAudio;$("b-slow-audio").setAttribute("aria-pressed",slowAudio?"true":"false");applyRate(activeAudio);};',
-      '$("b-quick").onclick=function(){state.rec({correct:true,automatic:true,ms:Math.min(2000,Date.now()-itemAt)});render();};',
-      '$("b-slow").onclick=function(){state.rec({correct:true,automatic:false,ms:Math.max(2600,Date.now()-itemAt)});render();};',
+      '$("b-undo").hidden=!(CFG.mode==="adult"&&c.n>1);if(CFG.mode==="adult"){$("r-prompt").textContent=c.item.word;$("r-adult").hidden=false;$("r-choices").hidden=true;}else{$("r-prompt").textContent="Listen and choose the matching word";$("r-adult").hidden=true;$("r-choices").hidden=false;$("r-choices").textContent="";var cSlot=c.choices.indexOf(c.item.word)+1;c.choices.forEach(function(opt,idx){var b=document.createElement("button");b.type="button";b.textContent=opt;b.setAttribute("data-key",String(idx+1));b.onclick=function(){var ms=Date.now()-itemAt;state.rec({correct:opt===c.item.word,automatic:opt===c.item.word&&ms<=CFG.autoMs,response:opt,ms:ms,choicePositions:c.choices,correctSlot:cSlot});render();};$("r-choices").appendChild(b);});playClip(c.item.audio);}startT();}',
+      'function finish(){stopT();stopAudio();var s=state.sum(),who=CFG.studentCode||[cAdj.value,cAni.value].filter(Boolean).join(" ")||"Student";lastFiles=buildFiles(s,who);qrWrap.hidden=true;show("s-done");syncBi();$("d-lead").textContent=who+" · "+s.totalRight+" of "+s.itemsGiven+" right · Estimated reading step: Tier "+s.estimatedTier+" ("+s.estimatedTierInfo.name+").";var box=$("d-tiers");box.textContent="";s.tiersChecked.forEach(function(r){var d=document.createElement("div");d.className="lvl";var st=r.status==="solid"?"Solid and quick":r.status==="accurate_slow"?"Accurate, building speed":r.status==="too_few"?"Too few items (< 3)":"Teach next";var s1=document.createElement("strong");s1.textContent="Tier "+r.tier+": "+r.info.name;var s2=document.createElement("span");s2.className="badge";s2.textContent=st;var s3=document.createElement("span");s3.className="hint";s3.textContent=r.right+"/"+r.given+" right · "+r.automatic+" quick";d.append(s1,s2,s3);box.appendChild(d);});$("d-next").textContent=s.teachNext?("Suggested next step: Tier "+s.teachNext.info.tier+" — "+s.teachNext.info.name+". Recommended Word Sounds activities: "+s.teachNext.info.activityNames.join(", ")+"."):"All checked reading tiers were solid and quick.";if(CFG.qrPublicKey)renderQr();fNoScroll($("d-title"));}',
+      '$("b-start").onclick=function(){var who=CFG.studentCode||((cAdj.value&&cAni.value)?(cAdj.value+" "+cAni.value):"");if(!who){$("s-note").hidden=false;$("s-note").textContent="Pick both words of the student code name before starting.";fNoScroll(cAdj.value?cAni:cAdj);return;}$("s-note").hidden=true;replays=0;audioFailures=0;slowAudioUsed=slowAudio;warmupResult="none";state=mkEng();warmupObj=state.wu();inWarmup=!!(CFG.mode==="student"&&warmupObj);startedAt=Date.now();show("s-run");render();fNoScroll($("r-head"));};',
+      '$("b-skip-warm").onclick=function(){inWarmup=false;warmupResult="skipped";startedAt=Date.now();render();};',
+      '$("b-play").onclick=function(){replays++;if(inWarmup&&warmupObj){playClip(warmupObj.item.audio);return;}var c=state&&state.cur();if(c)playClip(c.item.audio);};',
+      '$("b-slow-audio").onclick=function(){slowAudio=!slowAudio;if(slowAudio)slowAudioUsed=true;$("b-slow-audio").setAttribute("aria-pressed",slowAudio?"true":"false");applyRate(activeAudio);};',
+      '$("b-quick").onclick=function(){state.rec({correct:true,automatic:true,ms:Date.now()-itemAt});render();};',
+      '$("b-slow").onclick=function(){state.rec({correct:true,automatic:false,ms:Date.now()-itemAt});render();};',
       '$("b-miss").onclick=function(){state.rec({correct:false,automatic:false,ms:Date.now()-itemAt});render();};',
       '$("b-undo").onclick=function(){if(!state||CFG.mode!=="adult")return;state.undo();render();$("r-note").hidden=false;$("r-note").textContent="Undid last word — re-score this word.";};',
       '$("b-stop").onclick=function(){inWarmup=false;state.stop();finish();};',

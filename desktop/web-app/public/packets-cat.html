@@ -82,8 +82,8 @@
 
 <main id="main" tabindex="-1" class="maker">
   <div class="wrap wrap-narrow">
-    <p class="kicker">Adaptive decoding check (CAT)</p>
-    <h1>Adaptive Word Reading Check</h1>
+    <p class="kicker">Informal adaptive decoding check (uncalibrated)</p>
+    <h1>Adaptive Word Reading Check (uncalibrated)</h1>
     <p class="lead">Find which decoding patterns are already quick and which pattern to teach next in 12 to 18 words, drawing from 960 recorded words across ten mixed-level audio pools.</p>
     <p class="standards-tag">8 developmental decoding steps · CCSS RF.K.3–RF.3.3 · Informal adaptive skill finder, no published scores · <a href="packets-sound-skills-guide.html">Read: How sound skills grow</a></p>
 
@@ -210,7 +210,7 @@
       <div id="cat-student-choices" class="sc-choices" role="group" aria-label="Word choices" hidden></div>
       <p class="sc-run-foot">
         <button type="button" class="btn btn-text btn-small" id="cat-undo" hidden>Undo last word (Z)</button>
-        <button type="button" class="btn btn-text btn-small" id="cat-skip-warm" hidden>Skip sound check</button>
+        <button type="button" class="btn btn-text btn-small" id="cat-skip-warm" hidden>Skip audio check</button>
         <button type="button" class="btn btn-text btn-small" id="cat-stop">Stop check now</button>
       </p>
     </section>
@@ -218,9 +218,13 @@
     <section id="cat-done" class="sheet" aria-labelledby="cat-done-title" hidden>
       <h2 id="cat-done-title" tabindex="-1">Check summary</h2>
       <p id="cat-bi-done" class="sc-bi-note" hidden></p>
-      <p id="cat-done-lead" class="lead"></p>
-      <div id="cat-tiers-summary" class="sc-summary-list"></div>
-      <div id="cat-next-box" class="sc-next-card"></div>
+      <p id="cat-student-done-msg" class="lead" hidden>All done! Save your results file or show the QR code to your teacher.</p>
+      <details id="cat-teacher-summary" open>
+        <summary>Teacher summary</summary>
+        <p id="cat-done-lead" class="lead"></p>
+        <div id="cat-tiers-summary" class="sc-summary-list"></div>
+        <div id="cat-next-box" class="sc-next-card"></div>
+      </details>
       <div id="cat-qr-wrap" class="sc-qr-box" hidden>
         <p id="cat-qr-head" class="hint"></p>
         <div id="cat-qr-img"></div>
