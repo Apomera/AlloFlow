@@ -82,7 +82,10 @@ function sampleText(book) {
   return texts.join(' ');
 }
 
-function levelForGrade(grade) {
+function levelForGrade(grade, contentType) {
+  // Project Gutenberg public-domain classics often score <= 4.6 FK due to short dialogue
+  // (e.g., A Farewell to Arms) despite mature themes; cap them at Level 5 (Gr 6-8) or above.
+  if (contentType === 'public-domain-full-text') return grade <= 8.6 ? '5' : '6';
   if (grade <= 4.6) return '4';
   if (grade <= 8.6) return '5';
   return '6';
@@ -105,7 +108,7 @@ for (const item of catalog.items || []) {
   if (book.langCode && book.langCode !== 'en') { skipped++; continue; }
   const grade = fkGrade(sampleText(book));
   if (grade == null) { skipped++; continue; }
-  const level = levelForGrade(grade);
+  const level = levelForGrade(grade, book.contentType);
   const before = String(book.level);
   if (before !== level || !book.readability || book.readability.grade !== grade) {
     book.level = level;
