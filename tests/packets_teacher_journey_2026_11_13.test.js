@@ -64,7 +64,7 @@ describe('the vocabulary maker is exact about what it fetches and where AI was u
     const bank = read('packets_vocab_bank_en.js');
     // 2026-11-13: the science and social-studies pass updates the dates and puts the editing note last.
     // 2026-11-23: the 100-word sample of extended words (batch 70) adds its date.
-    expect(bank).toMatch(/checking: "Checked and corrected with AI assistance on November 12, 13, 14 and 23, 2026[^"]*Not reviewed by a person\./);
+    expect(bank).toMatch(/checking: "Checked and corrected with AI assistance on November 12, 13, 14, 23 and 28, 2026[^"]*Not reviewed by a person\./);
     // 2026-11-17 (review D13): the badges say AI-checked and not checked.
     expect(squash(doc.getElementById('legend').textContent)).toBe('AI-checked This meaning was checked with AI help when the word list was prepared, not by a person. not checked No one has checked this meaning. Read these first.');
     const sources = squash(doc.getElementById('sources').textContent);

@@ -594,6 +594,9 @@ function build(opts) {
   const entries = []; // { w, lists, senses:[...] }
   for (const r of plan) {
     const C = cur[r.w];
+    // 2026-11-28: a checked extended word (ext: true) stays extended, as curateExtended() says, even when it is also on
+    // the common list: a curation entry would otherwise make it a checked core word that the budget may never trim.
+    if (C && C.ext && r.lists.size === 1 && r.lists.has('common')) continue;
     let ss = senseCandidates(r.w, r.pos);
     if (C && C.add) for (const a of C.add) {
       if (ss.some((s) => s.id === a.id)) throw new Error('curation adds a sense that exists: ' + a.id);
@@ -831,7 +834,7 @@ const CREDITS = [
   { set: 'Princeton WordNet 3.1', author: 'Princeton University', license: 'WordNet License', url: 'https://wordnet.princeton.edu', deed: 'https://wordnet.princeton.edu/license-and-commercial-use' },
   { set: 'New Academic Word List 1.2 (word choice)', author: 'Charles Browne, Brent Culligan and Joseph Phillips', license: 'CC BY-SA 4.0', url: 'https://www.newgeneralservicelist.com', deed: 'https://creativecommons.org/licenses/by-sa/4.0/' },
 ];
-const CHECKING = 'Checked and corrected with AI assistance on November 12, 13, 14 and 23, 2026 (the meanings marked checked). Not reviewed by a person. A teacher can edit every item.';
+const CHECKING = 'Checked and corrected with AI assistance on November 12, 13, 14, 23 and 28, 2026 (the meanings marked checked). Not reviewed by a person. A teacher can edit every item.';
 
 // US spelling for what students read (2026-11-12): the sources mix in British forms (colour, centre, theatre).
 // A fixed list of whole words only; a headword that is itself British keeps its own spelling.

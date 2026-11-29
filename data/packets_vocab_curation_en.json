@@ -141842,115 +141842,556 @@
       }
     },
     "bug": {
-      "batch": 62,
+      "batch": 86,
       "order": [
         "bug|n|2",
-        "bug|n|1",
+        "bug|v|x1",
+        "bug|n|3",
+        "bug|n|4",
         "bug|v|2"
       ],
       "senses": {
         "bug|n|2": {
           "verdict": "fixed",
-          "def": "A small insect or spider, such as an ant or a beetle",
-          "example": "A tiny bug crawled across the leaf."
+          "def": "A small insect or other small crawling animal",
+          "reason": "The everyday meaning first, in plain words.",
+          "example": "A tiny bug crawled across the leaf.",
+          "exampleEdited": true
         },
-        "bug|n|1": {
-          "verdict": "good"
+        "bug|v|x1": {
+          "verdict": "fixed",
+          "def": "To annoy or bother someone",
+          "reason": "Added: the everyday meaning students hear; no source has it.",
+          "example": "It bugs me when people talk during a movie.",
+          "exampleEdited": true
+        },
+        "bug|n|3": {
+          "verdict": "good",
+          "reason": "Correct and plain."
+        },
+        "bug|n|4": {
+          "verdict": "fixed",
+          "def": "A mild illness caused by germs",
+          "reason": "Plain wording; the old example was slang.",
+          "example": "She stayed home with a stomach bug.",
+          "exampleEdited": true
         },
         "bug|v|2": {
-          "verdict": "good"
+          "verdict": "fixed",
+          "def": "To put a hidden listening device somewhere",
+          "reason": "Plain wording."
+        },
+        "bug|n|1": {
+          "verdict": "reject",
+          "reason": "Plain wording: the source names a scientific group (genus, family or order) that students do not know."
+        },
+        "bug|n|5": {
+          "verdict": "reject",
+          "reason": "Slang meaning with a confusing example."
+        },
+        "bug|n|6": {
+          "verdict": "reject",
+          "reason": "Rare as a noun for students; the verb meaning is kept."
+        },
+        "bug|n|7": {
+          "verdict": "reject",
+          "reason": "Technical web meaning."
+        },
+        "bug|n|9": {
+          "verdict": "reject",
+          "reason": "Technical meaning (flight instruments)."
+        },
+        "bug|n|10": {
+          "verdict": "reject",
+          "reason": "Technical meaning (telegraph key)."
         }
-      }
-    },
-    "independence": {
-      "batch": 62,
+      },
+      "keepOnlyOrdered": true,
       "add": [
         {
-          "id": "independence|n|x1",
-          "def": "Freedom of a country or people to govern themselves without control by another country",
-          "example": "The nation celebrated its independence each year.",
-          "source": "alloflow"
+          "id": "bug|v|x1",
+          "def": "To annoy or bother someone",
+          "source": "alloflow",
+          "example": "It bugs me when people talk during a movie."
         }
       ],
+      "note": "2026-11-28 meaning fixes: only the senses listed here were checked; the others are still unchecked."
+    },
+    "independence": {
+      "batch": 86,
       "order": [
-        "independence|n|x1",
         "independence|n|1",
         "independence|n|2"
       ],
       "senses": {
         "independence|n|1": {
-          "verdict": "good"
+          "verdict": "fixed",
+          "def": "Freedom from control by another country or person",
+          "reason": "The country meaning was missing (\"alone or relying on yourself\").",
+          "example": "The American colonies fought against Britain to win their independence.",
+          "exampleEdited": true
         },
         "independence|n|2": {
-          "verdict": "good"
+          "verdict": "fixed",
+          "def": "A company's freedom from being owned or run by another company",
+          "reason": "Plain wording; the old example made no sense.",
+          "example": "The small bookstore kept its independence when a big chain tried to buy it.",
+          "exampleEdited": true
         }
-      }
+      },
+      "keepOnlyOrdered": true,
+      "note": "2026-11-28 meaning fixes: only the senses listed here were checked; the others are still unchecked."
     },
     "credit": {
-      "batch": 62,
-      "add": [
-        {
-          "id": "credit|n|x1",
-          "def": "Points a student earns for passing a class, needed to graduate",
-          "example": "You earn one credit for passing this science class.",
-          "source": "alloflow"
-        }
-      ],
+      "batch": 86,
       "order": [
+        "credit|n|3",
         "credit|n|1",
         "credit|n|2",
-        "credit|n|x1",
+        "credit|v|2",
+        "credit|n|4",
         "credit|v|1"
       ],
       "senses": {
+        "credit|n|3": {
+          "verdict": "fixed",
+          "def": "A unit you earn for passing a class; students need enough of them to graduate",
+          "reason": "The school meaning first, for high school as well as college.",
+          "example": "You earn one credit for passing this class.",
+          "exampleEdited": true
+        },
         "credit|n|1": {
-          "verdict": "good"
+          "verdict": "good",
+          "reason": "Correct and plain."
         },
         "credit|n|2": {
-          "verdict": "good"
+          "verdict": "fixed",
+          "def": "Praise for something good that a person did",
+          "reason": "Plain wording.",
+          "example": "She deserves credit for all her hard work.",
+          "exampleEdited": true
+        },
+        "credit|v|2": {
+          "verdict": "good",
+          "reason": "Correct and plain."
+        },
+        "credit|n|4": {
+          "verdict": "fixed",
+          "def": "An amount of money added to an account",
+          "reason": "Plain wording."
         },
         "credit|v|1": {
-          "verdict": "good"
+          "verdict": "good",
+          "reason": "Correct and plain."
+        },
+        "credit|v|3": {
+          "verdict": "reject",
+          "reason": "Rare meaning, and its example belonged to another meaning."
         }
-      }
+      },
+      "keepOnlyOrdered": true,
+      "note": "2026-11-28 meaning fixes: only the senses listed here were checked; the others are still unchecked."
     },
     "disappointed": {
-      "batch": 62,
+      "batch": 86,
+      "ext": true,
       "order": [
         "disappointed|a|e1"
       ],
-      "keepOnlyOrdered": true,
       "senses": {
         "disappointed|a|e1": {
           "verdict": "fixed",
-          "def": "Sad or let down because something did not happen the way you hoped",
-          "example": "She felt disappointed when the outdoor game was rained out."
+          "def": "Sad because something you hoped for did not happen",
+          "reason": "Plain wording (\"Defeated of expectations or hope\").",
+          "example": "Maya was disappointed when the game was canceled.",
+          "exampleEdited": true
         },
         "disappointed|a|e2": {
           "verdict": "reject",
-          "reason": "Starter audit 2026-11-28: archaic marriage-proposal sense"
+          "reason": "Not a meaning for school practice (a rejected marriage proposal)."
         }
-      }
+      },
+      "keepOnlyOrdered": true,
+      "note": "2026-11-28 meaning fixes: only the senses listed here were checked; the others are still unchecked."
     },
     "attendance": {
-      "batch": 62,
-      "add": [
-        {
-          "id": "attendance|n|x1",
-          "def": "Being present at school, class, or an event, and the record of who is there",
-          "example": "The teacher takes attendance at the start of every class.",
-          "source": "alloflow"
-        }
-      ],
+      "batch": 86,
+      "ext": true,
       "order": [
         "attendance|n|x1",
         "attendance|n|2"
       ],
       "senses": {
+        "attendance|n|x1": {
+          "verdict": "fixed",
+          "def": "Being at school, in class or at an event; how often a person is there",
+          "reason": "Added: the school meaning; no source has it.",
+          "example": "Good attendance helps you keep up in class.",
+          "exampleEdited": true
+        },
         "attendance|n|2": {
-          "verdict": "good"
+          "verdict": "good",
+          "reason": "Correct and plain."
         }
-      }
+      },
+      "keepOnlyOrdered": true,
+      "add": [
+        {
+          "id": "attendance|n|x1",
+          "def": "Being at school, in class or at an event; how often a person is there",
+          "source": "alloflow",
+          "example": "Good attendance helps you keep up in class."
+        }
+      ],
+      "note": "2026-11-28 meaning fixes: only the senses listed here were checked; the others are still unchecked."
+    },
+    "seal": {
+      "batch": 86,
+      "order": [
+        "seal|n|1",
+        "seal|v|1"
+      ],
+      "senses": {
+        "seal|n|1": {
+          "verdict": "fixed",
+          "def": "A sea mammal with flippers that lives in and near the ocean",
+          "reason": "The source text was garbled (\"lives in watch\").",
+          "example": "The seal swam fast, then rested on a warm rock.",
+          "exampleEdited": true
+        },
+        "seal|v|1": {
+          "verdict": "good",
+          "reason": "Correct and plain."
+        }
+      },
+      "note": "2026-11-28 meaning fixes: only the senses listed here were checked; the others are still unchecked."
+    },
+    "distinguish": {
+      "batch": 86,
+      "order": [
+        "distinguish|v|1"
+      ],
+      "senses": {
+        "distinguish|v|1": {
+          "verdict": "fixed",
+          "def": "To see or show how two or more things are different",
+          "reason": "The source text was garbled (\"To be trying to make something easy to sort the item out\")."
+        }
+      },
+      "note": "2026-11-28 meaning fixes: only the senses listed here were checked; the others are still unchecked."
+    },
+    "outline": {
+      "batch": 86,
+      "order": [
+        "outline|n|x1",
+        "outline|n|1",
+        "outline|v|2",
+        "outline|v|1"
+      ],
+      "senses": {
+        "outline|n|x1": {
+          "verdict": "fixed",
+          "def": "A plan that lists the main ideas of a piece of writing, in order",
+          "reason": "Added: the school writing meaning; no source has it.",
+          "example": "Write an outline before you start your essay.",
+          "exampleEdited": true
+        },
+        "outline|n|1": {
+          "verdict": "good",
+          "reason": "Correct; added an example.",
+          "example": "She drew the outline of the state on the map.",
+          "exampleEdited": true
+        },
+        "outline|v|2": {
+          "verdict": "fixed",
+          "def": "To give the main ideas of something without all the details",
+          "reason": "The source text was garbled (\"To be summarizing something\").",
+          "example": "The coach outlined the plan for the game.",
+          "exampleEdited": true
+        },
+        "outline|v|1": {
+          "verdict": "fixed",
+          "reason": "Correct; added an example.",
+          "example": "Outline the shape with a dark pencil.",
+          "exampleEdited": true,
+          "def": "To draw a line around the outside edge of something"
+        }
+      },
+      "keepOnlyOrdered": true,
+      "add": [
+        {
+          "id": "outline|n|x1",
+          "def": "A plan that lists the main ideas of a piece of writing, in order",
+          "source": "alloflow",
+          "example": "Write an outline before you start your essay."
+        }
+      ],
+      "note": "2026-11-28 meaning fixes: only the senses listed here were checked; the others are still unchecked."
+    },
+    "indicate": {
+      "batch": 86,
+      "order": [
+        "indicate|v|2",
+        "indicate|v|1",
+        "indicate|v|3",
+        "indicate|v|4"
+      ],
+      "senses": {
+        "indicate|v|2": {
+          "verdict": "fixed",
+          "def": "To show or be a sign of something",
+          "reason": "The academic meaning first; the old text and example had grammar errors.",
+          "example": "Dark clouds indicate that rain is coming.",
+          "exampleEdited": true
+        },
+        "indicate|v|1": {
+          "verdict": "fixed",
+          "def": "To point to something or point it out",
+          "reason": "The source text was garbled (\"or they point to it; they bring your attention\").",
+          "example": "He indicated on the map how to get to the police station.",
+          "exampleEdited": true
+        },
+        "indicate|v|3": {
+          "verdict": "fixed",
+          "def": "To show an amount or number, as a meter or gauge does",
+          "reason": "Plain wording; the old example did not fit this meaning.",
+          "example": "The thermometer indicated 90 degrees.",
+          "exampleEdited": true
+        },
+        "indicate|v|4": {
+          "verdict": "fixed",
+          "def": "To say something briefly, without giving details",
+          "reason": "Plain wording.",
+          "example": "She indicated that she was not feeling well.",
+          "exampleEdited": true
+        },
+        "indicate|v|5": {
+          "verdict": "reject",
+          "reason": "Medical meaning, and its example did not fit it."
+        }
+      },
+      "keepOnlyOrdered": true,
+      "note": "2026-11-28 meaning fixes: only the senses listed here were checked; the others are still unchecked."
+    },
+    "shy": {
+      "batch": 86,
+      "order": [
+        "shy|a|1"
+      ],
+      "senses": {
+        "shy|a|1": {
+          "verdict": "fixed",
+          "def": "Nervous and quiet around other people, especially people you do not know",
+          "reason": "The everyday feelings meaning.",
+          "example": "He is usually shy around new people.",
+          "exampleEdited": true
+        }
+      },
+      "note": "2026-11-28 meaning fixes: only the senses listed here were checked; the others are still unchecked."
+    },
+    "smelt": {
+      "batch": 86,
+      "order": [
+        "smelt|v|1",
+        "smelt|n|1"
+      ],
+      "senses": {
+        "smelt|v|1": {
+          "verdict": "fixed",
+          "def": "To heat rock until it melts so the metal in it can be taken out",
+          "reason": "The science and history meaning first, in plain words.",
+          "example": "People learned to smelt iron thousands of years ago.",
+          "exampleEdited": true
+        },
+        "smelt|n|1": {
+          "verdict": "fixed",
+          "def": "A small silver fish that lives in cold seas and lakes",
+          "reason": "Plain wording: the source names a scientific group (genus, family or order) that students do not know."
+        }
+      },
+      "keepOnlyOrdered": true,
+      "note": "2026-11-28 meaning fixes: only the senses listed here were checked; the others are still unchecked."
+    },
+    "lavender": {
+      "batch": 86,
+      "order": [
+        "lavender|n|1",
+        "lavender|n|2",
+        "lavender|a|w1"
+      ],
+      "senses": {
+        "lavender|n|1": {
+          "verdict": "fixed",
+          "def": "A plant with small purple flowers and a sweet smell",
+          "reason": "Plain wording: the source names a scientific group (genus, family or order) that students do not know.",
+          "example": "Lavender grew along the garden path.",
+          "exampleEdited": true
+        }
+      },
+      "note": "2026-11-28 meaning fixes: only the senses listed here were checked; the others are still unchecked."
+    },
+    "mint": {
+      "batch": 86,
+      "order": [
+        "mint|n|1",
+        "mint|n|2",
+        "mint|v|1"
+      ],
+      "senses": {
+        "mint|n|1": {
+          "verdict": "fixed",
+          "def": "A plant with strong-smelling leaves that are used to flavor food and drinks",
+          "reason": "Plain wording: the source names a scientific group (genus, family or order) that students do not know.",
+          "example": "We added fresh mint to the lemonade.",
+          "exampleEdited": true
+        }
+      },
+      "note": "2026-11-28 meaning fixes: only the senses listed here were checked; the others are still unchecked."
+    },
+    "willow": {
+      "batch": 86,
+      "order": [
+        "willow|n|1",
+        "willow|n|2"
+      ],
+      "senses": {
+        "willow|n|1": {
+          "verdict": "fixed",
+          "def": "A tree with long, thin branches that often grows near water",
+          "reason": "Plain wording: the source names a scientific group (genus, family or order) that students do not know.",
+          "example": "The willow's branches hung down over the river.",
+          "exampleEdited": true
+        },
+        "willow|n|2": {
+          "verdict": "fixed",
+          "def": "Wood from a tree with long, thin branches that grows near water",
+          "reason": "Plain wording.",
+          "example": "Cricket bats are made from willow.",
+          "exampleEdited": true
+        }
+      },
+      "note": "2026-11-28 meaning fixes: only the senses listed here were checked; the others are still unchecked."
+    },
+    "quail": {
+      "batch": 86,
+      "order": [
+        "quail|n|1",
+        "quail|n|2"
+      ],
+      "senses": {
+        "quail|n|1": {
+          "verdict": "fixed",
+          "def": "A small, round brown bird that lives on the ground",
+          "reason": "Plain wording: the source names a scientific group (genus, family or order) that students do not know.",
+          "example": "A family of quail ran across the trail.",
+          "exampleEdited": true
+        }
+      },
+      "note": "2026-11-28 meaning fixes: only the senses listed here were checked; the others are still unchecked."
+    },
+    "bluebird": {
+      "batch": 86,
+      "order": [
+        "bluebird|n|1"
+      ],
+      "senses": {
+        "bluebird|n|1": {
+          "verdict": "fixed",
+          "def": "A small North American songbird with blue feathers",
+          "reason": "Plain wording; the source also misspelled the scientific name.",
+          "example": "A bluebird sang from the top of the fence.",
+          "exampleEdited": true
+        }
+      },
+      "note": "2026-11-28 meaning fixes: only the senses listed here were checked; the others are still unchecked."
+    },
+    "ominous": {
+      "batch": 86,
+      "order": [
+        "ominous|a|2"
+      ],
+      "senses": {
+        "ominous|a|2": {
+          "verdict": "fixed",
+          "def": "Giving a sign that something bad is going to happen",
+          "reason": "Plain wording; the usual meaning.",
+          "example": "Dark, ominous clouds filled the sky.",
+          "exampleEdited": true
+        },
+        "ominous|a|1": {
+          "verdict": "reject",
+          "reason": "Vague (\"relates to omens; it is significant\"); the usual meaning is kept."
+        }
+      },
+      "keepOnlyOrdered": true,
+      "note": "2026-11-28 meaning fixes: only the senses listed here were checked; the others are still unchecked."
+    },
+    "thoughtful": {
+      "batch": 86,
+      "order": [
+        "thoughtful|a|1"
+      ],
+      "senses": {
+        "thoughtful|a|1": {
+          "verdict": "fixed",
+          "def": "Kind and caring about what other people need, or thinking carefully",
+          "reason": "Neutral wording: the source used \"he or she\".",
+          "example": "It was thoughtful of you to bring me soup.",
+          "exampleEdited": true
+        }
+      },
+      "note": "2026-11-28 meaning fixes: only the senses listed here were checked; the others are still unchecked."
+    },
+    "bonds": {
+      "batch": 86,
+      "order": [
+        "bonds|n|2"
+      ],
+      "senses": {
+        "bonds|n|2": {
+          "verdict": "fixed",
+          "def": "When a person is in ___, they are a prisoner or enslaved",
+          "reason": "Neutral wording: the source used \"he\" for anyone."
+        }
+      },
+      "note": "2026-11-28 meaning fixes: only the senses listed here were checked; the others are still unchecked."
+    },
+    "relieve": {
+      "batch": 86,
+      "order": [
+        "relieve|v|1"
+      ],
+      "senses": {
+        "relieve|v|1": {
+          "verdict": "fixed",
+          "def": "To make pain, worry or a problem less bad",
+          "reason": "Plain wording.",
+          "example": "Adding new nurses will relieve pressure on the hospital.",
+          "exampleEdited": true
+        },
+        "relieve|v|2": {
+          "verdict": "reject",
+          "reason": "Not a meaning for school practice."
+        }
+      },
+      "keepOnlyOrdered": true,
+      "note": "2026-11-28 meaning fixes: only the senses listed here were checked; the others are still unchecked."
+    },
+    "release": {
+      "batch": 86,
+      "order": [
+        "release|v|1"
+      ],
+      "senses": {
+        "release|v|1": {
+          "verdict": "fixed",
+          "def": "To let go of something or set it free",
+          "reason": "The source text was garbled (\"; they stop holding it\").",
+          "example": "We released the butterflies in the garden.",
+          "exampleEdited": true
+        }
+      },
+      "note": "2026-11-28 meaning fixes: only the senses listed here were checked; the others are still unchecked."
     }
   },
   "updated": "2026-11-28",
@@ -145611,10 +146052,6 @@
       "def": "Having a line drawn around the edge to show its shape",
       "reason": "Blank fit, 2026-11-23: an ___ needed outline"
     },
-    "outline|v|1": {
-      "def": "To draw a line around the outside edge of something",
-      "reason": "Blank fit, 2026-11-23: circular frame: 'drawing an ___' is the noun"
-    },
     "outlive|v|1": {
       "def": "To live longer than someone or something else",
       "reason": "Blank fit, 2026-11-23: a parent ___ needed outlives; the parents lives"
@@ -148143,10 +148580,6 @@
       "def": "To hide the bad things about something to make it look good",
       "reason": "Blank fit, 2026-11-23: Someone ___ needed whitewashes"
     },
-    "willow|n|2": {
-      "def": "The wood from a tree with long, thin branches that hang down",
-      "reason": "Blank fit, 2026-11-23: circular: a ___ tree"
-    },
     "winding|n|e2": {
       "reject": true,
       "reason": "Blank fit, 2026-11-23: blank was wind (a ___ instrument); rare sense, the adjective meaning stays"
@@ -148267,33 +148700,9 @@
       "def": "If you ___ an area, you divide it into parts and give each part a use",
       "reason": "Blank fit, 2026-11-23: grammar: divide into it"
     },
-    "seal|n|1": {
-      "def": "A sea mammal with smooth fur and flippers that swims in ocean water",
-      "reason": "Starter audit 2026-11-28: typo \"lives in watch\" -> water"
-    },
-    "distinguish|v|1": {
-      "def": "To see or point out how two things are different from each other",
-      "reason": "Starter audit 2026-11-28: garbled \"To be trying to make something easy to sort the item out\""
-    },
-    "outline|v|2": {
-      "def": "To give the main points or a short plan of something",
-      "reason": "Starter audit 2026-11-28: awkward \"To be summarizing something\""
-    },
-    "indicate|v|1": {
-      "def": "To point to something or show that it is there",
-      "reason": "Starter audit 2026-11-28: garbled \"To point something out or they point to it\""
-    },
-    "indicate|v|2": {
-      "def": "To be a sign of something or show what will happen",
-      "reason": "Starter audit 2026-11-28: garbled \"; they show something\""
-    },
-    "shy|a|1": {
-      "def": "Quiet and nervous around new people or in front of a group",
-      "reason": "Starter audit 2026-11-28: clearer classroom wording than \"Easily frightened, afraid, or careful\""
-    },
-    "relieve|v|2": {
-      "reject": true,
-      "reason": "Starter audit 2026-11-28: non-classroom bathroom sense (\"To urinate\")"
+    "release|v|3": {
+      "def": "To let the public start using or buying a new product",
+      "reason": "Blank fit: singular subject \"A company ___\" needed the -s form"
     }
   },
   "blankFitOk": {
