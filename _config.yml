@@ -66,6 +66,13 @@
     "docs/allopack-quality-*",
     "Claude Token",
     ".git-token.txt",
-    ".env*"
+    ".env*",
+    "LETTERS.md",
+    "SELF_NOTES.md",
+    "*_HANDOFF.md",
+    "*_HANDOFF_*.md",
+    "HANDOFF_*.md",
+    "CLAUDE_*.md",
+    "NOVAK_FEEDBACK_HANDOFF.md"
   ]
 }

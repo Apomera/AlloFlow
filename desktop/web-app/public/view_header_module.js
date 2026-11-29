@@ -1319,6 +1319,7 @@ function HeaderBar(props) {
     })();
     const aiDisabled = typeof window !== "undefined" && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true) || rawBackend === "off" || rawBackend === "none";
     const isLocalAi = !aiDisabled && (typeof window !== "undefined" && window.AIBackendLocal && typeof window.AIBackendLocal.isLocalTextBackend === "function" && window.AIBackendLocal.isLocalTextBackend(rawBackend) || ["ollama", "lmstudio", "webllm", "chrome", "chrome-ai", "local", "llamacpp", "vllm", "jan"].includes(rawBackend));
+    const aiReady = !aiDisabled && (isLocalAi || _aiUsable("text", win && win.callGemini));
     const aiNames = {
       gemini: "Gemini",
       openai: "OpenAI",
@@ -1338,7 +1339,7 @@ function HeaderBar(props) {
     };
     const localWord = t("header.engine_mode_local") || "local";
     const cloudWord = t("header.engine_mode_cloud") || "cloud";
-    const aiInfo = aiDisabled ? { name: t("header.engine_ai_off") || "AI Off", mode: "local", label: t("header.engine_ai_off_local") || "AI Off (local only)", detail: "" } : {
+    const aiInfo = aiDisabled ? { name: t("header.engine_ai_off") || "AI Off", mode: "local", label: t("header.engine_ai_off_local") || "AI Off (local only)", detail: "" } : !aiReady ? { name: t("header.engine_ai_not_setup") || "AI not set up", mode: "local", label: t("header.engine_ai_not_setup") || "AI not set up", detail: "" } : {
       name: aiNames[rawBackend] || rawBackend.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
       mode: isLocalAi ? "local" : "cloud",
       label: `${aiNames[rawBackend] || rawBackend.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())} (${isLocalAi ? localWord : cloudWord})`,
@@ -1348,7 +1349,8 @@ function HeaderBar(props) {
     const isKokoro = voiceId.startsWith("kokoro:") || Array.isArray(KOKORO_VOICES) && KOKORO_VOICES.some((v) => v && (v.id === voiceId || v.name === voiceId));
     const isGeminiVoice = !isKokoro && Array.isArray(GEMINI_VOICES) && GEMINI_VOICES.some((v) => v && (v.id === voiceId || v.name === voiceId));
     const isEdgeVoice = !isKokoro && !isGeminiVoice && Array.isArray(EDGE_TTS_VOICES) && EDGE_TTS_VOICES.some((v) => v && (v.id === voiceId || v.name === voiceId));
-    const ttsInfo = isKokoro ? { name: t("header.engine_kokoro_name") || "Kokoro", mode: "local", label: kokoroDownloading ? t("header.engine_kokoro_loading") || "Kokoro (local, loading\u2026)" : t("header.engine_kokoro_local") || "Kokoro (local)" } : isGeminiVoice ? { name: t("header.engine_gemini_tts") || "Gemini TTS", mode: "cloud", label: t("header.engine_gemini_tts_cloud") || "Gemini TTS (cloud)" } : isEdgeVoice ? { name: t("header.engine_edge_tts") || "Edge TTS", mode: "cloud", label: t("header.engine_edge_tts_cloud") || "Edge TTS (cloud)" } : { name: t("header.engine_browser_speech") || "Browser Speech", mode: "local", label: t("header.engine_browser_speech_local") || "Browser Speech (local)" };
+    const geminiTtsUsable = isGeminiVoice && !aiDisabled && (aiReady || _isCanvasEnv);
+    const ttsInfo = isKokoro ? { name: t("header.engine_kokoro_name") || "Kokoro", mode: "local", label: kokoroDownloading ? t("header.engine_kokoro_loading") || "Kokoro (local, loading\u2026)" : t("header.engine_kokoro_local") || "Kokoro (local)" } : geminiTtsUsable ? { name: t("header.engine_gemini_tts") || "Gemini TTS", mode: "cloud", label: t("header.engine_gemini_tts_cloud") || "Gemini TTS (cloud)" } : isEdgeVoice ? { name: t("header.engine_edge_tts") || "Edge TTS", mode: "cloud", label: t("header.engine_edge_tts_cloud") || "Edge TTS (cloud)" } : { name: t("header.engine_browser_speech") || "Browser Speech", mode: "local", label: t("header.engine_browser_speech_local") || "Browser Speech (local)" };
     const sttMap = {
       whisper: { name: t("header.engine_whisper_name") || "Whisper", mode: "local", label: t("header.engine_whisper_local") || "Whisper (local)" },
       webspeech: { name: t("header.engine_browser_speech") || "Browser Speech", mode: "local", label: t("header.engine_browser_speech_local") || "Browser Speech (local)" },

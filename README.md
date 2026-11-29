@@ -116,7 +116,7 @@ An agent can author the same portable resource-pack structure without opening th
 | **Intervention Templates** | DRO protocols, token economies, behavior contracts, SMART goals, FCT templates, de-escalation toolkit |
 | **Restorative Language** | Affirmative Glossary translates clinical ABA terms to person-first language throughout; Restorative Questions generated from each logged incident |
 | **Symbol Studio** | Full AAC platform — AI-generated PCS-style symbols (Imagen + image-to-image), board builder, visual schedules, social stories (Carol Gray format), 8 Quick Board types, Symbol Quest (4 game modes), Symbol Search (auditory-to-visual training), Word Garden (vocabulary growth tracking), IEP goal tracking with auto-recorded trials, partner-assisted scanning, multilingual boards (14 languages), per-cell parent voice recording, up to 8 student profiles |
-| **Word Sounds Studio** | 17 literacy activities across five strands — 6 phonemic awareness (counting, segmentation, isolation, blending, sound sort, manipulation), 4 syllable & rhyme, 3 phonics, 3 spelling, 1 handwriting with grade-normed adaptive difficulty and 6 achievement badges |
+| **Word Sounds Studio** | 17 literacy activities across five strands — 6 phonemic awareness (counting, segmentation, isolation, blending, sound sort, manipulation), 4 syllable & rhyme, 3 phonics, 3 spelling, 1 handwriting with tiered adaptive difficulty and 6 achievement badges |
 | **StoryForge** | 6-phase scaffolded creative writing with AI illustration (Imagen), narration (8 TTS voices), grading with custom rubrics, 18-language support, writing sprint timers, AI grammar/style coaching, revision tracking, and comic panel stickers |
 
 ### 🧠 For School Psychologists
@@ -127,7 +127,7 @@ An agent can author the same portable resource-pack structure without opening th
 | **Fact-Chunk Pipeline** | Immutable PII-scrubbing layer prevents AI hallucination or statistical misinterpretation during report generation; developmental norms cross-referencing (attention span, tantrum frequency, social play, vocabulary by age) |
 | **17 Assessment Presets** | WISC-V, WIAT-4, BASC-3 (Parent & Teacher), Vineland-3, BRIEF-2, Conners-4, WJ-IV COG & ACH, KABC-II, DAS-II, CELF-5, KTEA-3, SRS-2, GARS-3, BOT-2 |
 | **Student Analytics (RTI)** | Automated Tier 1/2/3 classification with aimline monitoring (4-week warning, 6-week critical alerts); ORF, Math Fluency, and Literacy CBM probes; Pearson correlation analysis; anomaly flagging; CSV export |
-| **Math Fluency Probes** | K–8 grade-normed DCPM arithmetic drills (addition, subtraction, multiplication, division) with error analysis and frustration detection |
+| **Math Fluency Probes** | K–8 DCPM arithmetic checks (addition, subtraction, multiplication, division) with error analysis and frustration detection |
 | **PDF Accessibility Pipeline** | Upload any PDF → up to 10-auditor triangulated AI audit (user-configurable, with stakeholder-perspective variants: screen-reader user, disability-rights advocate, Section 508, Title II ADA, JAWS/NVDA tester, etc.) → statistical agreement analysis (ICC-like, Cronbach-like) → one-click WCAG remediation via Vision API + Tesseract.js OCR (Gemini Vision fallback) for scanned/encrypted PDFs → axe-core 4.10 verification → self-healing auto-fix loop with regression-revert + SEM-based plateau detection → **native tagged-PDF output** (real `/StructTreeRoot` via pdf-lib, font embedding per PDF/UA §7.21.4.1) → in-app structural checks plus optional independent **PDF/UA-1 (ISO 14289-1) validation** through the local veraPDF demo/QA workflow → preview/edit with themes, brand matching, and AI image tools → **PII redaction** (true text removal) and **fillable AcroForm worksheets** → export as accessible PDF, HTML, ePub3, DAISY, ODT, or audio |
 
 ---
@@ -259,7 +259,7 @@ Highlights include the **Growth Mindset Workshop** (Brain Science, Reframe Engin
 
 ## 🔐 Privacy & FERPA-Aligned Deployment
 
-**AlloFlow doesn't keep student work or records on its servers.** Optional teacher feedback and choices-only technical problem reports go to AlloFlow's private intake worker with 14-day expiry; community lesson/translation/PD/plugin submissions stage privately for review. See [docs/DATA_PRIVACY_POSTURE.md](./docs/DATA_PRIVACY_POSTURE.md).
+**AlloFlow does not require accounts or keep permanent student portfolios on its servers.** Offline Packets run 100% locally in the browser. When a teacher opts into Live Classroom Sessions, session nicknames and responses are stored temporarily in Firebase (arcade submissions expire within 31 days); when cloud AI features are used, submitted text is sent to the configured AI provider (local/on-device AI options stay on the device). Optional teacher feedback and choices-only technical reports go to AlloFlow's private intake worker with 14-day expiry. See [docs/DATA_PRIVACY_POSTURE.md](./docs/DATA_PRIVACY_POSTURE.md).
 
 AlloFlow is designed so schools can keep student data inside the browser, teacher device, or school-controlled infrastructure. Cloud use is explicit and deployment-dependent.
 

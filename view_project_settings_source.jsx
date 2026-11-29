@@ -964,7 +964,7 @@ function ProjectSettingsView(props) { if (props && typeof props.t === 'function'
                     {renderPermissionToggle('proj-lock-all', 'lockAllSettings', t('project_settings.perm_lock_all'), tx('project_settings.perm_lock_all_desc', 'Freeze all student-facing Adventure setup controls.'), false, 'danger')}
                   </div>
                   {adventureLockedFlag && <p className="mt-2 text-xs text-slate-600">{tx('project_settings.permissions_paused_hint', 'All student Adventure controls are locked. Your individual choices are kept if you unlock later.')}</p>}
-                  <div className="mt-3 grid gap-2 sm:grid-cols-2" hidden={adventureLockedFlag}>
+                  <div className={adventureLockedFlag ? "hidden" : "mt-3 grid gap-2 sm:grid-cols-2"}>
                     {renderPermissionToggle('proj-perm-difficulty', 'allowDifficultySwitch', t('project_settings.perm_difficulty'), tx('project_settings.perm_difficulty_desc', 'Change the challenge level.'), true)}
                     {renderPermissionToggle('proj-perm-mode', 'allowModeSwitch', t('project_settings.perm_mode'), tx('project_settings.perm_mode_desc', 'Choose how responses are entered.'), false)}
                     {renderPermissionToggle('proj-perm-language', 'allowLanguageSwitch', tx('project_settings.perm_language', 'Change language'), tx('project_settings.perm_language_desc', 'Choose from teacher-provided languages.'), true)}

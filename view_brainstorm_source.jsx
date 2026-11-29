@@ -619,6 +619,7 @@ function _brainstormAiDoor(kind, t) {
 function BrainstormView(props) {
   ensureBrainstormPolishCss();
   var t = typeof props.t === 'function' ? props.t : function () { return ''; };
+  var label = function (key, fallback, vars) { return activityT(t, key, fallback, vars); };
   var _bionicHookRef = React.useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : function () { return false; });
   var _bionicSub = _bionicHookRef.current();
   void _bionicSub;

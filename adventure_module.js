@@ -36,6 +36,20 @@
 
   var STYLE_IMAGE_PIXELATED = { imageRendering: 'pixelated' };
 
+  var _alloW2PropT = null;
+  function _alloW2T(key, fallback, params) {
+    var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+    var val = null;
+    if (fn) {
+      try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+    }
+    var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+    if (params && typeof params === 'object' && typeof out === 'string') {
+      Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+    }
+    return out;
+  }
+
   // Fallback: define ADVENTURE_SHOP_ITEMS if not available from main app
   if (typeof ADVENTURE_SHOP_ITEMS === 'undefined') {
     var ADVENTURE_SHOP_ITEMS = window.ADVENTURE_SHOP_ITEMS || [

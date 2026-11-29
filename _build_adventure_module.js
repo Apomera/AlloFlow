@@ -59,6 +59,7 @@ if (fallbackStart < 0 || fallbackClose < 0 || componentStart < 0) {
   fail('Source markers changed; update the builder before generating runtime code.');
 }
 
+const preambleSource = source.slice(0, source.indexOf('// Adventure UI Components')).trim();
 const fallbackSource = source.slice(fallbackStart, fallbackClose + 2).trim();
 const componentSource = source.slice(componentStart);
 
@@ -136,7 +137,7 @@ const outputCode = `/**
 
   var STYLE_IMAGE_PIXELATED = { imageRendering: 'pixelated' };
 
-${indent(fallbackSource, 2)}
+${preambleSource ? indent(preambleSource, 2) + "\n\n" : ""}${indent(fallbackSource, 2)}
 
   // WCAG 4.1.3: shared status live region for dynamic announcements.
   if (typeof document !== 'undefined' && document.body && typeof document.getElementById === 'function' && !document.getElementById('allo-live-adventure')) {

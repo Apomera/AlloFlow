@@ -371,7 +371,7 @@ const UiLanguageSelector = (props = {}) => {
       "data-help-key": "ui_lang_manual_submit"
     },
     /* @__PURE__ */ React.createElement(ArrowRight, { size: 10, "aria-hidden": "true" })
-  ))));
+  ))), currentUiLanguage && currentUiLanguage !== "English" && /* @__PURE__ */ React.createElement("p", { "data-ui-lang-ai-note": "", className: "text-[11px] font-medium text-slate-700 bg-white/90 border border-indigo-100 rounded-md px-2 py-0.5 text-right max-w-[18rem] leading-tight" }, languageCopy("language_selector.ai_translation_note", "Interface translated by AI; some screens are still in English.")));
 };
 window.AlloModules = window.AlloModules || {};
 window.AlloModules.UILanguageSelector = (typeof UiLanguageSelector !== 'undefined') ? UiLanguageSelector : null;

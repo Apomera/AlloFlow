@@ -413,6 +413,11 @@ const FALLBACK_LANGUAGE_OPTIONS = [
                 </button>
             </div>
         </div>
+        {currentUiLanguage && currentUiLanguage !== 'English' && (
+            <p data-ui-lang-ai-note="" className="text-[11px] font-medium text-slate-700 bg-white/90 border border-indigo-100 rounded-md px-2 py-0.5 text-right max-w-[18rem] leading-tight">
+                {languageCopy('language_selector.ai_translation_note', 'Interface translated by AI; some screens are still in English.')}
+            </p>
+        )}
     </div>
   );
 };
